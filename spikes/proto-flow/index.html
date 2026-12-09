@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사단 지휘소 · 전투 외 화면 흐름 (버리는 프로토타입)</title>
+<!-- ponytail: 버리는 프로토타입(이슈 #9). 가짜 데이터, 테스트·추상화 없음. 제품 코드로 가져가지 않는다. -->
+<style>
+:root{--bg:#1d2119;--panel:#272c22;--panel2:#30362a;--line:#454d3b;--ink:#e8e4d4;--dim:#a8a691;--acc:#d6b25e;--blue:#6f9bd1;--red:#d0705f;--ok:#8fbf6a;--tag:#3a4231}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#1d2119;border-color:var(--acc);font-weight:700}
+button.sm{padding:2px 8px;font-size:12px}
+button.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+select,input{background:#14170f;border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#14170f;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 8px 0 0;color:var(--acc);white-space:nowrap}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:none;padding:4px 8px;color:var(--dim)}
+nav button.on{color:var(--acc);border-bottom:2px solid var(--acc);border-radius:0}
+.grow{flex:1}
+.proto{font-size:11px;color:var(--dim);border:1px dashed var(--line);padding:1px 6px;border-radius:3px;white-space:nowrap}
+#guide{display:none;align-items:center;gap:12px;padding:8px 16px;background:#3b3420;border-bottom:1px solid var(--acc)}
+#guide.show{display:flex}
+#guide b{color:var(--acc)}
+.steps{display:flex;gap:3px}
+.steps i{width:18px;height:6px;background:var(--line);border-radius:2px}
+.steps i.done{background:var(--acc)}
+main{padding:20px 28px;max-width:1440px;margin:0 auto}
+.title{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.title h2{margin:0;font-size:20px}
+.req{display:inline-block;font-size:10.5px;background:var(--tag);color:#cfd8b6;border:1px solid #56603f;border-radius:3px;padding:0 5px;margin-left:3px;vertical-align:middle;font-family:Consolas,monospace}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+h3{margin:0 0 8px;font-size:15px}
+.lbl{color:var(--dim);font-size:12px;margin-bottom:3px}
+.field{margin-bottom:12px}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--dim)}
+.warn{font-size:12px;color:#f0c674;background:#3a3220;border:1px solid #6b5a2c;border-radius:4px;padding:6px 10px}
+.okbox{font-size:12px;color:#cfe8b6;background:#2a3a22;border:1px solid #4d6b35;border-radius:4px;padding:6px 10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:normal;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#3a3420}
+.pick{border:1px solid var(--line);border-radius:6px;padding:10px;cursor:pointer;background:var(--panel2)}
+.pick.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.pick b{display:block}
+.hist{font-size:11px;padding:0 5px;border-radius:3px;background:#2f3d4d;color:#bcd4ef}
+.hist.no{background:#4d3a2f;color:#efcfbc}
+.big{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.blue{color:var(--blue)}.red{color:var(--red)}.ok{color:var(--ok)}.acc{color:var(--acc)}
+.scale{display:flex;gap:2px;margin-top:8px}
+.scale div{flex:1;text-align:center;padding:6px 2px;background:var(--panel2);font-size:12px;border-radius:3px;color:var(--dim)}
+.scale div.on{background:var(--acc);color:#1d2119;font-weight:700}
+.placeholder{border:2px dashed var(--line);border-radius:8px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dim)}
+.grade{display:inline-block;width:20px;text-align:center;border-radius:3px;font-weight:700;font-size:12px}
+.gA{background:#4d6b35}.gB{background:#6b5a2c}.gC{background:#6b3a2c}
+.est{font-size:10.5px;border:1px dashed #c9a35a;color:#e4c47a;border-radius:3px;padding:0 4px;margin-left:4px}
+.stat{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px}
+.stat span:nth-child(odd){color:var(--dim)}
+.list .it{padding:6px 8px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between}
+.list .it.on{background:var(--panel2);outline:1px solid var(--acc)}
+.timer{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.variant{display:flex;align-items:center;gap:4px;font-size:12px}
+.vtag{font-size:11px;color:#1d2119;background:#b8a3e0;border-radius:3px;padding:0 6px;font-weight:700}
+svg .hx{stroke:#2a2f24;stroke-width:1}
+.login{max-width:420px;margin:60px auto;text-align:center}
+.login h2{font-size:30px;color:var(--acc);margin:0 0 4px}
+.login button{width:100%;margin-top:8px;padding:10px}
+.key{font-family:Consolas,monospace;letter-spacing:2px}
+.flowline{font-size:12px;color:var(--dim);margin-top:6px}
+.flowline b{color:var(--ink)}
+.flowline b.acc{color:var(--acc);text-decoration:underline}
+.slider{width:100%}
+.mini{font-size:12px}
+.mini td,.mini th{padding:3px 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>사단 지휘소</h1>
+  <nav id="nav"></nav>
+  <div class="grow"></div>
+  <div class="variant" title="플레이북 3단계: 대안을 한 스위치 뒤에 나란히">
+    <span class="vtag">비교</span>지휘 방식 고르는 곳
+    <button class="sm" id="vA" onclick="setVar('A')">A 방 만들기</button>
+    <button class="sm" id="vB" onclick="setVar('B')">B 편성 화면</button>
+  </div>
+  <select id="scnSel" onchange="startScn(this.value)">
+    <option value="">시나리오 따라가기…</option>
+  </select>
+  <span class="proto">버리는 프로토타입 · 가짜 데이터</span>
+</header>
+<div id="guide"></div>
+<main id="app"></main>
+
+<script>
+// ───────── 가짜 데이터 (데모 EO-wf2-R1-r2 카탈로그에서 일부를 옮김, 설명·출처·등급은 예시) ─────────
+const FACTIONS={
+  rok:{n:'대한민국 국군',era:'1950년 6월 기준',div:'제1보병사단'},
+  kpa:{n:'조선인민군',era:'1950년 6월 기준',div:'제13보병사단'},
+  pva:{n:'중국 인민지원군',era:'1950년 10월 기준',div:'제114사단'},
+  ija:{n:'일본 육군',era:'1940년대 삼각편제',div:'제20사단'}
+};
+const FIELDS=[
+  {id:'dabu',n:'다부동',sub:'낙동강 방어선 · 경북 칠곡',date:'1950년 8월',season:'여름',pair:['rok','kpa']},
+  {id:'baek',n:'백마고지',sub:'철의 삼각지대 · 강원 철원',date:'1952년 10월',season:'가을',pair:['rok','pva']},
+  {id:'hoeng',n:'횡성',sub:'홍천–횡성 축선 · 강원 횡성',date:'1951년 2월',season:'겨울',pair:['rok','pva']}
+];
+const UNITS={
+ rok:[
+  {id:'reg',n:'보병연대 (3개 대대)',t:'보병',men:800,sa:8,ha:1,df:8,cost:18,max:3,g:'A',est:false,d:'3개 보병대대로 이루어진 사단의 기본 전투 단위. 구매 1회에 대대 3개가 생긴다.',src:'미 육군 군사연구소 공간사 Appleman, South to the Naktong (1961), 부록 편제표'},
+  {id:'m3',n:'105mm 포병대대 (M3)',t:'포병',men:450,sa:1,ha:1,df:2,cost:7,max:1,g:'B',est:true,rng:14,d:'개전 초 국군 포병의 주력. 사거리가 짧은 경량 곡사포.',src:'국방부 군사편찬연구소 『6·25전쟁사』 2권, 국군 포병 현황'},
+  {id:'rec',n:'수색중대',t:'정찰',men:150,sa:3,ha:1,df:3,cost:4,max:2,g:'B',est:false,d:'관측 거리가 길고 적을 식별할 수 있다. 정찰대 파견의 주력.',src:'국방부 군사편찬연구소 『6·25전쟁사』 1권'},
+  {id:'eng',n:'공병대대',t:'공병',men:550,sa:4,ha:2,df:6,cost:5,max:1,g:'C',est:true,d:'진지 구축과 도하를 돕는다. 1950년 6월 실제 편제 병력은 자료마다 다르다.',src:'추정: 미 군사고문단(KMAG) 보고 요약을 근거로 한 작성자 추산'},
+  {id:'at',n:'대전차포중대 (57mm)',t:'대전차',men:140,sa:2,ha:5,df:4,cost:3,max:2,g:'A',est:false,d:'57mm 대전차포. T-34 정면 장갑에는 효과가 낮았다.',src:'Appleman (1961), 7장'}
+ ],
+ kpa:[
+  {id:'reg',n:'보병연대 (3개 대대)',t:'보병',men:650,sa:9,ha:3,df:8,cost:21,max:3,g:'A',est:false,d:'개전 초 인민군 보병연대. 대대 화력이 국군보다 강했다.',src:'미 극동군사령부 정보보고 (공개본)'},
+  {id:'a76',n:'76mm 포병대대 (ZiS-3)',t:'포병',men:450,sa:1,ha:1,df:2,cost:8,max:2,g:'B',est:false,rng:26,d:'사거리가 긴 야포. 직접사격도 가능했다.',src:'Appleman (1961), 부록'},
+  {id:'t34',n:'전차대대 (T-34/85)',t:'기갑',men:160,sa:12,ha:12,df:10,cost:18,max:1,g:'A',est:false,d:'개전 초 국군에게 대응 수단이 거의 없던 전차.',src:'미 육군 공간사 공개 문서'},
+  {id:'rec',n:'정찰중대',t:'정찰',men:150,sa:3,ha:1,df:3,cost:4,max:2,g:'C',est:true,d:'사단 정찰중대. 병력 수는 추정.',src:'추정: 노획문서 요약 2차 자료'}
+ ],
+ pva:[
+  {id:'reg',n:'보병연대 (3개 대대)',t:'보병',men:850,sa:9,ha:1,df:7,cost:18,max:3,g:'B',est:false,d:'야간 기동과 은폐에 강하다(교리 프로필).',src:'중국 군사과학원 공간 전사 (영문 요약본)'},
+  {id:'pack',n:'산포대대 (75mm)',t:'포병',men:350,sa:1,ha:1,df:2,cost:6,max:1,g:'C',est:true,rng:15,d:'분해해 운반하는 산포. 탄약 보급이 느리다.',src:'추정: 2차 연구서 종합'}
+ ],
+ ija:[
+  {id:'reg',n:'보병연대 (3개 대대)',t:'보병',men:1100,sa:10,ha:2,df:9,cost:24,max:3,g:'A',est:false,d:'3단위(삼각) 편제 사단의 보병연대.',src:'미 육군성 TM-E 30-480 Handbook on Japanese Military Forces (1944)'},
+  {id:'fa75',n:'야포병대대 (75mm 야포)',t:'포병',men:450,sa:1,ha:1,df:2,cost:8,max:3,g:'A',est:false,rng:23,d:'사단 포병연대 예하 대대.',src:'TM-E 30-480 (1944)'}
+ ]
+};
+const PROVIDERS={Anthropic:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-5-5'],Google:['gemini-4-neon','gemini-4-flash']};
+const EFFORTS=['낮음','보통','높음','최고'];
+const ROOMTYPES={
+  solo:{n:'혼자 연습',d:'나 대 내장 AI',board:'사람 대 내장 AI',speeds:[1,2,5,10],pause:true},
+  pvp:{n:'사람 대 사람 순위전',d:'두 사람이 직접 지휘',board:'사람 대 사람',speeds:[1,2,5]},
+  friendly:{n:'친선전',d:'순위 미반영 · 외부 AI 보조 허용',board:null,speeds:[1,2,5]},
+  aiprac:{n:'AI 연습전',d:'내가 양쪽 AI를 설정 · 관전',board:null,speeds:[1,2,5,10]},
+  league:{n:'AI 리그전',d:'두 사용자가 각자 AI 출전',board:'AI 모델 리그',speeds:[1,2,5]}
+};
+
+// ───────── 상태 ─────────
+const S={screen:'login',variant:'B',loggedIn:false,name:'칠곡의밤',
+  lobbyTab:'create',room:{type:'pvp',field:'dabu',season:'기본',speed:2,credit:100,sides:'host'},roomMade:false,matched:false,
+  side:'atk',faction:'kpa',buy:{reg:2,a76:1,t34:1,rec:1},
+  ctl:{me:'manual',foe:'manual'},ai:{me:{p:'Anthropic',m:'claude-sonnet-5-5',e:'보통'},foe:{p:'Google',m:'gemini-4-neon',e:'높음'}},
+  deployStage:'wait',placed:[],timer:300,
+  board:'pvp',replayView:'both',replayT:40,codexF:'rok',codexU:'reg',
+  keys:{Anthropic:'2026-11-28',Google:null},keyEdit:null};
+
+const SCREENS=[
+ ['login','첫 화면'],['lobby','로비'],['org','편성'],['deploy','배치'],['battle','전투'],
+ ['result','결과'],['rank','순위표'],['replay','리플레이'],['codex','부대 도감'],['settings','설정']];
+const REQ={
+ login:['AC-1'],lobby:['MM-1','MM-2','MM-3','MM-4','MM-5','AI-1','AI-2','AA-1','AA-2','AA-4'],
+ org:['OR-1','OR-2','OR-5','AI-1'],deploy:['OR-3','OR-4'],battle:['BT-1~8','AI-3','AI-4','AI-5','AA-3','AA-5'],
+ result:['BT-6','RK-2'],rank:['RK-1','RK-2'],replay:['RK-3','RK-4','AI-4'],codex:['OR-5'],settings:['AC-2','AC-3','AC-4']};
+const tags=ids=>ids.map(i=>`<span class="req">${i}</span>`).join('');
+const RT=()=>ROOMTYPES[S.room.type];
+const isAI=()=>S.room.type==='aiprac'||S.room.type==='league';
+const field=()=>FIELDS.find(f=>f.id===S.room.field);
+const foeFaction=()=>{const f=field();return f.pair.find(x=>x!==S.faction)||f.pair[0]};
+const sideName=s=>s==='def'?'방어측':'공격측';
+const myCredit=()=>Math.round(S.room.credit*(S.side==='atk'?1.3:1));
+
+// ───────── 시나리오 (PRD 2장) ─────────
+const SCN={
+ s1:{n:'1. 혼자 연습',steps:[
+  ['login','구글이나 이메일로 로그인한다.',()=>{S.loggedIn=false}],
+  ['lobby','방 만들기에서 유형을 「혼자 연습」으로. 배속 ×10과 일시정지가 열린다.',()=>{S.loggedIn=true;S.lobbyTab='create';S.room.type='solo';S.room.speed=5;S.roomMade=false}],
+  ['org','진영을 고르고 크레딧 안에서 편성한다.',()=>{S.faction='rok';S.side='def';S.buy={reg:3,m3:1,rec:1,at:1}}],
+  ['codex','편성 중 부대 이름을 눌러 도감을 연다(능력치·출처·신뢰 등급).',()=>{S.codexF='rok';S.codexU='eng'}],
+  ['org','도감에서 돌아와 편성을 마친다.',()=>{}],
+  ['deploy','방어측이라 먼저 배치한다. 내장 AI(공격측)는 그 뒤에 배치한다.',()=>{S.deployStage='mine';S.placed=[];S.timer=300}],
+  ['battle','전투 화면(이번 설계 범위 밖). 종료로 넘긴다.',()=>{}],
+  ['result','결과: 점수·판정·손실·포인트.',()=>{}],
+  ['rank','「사람 대 내장 AI」 순위표에 반영된다.',()=>{S.board='solo'}]]},
+ s2:{n:'2. 친구와 대전',steps:[
+  ['lobby','방 만들기: 「사람 대 사람 순위전」, 배속 ×2(기본), 공방 배정을 정한다.',()=>{S.loggedIn=true;S.lobbyTab='create';S.room.type='pvp';S.room.speed=2;S.roomMade=false}],
+  ['lobby','방이 만들어지면 초대 링크·방 코드를 친구에게 보낸다. 친구가 들어오면 2/2.',()=>{S.roomMade=true}],
+  ['org','편성(공격측은 크레딧 1.3배).',()=>{S.side='atk';S.faction='kpa';S.buy={reg:2,a76:1,t34:1,rec:1}}],
+  ['deploy','방어측(친구)이 먼저 배치한다. 상대 배치는 보이지 않는다.',()=>{S.deployStage='wait';S.placed=[];S.timer=300}],
+  ['deploy','방어측 배치가 끝나 내 차례. 제한 시간 5분.',()=>{S.deployStage='mine';S.timer=300}],
+  ['battle','실시간 전투(범위 밖).',()=>{}],
+  ['result','결과와 포인트 변동.',()=>{}],
+  ['rank','「사람 대 사람」 순위표.',()=>{S.board='pvp'}]]},
+ s3:{n:'3. 자동 매칭',steps:[
+  ['lobby','자동 매칭 탭에서 대기열에 들어간다.',()=>{S.loggedIn=true;S.lobbyTab='queue';S.matched=false;S.room.type='pvp'}],
+  ['lobby','포인트가 비슷한 상대와 연결. 전장·공방은 서버가 정한다.',()=>{S.matched=true;S.room.field='baek';S.side='def'}],
+  ['org','진영은 내가 고른다(서버가 막지 않음).',()=>{S.faction='rok';S.buy={reg:3,m3:1,rec:1}}],
+  ['deploy','방어측이라 먼저 배치.',()=>{S.deployStage='mine';S.placed=[];S.timer=300}],
+  ['battle','전투(범위 밖).',()=>{}],
+  ['result','결과.',()=>{}],
+  ['rank','「사람 대 사람」 순위표.',()=>{S.board='pvp'}]]},
+ s4:{n:'4. AI 연습전',steps:[
+  ['settings','먼저 설정에서 내 API 키(Anthropic·Google)를 등록해 둔다.',()=>{S.loggedIn=true}],
+  ['lobby','방 만들기: 「AI 연습전」. 구간은 15·30·60분 중 고른다.',()=>{S.lobbyTab='create';S.room.type='aiprac';S.roomMade=false;S.ctl={me:'ext',foe:'ext'}}],
+  ['org','양쪽 진영 지휘를 외부 AI로 두고 제공사·모델·effort를 각각 정한다(변형 B는 여기서).',()=>{S.faction='rok';S.buy={reg:3,m3:1,rec:1,at:1}}],
+  ['deploy','AI 대 AI는 양측 모두 내장 AI 자동 배치 규칙으로 놓는다.',()=>{S.deployStage='auto';S.timer=300}],
+  ['battle','관전(범위 밖). 서버가 내 키로 양측을 구동.',()=>{}],
+  ['result','결과. 순위에는 반영하지 않는다.',()=>{}]]},
+ s5:{n:'5. AI 리그전',steps:[
+  ['settings','내 키가 등록됐는지 확인한다.',()=>{S.loggedIn=true}],
+  ['lobby','방 만들기: 「AI 리그전」. 구간은 30분 고정, 지침문 수정 불가.',()=>{S.lobbyTab='create';S.room.type='league';S.roomMade=false;S.ctl={me:'ext',foe:'ext'}}],
+  ['lobby','공개 대기실에 올라가 다른 사용자의 AI가 출전하기를 기다린다.',()=>{S.lobbyTab='rooms'}],
+  ['org','내 진영 편성과 내 AI 설정(제공사·모델·effort).',()=>{S.faction='kpa';S.side='atk';S.buy={reg:2,a76:1,t34:1,rec:1}}],
+  ['deploy','양측 AI 자동 배치.',()=>{S.deployStage='auto'}],
+  ['battle','서버가 끝까지 진행(접속하지 않아도 됨).',()=>{}],
+  ['result','결과.',()=>{}],
+  ['rank','「AI 모델 리그」 순위표(사용자+제공사+모델+effort 한 줄).',()=>{S.board='league'}]]},
+ s6:{n:'6. 복기',steps:[
+  ['settings','설정의 「내 전적」에서 지난 전투를 고른다.',()=>{S.loggedIn=true}],
+  ['replay','리플레이: 양측 시야를 바꿔 본다.',()=>{S.replayView='mine';S.replayT=30}],
+  ['replay','상대 시야로 바꾸면 당시 내가 못 본 적이 드러난다.',()=>{S.replayView='foe';S.replayT=55}],
+  ['replay','공유 링크(로그인 없이 열람)를 복사해 수업에 쓴다.',()=>{S.replayView='both';S.replayT=80}]]}
+};
+let scn=null,step=0;
+function startScn(id){if(!id){scn=null;render();return}scn=id;step=0;runStep()}
+function runStep(){const st=SCN[scn].steps[step];st[2]();go(st[0],true)}
+function scnNext(d){step+=d;runStep()}
+function scnExit(){scn=null;document.getElementById('scnSel').value='';render()}
+
+// ───────── 이동·렌더 ─────────
+let tick=null;
+function go(s,fromScn){S.screen=s;if(!fromScn&&scn){/* 자유 이동도 허용, 안내 막대는 유지 */}render();window.scrollTo(0,0)}
+function setVar(v){S.variant=v;render()}
+function render(){
+  document.getElementById('nav').innerHTML=SCREENS.map(([k,n])=>`<button class="${S.screen===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+  document.getElementById('vA').className='sm'+(S.variant==='A'?' on':'');
+  document.getElementById('vB').className='sm'+(S.variant==='B'?' on':'');
+  const g=document.getElementById('guide');
+  if(scn){const sc=SCN[scn],n=sc.steps.length,last=step===n-1;
+    g.className='show';
+    g.innerHTML=`<b>${sc.n}</b><div class="steps">${sc.steps.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div>
+      <span>${step+1}/${n} · ${sc.steps[step][1]}</span><div class="grow"></div>
+      <button class="sm" ${step===0?'disabled':''} onclick="scnNext(-1)">◀ 이전</button>
+      ${last?`<button class="sm pri" onclick="scnExit()">시나리오 끝 ✓</button>`:`<button class="sm pri" onclick="scnNext(1)">다음 단계 ▶</button>`}`;
+  }else g.className='';
+  clearInterval(tick);
+  document.getElementById('app').innerHTML=VIEW[S.screen]();
+  if(S.screen==='deploy'&&S.deployStage!=='done')tick=setInterval(()=>{if(S.timer>0){S.timer--;const t=document.getElementById('timer');if(t)t.textContent=fmt(S.timer)}},1000);
+}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const head=(t,sub='')=>`<div class="title"><h2>${t}</h2>${tags(REQ[S.screen])}<span class="note">${sub}</span></div>`;
+const set=(path,v)=>{const p=path.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v;render()};
+
+// 지휘 방식 + 외부 AI 설정 블록 (변형 A: 로비, 변형 B: 편성)
+function ctlBlock(){
+  const ai=isAI();
+  const one=(who,label)=>{
+    const c=S.ctl[who],a=S.ai[who];
+    const opts=ai?[['ext','외부 AI']]:(S.room.type==='pvp'?[['manual','수동'],['builtin','내장 AI']]:[['manual','수동'],['builtin','내장 AI'],['ext','외부 AI']]);
+    return `<div class="field"><div class="lbl">${label} 지휘 방식</div><div class="seg">${opts.map(([k,n])=>`<button class="sm ${c===k?'on':''}" onclick="set('ctl.${who}','${k}')">${n}</button>`).join('')}</div>
+    ${c==='ext'?`<div class="row" style="gap:6px;margin-top:6px">
+      <select onchange="S.ai.${who}.p=this.value;S.ai.${who}.m=PROVIDERS[this.value][0];render()">${Object.keys(PROVIDERS).map(p=>`<option ${a.p===p?'selected':''}>${p}</option>`).join('')}</select>
+      <select onchange="S.ai.${who}.m=this.value">${PROVIDERS[a.p].map(m=>`<option ${a.m===m?'selected':''}>${m}</option>`).join('')}</select>
+      <select onchange="S.ai.${who}.e=this.value">${EFFORTS.map(e=>`<option ${a.e===e?'selected':''}>${e}</option>`).join('')}</select>
+      <span class="note">키: ${S.keys[a.p]?'<span class="ok">등록됨</span>':'<span class="red">미등록 → 설정</span>'}</span></div>`:''}</div>`};
+  let h=`<div class="card"><h3>지휘 방식 <span class="vtag">변형 ${S.variant}</span>${tags(['AI-1','AI-2'])}</h3>`;
+  if(S.room.type==='pvp')h+=`<div class="note" style="margin-bottom:8px">순위전에서는 외부 AI 보조 불가(#16). 내장 AI에게 맡기기는 양측 같은 조건이라 허용.</div>`;
+  h+=one('me','내 진영');
+  if(S.room.type==='aiprac')h+=one('foe','상대 진영 (내가 설정)');
+  if(ai){h+=`<div class="grid2 mini" style="margin-top:4px">
+     <div class="field"><div class="lbl">명령 구간 (게임 시간)</div>${S.room.type==='league'?'<b>30분 고정</b> <span class="note">(리그전 · 진영당 최대 72회 호출)</span>':'<select><option>15분</option><option selected>30분</option><option>60분</option></select>'}</div>
+     <div class="field"><div class="lbl">전투당 상한 ${tags(['AA-4'])}</div><input style="width:70px" value="72"> 회 · <input style="width:90px" value="400000"> 토큰<div class="note">넘으면 내장 AI로 넘어감</div></div></div>
+     <div class="field"><div class="lbl">진영 지침문에 덧붙이는 문장</div>${S.room.type==='league'?'<span class="note">리그전은 수정 불가(모델 비교의 공정성)</span>':'<input style="width:100%" placeholder="예: 야간에는 정찰대를 먼저 내보내라">'}</div>`}
+  return h+`</div>`;
+}
+
+const VIEW={};
+VIEW.login=()=>`<div class="login">${tags(REQ.login)}
+  <h2>사단 지휘소</h2>
+  <div class="note">1940~50년대 사단급 지상전 역사 교육 워게임</div>
+  <div class="card" style="margin-top:24px;text-align:left">
+    ${S.loggedIn?`<div class="okbox">로그인됨: <b>${S.name}</b></div><button class="pri" onclick="go('lobby')">로비로</button>`:`
+    <button onclick="S.loggedIn=true;go('lobby')">G&nbsp; 구글 계정으로 계속</button>
+    <div class="note" style="text-align:center;margin:10px 0">또는</div>
+    <input style="width:100%" placeholder="이메일 주소"><button class="pri" onclick="S.loggedIn=true;go('lobby')">이메일로 로그인 링크 받기</button>
+    <div class="note" style="margin-top:10px">처음이면 다음 단계에서 표시 이름을 정한다. 순위표에는 표시 이름만 나온다.</div>`}
+  </div>
+  <div class="note" style="margin-top:16px">로그인 없이: <a href="#" style="color:var(--acc)" onclick="go('replay');return false">공유된 리플레이 보기</a> · <a href="#" style="color:var(--acc)" onclick="go('rank');return false">순위표</a> · <a href="#" style="color:var(--acc)" onclick="go('codex');return false">부대 도감</a></div>
+</div>`;
+
+VIEW.lobby=()=>{
+  const tab=(k,n,r)=>`<button class="${S.lobbyTab===k?'on':''}" onclick="set('lobbyTab','${k}')">${n} <span class="req">${r}</span></button>`;
+  let body='';
+  if(S.lobbyTab==='create'){
+    const r=S.room,rt=RT(),f=field();
+    if(!rt.speeds.includes(r.speed))r.speed=2;
+    body=`<div class="row"><div class="col" style="flex:1.4"><div class="card">
+      <div class="field"><div class="lbl">방 유형 — 어느 순위표에 들어갈지가 여기서 정해진다</div><div class="grid3" style="grid-template-columns:repeat(5,1fr)">${Object.entries(ROOMTYPES).map(([k,v])=>`<div class="pick ${r.type===k?'on':''}" onclick="S.room.type='${k}';S.ctl=${(k==='aiprac'||k==='league')?"{me:'ext',foe:'ext'}":"{me:'manual',foe:'manual'}"};render()"><b>${v.n}</b><span class="note">${v.d}</span><div class="note">${v.board?'→ '+v.board:'순위 미반영'}</div></div>`).join('')}</div></div>
+      <div class="field"><div class="lbl">전장</div><div class="grid3">${FIELDS.map(x=>`<div class="pick ${r.field===x.id?'on':''}" onclick="set('room.field','${x.id}')"><b>${x.n}</b><span class="note">${x.sub}<br>${x.date} · 역사적 조합: ${x.pair.map(p=>FACTIONS[p].n.split(' ').pop()).join(' 대 ')}</span></div>`).join('')}</div></div>
+      <div class="grid2">
+       <div class="field"><div class="lbl">계절</div><div class="seg">${['기본','봄','여름','가을','겨울'].map(s=>`<button class="sm ${r.season===s?'on':''}" onclick="set('room.season','${s}')">${s==='기본'?'전장 기본('+f.season+')':s}</button>`).join('')}</div></div>
+       <div class="field"><div class="lbl">배속 (방을 만들 때 고정)</div><div class="seg">${rt.speeds.map(s=>`<button class="sm ${r.speed===s?'on':''}" onclick="set('room.speed',${s})">×${s}${s===2&&r.type!=='solo'?' 기본':''}</button>`).join('')}</div><div class="note">${rt.pause?'혼자 연습: 전투 중 배속 변경·일시정지 가능(BT-8)':'×2이면 한 판 약 18분. ×10은 1인 전용'}</div></div>
+       <div class="field"><div class="lbl">크레딧 (방어 기준)</div><div class="seg">${[80,100,130].map(c=>`<button class="sm ${r.credit===c?'on':''}" onclick="set('room.credit',${c})">${c}</button>`).join('')}</div><div class="note">공격측은 1.3배(${Math.round(r.credit*1.3)}), 방어측은 진지화 최대로 시작</div></div>
+       <div class="field"><div class="lbl">공방 배정</div><div class="seg">${[['host','방장이 고름'],['rand','무작위']].map(([k,n])=>`<button class="sm ${r.sides===k?'on':''}" onclick="set('room.sides','${k}')">${n}</button>`).join('')}</div>${r.sides==='host'?`<div class="seg" style="margin-top:4px"><button class="sm ${S.side==='def'?'on':''}" onclick="set('side','def')">나: 방어</button><button class="sm ${S.side==='atk'?'on':''}" onclick="set('side','atk')">나: 공격</button></div>`:''}</div>
+      </div></div>
+      ${S.variant==='A'?ctlBlock():`<div class="note">변형 B: 지휘 방식·외부 AI 설정은 편성 화면에서 각자 정한다.</div>`}
+    </div>
+    <div class="col" style="flex:1"><div class="card">
+      ${S.roomMade?`<h3>방이 열렸다</h3>
+        <div class="lbl">초대 링크</div><div class="row" style="gap:6px"><input style="flex:1" value="https://…/r/7KQ2-MD4X" readonly><button class="sm">복사</button></div>
+        <div class="lbl" style="margin-top:8px">방 코드</div><div class="big acc key">7KQ2</div>
+        <table class="mini" style="margin-top:10px"><tr><th>자리</th><th>참가자</th><th></th></tr>
+        <tr><td>방장</td><td>${S.name}</td><td>${sideName(S.side)}</td></tr>
+        <tr><td>상대</td><td>${r.type==='solo'?'내장 AI':'포항사단장'}</td><td>${sideName(S.side==='def'?'atk':'def')}</td></tr></table>
+        <div class="note" style="margin-top:6px">정원 2/2 — 세 번째 사람은 들어올 수 없다 (MM-5)</div>
+        <button class="pri" style="margin-top:12px;width:100%" onclick="go('org')">편성으로 ▶</button>`
+      :`<h3>요약</h3><div class="stat"><span>유형</span><span>${rt.n}</span><span>순위표</span><span>${rt.board||'반영 안 함'}</span><span>전장</span><span>${f.n} (${r.season==='기본'?f.season:r.season})</span><span>배속</span><span>×${r.speed}</span><span>크레딧</span><span>방어 ${r.credit} / 공격 ${Math.round(r.credit*1.3)}</span></div>
+        ${r.type==='pvp'?'<div class="note" style="margin-top:8px">같은 상대와는 하루 3판까지 포인트 반영</div>':''}
+        <button class="pri" style="margin-top:12px;width:100%" onclick="${r.type==='solo'||r.type==='aiprac'?"go('org')":"S.roomMade=true;render()"}">${r.type==='solo'||r.type==='aiprac'?'시작 ▶ 편성':'방 만들기'}</button>`}
+    </div></div></div>`;
+  }else if(S.lobbyTab==='code'){
+    body=`<div class="card" style="max-width:480px"><h3>방 코드나 초대 링크로 들어가기</h3><div class="row" style="gap:6px"><input class="key" style="flex:1" placeholder="예: 7KQ2 또는 링크 붙여넣기"><button class="pri" onclick="S.roomMade=true;S.lobbyTab='create';render()">들어가기</button></div>
+      <div class="note" style="margin-top:8px">방이 이미 2/2이면 「정원이 찼습니다」로 막는다 (MM-5).</div></div>`;
+  }else if(S.lobbyTab==='rooms'){
+    const rows=[['압록강','사람 대 사람 순위전','다부동','×2',100,'1/2',''],['TeacherKim','친선전','횡성','×1',130,'1/2',''],
+      [S.name+' (내 방)','AI 리그전','백마고지','×2',100,'1/2','claude-sonnet-5-5 · 보통'],['gemini실험실','AI 리그전','다부동','×5',80,'1/2','gemini-4-neon · 높음'],['철원1952','사람 대 사람 순위전','백마고지','×5',100,'2/2','']];
+    body=`<div class="card"><h3>공개 대기실 — 열린 방</h3><table><tr><th>방장</th><th>유형</th><th>전장</th><th>배속</th><th class="n">크레딧</th><th>출전 AI</th><th>인원</th><th></th></tr>
+      ${rows.map(r=>`<tr class="${r[0].includes('내 방')?'me':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="note">${r[6]||'—'}</td><td>${r[5]}</td><td>${r[5]==='2/2'?'<span class="note">정원 참</span>':r[0].includes('내 방')?'<span class="note">상대 기다리는 중</span>':`<button class="sm" onclick="S.roomMade=true;S.lobbyTab='create';render()">들어가기</button>`}</td></tr>`).join('')}</table>
+      <div class="note" style="margin-top:6px">AI 리그전 방은 상대가 자기 키·설정으로 출전하면 서버가 진행한다. 두 사람이 접속해 있을 필요 없음 (AA-3).</div></div>`;
+  }else{
+    body=`<div class="card" style="max-width:560px"><h3>자동 매칭</h3>
+      ${S.matched?`<div class="okbox">상대를 찾았다: <b>낙동강수비대</b> (포인트 24, 나 22)</div>
+        <div class="stat" style="margin-top:10px"><span>전장</span><span>${field().n} <span class="note">(서버가 정함)</span></span><span>공방</span><span>나: ${sideName(S.side)} <span class="note">(지난 판과 번갈아 배정)</span></span><span>배속</span><span>×2</span><span>크레딧</span><span>100</span></div>
+        <button class="pri" style="margin-top:12px" onclick="go('org')">편성으로 ▶</button>`
+      :`<div class="note">포인트가 비슷한 상대와 연결한다. 전장과 공방은 서버가 정하고, 공방은 판마다 번갈아 준다. 진영 선택은 막지 않는다.</div>
+        <div class="row" style="align-items:center;margin-top:12px"><div class="timer">00:42</div><span class="note">대기 중 · 사람 대 사람 순위전</span><div class="grow"></div><button onclick="set('matched',true)">(시연) 연결됨</button><button>대기열 나가기</button></div>`}
+    </div>`;
+  }
+  return head('로비',`${S.name} · 2027 1분기 시즌`)+`<nav style="margin-bottom:14px">${tab('create','방 만들기','MM-1')}${tab('code','방 코드 입력','MM-2')}${tab('rooms','공개 대기실','MM-3')}${tab('queue','자동 매칭','MM-4')}</nav>`+body;
+};
+
+VIEW.org=()=>{
+  const list=UNITS[S.faction]||[];
+  const spent=list.reduce((a,u)=>a+(S.buy[u.id]||0)*u.cost,0),cr=myCredit(),left=cr-spent;
+  const men=list.reduce((a,u)=>a+(S.buy[u.id]||0)*u.men*(u.id==='reg'?3:1),0)+300;
+  const f=field(),hist=f.pair.includes(S.faction)&&f.pair.includes(foeFaction());
+  return head('편성',`${field().n} · ${sideName(S.side)} · ${RT().n}`)+`<div class="row"><div class="col" style="flex:2">
+   <div class="card"><div class="lbl">진영</div><div class="grid4">${Object.entries(FACTIONS).map(([k,v])=>`<div class="pick ${S.faction===k?'on':''}" onclick="S.faction='${k}';S.buy={reg:1};render()"><b>${v.n}</b><span class="note">${v.div} · ${v.era}</span></div>`).join('')}</div>
+     <div class="note" style="margin-top:6px">상대 진영: ${FACTIONS[foeFaction()].n} · ${hist?'<span class="hist">역사적 조합</span>':'<span class="hist no">가상 조합</span> (순위에는 넣고 표시만 따로)'}</div></div>
+   <div class="card"><table><tr><th>부대</th><th>병과</th><th class="n">병력</th><th class="n">비용</th><th class="n">보유 상한</th><th class="n">수량</th></tr>
+    <tr><td>사단 본부 <span class="note">자동 포함</span></td><td>본부</td><td class="n">300</td><td class="n">0</td><td class="n">1</td><td class="n">1</td></tr>
+    ${list.map(u=>{const n=S.buy[u.id]||0;return `<tr><td><a href="#" style="color:var(--ink)" onclick="S.codexF='${S.faction}';S.codexU='${u.id}';go('codex');return false">${u.n}</a> <span class="note">ⓘ 도감</span></td><td>${u.t}</td><td class="n">${u.men}${u.id==='reg'?'×3':''}</td><td class="n">${u.cost}</td><td class="n">${u.max}</td>
+      <td class="n"><button class="sm" ${n<=0?'disabled':''} onclick="S.buy.${u.id}=${n-1};render()">−</button> <b style="display:inline-block;width:18px;text-align:center">${n}</b> <button class="sm" ${n>=u.max||left<u.cost?'disabled':''} onclick="S.buy.${u.id}=${n+1};render()">+</button></td></tr>`}).join('')}
+   </table><div class="note" style="margin-top:6px">보병연대 1개 이상 필수. 상한을 넘거나 크레딧이 모자라면 + 버튼이 잠긴다.</div></div>
+   ${S.variant==='B'?ctlBlock():`<div class="note">변형 A: 지휘 방식은 방 만들기에서 이미 정했다 — ${S.ctl.me==='ext'?`외부 AI (${S.ai.me.p} · ${S.ai.me.m} · ${S.ai.me.e})`:S.ctl.me==='builtin'?'내장 AI':'수동'}</div>`}
+  </div>
+  <div class="col" style="flex:1"><div class="card" style="position:sticky;top:10px">
+   <h3>크레딧 장부</h3><div class="big ${left<0?'red':'acc'}">${left}<span class="note" style="font-size:14px"> / ${cr} 남음</span></div>
+   <div class="note">${S.side==='atk'?'공격측 1.3배 적용':'방어측 기준 크레딧'}</div>
+   <div class="stat" style="margin-top:10px"><span>총 병력</span><span>${men.toLocaleString()}명</span><span>부대 수</span><span>${Object.values(S.buy).reduce((a,b)=>a+b,0)+1}</span></div>
+   <div class="field" style="margin-top:12px"><div class="lbl">편성 저장·불러오기 ${tags(['OR-2'])}</div>
+     <div class="row" style="gap:6px"><select style="flex:1"><option>불러오기…</option><option>다부동 방어 기본 (국군)</option><option>T-34 돌파 (인민군)</option></select><button class="sm">불러오기</button></div>
+     <div class="row" style="gap:6px;margin-top:6px"><input style="flex:1" placeholder="편성 이름"><button class="sm">저장</button></div></div>
+   <div class="row" style="gap:6px"><button class="sm">권장 편성</button><button class="sm" onclick="S.buy={reg:1};render()">비우기</button></div>
+   <button class="pri" style="width:100%;margin-top:14px" ${!(S.buy.reg>0)||left<0?'disabled':''} onclick="S.deployStage=${isAI()?"'auto'":"S.side==='def'?'mine':'wait'"};S.placed=[];S.timer=300;go('deploy')">편성 완료 → 배치 ▶</button>
+  </div></div></div>`;
+};
+
+function hexMap(highlight){
+  const W=26,H=16,r=18,dx=r*Math.sqrt(3),dy=r*1.5;let s='';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const cx=dx*x+(y%2?dx/2:0)+r,cy=dy*y+r;
+    const n=Math.sin(x*.5)+Math.cos(y*.6)+Math.sin((x+y)*.3);
+    let c=n>1.4?'#6b6a4a':n>0.5?'#5d6446':'#4b5a3c';
+    if((x===8&&y>3)||(y===10&&x>14))c='#3d5a73';
+    const defZone=y>=8,atkZone=y<=3,mine=S.side==='def'?defZone:atkZone;
+    let op=1;if(highlight&&!mine)op=.35;
+    const id=y*W+x,pl=S.placed.includes(id);
+    s+=`<polygon class="hx" points="${[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${c}" opacity="${op}" ${highlight&&mine?`style="cursor:pointer" onclick="place(${id})"`:''}/>`;
+    if(highlight&&mine&&(y===8||y===3))s+=`<line x1="${cx-dx/2}" y1="${cy+(y===8?-r:r)}" x2="${cx+dx/2}" y2="${cy+(y===8?-r:r)}" stroke="var(--acc)" stroke-width="2"/>`;
+    if(pl)s+=`<rect x="${cx-9}" y="${cy-6}" width="18" height="12" fill="${S.side==='def'?'#6f9bd1':'#d0705f'}" stroke="#111"/><line x1="${cx-9}" y1="${cy-6}" x2="${cx+9}" y2="${cy+6}" stroke="#111"/><line x1="${cx-9}" y1="${cy+6}" x2="${cx+9}" y2="${cy-6}" stroke="#111"/>`;
+  }
+  [['다부동',13,11],['유학산',10,6],['가산',21,12]].forEach(([n,x,y])=>{const cx=dx*x+r,cy=dy*y+r;s+=`<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#f0d78a" stroke-width="2"/><text x="${cx+12}" y="${cy+4}" fill="#f0d78a" font-size="11">★ ${n}</text>`});
+  return `<svg width="${dx*W+r*2}" height="${dy*H+r}" style="display:block">${s}</svg>`;
+}
+function place(id){const max=7;if(S.placed.includes(id))S.placed=S.placed.filter(x=>x!==id);else if(S.placed.length<max)S.placed.push(id);render()}
+VIEW.deploy=()=>{
+  const st=S.deployStage,total=7,first=S.side==='def';
+  const order=`<div class="flowline">순서: <b class="${!first&&st==='wait'||first&&st==='mine'?'acc':''}">① 방어측 배치</b> → <b class="${first&&st==='wait2'||!first&&st==='mine'?'acc':''}">② 공격측 배치</b> → ③ 전투 · 배치 단계에서는 상대 부대 정보를 전혀 보내지 않는다</div>`;
+  let side='';
+  if(st==='wait')side=`<div class="card"><h3>방어측(상대)이 배치하는 중</h3><div class="timer" id="timer">${fmt(S.timer)}</div><div class="note">상대 제한 시간. 상대 배치는 보이지 않는다.</div>
+    <div class="note" style="margin-top:8px">그동안 할 수 있는 것: 지형·목표 살피기, 도감 열기.</div><button style="margin-top:10px" onclick="S.deployStage='mine';S.timer=300;render()">(시연) 방어측 배치 끝남</button></div>`;
+  else if(st==='mine')side=`<div class="card"><h3>내 차례 — ${sideName(S.side)} 배치</h3><div class="timer ${S.timer<60?'red':''}" id="timer">${fmt(S.timer)}</div><div class="note">진영당 현실 5분. 넘기면 남은 부대는 내장 AI 자동 배치 규칙으로 놓는다.</div>
+    <div class="stat" style="margin-top:10px"><span>배치</span><span>${S.placed.length} / ${total}</span></div>
+    <div class="note">밝은 구역(금색 선 ${first?'아래':'위'})을 눌러 놓는다. 다시 누르면 회수.</div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="sm" onclick="S.placed=[...Array(7)].map((_,i)=>${first?'9*26+3+i*3':'1*26+4+i*3'});render()">자동 배치</button><button class="sm" onclick="S.placed=[];render()">모두 회수</button></div>
+    <button class="pri" style="width:100%;margin-top:12px" onclick="${first?"S.deployStage='wait2';S.timer=300;render()":"go('battle')"}">배치 완료${first?'':' → 전투 ▶'}</button></div>`;
+  else if(st==='wait2')side=`<div class="card"><h3>배치 완료 — 공격측(상대) 배치 기다리는 중</h3><div class="timer" id="timer">${fmt(S.timer)}</div><div class="note">내 배치는 상대에게 보이지 않는다.${S.room.type==='solo'?' 내장 AI는 곧바로 배치한다.':''}</div>
+    <button class="pri" style="width:100%;margin-top:12px" onclick="go('battle')">(시연) 공격측 배치 끝남 → 전투 ▶</button></div>`;
+  else side=`<div class="card"><h3>AI 대 AI — 자동 배치</h3><div class="note">양측 모두 내장 AI 자동 배치 규칙으로 놓는다. 방어측 → 공격측 순서는 서버 안에서 지킨다.</div><button class="pri" style="width:100%;margin-top:12px" onclick="go('battle')">전투(관전) ▶</button></div>`;
+  return head('배치',`${field().n} · 나: ${sideName(S.side)}`)+order+`<div class="row" style="margin-top:10px"><div class="card" style="flex:2">${hexMap(st==='mine')}</div><div class="col" style="flex:1">${side}</div></div>`;
+};
+
+VIEW.battle=()=>head('전투','이번 설계 범위 밖 — 자리만 둔다')+`<div class="placeholder">
+  <div style="font-size:18px">전투 화면 자리</div>
+  <div class="note">지도 · 부대 표지와 라벨 · 명령 패널 · 부대 현황 창 · 지휘 방식 설정 · 시간 표시 (PRD 8장 5번)</div>
+  <div class="note">${isAI()?'AI 대 AI: 관전 화면. 사용자가 접속해 있지 않아도 서버가 끝까지 진행.':'대전: 배속 ×'+S.room.speed+' 고정 · 일시정지 없음 · 이탈 3분 유예'}</div>
+  <button class="pri" onclick="go('result')">(시연) 전투 종료 → 결과 ▶</button></div>`;
+
+VIEW.result=()=>{
+  const mine=S.side==='def'?7:9,foe=S.side==='def'?4:5,d=mine-foe;
+  const lv=['결정적 패배','패배','무승부','승리','결정적 승리'],i=d>=7?4:d>=2?3:d>=-1?2:d>=-6?1:0;
+  const board=RT().board,pts=[0,0,1,3,3][i];
+  return head('결과',`${field().n} · 게임 시간 36시간 종료 · ${RT().n}`)+`<div class="row"><div class="col" style="flex:1.3">
+   <div class="card"><div class="row" style="align-items:center;justify-content:center;gap:40px">
+    <div style="text-align:center"><div class="note">${FACTIONS[S.faction].n} (나)</div><div class="big blue">${mine}</div></div><div class="note">:</div>
+    <div style="text-align:center"><div class="note">${FACTIONS[foeFaction()].n}</div><div class="big red">${foe}</div></div></div>
+    <div style="text-align:center;font-size:24px;font-weight:700;margin-top:6px" class="acc">${lv[i]}</div>
+    <div class="scale">${lv.map((l,k)=>`<div class="${k===i?'on':''}">${l}<br><span style="font-size:10px">${['≤−7','−6~−2','−1~+1','+2~+6','≥+7'][k]}</span></div>`).join('')}</div>
+    <div class="note" style="margin-top:8px">점수 = 점유 목표 vp 합 + ⌊상대 손실 인원 / 800⌋. 결정적 승패도 포인트는 승·패와 같다.</div></div>
+   <div class="card"><h3>점수 내역</h3><table class="mini"><tr><th>항목</th><th class="n">나</th><th class="n">상대</th></tr>
+    <tr><td>점유 목표 vp 합</td><td class="n">${mine-3}</td><td class="n">${foe-2}</td></tr>
+    <tr><td>상대 손실 ÷ 800</td><td class="n">3</td><td class="n">2</td></tr></table></div>
+  </div><div class="col" style="flex:1">
+   <div class="card"><h3>손실</h3><table class="mini"><tr><th></th><th class="n">병력 손실</th><th class="n">와해 부대</th><th class="n">포병 탄약</th></tr>
+    <tr><td class="blue">나</td><td class="n">1,940</td><td class="n">2</td><td class="n">3/24</td></tr><tr><td class="red">상대</td><td class="n">2,610</td><td class="n">4</td><td class="n">—</td></tr></table></div>
+   <div class="card"><h3>포인트 변동</h3>${board?`<div class="big ok">+${pts}</div><div class="note">「${board}」 순위표 · 승3·무1·패0</div>
+     <div class="stat" style="margin-top:8px"><span>시즌 포인트</span><span>22 → ${22+pts}</span><span>순위</span><span>14위 → 11위</span><span>시즌 판수</span><span>9 → 10판 <span class="ok">· 이제 순위표에 오른다(10판)</span></span></div>
+     <div class="note" style="margin-top:6px">${FIELDS.find(f=>f.id===S.room.field).pair.includes(foeFaction())?'<span class="hist">역사적 조합</span>':'<span class="hist no">가상 조합</span>'} 기록에 표시</div>`
+     :`<div class="warn">${RT().n}은 어느 순위표에도 반영하지 않는다.</div>`}</div>
+   <div class="row" style="gap:8px"><button class="pri" onclick="go('replay')">리플레이 보기</button>${board?`<button onclick="S.board='${{'사람 대 사람':'pvp','AI 모델 리그':'league','사람 대 내장 AI':'solo'}[board]}';go('rank')">순위표</button>`:''}<button onclick="go('lobby')">로비로</button></div>
+  </div></div>`;
+};
+
+VIEW.rank=()=>{
+  const b=S.board,isL=b==='league';
+  const t=(k,n)=>`<button class="${b===k?'on':''}" onclick="set('board','${k}')">${n}</button>`;
+  const pv=[['압록강',52,18,'16·4·0','인민군'],['철원1952',47,19,'15·2·2','지원군'],['낙동강수비대',41,17,'13·2·2','국군'],['포항사단장',41,17,'12·5·0','국군']];
+  const lg=[['gemini실험실','Google','gemini-4-neon','높음',34,12,'11·1·0',68],['칠곡의밤','Anthropic','claude-opus-5-5','최고',31,12,'10·1·1',71],['압록강','Anthropic','claude-sonnet-5-5','보통',25,11,'8·1·2',64],['AI반장','Google','gemini-4-flash','보통',19,10,'6·1·3',52]];
+  const rows=isL?lg.map((r,i)=>`<tr class="${r[0]===S.name?'me':''}"><td class="n">${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n"><b>${r[4]}</b></td><td class="n">${r[5]}</td><td>${r[6]}</td><td class="n">${r[7]}</td></tr>`).join('')
+   :pv.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="n">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')+`<tr class="me"><td class="n">11</td><td>${S.name}</td><td class="n"><b>25</b></td><td class="n">10</td><td>8·1·1</td><td>인민군</td></tr>`;
+  return head('순위표','2027 1분기 시즌 (1~3월) · 남은 기간 53일')+`<nav style="margin-bottom:12px">${t('pvp','사람 대 사람')}${t('league','AI 모델 리그')}${t('solo','사람 대 내장 AI')}<button>지난 시즌 ▾</button></nav>
+  <div class="row"><div class="card" style="flex:2"><table><tr><th class="n">순위</th><th>표시 이름</th>${isL?'<th>제공사</th><th>모델</th><th>effort</th>':''}<th class="n">포인트</th><th class="n">판수</th><th>승·무·패</th>${isL?'<th class="n">판당 평균 호출</th>':'<th>주로 쓴 진영</th>'}</tr>${rows}</table>
+  <div class="note" style="margin-top:8px">${isL?'한 줄 = 사용자 + 제공사 + 모델 + effort 조합. 구간 30분 고정 리그전만 반영.':b==='solo'?'내장 AI는 난이도 하나(진영 교리 프로필대로).':'같은 두 사람의 대전은 하루 3판까지 반영.'}</div></div>
+  <div class="col" style="flex:1"><div class="card"><h3>규칙</h3><div class="stat"><span>포인트</span><span>승 3 · 무 1 · 패 0</span><span>동점</span><span>승수 → 점수 득실 → 맞대결</span><span>등재</span><span>시즌 안 10판 이상</span><span>시즌</span><span>3개월(분기)</span></div></div>
+   <div class="card"><h3>미등재 (10판 미만)</h3><table class="mini"><tr><td>TeacherKim</td><td class="n">7판</td></tr><tr><td>신병1</td><td class="n">3판</td></tr></table></div>
+   ${isL?`<div class="card"><h3>모델별 합산 (보조 통계)</h3><table class="mini"><tr><th>모델</th><th class="n">판</th><th class="n">승률</th></tr><tr><td>gemini-4-neon</td><td class="n">48</td><td class="n">63%</td></tr><tr><td>claude-opus-5-5</td><td class="n">41</td><td class="n">61%</td></tr><tr><td>claude-sonnet-5-5</td><td class="n">57</td><td class="n">52%</td></tr></table></div>`:''}
+  </div></div>`;
+};
+
+VIEW.replay=()=>{
+  const v=S.replayView,t=S.replayT;
+  const vb=(k,n)=>`<button class="sm ${v===k?'on':''}" onclick="set('replayView','${k}')">${n}</button>`;
+  const log=[['06:20','아','제11연대 2대대 유학산으로 이동'],['08:10','적','(상대 시야) T-34 중대 왜관 도로로 돌파'],['09:00','아','외부 AI: "왜관 축선이 비었다. 대전차포중대를 도로 길목에"'],['11:40','적','(상대 시야) 76mm 포병 다부동 사격'],['14:25','아','다부동 점령 유지 · 진지 3']];
+  const shown=log.filter(l=>v==='both'||(v==='mine'?l[1]==='아':l[1]==='적'));
+  return head('리플레이',`${field().n} · ${FACTIONS[S.faction].n} 대 ${FACTIONS[foeFaction()].n} · 명령 기록으로 재생`)+`<div class="row"><div class="col" style="flex:2">
+   <div class="card"><div class="row" style="align-items:center;gap:8px;margin-bottom:8px"><span class="lbl" style="margin:0">시야</span>${vb('mine','내 진영')}${vb('foe','상대 진영')}${vb('both','양측 모두')}<div class="grow"></div><button class="sm">▶ 재생</button><select class="mini"><option>×10</option><option>×60</option></select></div>
+    <div style="position:relative">${hexMap(false)}<div style="position:absolute;inset:0;background:${v==='mine'?'linear-gradient(180deg,rgba(0,0,0,.55) 0 40%,transparent 60%)':v==='foe'?'linear-gradient(0deg,rgba(0,0,0,.55) 0 40%,transparent 60%)':'none'};pointer-events:none"></div>
+    <div style="position:absolute;left:8px;top:8px" class="okbox">${v==='mine'?'내가 그때 본 것만':v==='foe'?'상대가 그때 본 것만':'전장의 안개 없음'}</div></div>
+    <input type="range" class="slider" min="0" max="100" value="${t}" oninput="S.replayT=+this.value"><div class="note">1일차 06:00 ─ 게임 시간 ${Math.round(t*0.36)}시간 경과 ─ 2일차 18:00</div></div>
+  </div><div class="col" style="flex:1">
+   <div class="card"><h3>명령 기록 ${tags(['AI-4'])}</h3><table class="mini">${shown.map(l=>`<tr><td>${l[0]}</td><td class="${l[1]==='아'?'blue':'red'}">${l[1]==='아'?'나':'상대'}</td><td>${l[2]}</td></tr>`).join('')}</table>
+    <div class="note">외부 AI가 지휘한 진영은 명령과 그 이유를 함께 남긴다.</div></div>
+   <div class="card"><h3>공유 ${tags(['RK-4'])} <span class="note">P2</span></h3><div class="row" style="gap:6px"><input style="flex:1" value="https://…/replay/b81f…" readonly><button class="sm">복사</button></div><div class="note">로그인 없이 열람. 수업용(학교 기능은 출시 이후).</div></div>
+  </div></div>`;
+};
+
+VIEW.codex=()=>{
+  const f=S.codexF,list=UNITS[f],u=list.find(x=>x.id===S.codexU)||list[0];
+  return head('부대 도감','능력치·설명·출처 · 신뢰 등급 A(1차 자료) B(공간사·2차 연구) C(추정)')+`<nav style="margin-bottom:12px">${Object.entries(FACTIONS).map(([k,v])=>`<button class="${f===k?'on':''}" onclick="S.codexF='${k}';S.codexU='reg';render()">${v.n}</button>`).join('')}</nav>
+  <div class="row"><div class="card list" style="flex:1">${list.map(x=>`<div class="it ${x.id===u.id?'on':''}" onclick="set('codexU','${x.id}')"><span>${x.n}${x.est?'<span class="est">추정</span>':''}</span><span class="grade g${x.g}">${x.g}</span></div>`).join('')}</div>
+  <div class="card" style="flex:2"><div class="row" style="align-items:baseline;gap:8px"><h3 style="font-size:18px">${u.n}</h3><span class="grade g${u.g}">${u.g}</span>${u.est?'<span class="est">추정치 포함</span>':''}</div>
+   <div class="note">${FACTIONS[f].n} · ${FACTIONS[f].era} · ${u.t}</div>
+   <p>${u.d}</p>
+   <div class="grid2"><div class="stat"><span>병력</span><span>${u.men}${u.est?'<span class="est">추정</span>':''}</span><span>대인 공격</span><span>${u.sa}</span><span>대장갑 공격</span><span>${u.ha}</span><span>방어</span><span>${u.df}</span></div>
+   <div class="stat"><span>비용</span><span>${u.cost}</span><span>보유 상한</span><span>${u.max}</span>${u.rng?`<span>간접사격 사거리</span><span>${u.rng}헥스 (${u.rng/2}km)</span>`:''}</div></div>
+   <div class="card" style="margin-top:12px;background:var(--panel2)"><div class="lbl">출처</div>${u.src}<div class="note" style="margin-top:4px">신뢰 등급 ${u.g}: ${{A:'1차 자료·공간사의 편제표로 확인',B:'공간사·학술 연구의 서술로 확인, 수치 일부 차이',C:'자료 부족 — 작성자 추정'}[u.g]}</div></div>
+   <button style="margin-top:12px" onclick="go('org')">◀ 편성으로 돌아가기</button>
+  </div></div><div class="note" style="margin-top:8px">※ 이 화면의 설명·출처·등급은 화면 설계용 예시다. 실제 값은 5장 조사 산출물로 채운다.</div>`;
+};
+
+VIEW.settings=()=>{
+  const keyRow=p=>{const k=S.keys[p],ed=S.keyEdit===p;
+    return `<tr><td><b>${p}</b></td><td>${ed?`<input type="password" class="key" style="width:260px" placeholder="키 붙여넣기">`:k?`<span class="ok">등록됨</span> <span class="note">${k} 등록 · 키는 다시 보여 주지 않는다</span>`:'<span class="note">미등록</span>'}</td>
+    <td>${ed?`<button class="sm pri" onclick="S.keys['${p}']='2026-12-10';S.keyEdit=null;render()">저장</button> <button class="sm" onclick="set('keyEdit',null)">취소</button>`:k?`<button class="sm" onclick="set('keyEdit','${p}')">교체</button> <button class="sm" onclick="S.keys['${p}']=null;render()">삭제</button>`:`<button class="sm" onclick="set('keyEdit','${p}')">등록</button>`}</td></tr>`};
+  return head('설정')+`<div class="grid2"><div class="col">
+   <div class="card"><h3>표시 이름 ${tags(['AC-2'])}</h3><div class="row" style="gap:6px"><input value="${S.name}" onchange="S.name=this.value"><button class="sm">저장</button></div><div class="note">순위표·대기실에는 표시 이름만 나온다. 이메일은 보이지 않는다.</div></div>
+   <div class="card"><h3>AI 제공사 API 키 ${tags(['AC-3'])}</h3><table>${keyRow('Anthropic')}${keyRow('Google')}</table>
+    <div class="note" style="margin-top:8px">키는 서버에 암호화해 두고 외부 AI 호출에만 쓴다. 저장 후에는 화면에 다시 보여 주지 않는다 — 바꾸려면 교체.</div>
+    <div class="note">OpenAI는 키 공유 약관 검토 전까지 지원하지 않는다(출시 이후 검토).</div></div>
+  </div><div class="col">
+   <div class="card"><h3>내 전적 ${tags(['AC-4'])}</h3><table class="mini"><tr><th>날짜</th><th>유형</th><th>전장</th><th>결과</th><th></th></tr>
+    <tr><td>12-09</td><td>사람 대 사람</td><td>다부동</td><td class="ok">승리 +3</td><td><button class="sm" onclick="S.replayView='mine';go('replay')">리플레이</button></td></tr>
+    <tr><td>12-08</td><td>AI 리그전</td><td>백마고지</td><td>무승부 +1</td><td><button class="sm" onclick="go('replay')">리플레이</button></td></tr>
+    <tr><td>12-07</td><td>AI 연습전</td><td>횡성</td><td class="note">미반영</td><td><button class="sm" onclick="go('replay')">리플레이</button></td></tr>
+    <tr><td>12-05</td><td>혼자 연습</td><td>다부동</td><td class="red">결정적 패배 0</td><td><button class="sm" onclick="go('replay')">리플레이</button></td></tr></table></div>
+   <div class="card"><h3>계정</h3><div class="note">로그인: 구글 · 로그아웃 · 탈퇴</div></div>
+  </div></div>`;
+};
+
+// 시나리오 목록 채우기
+document.getElementById('scnSel').innerHTML+=Object.entries(SCN).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+// 스크린숏용: #screen=lobby 처럼 바로 열기
+const h=location.hash.slice(1);if(h){const p=new URLSearchParams(h);if(p.get('screen')){S.loggedIn=true;S.screen=p.get('screen')}if(p.get('scn')){scn=p.get('scn');step=+(p.get('step')||0);document.getElementById('scnSel').value=scn;for(let i=0;i<step;i++)SCN[scn].steps[i][2]();runStep()}if(p.get('v'))S.variant=p.get('v')}
+render();
+</script>
+</body>
+</html>
