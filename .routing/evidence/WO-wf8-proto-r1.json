@@ -1,0 +1,357 @@
+{
+ "task_id": "wf-8",
+ "order_id": "WO-wf8-proto-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": null,
+ "head_revision_note": "이 파일이 들어간 커밋 해시는 보고 마지막 줄(RESULT_SUBMITTED)에 적는다. 자기 커밋 해시를 파일 안에 넣을 수 없어서다.",
+ "input_version": "main@f1a8700",
+ "goal": "웹 브라우저 역사·군사 교육 게임의 화면 설계(버리는 프로토타입): 전투 화면이 어떻게 보이고 조작되어야 하는지 HTML 한 파일로 보여 준다. GitHub 이슈 #8 「전투 화면 설계안」.",
+ "playbook_id": "prototype",
+ "decision_question": {
+  "question": "전투 화면을 '지도 + 오른쪽 고정 패널(선택·명령·대기 명령·목표·기록) + 위 상태바' 한 장으로 두고, 부대 현황 창과 지휘 방식 설정을 그 위에 띄우는 구성이 대전 조건(일시정지 없음, 명령 1초 지연, 적 2초 갱신)에서도 쓸 만한가? 특히 부대 현황 창은 지도를 가리지 않는 하단 서랍이어야 하는가, 데모처럼 모달이어도 되는가?",
+  "why_it_matters": "데모는 모달을 열면 전투가 멈춘다(EO-wf2-R1-r2 배속_및_일시정지). 대전은 #10 결정으로 일시정지가 없으므로 모달은 그동안 지도를 못 보게 만든다. 이 선택이 화면 뼈대(그리드)와 부대 현황 창의 선택 모델을 정한다.",
+  "how_to_observe": "설계 비교 스위치(지도 하단 점선 상자)로 1인 대전/대전, 대전 배속 ×1/×2/×5, 현황 창 서랍/모달을 바꿔 가며 같은 상태를 본다. 스크린숏 04-status(서랍)·04b-status-modal(모달, 1인 대전 일시정지)·06-versus(대전, 서랍).",
+  "observation": "서랍은 지도 위쪽 절반(전선과 강)을 남기고, 행을 누르면 지도 선택이 바로 바뀐다(04-status, 06-versus). 모달은 표가 넓어 읽기 쉽지만 지도를 다 가리고, 대전에서는 '전투는 멈추지 않습니다' 띠를 띄울 수밖에 없다(06 상태의 모달 판). 서랍도 화면 높이의 46%를 덮어 지도 아래쪽(후방 포병·본부)은 가려진다.",
+  "recommendation": "부대 현황 창은 서랍을 기본으로 한다. 1인 대전에서만 모달(넓게 보기 + 자동 일시정지)을 고를 수 있게 둔다. 지휘 방식 설정은 드물게 쓰므로 모달 유지, 대전에서는 멈추지 않음을 띠로 알린다."
+ },
+ "design_choices": [
+  {
+   "screen": "화면 뼈대",
+   "choice": "위 상태바 50px + 왼쪽 지도 + 오른쪽 340px 고정 패널. 1440×900에서 지도 1100×850.",
+   "reason": "데모 구성(상단바 + 지도 + 330px 우측 패널)을 이어서 학습 비용을 줄인다. 지도 폭 1100px에서 44×30 격자가 배율 1.0으로 다 들어간다.",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/index.html:355"
+   ]
+  },
+  {
+   "screen": "상단 상태바",
+   "choice": "게임 시각(일차 시:분), 낮/밤과 일몰 시각, 날씨·기온, 점수(아군:적, 점수식 한 줄), 남은 게임 시간과 현재 배속 기준 현실 남은 시간, 배속. 오른쪽에 전투 종류·상대·연결 상태, 지휘 방식 버튼, 부대 현황(U), AI 기록.",
+   "reason": "대전에서는 배속이 고정이라 남은 시간을 현실 분으로 함께 보여야 한판의 길이를 가늠할 수 있다(#10: ×2 기본 약 18분).",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/shots/06-versus.png",
+    "spikes/proto-battle/index.html:355-373"
+   ]
+  },
+  {
+   "screen": "배속 표시: 1인 대전과 대전",
+   "choice": "1인 대전은 Ⅱ/×1/×2/×5/×10 버튼과 Space·숫자키. 대전은 버튼을 없애고 '×2 고정' 배지와 '일시정지 없음'만 보인다. 대전에서 Space·숫자키를 누르면 안내 토스트.",
+   "reason": "#10 결정(대전 ×1/×2/×5 중 방장이 고르고 고정, ×10은 1인 전용)과 BT-8. 누를 수 없는 버튼을 회색으로 남기기보다 없애야 혼동이 적다.",
+   "evidence": [
+    "spikes/proto-battle/shots/06-versus.png",
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/index.html:459"
+   ]
+  },
+  {
+   "screen": "지도",
+   "choice": "지형 음영(평지·구릉·산악 색 + 경사 음영), 강, 도로(테두리 있는 밝은 선), 마을, 목표 지점(진영색 원 + ★점수 + 이름). 휠 확대(커서 기준), 드래그 이동, +/−/전체 보기 버튼.",
+   "reason": "PRD 4장 '지형은 모두 보인다'. 목표는 점수와 직결되므로 확대 배율과 상관없이 같은 크기로 그린다.",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/index.html:312"
+   ]
+  },
+  {
+   "screen": "전장의 안개",
+   "choice": "아군 관측 범위 밖 칸에 어두운 베일. 지형은 베일 아래로 보인다. 적은 서버가 보낸 포착분만 그린다.",
+   "reason": "PRD 4장·BT-3. 프로토타입은 관측 거리만 쓰고 시선(LOS)·고도 보너스는 생략했다.",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/index.html:246-253"
+   ]
+  },
+  {
+   "screen": "적 표시 3가지",
+   "choice": "식별=채운 붉은 마름모 + 병과 부호 + '보병 약 600명 · 사기 ?'. 미식별=옅은 마름모 + '?' + '미식별'. 잔상=점선 테두리만 + '잔상 · 26분 전'. 범례에 셋 다 있다.",
+   "reason": "PRD 4장 포착 2단계 + 잔상. 식별이라도 사기는 모른다(데모 규칙). 잔상은 채우지 않아 현재 표지와 한눈에 갈린다.",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/index.html:288-310"
+   ]
+  },
+  {
+   "screen": "부대 표지와 라벨",
+   "choice": "아군은 하늘색 직사각형, 적은 붉은 마름모(군대부호 관례). 병과 부호(보병 X, 기갑 타원, 포병 점, 정찰 사선, 공병, 대전차 Λ, 박격포, 본부), 규모 기호(I/II/XX) 위에. 표지 아래 병력·사기 막대. 옆 라벨은 요약('보병 668명 · 사기 80')/상세(부대명 + 병력/편제 · 사기 · 진지)/끔 세 단계. 라벨은 오른쪽→왼쪽→위→아래→대각→멀리(지시선) 순으로 빈 자리를 찾는다.",
+   "reason": "BT-4와 PRD 4장 '부대 표시'. 겹침 회피는 데모 drawLabels 방식을 따랐다. 선택된 부대 라벨이 먼저 자리를 잡는다.",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/index.html:340-353"
+   ]
+  },
+  {
+   "screen": "명령 패널",
+   "choice": "오른쪽 패널에 이동(M)·공격(A)·정지(S)·사격 요청(F)·정찰대 파견(R). 못 쓰는 명령은 회색 + 이유 툴팁(보병의 사격 요청, 여러 부대의 정찰대). 목표가 필요한 명령은 누르면 지도 위 배너 + 십자 커서, 지도를 누르면 보냄. 우클릭 단축: 빈 칸=이동, 적=공격.",
+   "reason": "BT-1. 사단급이라 명령 수가 적어 버튼 5개로 충분하다. 우클릭 단축은 실시간 조작 부담을 줄인다.",
+   "evidence": [
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/shots/03-multi.png",
+    "spikes/proto-battle/index.html:255-261",
+    "spikes/proto-battle/index.html:505"
+   ]
+  },
+  {
+   "screen": "여러 부대 일괄 명령",
+   "choice": "Shift+클릭, '보병 전체/포병 전체/정찰 전체' 빠른 선택, 부대 현황 창의 그룹 선택. 패널은 칩 목록 + 합계 병력·평균 사기 + 같은 명령 버튼. 이동은 목표 주변 칸에 나눠 서고, 사격 요청은 선택한 포병의 집중 사격이 된다.",
+   "reason": "BT-2. 같은 칸으로 몰리지 않게 나눠 서는 것은 데모 freeNear 동작.",
+   "evidence": [
+    "spikes/proto-battle/shots/03-multi.png",
+    "spikes/proto-battle/index.html:270-280"
+   ]
+  },
+  {
+   "screen": "지연 흉내",
+   "choice": "명령은 1초 뒤 반영: 그동안 흰 점선 화살표 + '… 이동 전송 중 0.8초' 표시와 오른쪽 '명령 대기' 목록·진행 막대. 적 위치는 2초마다 한 번에 바뀌고(보간 없음), 왼쪽 위에 '적 위치 갱신 2초마다 · 마지막 n초 전'과 막대. 아군 위치는 매 프레임 보간.",
+   "reason": "#10의 '명령 반영 지연 1초' 전제와 PRD 7장 '요청이 올 때 따라잡기'. 지연을 숨기지 않고 보여 줘야 사용자가 '안 먹혔다'고 다시 누르지 않는다.",
+   "evidence": [
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/index.html:246",
+    "spikes/proto-battle/index.html:262-269",
+    "spikes/proto-battle/index.html:518-528"
+   ]
+  },
+  {
+   "screen": "명령과 수동 지정의 관계",
+   "choice": "지휘 방식이 내장 AI·외부 AI인데 AI 지휘 중인 부대에 명령하면 그 부대를 자동으로 수동 지정하고 토스트로 알린다. 표지 오른쪽 위 주황 '수' 점으로 수동 지정 부대를 표시.",
+   "reason": "실시간이라 '먼저 수동 지정 → 그다음 명령' 두 단계는 느리다. 대신 되돌리기를 부대 현황 창과 패널에 둔다. 열린 질문 1 참고.",
+   "evidence": [
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/index.html:262-268"
+   ]
+  },
+  {
+   "screen": "부대 현황 창",
+   "choice": "요약 타일(생존 병력·손실, 평균 사기, 전투 가능 기동 부대, 포병 탄약, 지휘 방식·수동 지정 수). 정렬 4가지(편제 순·사기 낮은 순·병력 적은 순·수동 지정 먼저) + 열 머리 클릭. 체크 = 지도 선택(하나의 선택 모델). 행마다 지휘 버튼으로 수동 지정 켜고 끄기, 여러 개는 위 막대에서 일괄. 사기 35 미만은 붉게.",
+   "reason": "BT-5, AI-3. 데모는 창 안 체크와 지도 선택이 따로였는데, 서랍으로 지도와 같이 보이면 두 선택이 따로 노는 것이 오히려 헷갈린다.",
+   "evidence": [
+    "spikes/proto-battle/shots/04-status.png",
+    "spikes/proto-battle/shots/04b-status-modal.png",
+    "spikes/proto-battle/index.html:401-418"
+   ]
+  },
+  {
+   "screen": "지휘 방식 설정",
+   "choice": "진영 단위 카드 3개(수동/내장 AI/외부 AI). 외부 AI를 고르면 제공사(Anthropic·Google), 모델, effort 4단계(낮음·보통·높음·최고, 제공사 파라미터 이름 표시), 구간(15/30/60분, 리그전 30 고정), API 키 상태(값은 안 보임), 호출·토큰 상한. 대체 규칙과 '볼 수 있는 정보만' 안내. 상대 진영 줄은 1인 대전이면 '내장 AI', 대전이면 '공개되지 않음'. 순위전(대전)에서는 외부 AI 카드가 꺼진다. 적용은 1초 뒤 반영.",
+   "reason": "AI-1, AI-2, AI-5, AI-6, AA-4와 #16 결정(제공사 2곳, effort 4단계, 리그전 구간 30분, 순위전 사람 대 사람에서 외부 AI 불허). 키 입력은 설정 화면(AC-3) 몫이라 여기서는 상태만.",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png",
+    "spikes/proto-battle/index.html:419-440"
+   ]
+  },
+  {
+   "screen": "AI 명령 기록",
+   "choice": "같은 창의 두 번째 탭. 요약(호출 수·평균 응답·대체 횟수·토큰·현재 설정), 필터(전체/외부 AI/내장 AI 대체/선택 부대만), 표(게임 시각·지휘자·부대·명령·이유). 부대 패널에서 '이 부대의 AI 명령 기록 보기'로 바로 연다.",
+   "reason": "AI-4. 대체(지연·실패) 구간을 따로 거를 수 있어야 AI 실험자가 모델 비교를 할 수 있다(PRD 2장).",
+   "evidence": [
+    "spikes/proto-battle/shots/05b-ailog.png",
+    "spikes/proto-battle/index.html:431-437"
+   ]
+  },
+  {
+   "screen": "창을 열 때 일시정지",
+   "choice": "1인 대전: 지휘 방식 창과 모달 현황 창은 자동 일시정지, 닫으면 재개. 대전: 멈추지 않고 붉은 띠로 알림.",
+   "reason": "데모 동작(S.wasRun)을 1인 대전에만 남기고 대전은 #10대로 일시정지 없음.",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png",
+    "spikes/proto-battle/shots/04b-status-modal.png",
+    "spikes/proto-battle/index.html:460-462"
+   ]
+  }
+ ],
+ "requirement_map": [
+  {
+   "id": "BT-1",
+   "where": "오른쪽 패널 명령 버튼 5개, 단축키 M/A/S/F/R, 우클릭",
+   "evidence": [
+    "spikes/proto-battle/shots/02-select.png"
+   ]
+  },
+  {
+   "id": "BT-2",
+   "where": "Shift+클릭, 빠른 선택, 현황 창 그룹 선택, 여러 부대 패널",
+   "evidence": [
+    "spikes/proto-battle/shots/03-multi.png"
+   ]
+  },
+  {
+   "id": "BT-3",
+   "where": "snapshot()이 포착한 적만 목록에 넣고 지도는 그 목록만 그림",
+   "evidence": [
+    "spikes/proto-battle/index.html:246-251"
+   ]
+  },
+  {
+   "id": "BT-4",
+   "where": "표지 옆 라벨(병과·병력·사기) + 막대, 요약/상세/끔",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png"
+   ]
+  },
+  {
+   "id": "BT-5",
+   "where": "부대 현황 창(서랍/모달)",
+   "evidence": [
+    "spikes/proto-battle/shots/04-status.png",
+    "spikes/proto-battle/shots/04b-status-modal.png"
+   ]
+  },
+  {
+   "id": "BT-8",
+   "where": "1인 대전 배속 버튼·일시정지, 대전은 고정",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/shots/06-versus.png"
+   ]
+  },
+  {
+   "id": "AI-1",
+   "where": "지휘 방식 카드 3개",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png"
+   ]
+  },
+  {
+   "id": "AI-2",
+   "where": "제공사·모델·effort 4단계",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png"
+   ]
+  },
+  {
+   "id": "AI-3",
+   "where": "패널·현황 창의 수동 지정 켜고 끄기, 명령 시 자동 수동 지정",
+   "evidence": [
+    "spikes/proto-battle/shots/04-status.png",
+    "spikes/proto-battle/shots/02-select.png"
+   ]
+  },
+  {
+   "id": "AI-4",
+   "where": "AI 명령 기록 탭",
+   "evidence": [
+    "spikes/proto-battle/shots/05b-ailog.png"
+   ]
+  },
+  {
+   "id": "AI-5",
+   "where": "지휘 방식 창 안내 + 기록의 '내장 AI · 대체' 줄",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png",
+    "spikes/proto-battle/shots/05b-ailog.png"
+   ]
+  },
+  {
+   "id": "AA-4",
+   "where": "호출·토큰 상한 줄(표시만)",
+   "evidence": [
+    "spikes/proto-battle/shots/05-command.png"
+   ]
+  }
+ ],
+ "open_decisions": [
+  "1. AI 지휘 중인 부대에 명령하면 자동으로 수동 지정할까(프로토타입), 아니면 확인을 받거나 그 명령 한 번만 받고 AI에 남겨 둘까?",
+  "2. 부대 현황 서랍 높이(지금 46%). 지도 아래쪽 후방이 가려진다. 높이 조절 손잡이나 접힌 한 줄 요약을 둘까?",
+  "3. 상자 끌기(드래그) 다중 선택을 넣을까? 프로토타입은 드래그를 지도 이동에 썼다(데모와 같음).",
+  "4. 적 2초 갱신 때 적 표지가 순간이동처럼 보인다. 짧은 페이드나 '방금 갱신' 깜박임을 둘지, 학습용으로 그대로 보여 줄지.",
+  "5. 대전에서 지휘 방식 창 자체를 막을지(내장 AI만 고를 수 있으니), 아니면 지금처럼 열되 외부 AI만 끌지.",
+  "6. 점수 표기 '아군 9 : 1 적'에 점수식 한 줄을 붙였는데, 목표 점유와 손실 점수를 나눠 보여 줄지."
+ ],
+ "changes": [
+  {
+   "path": "spikes/proto-battle/index.html",
+   "kind": "added",
+   "summary": "외부 의존성 없는 HTML 한 파일 전투 화면 프로토타입(548줄, 가짜 데이터, 외부 요청 0)"
+  },
+  {
+   "path": "spikes/proto-battle/shots/*.png",
+   "kind": "added",
+   "summary": "상태별 스크린숏 8장(1440×900)"
+  },
+  {
+   "path": ".routing/evidence/WO-wf8-proto-r1.json",
+   "kind": "added",
+   "summary": "이 보고"
+  }
+ ],
+ "units": [],
+ "reproduction": {
+  "open": "브라우저로 spikes/proto-battle/index.html 열기",
+  "screenshot_states": "index.html#shot=base|select|multi|status|status-modal|command|ailog|versus",
+  "screenshot_cmd": "google-chrome --headless=new --window-size=1440,900 --virtual-time-budget=3000 --screenshot=out.png 'file://…/index.html#shot=select'"
+ },
+ "verification": [
+  {
+   "check": "상태별 스크린숏 8장 촬영·육안 확인(1440×900)",
+   "surface": "headless Chrome, file://",
+   "result": "pass",
+   "evidence": [
+    "spikes/proto-battle/shots/01-base.png",
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/shots/03-multi.png",
+    "spikes/proto-battle/shots/04-status.png",
+    "spikes/proto-battle/shots/04b-status-modal.png",
+    "spikes/proto-battle/shots/05-command.png",
+    "spikes/proto-battle/shots/05b-ailog.png",
+    "spikes/proto-battle/shots/06-versus.png"
+   ]
+  },
+  {
+   "check": "실제 조작 19항목(클릭 선택, Shift 다중, M 모드, 1초 대기 후 반영, 다중 이동 분산, 사격 탄약 차감, 정찰대, 우클릭 공격, 대전 Space·숫자키 무시, 1인 대전 창 일시정지·재개, 지휘 방식 1초 뒤 적용, U·정렬·행 선택·행 수동 지정, ×2에서 현실 1초=게임 2분, 페이지 오류 0)",
+   "surface": "Playwright Chromium, 127.0.0.1 임시 서버로 띄운 같은 파일의 스크래치 복사본",
+   "result": "19/19 pass",
+   "evidence": [
+    "label: 세션 내 Playwright 실행 결과(파일로 남기지 않음). 콘솔 오류 1건은 임시 서버의 favicon.ico 404"
+   ]
+  },
+  {
+   "check": "외부 네트워크 요청 없음",
+   "surface": "grep -c 'https\\?://' index.html",
+   "result": "0",
+   "evidence": [
+    "spikes/proto-battle/index.html"
+   ]
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "쓰기 범위: spikes/proto-battle/**와 이 파일만. Playwright 도구가 만든 .playwright-mcp/는 지웠다.",
+   "용어: GLOSSARY대로 지휘 방식·내장 AI·외부 AI·수동 지정·진영·순위전·리그전·구간. '자동전투', '알고리즘' 미사용.",
+   "생략(ponytail): 시선(LOS)·고도 관측 보너스, 실제 전투 판정, 내장 AI 행동(기록은 가짜 고정 목록), 배치 단계, 결과 화면.",
+   "headless Chrome의 virtual-time에서는 requestAnimationFrame이 거의 돌지 않아 스크린숏 속 게임 시각이 13:50 근처에 머문다. 동작 확인은 실시간 Playwright로 따로 했다.",
+   "모델 목록은 가짜(Gemini 쪽은 '가짜 목록'이라고 표시)."
+  ]
+ },
+ "claims": [
+  {
+   "claim": "수용 기준 8개를 모두 화면으로 보였다",
+   "evidence": [
+    "design_choices",
+    "requirement_map",
+    "spikes/proto-battle/shots/"
+   ]
+  },
+  {
+   "claim": "대전 모드는 배속 고정·일시정지 없음, 1인 대전은 배속 변경·일시정지",
+   "evidence": [
+    "spikes/proto-battle/shots/06-versus.png",
+    "spikes/proto-battle/shots/01-base.png",
+    "verification[1]"
+   ]
+  },
+  {
+   "claim": "명령 1초 지연, 적 2초 갱신, 아군만 보간",
+   "evidence": [
+    "spikes/proto-battle/shots/02-select.png",
+    "spikes/proto-battle/index.html:518-528",
+    "verification[1]"
+   ]
+  }
+ ],
+ "out_of_scope_findings": [
+  "PRD 4장 표는 아직 '자동전투', '알고리즘'이라는 피해야 할 용어를 쓴다(GLOSSARY와 어긋남). 문서 수정은 이 지시 범위 밖."
+ ]
+}

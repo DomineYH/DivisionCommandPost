@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전투 화면 설계안 — 사단 지휘소 (버리는 프로토타입)</title>
+<!-- 웹 브라우저 역사·군사 교육 게임의 화면 설계용 버리는 프로토타입. 가짜 데이터, 외부 요청 없음. 이슈 #8 -->
+<style>
+:root{--bg:#13171c;--panel:#1b2027;--panel2:#222932;--line:#2f3742;--text:#e1e6eb;--mut:#8d98a5;--blue:#5b9be0;--red:#e0675c;--acc:#e8b64c;--ok:#6cc08b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 "Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:3px 8px;cursor:pointer}
+button:hover:not(:disabled){border-color:#56677a}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.on{background:#2d4a6b;border-color:var(--blue)}
+kbd{font-size:10px;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:4px}
+#app{display:grid;grid-template-rows:50px 1fr;grid-template-columns:1fr 340px;height:100vh}
+#top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;background:#0f1216;border-bottom:1px solid var(--line);white-space:nowrap}
+#top .brand{font-weight:700;letter-spacing:.5px}
+#top .brand small{display:block;font-weight:400;color:var(--mut);font-size:11px;letter-spacing:0}
+.tb{display:flex;flex-direction:column;line-height:1.15}
+.tb b{font-size:14px}.tb span{font-size:11px;color:var(--mut)}
+.sep{width:1px;height:30px;background:var(--line)}
+.score b.B{color:var(--blue)}.score b.R{color:var(--red)}
+.spd{display:flex;gap:3px;align-items:center}
+.spd .lock{background:#3a2f17;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:3px 8px;font-weight:700}
+.grow{flex:1}
+#mapwrap{position:relative;overflow:hidden;background:#0c0f12}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+#map.cmd{cursor:crosshair}
+.ov{position:absolute;background:rgba(17,21,26,.88);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+#ovTL{left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#ovTL .row{display:flex;gap:4px;align-items:center}
+#lat{min-width:230px}
+#lat .bar{height:3px;background:var(--line);border-radius:2px;margin-top:3px}
+#lat .bar i{display:block;height:100%;background:var(--red);border-radius:2px}
+#ovZoom{left:10px;bottom:10px;display:flex;flex-direction:column;gap:4px;padding:4px}
+#ovZoom button{width:28px;height:28px;padding:0}
+#legend{right:10px;bottom:10px;display:grid;grid-template-columns:auto auto;gap:3px 8px;align-items:center}
+#legend canvas{display:block}
+#banner{left:50%;top:10px;transform:translateX(-50%);border-color:var(--acc);color:var(--acc);display:none;font-weight:600}
+#proto{left:50%;bottom:10px;transform:translateX(-50%);z-index:8;border:1px dashed var(--acc);display:flex;gap:10px;align-items:center;background:rgba(40,33,15,.92)}
+#proto .t{color:var(--acc);font-weight:700;font-size:11px}
+#proto .grp{display:flex;gap:2px;align-items:center}
+#proto .grp span{color:var(--mut);margin-right:4px}
+#side{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto}
+#side section{border-bottom:1px solid var(--line);padding:10px 12px}
+#side h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+.uhead{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.uhead .nm{font-size:15px;font-weight:700}
+.badge{display:inline-block;font-size:11px;border-radius:3px;padding:0 5px;border:1px solid var(--line);color:var(--mut)}
+.badge.ai{border-color:#4fb3c9;color:#7fd3e6}.badge.man{border-color:var(--acc);color:var(--acc)}
+.bars{display:grid;grid-template-columns:58px 1fr 64px;gap:3px 6px;align-items:center;font-size:12px;margin:6px 0}
+.bars .b{height:6px;background:#0f1317;border-radius:3px;overflow:hidden}.bars .b i{display:block;height:100%}
+.cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.cmds button{padding:7px 4px;text-align:center}
+.cmds button.go{border-color:var(--acc)}
+.hint{font-size:11px;color:var(--mut);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;background:#26303b;border-radius:3px;padding:1px 6px}
+.pend{display:grid;grid-template-columns:1fr 60px;gap:2px 8px;font-size:12px;margin-bottom:5px}
+.pend .b{grid-column:1/3;height:3px;background:var(--line)}.pend .b i{display:block;height:100%;background:#fff}
+.obj{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+.log{font-size:12px;max-height:210px;overflow:auto}
+.log div{padding:2px 0;border-bottom:1px solid #232a33;cursor:pointer}.log div:hover{background:#232a33}
+.log .t{color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+/* 부대 현황 창 */
+#status{position:absolute;background:var(--panel);border:1px solid var(--line);display:none;flex-direction:column;z-index:5}
+#status.drawer{left:0;right:0;bottom:0;height:46%;border-width:1px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+#status.modal{left:6%;right:6%;top:6%;bottom:6%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:4}
+.shead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.shead h2{margin:0;font-size:14px}
+.tiles{display:flex;gap:8px}
+.tile{background:var(--panel2);border-radius:5px;padding:3px 10px;font-size:11px;color:var(--mut)}.tile b{display:block;font-size:14px;color:var(--text)}
+.stool{display:flex;gap:6px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.sbody{overflow:auto;flex:1}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{position:sticky;top:0;background:#20262e;text-align:left;font-weight:600;color:var(--mut);padding:4px 8px;cursor:pointer;white-space:nowrap}
+td{padding:3px 8px;border-bottom:1px solid #252c35;white-space:nowrap}
+tr.sel td{background:#26384d}
+tr.grp td{background:#1f252c;color:var(--mut);font-size:11px}
+tbody tr:not(.grp):hover td{background:#25303c;cursor:pointer}
+.mini{display:inline-block;width:46px;height:5px;background:#0f1317;border-radius:3px;vertical-align:middle;margin-right:5px;overflow:hidden}.mini i{display:block;height:100%}
+.ribbon{background:#4a1f1c;color:#ffb3aa;font-size:12px;padding:4px 12px}
+/* 지휘 방식 창 */
+#dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;max-height:84vh;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:none;flex-direction:column;z-index:7;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#dlgScrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:6}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 12px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:9px 14px}
+.tabs button.on{border-bottom-color:var(--blue);background:none;color:#fff}
+.dbody{padding:14px 16px;overflow:auto}
+.side-row{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+.side-row b{font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:1px solid var(--line);border-radius:6px;padding:10px;cursor:pointer;background:var(--panel2);text-align:left}
+.opt.on{border-color:var(--blue);background:#223a55}
+.opt b{display:block;font-size:14px;margin-bottom:3px}.opt span{font-size:11px;color:var(--mut)}
+.form{display:grid;grid-template-columns:110px 1fr;gap:9px 12px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px}
+.form label{color:var(--mut)}
+.seg{display:flex;gap:2px}
+select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:3px 6px}
+.note{font-size:11px;color:var(--mut);margin-top:10px}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+#toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#2b3542;border:1px solid #4b5a6b;border-radius:5px;padding:6px 12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"></div>
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="ovTL" class="ov">
+      <div class="row">부대 정보 <button data-act="label" data-v="sum">요약</button><button data-act="label" data-v="full">상세</button><button data-act="label" data-v="off">끔</button></div>
+      <div id="lat"></div>
+    </div>
+    <div id="banner" class="ov"></div>
+    <div id="ovZoom" class="ov"><button data-act="zoom" data-v="1.25">+</button><button data-act="zoom" data-v="0.8">−</button><button data-act="fit" title="전체 보기">⤢</button></div>
+    <div id="legend" class="ov"></div>
+    <div id="proto" class="ov"></div>
+    <div id="scrim"></div>
+    <div id="status"></div>
+  </div>
+  <div id="side"></div>
+</div>
+<div id="dlgScrim"></div>
+<div id="dlg"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+// ponytail: 버리는 프로토타입. 시뮬레이션·전투·내장 AI는 화면을 움직이게 할 만큼만 흉내 낸다.
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry32(19500803);
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+
+// ---------- 육각 격자 (flat-top, odd-q)
+const R=16,SQ=Math.sqrt(3),C=44,W=30,N=C*W;
+const I=(c,r)=>r*C+c,CC=i=>i%C,RR=i=>Math.floor(i/C);
+const cx=i=>R*1.5*CC(i)+R,cy=i=>SQ*R*(RR(i)+0.5*(CC(i)&1))+SQ*R/2;
+function cube(i){const c=CC(i),r=RR(i);return[c,r-(c-(c&1))/2]}
+function hd(a,b){const[x1,z1]=cube(a),[x2,z2]=cube(b),dx=x1-x2,dz=z1-z2;return Math.max(Math.abs(dx),Math.abs(dz),Math.abs(dx+dz))}
+const NB=[[[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[0,1]],[[1,1],[1,0],[0,-1],[-1,0],[-1,1],[0,1]]];
+function nb(i,d){const c=CC(i),r=RR(i),[dc,dr]=NB[c&1][d],a=c+dc,b=r+dr;return a<0||a>=C||b<0||b>=W?-1:I(a,b)}
+const nbrs=i=>[0,1,2,3,4,5].map(d=>nb(i,d)).filter(x=>x>=0);
+function hexAt(px,py){let best=-1,bd=1e9;const c0=Math.round((px-R)/(1.5*R));for(let c=c0-1;c<=c0+1;c++){if(c<0||c>=C)continue;const r0=Math.round((py-SQ*R/2)/(SQ*R)-0.5*(c&1));for(let r=r0-1;r<=r0+1;r++){if(r<0||r>=W)continue;const i=I(c,r),d=(cx(i)-px)**2+(cy(i)-py)**2;if(d<bd){bd=d;best=i}}}return bd<R*R*1.1?best:-1}
+function hexPath(ctx,x,y,r){ctx.moveTo(x+r,y);for(let k=1;k<6;k++)ctx.lineTo(x+r*Math.cos(k*Math.PI/3),y+r*Math.sin(k*Math.PI/3));ctx.closePath()}
+function bfs(a,b){if(a===b)return[];const prev=new Int32Array(N).fill(-1),q=[a];prev[a]=a;while(q.length){const x=q.shift();if(x===b)break;for(const y of nbrs(x))if(prev[y]<0){prev[y]=x;q.push(y)}}const p=[];for(let x=b;x!==a;x=prev[x])p.unshift(x);return p}
+
+// ---------- 지형 (가짜, 다부동 일대를 닮게)
+const el=new Float32Array(N),ter=new Uint8Array(N),road=new Uint8Array(N),town=new Uint8Array(N),river=new Uint8Array(N);
+const HILLS=[[34,4,430,7],[7,5,340,6],[28,20,250,3.2],[11,24,220,4],[40,25,300,5],[18,2,300,5],[25,27,170,4],[36,14,200,3]];
+for(let i=0;i<N;i++){const c=CC(i),r=RR(i);let e=70;for(const h of HILLS)e+=h[2]*Math.exp(-((c-h[0])**2+(r-h[1])**2)/(2*h[3]**2));e+=22*Math.sin(c*.7+r*.3)+16*Math.sin(r*.9-c*.4)+rnd()*14;el[i]=e}
+const riverPath=[];{let rr=12;for(let c=0;c<C;c++){if(c){const k=rnd();rr=clamp(rr+(k<.3?-1:k<.6?1:0),10,14)}const i=I(c,rr);river[i]=1;el[i]=40;riverPath.push(i)}}
+function walk(a,b){const p=[a];let cur=a;while(cur!==b&&p.length<200){let best=-1,bv=1e9;for(const x of nbrs(cur)){const v=hd(x,b)+rnd()*.9;if(v<bv){bv=v;best=x}}cur=best;p.push(cur)}return p}
+const roads=[walk(I(21,0),I(22,29)),walk(I(0,23),I(43,19)),walk(I(43,8),I(21,13))];
+roads.forEach(p=>p.forEach(i=>road[i]=1));
+for(let i=0;i<N;i++)ter[i]=river[i]?3:el[i]>330?2:el[i]>200?1:0;
+const crossing=roads[0].find(i=>roads[1].includes(i))??roads[0][22];
+const ford=roads[0].find(i=>river[i])??roads[0][12];
+[crossing,I(9,22),I(35,20),nbrs(ford).find(i=>!river[i]&&RR(i)>RR(ford))].forEach(i=>town[i]=1);
+const OBJ=[{name:'다부동 교차로',hex:crossing,vp:3,own:'B'},{name:'328고지',hex:I(28,20),vp:2,own:'B'},{name:'낙동 나루',hex:ford,vp:2,own:'B'}];
+const TER_NAME=['평지','구릉','산악','강'];
+
+// 지형층을 한 번만 그려 둔다
+const TW=Math.ceil(R*1.5*(C-1)+2*R),TH=Math.ceil(SQ*R*(W+.5)),terr=document.createElement('canvas');
+(function(){terr.width=TW*2;terr.height=TH*2;const g=terr.getContext('2d');g.scale(2,2);
+  const base=[[176,182,134],[160,158,112],[136,124,96],[92,134,170]];
+  for(let i=0;i<N;i++){const a=nb(i,3),b=nb(i,0);let sh=a>=0&&b>=0?clamp(1+(el[a]-el[b])/260,.78,1.2):1;const k=ter[i]===3?1:clamp(1.08-el[i]/2200,.8,1.1);
+    const [r,gg,bb]=base[ter[i]];g.fillStyle=`rgb(${r*sh*k|0},${gg*sh*k|0},${bb*sh*k|0})`;g.beginPath();hexPath(g,cx(i),cy(i),R+.4);g.fill()}
+  g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=.6;for(let i=0;i<N;i++){g.beginPath();hexPath(g,cx(i),cy(i),R);g.stroke()}
+  g.lineCap=g.lineJoin='round';g.strokeStyle='#4d84b6';g.lineWidth=5;g.beginPath();riverPath.forEach((i,k)=>k?g.lineTo(cx(i),cy(i)):g.moveTo(cx(i),cy(i)));g.stroke();
+  for(const[w,col]of[[4,'#5e4c33'],[2.2,'#efe3c4']]){g.strokeStyle=col;g.lineWidth=w;for(const p of roads){g.beginPath();p.forEach((i,k)=>k?g.lineTo(cx(i),cy(i)):g.moveTo(cx(i),cy(i)));g.stroke()}}
+  g.fillStyle='#4a3b2c';for(let i=0;i<N;i++)if(town[i])for(let k=0;k<5;k++)g.fillRect(cx(i)-7+((k*7)%13),cy(i)-6+((k*5)%11),4,4);
+  g.strokeStyle='#2b2b2b';g.lineWidth=1.5;g.beginPath();g.moveTo(cx(ford)-6,cy(ford)-4);g.lineTo(cx(ford)+6,cy(ford)-4);g.moveTo(cx(ford)-6,cy(ford)+4);g.lineTo(cx(ford)+6,cy(ford)+4);g.stroke();
+})();
+
+// ---------- 부대 (가짜 데이터: 국군 제1사단 대 인민군 제13사단, 데모 수치 참고)
+const T={inf:'보병',art:'포병',mor:'박격포',arm:'기갑',rec:'정찰',eng:'공병',at:'대전차',hq:'본부'};
+const SPEC={inf:{spot:3,mv:'foot'},art:{spot:2,mv:'truck'},mor:{spot:3,mv:'truck'},arm:{spot:3,mv:'track'},rec:{spot:6,mv:'foot'},eng:{spot:3,mv:'foot'},at:{spot:3,mv:'truck'},hq:{spot:2,mv:'foot'}};
+const KMH={foot:[4,2.4],truck:[20,8],track:[25,15]};
+const units=[];
+function U(side,id,name,grp,t,sz,c,r,men0,o={}){const u={side,id,name,grp,t,sz,hex:I(c,r),men0,men:men0*(o.loss??(.82+rnd()*.15)),org:o.org??(55+rnd()*35|0),ent:o.ent??(side==='B'?2+(rnd()<.5):0),path:[],step:null,order:null,manual:false,revealUntil:-1,goal:o.goal??-1,rng:o.rng||0,ammo:o.ammo||0,ammoMax:o.ammo||0,...SPEC[t]};u.x=cx(u.hex);u.y=cy(u.hex);units.push(u);return u}
+[['hq','사단 본부','직할','hq','XX',21,27,300],['rec','수색중대','직할','rec','I',23,15,150],['eng','공병대대','직할','eng','II',22,21,550],['at','대전차포중대','직할','at','I',21,19,140],
+ ['b111','1대대/11연대','11연대','inf','II',16,17,800],['b211','2대대/11연대','11연대','inf','II',19,16,800],['b311','3대대/11연대','11연대','inf','II',14,20,800],
+ ['b112','1대대/12연대','12연대','inf','II',24,17,800],['b212','2대대/12연대','12연대','inf','II',28,19,800,{org:38}],['b312','3대대/12연대','12연대','inf','II',25,22,800],
+ ['b115','1대대/15연대','15연대','inf','II',31,17,800],['b215','2대대/15연대','15연대','inf','II',34,18,800,{loss:.55,org:31}],['b315','3대대/15연대','15연대','inf','II',30,23,800],
+ ['a17','제17포병대대 (M2)','포병','art','II',20,24,450,{rng:22,ammo:14}],['a18','제18포병대대 (M3)','포병','art','II',26,25,450,{rng:14,ammo:10}],['mor','중박격포중대','포병','mor','I',17,22,160,{rng:8,ammo:10}]
+].forEach(a=>U('B',...a));
+const E=[['e119','1대대/19연대','inf','II',15,9,650,I(16,15)],['e219','2대대/19연대','inf','II',18,6,650,I(19,14)],['e319','3대대/19연대','inf','II',8,9,650,-1],
+ ['e121','1대대/21연대','inf','II',27,11,650,-1],['e221','2대대/21연대','inf','II',26,7,650,I(27,14)],['e321','3대대/21연대','inf','II',23,3,650,-1],
+ ['et34','전차대대 (T-34/85)','arm','II',21,8,160,ford],['ea76','76mm 포병대대','art','II',20,3,450,-1],['erec','정찰중대','rec','I',35,15,150,-1],['esu','SU-76 자주포대대','arm','II',38,8,150,-1]];
+E.forEach(([id,n,t,sz,c,r,m,g])=>U('R',id,n,'',t,sz,c,r,m,{goal:g,org:70}));
+const byId=id=>units.find(u=>u.id===id);
+const alive=s=>units.filter(u=>u.side===s&&u.men>20);
+
+// ---------- 상태
+const S={mode:'solo',vsSpeed:2,speed:2,paused:false,wasRun:false,statusUI:'drawer',label:'sum',sel:new Set(),enemySel:null,cmd:null,hover:-1,
+ ctl:'algo',ext:{prov:'anthropic',model:'Claude Opus 5.5',effort:'높음',cycle:30},draft:null,statusOpen:false,sort:'org',dlg:null,dlgTab:'ctl',logFilter:'all',freeze:false,
+ gT:470,lossB:1240,lossR:1650,pending:[],fires:[],patrols:[],fx:[],log:[],snap:{at:-1e9,list:[]},mem:new Map(),vis:new Uint8Array(N),visAt:-1e9};
+const ROOM={kind:'순위전 · 사람 대 사람',foe:'상대 플레이어 (북한 인민군)'};
+const MODELS={anthropic:['Claude Opus 5.5','Claude Sonnet 5.5','Claude Haiku 5.5'],google:['Gemini 모델 A (가짜 목록)','Gemini 모델 B (가짜 목록)']};
+const AILOG=[[792,'외부 AI','b212','이동 → 328고지 남사면','사기 38로 떨어져 고지 정상 유지가 어렵다. 남사면으로 물러나 진지를 다시 판다.'],
+ [792,'외부 AI','a17','사격 요청 → 나루 북쪽 (21,9)','식별된 적 전차대대가 나루로 접근. 사거리 22칸 안, 탄약 12/14.'],
+ [762,'내장 AI · 대체','b115','정지','외부 AI 응답이 늦어(22초) 이 구간은 내장 AI가 지휘. 교리 프로필: 고지 확보 후 대기.'],
+ [762,'내장 AI · 대체','mor','사격 요청 → (27,12)','미식별 적이 접근. 탄약 7/10, 최후방어사격 대기.'],
+ [732,'외부 AI','rec','정찰대 파견 → (20,10)','나루 북쪽 미식별 표지를 식별해야 포병 표적을 정할 수 있다.'],
+ [732,'외부 AI','b115','이동 → (31,16)','15연대 정면이 넓다. 1대대를 앞으로 내 2대대와 간격을 줄인다.'],
+ [702,'외부 AI','eng','진지 강화','교차로를 지키는 공병은 이동보다 진지가 낫다.']];
+const log=(txt,hex=-1)=>{S.log.unshift({t:S.gT,txt,hex});S.log.length=Math.min(S.log.length,60)};
+log('전투 기록은 아군이 볼 수 있는 것만 남습니다');
+const fmtT=t=>{const m=360+Math.floor(t),d=1+Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return `${d}일차 ${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`};
+const hourOf=t=>Math.floor((360+t)%1440/60);
+const isNight=()=>{const h=hourOf(S.gT);return h>=20||h<5};
+const WXS=[['맑음',1,29],['맑음',1,31],['흐림',1,28],['흐림',1,26],['비',.8,23],['폭우',.5,22],['흐림',1,21],['안개',.4,20],['맑음',1,24],['맑음',1,30],['맑음',1,32],['흐림',1,27],['비',.8,24]];
+const wx=()=>WXS[Math.min(12,Math.floor(S.gT/180))];
+const DUR=2160;
+const effSpot=u=>Math.max(1,Math.round(u.spot*(isNight()?.5:1)*wx()[1]));
+const ctlName=()=>S.ctl==='manual'?'수동':S.ctl==='algo'?'내장 AI':`외부 AI · ${S.ext.model} · ${S.ext.effort}`;
+const ctlShort=()=>S.ctl==='manual'?'수동':S.ctl==='algo'?'내장 AI':'외부 AI';
+const underAI=u=>S.ctl!=='manual'&&!u.manual;
+
+// ---------- 시뮬레이션 흉내
+function stepMin(u,a,b){const rd=road[a]&&road[b],[vr,vo]=KMH[u.mv];let v=rd?vr:vo*([1,.8,.6,.9][ter[b]]);if(isNight())v*=.8;let m=30/v;if(ter[b]===3&&!rd)m+=8;return m}
+function sim(dt){
+  S.gT+=dt;
+  for(const u of units){if(u.men<=20)continue;
+    if(u.path.length){if(!u.step){u.step={from:u.hex,to:u.path[0],need:stepMin(u,u.hex,u.path[0]),done:0};u.ent=0}
+      u.step.done+=dt;const k=Math.min(1,u.step.done/u.step.need);u.x=cx(u.step.from)+(cx(u.step.to)-cx(u.step.from))*k;u.y=cy(u.step.from)+(cy(u.step.to)-cy(u.step.from))*k;
+      if(k>=1){u.hex=u.step.to;u.path.shift();u.step=null;
+        const foes=units.filter(e=>e.side!==u.side&&e.men>20&&hd(e.hex,u.hex)<=1);
+        if(foes.length&&u.order?.type!=='attack'){if(u.side==='B'&&u.path.length)log(`${u.name}: 적과 접촉, 정지`,u.hex);u.path=[];u.order=null}
+        if(u.order?.type==='attack'&&foes.length){u.path=[];u.order={...u.order,label:'공격 중'}}
+        if(!u.path.length&&u.order?.type==='move')u.order=null}}
+    else if(u.ent<3)u.ent=Math.min(3,u.ent+dt/60);
+  }
+  for(const f of alive('B'))for(const e of alive('R'))if(hd(f.hex,e.hex)<=1){const a=f.order?.type==='attack'?1.8:1;f.men-=dt*1.1;e.men-=dt*1.3*a;f.org=Math.max(5,f.org-dt*.12);e.org=Math.max(5,e.org-dt*.15*a);S.lossB+=dt*1.1;S.lossR+=dt*1.3*a}
+  for(const o of OBJ){const b=alive('B').some(u=>u.hex===o.hex),r=alive('R').some(u=>u.hex===o.hex);if(r&&!b&&o.own!=='R'){o.own='R'}else if(b&&!r)o.own='B'}
+  for(const f of S.fires.slice())if(S.gT>=f.at){S.fires.splice(S.fires.indexOf(f),1);S.fx.push({x:cx(f.hex),y:cy(f.hex),until:performance.now()+900});
+    for(const e of alive('R'))if(hd(e.hex,f.hex)<=0){e.men-=40;e.org=Math.max(5,e.org-10);S.lossR+=40}log(`${f.name}: 탄착 (${CC(f.hex)},${RR(f.hex)})`,f.hex)}
+  for(const p of S.patrols.slice()){const k=(S.gT-p.t0)/(p.at-p.t0);p.x=p.x0+(cx(p.hex)-p.x0)*Math.min(1,k);p.y=p.y0+(cy(p.hex)-p.y0)*Math.min(1,k);
+    if(k>=1){S.patrols.splice(S.patrols.indexOf(p),1);let n=0;for(const e of alive('R'))if(hd(e.hex,p.hex)<=2){e.revealUntil=S.gT+30;n++}log(`정찰대(${p.name}): 도착, 적 ${n}개 부대 식별`,p.hex)}}
+  if(Math.floor(S.gT)%20===0)for(const e of alive('R'))if(e.goal>=0&&!e.path.length&&!units.some(f=>f.side==='B'&&f.men>20&&hd(f.hex,e.hex)<=1)&&e.hex!==e.goal)e.path=bfs(e.hex,e.goal).slice(0,-1);
+}
+// 서버 흉내: 2초마다 포착한 적만 보낸다(BT-3). 아군 위치는 매 프레임 보간.
+function snapshot(now){
+  const list=[];for(const e of alive('R')){let lv=e.revealUntil>=S.gT?2:0;for(const f of alive('B')){const d=hd(f.hex,e.hex),sp=effSpot(f);if(d<=1)lv=2;else if(d<=sp)lv=Math.max(lv,f.t==='rec'||d<=Math.ceil(sp/2)?2:1)}
+    if(lv){const pm=S.mem.get(e.id);if(pm&&pm.hex===e.hex&&pm.lv>lv)lv=pm.lv;list.push({id:e.id,hex:e.hex,lv,t:e.t,sz:e.sz,men:Math.max(50,Math.round(e.men/100)*100),moving:!!e.path.length});S.mem.set(e.id,{id:e.id,hex:e.hex,lv,t:S.gT,et:e.t,sz:e.sz})}}
+  S.snap={at:now,list};
+  for(const[id,m]of S.mem)if(!list.some(x=>x.id===id)&&S.vis[m.hex])S.mem.delete(id);
+}
+function computeVis(){S.vis.fill(0);for(const f of alive('B')){const sp=effSpot(f);for(let i=0;i<N;i++)if(!S.vis[i]&&hd(f.hex,i)<=sp)S.vis[i]=1}} // ponytail: 시선(LOS)·고도 보너스 생략
+
+// ---------- 명령 (1초 뒤 반영)
+const CMDS=[['move','이동','M'],['attack','공격','A'],['stop','정지','S'],['fire','사격 요청','F'],['recon','정찰대 파견','R']];
+const canDo=(u,c)=>c==='fire'?(u.t==='art'||u.t==='mor')&&u.ammo>0:c==='attack'?!['art','mor','hq'].includes(u.t):true;
+function cmdState(c){const sel=[...S.sel].map(byId).filter(u=>u&&u.men>20);if(!sel.length)return[false,'부대를 먼저 고르세요'];
+  if(c==='recon'&&sel.length>1)return[false,'정찰대는 한 부대에서만 보냅니다'];
+  const ok=sel.filter(u=>canDo(u,c));if(!ok.length)return[false,c==='fire'?'포병·박격포가 없거나 탄약이 없습니다':'공격할 수 있는 병과가 없습니다'];
+  return[true,ok.length<sel.length?`선택 ${sel.length}개 중 ${ok.length}개만`:''];}
+function startCmd(c){const[ok,why]=cmdState(c);if(!ok)return toast(why);if(c==='stop')return issue('stop',-1);S.cmd=c;renderAll()}
+function issue(type,hex){
+  const us=[...S.sel].map(byId).filter(u=>u&&u.men>20&&canDo(u,type));if(!us.length)return;
+  if(type==='attack'&&!S.snap.list.some(e=>e.hex===hex)&&![...S.mem.values()].some(m=>m.hex===hex))return toast('공격은 보이는 적이나 잔상을 눌러 지정합니다');
+  const auto=us.filter(underAI);if(auto.length){auto.forEach(u=>u.manual=true);toast(`${auto.length}개 부대를 수동 지정으로 바꿨습니다 — 되돌리기는 부대 현황 창`)}
+  const label={move:'이동',attack:'공격',stop:'정지',fire:'사격 요청',recon:'정찰대 파견'}[type];
+  S.pending.push({type,hex,ids:us.map(u=>u.id),at:performance.now()+1000,label,name:us.length>1?`${us[0].name} 외 ${us.length-1}`:us[0].name});
+  S.cmd=null;renderAll();
+}
+function applyCmd(p){
+  const us=p.ids.map(byId).filter(u=>u.men>20);
+  if(p.type==='move'||p.type==='attack'){const taken=new Set(units.filter(u=>u.side==='B'&&!p.ids.includes(u.id)).map(u=>u.hex));
+    const ring=[...Array(N).keys()].filter(i=>!taken.has(i)).sort((a,b)=>hd(a,p.hex)-hd(b,p.hex));let k=0;
+    for(const u of us){const tgt=p.type==='attack'||us.length===1?p.hex:ring[k++];let path=bfs(u.step?u.step.to:u.hex,tgt);if(p.type==='attack')path=path.slice(0,-1);if(u.step)path.unshift(u.step.to);u.path=path;u.order={type:p.type,label:p.label,target:tgt}}}
+  if(p.type==='stop')for(const u of us){u.path=u.step?[u.step.to]:[];u.order=null}
+  if(p.type==='fire')for(const u of us){if(hd(u.hex,p.hex)>u.rng){log(`${u.name}: 사거리 밖 — 사격 못 함`,u.hex);continue}u.ammo--;u.order={type:'fire',label:'사격 임무'};S.fires.push({hex:p.hex,at:S.gT+5,name:u.name,from:u.id})}
+  if(p.type==='recon'){const u=us[0];S.patrols.push({hex:p.hex,x0:u.x,y0:u.y,x:u.x,y:u.y,t0:S.gT,at:S.gT+4*hd(u.hex,p.hex),name:u.name})}
+  log(`명령 반영: ${p.name} — ${p.label}`,p.hex);
+}
+
+// ---------- 지도 그리기
+const cv=$('map'),ctx=cv.getContext('2d');let dpr=1,VW=0,VH=0;const V={s:1.35,ox:0,oy:0};
+function resize(){const r=$('mapwrap').getBoundingClientRect();dpr=devicePixelRatio||1;VW=r.width;VH=r.height;cv.width=VW*dpr;cv.height=VH*dpr}
+function centerOn(i,s){if(s)V.s=s;V.ox=VW/2-cx(i)*V.s;V.oy=VH/2-cy(i)*V.s}
+function fit(){V.s=Math.min(VW/TW,VH/TH);V.ox=(VW-TW*V.s)/2;V.oy=(VH-TH*V.s)/2}
+const sx=x=>x*V.s+V.ox,sy=y=>y*V.s+V.oy;
+const symH=()=>clamp(11*V.s,9,22);
+function drawSym(g,x,y,h,side,t,sz,o={}){const w=h*1.5;g.save();g.globalAlpha=o.ghost?.55:1;g.lineWidth=1.4;g.setLineDash(o.ghost?[3,2]:[]);
+  if(side==='B'){g.fillStyle='#a9cdf0';g.strokeStyle='#0d2138';g.beginPath();g.rect(x-w/2,y-h/2,w,h)}else{const d=h*.8;g.fillStyle=o.lv===1?'#f3d3ce':'#f0a093';g.strokeStyle='#3d0d08';g.beginPath();g.moveTo(x,y-d);g.lineTo(x+d*1.15,y);g.lineTo(x,y+d);g.lineTo(x-d*1.15,y);g.closePath()}
+  if(o.ghost)g.strokeStyle='#f4b4aa';if(!o.ghost)g.fill();g.stroke();g.setLineDash([]);
+  const bw=side==='B'?w/2:h*.55,bh=side==='B'?h/2:h*.4;g.lineWidth=1.2;g.fillStyle=g.strokeStyle;
+  if(side==='R'&&o.lv===1){g.font=`bold ${h*.8|0}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1)}
+  else{g.beginPath();
+    if(t==='inf'){g.moveTo(x-bw,y-bh);g.lineTo(x+bw,y+bh);g.moveTo(x-bw,y+bh);g.lineTo(x+bw,y-bh);g.stroke()}
+    if(t==='arm'){g.ellipse(x,y,bw*.6,bh*.55,0,0,7);g.stroke()}
+    if(t==='art'){g.arc(x,y,h*.15,0,7);g.fill()}
+    if(t==='mor'){g.arc(x,y+bh*.4,h*.1,0,7);g.fill();g.beginPath();g.moveTo(x,y+bh*.3);g.lineTo(x,y-bh*.8);g.stroke()}
+    if(t==='rec'){g.moveTo(x-bw,y+bh);g.lineTo(x+bw,y-bh);g.stroke()}
+    if(t==='eng'){g.moveTo(x-bw*.6,y+bh*.4);g.lineTo(x-bw*.6,y-bh*.3);g.lineTo(x+bw*.6,y-bh*.3);g.lineTo(x+bw*.6,y+bh*.4);g.moveTo(x,y-bh*.3);g.lineTo(x,y+bh*.4);g.stroke()}
+    if(t==='at'){g.moveTo(x-bw,y+bh);g.lineTo(x,y-bh);g.lineTo(x+bw,y+bh);g.stroke()}
+    if(t==='hq'){g.font=`bold ${h*.5|0}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('HQ',x,y+1)}}
+  if(sz&&!(side==='R'&&o.lv===1)){g.font=`bold ${Math.max(8,h*.55)|0}px sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillStyle=side==='B'?'#d9e8f7':'#f7d9d5';g.fillText(sz,x,y-(side==='B'?h/2:h*.8)-1)}
+  g.restore()}
+function lbl(u){const L=S.label;if(L==='off')return null;
+  if(u.ghost)return[`잔상 · ${Math.round(u.age)}분 전`];
+  if(u.side==='R')return u.lv===1?['미식별']:L==='sum'?[`${T[u.t]} 약 ${fmt(u.men)}명 · 사기 ?`]:[`${T[u.t]} 약 ${fmt(u.men)}명`,`사기 불명 · ${u.moving?'이동 중':'정지'}`];
+  return L==='sum'?[`${T[u.t]} ${fmt(u.men)}명 · 사기 ${Math.round(u.org)}`]:[u.name,`${T[u.t]} ${fmt(u.men)}/${fmt(u.men0)} · 사기 ${Math.round(u.org)} · 진지 ${Math.floor(u.ent)}`]}
+const over=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function arrow(g,pts,col,w,dash){if(pts.length<2)return;g.save();g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+  const[x1,y1]=pts[pts.length-2],[x2,y2]=pts[pts.length-1],a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45));g.lineTo(x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45));g.fill();g.restore()}
+let HIT=[];
+function draw(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0c0f12';ctx.fillRect(0,0,VW,VH);
+  ctx.save();ctx.translate(V.ox,V.oy);ctx.scale(V.s,V.s);ctx.drawImage(terr,0,0,TW,TH);
+  ctx.fillStyle='rgba(8,11,18,.6)';ctx.beginPath();for(let i=0;i<N;i++)if(!S.vis[i])hexPath(ctx,cx(i),cy(i),R+.5);ctx.fill();
+  if(isNight()){ctx.fillStyle='rgba(15,25,70,.28)';ctx.fillRect(0,0,TW,TH)}
+  if(S.cmd&&S.hover>=0){ctx.strokeStyle='#ffd866';ctx.lineWidth=2/V.s;ctx.beginPath();hexPath(ctx,cx(S.hover),cy(S.hover),R-1);ctx.stroke()}
+  ctx.restore();
+  // 사거리·경로·대기 명령
+  const selU=[...S.sel].map(byId).filter(Boolean);
+  for(const u of selU)if(u.rng){ctx.save();ctx.strokeStyle=S.cmd==='fire'?'#ffb347':'rgba(255,179,71,.55)';ctx.lineWidth=S.cmd==='fire'?2:1;ctx.setLineDash([6,4]);ctx.beginPath();ctx.arc(sx(u.x),sy(u.y),u.rng*SQ*R*V.s,0,7);ctx.stroke();ctx.restore()}
+  if(S.cmd==='recon')for(const u of selU){ctx.save();ctx.strokeStyle='rgba(108,192,139,.8)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(sx(u.x),sy(u.y),4*SQ*R*V.s,0,7);ctx.stroke();ctx.restore()}
+  for(const u of alive('B'))if(u.path.length){const pts=[[sx(u.x),sy(u.y)],...u.path.map(i=>[sx(cx(i)),sy(cy(i))])];if(u.order?.type==='attack'){const t=u.order.target;pts.push([sx(cx(t)),sy(cy(t))])}arrow(ctx,pts,u.order?.type==='attack'?'#ff6a5c':'#6fb1ff',S.sel.has(u.id)?2.6:1.6)}
+  for(const p of S.pending){const left=Math.max(0,(p.at-now)/1000);for(const id of p.ids){const u=byId(id);if(p.type!=='stop')arrow(ctx,[[sx(u.x),sy(u.y)],[sx(cx(p.hex)),sy(cy(p.hex))]],'rgba(255,255,255,.85)',1.5,[5,4])}
+    if(p.hex>=0){ctx.save();ctx.font='11px sans-serif';const t=`… ${p.label} 전송 중 ${left.toFixed(1)}초`,x=sx(cx(p.hex))+10,y=sy(cy(p.hex))-14,w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x,y-11,w,16);ctx.fillStyle='#fff';ctx.fillText(t,x+4,y+1);ctx.restore()}}
+  for(const f of S.fires){const x=sx(cx(f.hex)),y=sy(cy(f.hex));ctx.save();ctx.strokeStyle='#ff9f2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.moveTo(x-15,y);ctx.lineTo(x+15,y);ctx.moveTo(x,y-15);ctx.lineTo(x,y+15);ctx.stroke();ctx.font='11px sans-serif';ctx.fillStyle='#ffcf8a';ctx.fillText(`탄착 ${Math.max(0,Math.ceil(f.at-S.gT))}분`,x+13,y+14);ctx.restore()}
+  for(const p of S.patrols){ctx.save();ctx.strokeStyle='#6cc08b';ctx.setLineDash([2,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(p.x0),sy(p.y0));ctx.lineTo(sx(cx(p.hex)),sy(cy(p.hex)));ctx.stroke();ctx.fillStyle='#6cc08b';ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),4,0,7);ctx.fill();ctx.restore()}
+  for(const f of S.fx){const k=(f.until-now)/900;if(k>0){ctx.fillStyle=`rgba(255,150,40,${k})`;ctx.beginPath();ctx.arc(sx(f.x),sy(f.y),(1.4-k)*22,0,7);ctx.fill()}}
+  // 목표
+  for(const o of OBJ){const x=sx(cx(o.hex)),y=sy(cy(o.hex));ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle=o.own==='B'?'#5b9be0':'#e0675c';ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,R*V.s*.95,0,7);ctx.stroke();
+    ctx.font='bold 11px sans-serif';const t=`★${o.vp} ${o.name}`,w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(20,20,20,.75)';ctx.fillRect(x-w/2,y+R*V.s+1,w,15);ctx.fillStyle='#ffe08a';ctx.textAlign='center';ctx.fillText(t,x,y+R*V.s+12);ctx.restore()}
+  // 부대 표지와 라벨(겹침 회피)
+  const h=symH(),items=[];
+  for(const u of alive('B'))items.push({...u,u,x:sx(u.x),y:sy(u.y),side:'B'});
+  for(const e of S.snap.list)items.push({...e,x:sx(cx(e.hex)),y:sy(cy(e.hex)),side:'R'});
+  for(const m of S.mem.values())if(!S.snap.list.some(e=>e.id===m.id))items.push({...m,age:S.gT-m.t,t:m.et,ghost:true,x:sx(cx(m.hex)),y:sy(cy(m.hex)),side:'R'});
+  HIT=items;const placed=items.map(it=>({x:it.x-h*.9,y:it.y-h*.9,w:h*1.8,h:h*1.8}));
+  for(const it of items){drawSym(ctx,it.x,it.y,h,it.side,it.t,it.sz,{lv:it.lv,ghost:it.ghost});
+    if(it.side==='B'){const w=h*1.5,u=it.u;ctx.fillStyle='#111';ctx.fillRect(it.x-w/2,it.y+h/2+2,w,5);ctx.fillStyle='#7ccf8f';ctx.fillRect(it.x-w/2,it.y+h/2+2,w*u.men/u.men0,2);ctx.fillStyle=u.org<35?'#ff6a5c':'#e8c34c';ctx.fillRect(it.x-w/2,it.y+h/2+5,w*u.org/100,2);
+      if(S.ctl!=='manual'&&u.manual){ctx.fillStyle='#e8b64c';ctx.beginPath();ctx.arc(it.x+w/2,it.y-h/2,5,0,7);ctx.fill();ctx.fillStyle='#000';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('수',it.x+w/2,it.y-h/2+.5);ctx.textBaseline='alphabetic';ctx.textAlign='left'}
+      if(S.sel.has(it.id)){ctx.strokeStyle='#ffd866';ctx.lineWidth=2;ctx.strokeRect(it.x-w/2-4,it.y-h/2-4,w+8,h+14)}}
+    if(it.side==='R'&&S.enemySel===it.id){ctx.strokeStyle='#ffd866';ctx.lineWidth=2;ctx.strokeRect(it.x-h*1.1,it.y-h*1.1,h*2.2,h*2.2)}}
+  const order=items.slice().sort((a,b)=>(S.sel.has(b.id)-S.sel.has(a.id))||(a.side==='R')-(b.side==='R'));
+  ctx.font='11px "Noto Sans CJK KR",sans-serif';
+  for(const it of order){const L=lbl(it.side==='B'?it.u:it);if(!L)continue;const lw=Math.max(...L.map(s=>ctx.measureText(s).width))+8,lh=L.length*13+3,o=h*.9+3;
+    const cand=[[o,-lh/2],[-o-lw,-lh/2],[-lw/2,-h-lh-6],[-lw/2,h+10],[o,-lh-4],[o,4],[o+18,-lh/2],[-o-lw-18,-lh/2],[-lw/2,-h-lh-24],[-lw/2,h+28]];
+    let best=null,bo=1e9;for(let k=0;k<cand.length;k++){const r={x:it.x+cand[k][0],y:it.y+cand[k][1],w:lw,h:lh,k};const ov=placed.reduce((s,p)=>s+(over(r,p)?1:0),0);if(ov<bo){bo=ov;best=r}if(!ov)break}
+    placed.push(best);
+    if(best.k>=6){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(best.x+(best.x>it.x?0:lw),best.y+lh/2);ctx.stroke()}
+    ctx.fillStyle=it.ghost?'rgba(20,20,20,.55)':'rgba(14,17,22,.8)';ctx.fillRect(best.x,best.y,lw,lh);ctx.fillStyle=it.side==='B'?'#5b9be0':'#e0675c';ctx.fillRect(best.x,best.y,2,lh);
+    ctx.fillStyle=it.ghost?'#b9a9a6':'#eef2f5';L.forEach((s,k)=>ctx.fillText(s,best.x+5,best.y+12+k*13))}
+}
+
+// ---------- 화면 조각
+function renderTop(){const m=S.mode==='vs',sc=score();
+  $('top').innerHTML=`<div class="brand">사단 지휘소<small>다부동 · 1950년 8월 · 방어</small></div><div class="sep"></div>
+  <div class="tb"><b id="tTime"></b><span id="tDay"></span></div><div class="tb"><b id="tWx"></b><span>날씨·기온</span></div><div class="sep"></div>
+  <div class="tb score"><b><b class="B">아군 <span id="tSB">${sc.B}</span></b> : <b class="R"><span id="tSR">${sc.R}</span> 적</b></b><span>목표 점유 + 상대 손실/800</span></div>
+  <div class="tb"><b id="tLeft"></b><span id="tLeft2"></span></div><div class="sep"></div>
+  <div class="spd">${m?`<span class="lock">×${S.vsSpeed} 고정</span><span class="tb" style="margin-left:6px"><b style="font-size:12px">일시정지 없음</b><span>방을 만들 때 정한 배속</span></span>`
+   :`<button data-act="pause" class="${S.paused?'on':''}" title="일시정지 (Space)">${S.paused?'▶ 재개':'Ⅱ'}</button>${[1,2,5,10].map((v,k)=>`<button data-act="speed" data-v="${v}" class="${!S.paused&&S.speed===v?'on':''}" title="숫자키 ${k+1}">×${v}</button>`).join('')}`}</div>
+  <div class="grow"></div>
+  ${m?`<div class="tb" style="text-align:right"><b style="font-size:12px">${ROOM.kind}</b><span>${ROOM.foe} · 연결 ● 정상 48ms</span></div>`:`<div class="tb" style="text-align:right"><b style="font-size:12px">1인 대전 · 사람 대 내장 AI</b><span>상대: 인민군 제13사단 · 내장 AI</span></div>`}
+  <button data-act="dlg" data-v="ctl" title="진영 지휘 방식">지휘 방식: <b>${ctlShort()}</b></button>
+  <button data-act="status">부대 현황<kbd>U</kbd></button><button data-act="dlg" data-v="log">AI 기록</button>`;
+  tickTop()}
+function score(){const vp=s=>OBJ.filter(o=>o.own===s).reduce((a,o)=>a+o.vp,0);return{B:vp('B')+Math.floor(S.lossR/800),R:vp('R')+Math.floor(S.lossB/800)}}
+function tickTop(){if(!$('tTime'))return;const n=isNight(),w=wx(),left=DUR-S.gT,sc=score();
+  $('tTime').textContent=fmtT(S.gT);$('tDay').textContent=n?'☾ 밤 (05시까지)':'☀ 낮 (20시 일몰)';$('tWx').textContent=`${w[0]} ${w[2]}℃`;$('tSB').textContent=sc.B;$('tSR').textContent=sc.R;
+  $('tLeft').textContent=`남은 ${Math.floor(left/60)}시간 ${String(Math.floor(left%60)).padStart(2,'0')}분`;
+  const sp=S.mode==='vs'?S.vsSpeed:S.speed;$('tLeft2').textContent=S.mode==='solo'&&S.paused?'게임 시간 · 일시정지 중':`게임 시간 · 현실 약 ${Math.ceil(left/sp/60)}분 (×${sp})`}
+function barRow(n,v,max,col,txt){return`<span>${n}</span><span class="b"><i style="width:${clamp(v/max*100,0,100)}%;background:${col}"></i></span><span>${txt}</span>`}
+function ctlBadge(u){if(S.ctl==='manual')return`<span class="badge">직접 지휘</span>`;return u.manual?`<span class="badge man">수동 지정</span> <button data-act="manual" data-v="${u.id}" data-on="0">${ctlShort()}에 돌려주기</button>`:`<span class="badge ai">${ctlShort()} 지휘 중</span> <button data-act="manual" data-v="${u.id}" data-on="1">수동 지정</button>`}
+function cmdBtns(){return`<div class="cmds">${CMDS.map(([c,n,k])=>{const[ok,why]=cmdState(c);return`<button data-act="cmd" data-v="${c}" class="${S.cmd===c?'on':''}" ${ok?'':'disabled'} title="${why}">${n}<kbd>${k}</kbd></button>`}).join('')}</div>`}
+function renderSide(){const sel=[...S.sel].map(byId).filter(u=>u&&u.men>20);let h='';
+  if(sel.length===1){const u=sel[0];h=`<section><h3>선택 부대 <span>${TER_NAME[ter[u.hex]]}${road[u.hex]?' · 도로':''} (${CC(u.hex)},${RR(u.hex)})</span></h3>
+    <div class="uhead"><canvas id="selSym" width="44" height="36"></canvas><div><div class="nm">${u.name}</div><div>${T[u.t]} · ${u.sz} · ${u.order?u.order.label:u.path.length?'이동 중':'정지'}</div></div></div>
+    <div>${ctlBadge(u)}</div>
+    <div class="bars">${barRow('병력',u.men,u.men0,'#7ccf8f',`${fmt(u.men)}/${fmt(u.men0)}`)}${barRow('사기',u.org,100,u.org<35?'#ff6a5c':'#e8c34c',Math.round(u.org)+(u.org<35?' 위험':''))}${barRow('진지',u.ent,3,'#9aa7b5',`${Math.floor(u.ent)}/3`)}${u.ammoMax?barRow('탄약',u.ammo,u.ammoMax,'#ffb347',`${u.ammo}/${u.ammoMax}`):''}</div>
+    <div class="hint">관측 ${effSpot(u)}칸${u.rng?` · 사거리 ${u.rng}칸`:''} · 행군 ${KMH[u.mv][1]} km/h(야지)</div>${cmdBtns()}
+    <div class="hint">${S.cmd?`<b style="color:var(--acc)">${CMDS.find(c=>c[0]===S.cmd)[1]}: 지도에서 목표를 누르세요 · Esc 취소</b>`:'우클릭: 빈 칸이면 이동, 적이면 공격 · Shift+클릭: 여러 부대 선택'}</div>
+    <div class="hint"><a href="#" data-act="dlg" data-v="log" style="color:var(--blue)">이 부대의 AI 명령 기록 보기</a></div></section>`}
+  else if(sel.length>1){const men=sel.reduce((a,u)=>a+u.men,0),org=sel.reduce((a,u)=>a+u.org*u.men,0)/men,arts=sel.filter(u=>u.rng).length,ai=sel.filter(underAI).length;
+    h=`<section><h3>여러 부대 선택 <span>${sel.length}개</span></h3><div class="chips">${sel.map(u=>`<span class="chip">${u.name}</span>`).join('')}</div>
+    <div class="bars">${barRow('병력',men,sel.reduce((a,u)=>a+u.men0,0),'#7ccf8f',fmt(men))}${barRow('평균 사기',org,100,'#e8c34c',Math.round(org))}</div>
+    ${S.ctl!=='manual'?`<div>${ai?`<span class="badge ai">${ai}개 ${ctlShort()} 지휘 중</span>`:''} <button data-act="manualSel" data-on="1">모두 수동 지정</button> <button data-act="manualSel" data-on="0">모두 ${ctlShort()}에</button></div>`:''}
+    ${cmdBtns()}<div class="hint">이동: 목표 주변 칸에 나눠 섭니다${arts?` · 사격 요청: 포병 ${arts}개 집중 사격`:''} · 정찰대는 한 부대만</div>
+    ${S.cmd?`<div class="hint"><b style="color:var(--acc)">${CMDS.find(c=>c[0]===S.cmd)[1]}: 지도에서 목표를 누르세요 · Esc 취소</b></div>`:''}</section>`}
+  else if(S.enemySel){const e=S.snap.list.find(x=>x.id===S.enemySel),m=S.mem.get(S.enemySel);
+    h=`<section><h3>적 표지</h3>${e?e.lv===2?`<div class="nm" style="font-weight:700">식별: 적 ${T[e.t]} (${e.sz})</div><div>약 ${fmt(e.men)}명 · ${e.moving?'이동 중':'정지'} · 사기 불명</div>`:`<div class="nm" style="font-weight:700">미식별 적</div><div class="hint">병과·병력을 모릅니다. 정찰대를 보내거나 가까이 가야 식별됩니다.</div>`
+      :m?`<div class="nm" style="font-weight:700">잔상</div><div class="hint">${Math.round(S.gT-m.t)}분 전에 본 위치입니다. 지금은 시야 밖.</div>`:'<div class="hint">시야에서 사라졌습니다</div>'}
+      <div class="hint">부대를 고른 뒤 이 표지를 우클릭하면 공격합니다.</div></section>`}
+  else h=`<section><h3>선택 없음</h3><div class="chips"><button data-act="pick" data-v="inf">보병 전체</button><button data-act="pick" data-v="art">포병 전체</button><button data-act="pick" data-v="rec">정찰 전체</button></div><div class="hint">지도에서 부대 표지를 누르거나 부대 현황 창(U)에서 고르세요.</div></section>`;
+  const now=performance.now();
+  h+=`<section><h3>명령 대기 <span>서버 반영 1초</span></h3>${S.pending.length?S.pending.map(p=>`<div class="pend"><span>${p.name} — ${p.label}</span><span>${Math.max(0,(p.at-now)/1000).toFixed(1)}초</span><span class="b"><i style="width:${clamp(100-(p.at-now)/10,0,100)}%"></i></span></div>`).join(''):'<div class="hint">보낸 명령 없음</div>'}</section>
+  <section><h3>목표 지점</h3>${OBJ.map(o=>`<div class="obj"><span>★${o.vp} ${o.name}</span><b style="color:${o.own==='B'?'var(--blue)':'var(--red)'}">${o.own==='B'?'아군 점유':'적 점유'}</b></div>`).join('')}</section>
+  <section><h3>전투 기록 <span>아군이 본 것만</span></h3><div class="log">${S.log.slice(0,40).map(l=>`<div data-act="goto" data-v="${l.hex}"><span class="t">${fmtT(l.t).slice(4)}</span>${l.txt}</div>`).join('')}</div></section>`;
+  $('side').innerHTML=h;
+  const c=$('selSym');if(c){const g=c.getContext('2d');drawSym(g,22,21,16,'B',sel[0].t,sel[0].sz)}}
+const GRP=['직할','11연대','12연대','15연대','포병'];
+function renderStatus(){const el=$('status');if(!S.statusOpen){el.style.display='none';$('scrim').style.display='none';return}
+  el.className=S.statusUI;el.style.display='flex';$('scrim').style.display=S.statusUI==='modal'?'block':'none';
+  const us=alive('B'),men=us.reduce((a,u)=>a+u.men,0),org=us.reduce((a,u)=>a+u.org*u.men,0)/men,man=us.filter(u=>['inf','arm','rec','eng'].includes(u.t)),ok=man.filter(u=>u.men/u.men0>.35&&u.org>28),arts=us.filter(u=>u.ammoMax);
+  const sorts={grp:(a,b)=>GRP.indexOf(a.grp)-GRP.indexOf(b.grp),org:(a,b)=>a.org-b.org,men:(a,b)=>a.men/a.men0-b.men/b.men0,man:(a,b)=>(b.manual-a.manual)||GRP.indexOf(a.grp)-GRP.indexOf(b.grp)};
+  const rows=us.slice().sort(sorts[S.sort]);let last='',body='';
+  for(const u of rows){if(S.sort==='grp'&&u.grp!==last){last=u.grp;const g=us.filter(x=>x.grp===u.grp),gm=g.reduce((a,x)=>a+x.men,0);body+=`<tr class="grp"><td colspan="9">${u.grp} — ${g.length}개 부대 · ${fmt(gm)}명 · 평균 사기 ${Math.round(g.reduce((a,x)=>a+x.org*x.men,0)/gm)} <button data-act="selGrp" data-v="${u.grp}">그룹 선택</button></td></tr>`}
+    const s=S.sel.has(u.id);
+    body+=`<tr data-act="row" data-v="${u.id}" class="${s?'sel':''}"><td><input type="checkbox" data-act="chk" data-v="${u.id}" ${s?'checked':''}></td><td>${u.name}</td><td>${T[u.t]} ${u.sz}</td>
+     <td><span class="mini"><i style="width:${u.men/u.men0*100}%;background:#7ccf8f"></i></span>${fmt(u.men)}</td><td style="color:${u.org<35?'var(--red)':''}">${Math.round(u.org)}${u.org<35?' ▼':''}</td><td>${Math.floor(u.ent)}/3</td><td>${u.ammoMax?`${u.ammo}/${u.ammoMax}`:'—'}</td>
+     <td>${u.order?u.order.label:u.path.length?'이동 중':'정지'}</td><td>${S.ctl==='manual'?'<span class="badge">직접</span>':u.manual?`<button data-act="manual" data-v="${u.id}" data-on="0" class="on" title="눌러서 ${ctlShort()}에 돌려주기">수동 지정</button>`:`<button data-act="manual" data-v="${u.id}" data-on="1" title="눌러서 수동 지정">${ctlShort()}</button>`}</td></tr>`}
+  const th=(k,n)=>`<th data-act="sort" data-v="${k}">${n}${S.sort===k?' ▾':''}</th>`;
+  el.innerHTML=`<div class="shead"><h2>부대 현황</h2><div class="tiles"><div class="tile"><b>${fmt(men)}</b>생존 병력 (손실 ${fmt(S.lossB)})</div><div class="tile"><b>${Math.round(org)}</b>평균 사기</div><div class="tile"><b>${ok.length}/${man.length}</b>전투 가능 기동 부대</div><div class="tile"><b>${arts.reduce((a,u)=>a+u.ammo,0)}/${arts.reduce((a,u)=>a+u.ammoMax,0)}</b>포병 탄약</div><div class="tile"><b>${ctlShort()}</b>진영 지휘 방식 · 수동 지정 ${us.filter(u=>u.manual).length}</div></div>
+   <div class="grow"></div><span class="hint">${S.statusUI==='drawer'?'지도를 가리지 않는 서랍 · 행을 누르면 지도 선택과 같이 바뀜':'창'}</span><button data-act="status">닫기 <kbd>U</kbd></button></div>
+   ${S.statusUI==='modal'?(S.mode==='vs'?'<div class="ribbon">대전 중입니다 — 이 창을 열어도 전투는 멈추지 않습니다.</div>':'<div class="ribbon" style="background:#1f3a2a;color:#a6e3b8">1인 대전 — 이 창을 연 동안 전투가 일시정지됩니다.</div>'):''}
+   <div class="stool">정렬 ${[['grp','편제 순'],['org','사기 낮은 순'],['men','병력 적은 순'],['man','수동 지정 먼저']].map(([k,n])=>`<button data-act="sort" data-v="${k}" class="${S.sort===k?'on':''}">${n}</button>`).join('')}
+    <span class="grow"></span><span>선택 ${S.sel.size}개</span>${S.ctl!=='manual'?`<button data-act="manualSel" data-on="1" ${S.sel.size?'':'disabled'}>수동 지정</button><button data-act="manualSel" data-on="0" ${S.sel.size?'':'disabled'}>${ctlShort()}에 돌려주기</button>`:'<span class="hint">지휘 방식이 수동이라 모든 부대를 직접 지휘합니다</span>'}
+    <button data-act="showSel" ${S.sel.size?'':'disabled'}>지도에서 보기</button></div>
+   <div class="sbody"><table><thead><tr><th><input type="checkbox" data-act="chkAll"></th>${th('grp','부대')}<th>병과</th>${th('men','병력')}${th('org','사기')}<th>진지</th><th>탄약</th><th>현재 명령</th>${th('man','지휘')}</tr></thead><tbody>${body}</tbody></table></div>`}
+function renderDlg(){const d=$('dlg');if(!S.dlg){d.style.display='none';$('dlgScrim').style.display='none';return}d.style.display='flex';$('dlgScrim').style.display='block';
+  const vs=S.mode==='vs',D=S.draft;let body='';
+  if(S.dlgTab==='ctl'){const ex=D.ctl==='ext';
+    body=`<div class="side-row"><b>아군 진영 · 대한민국 국군 제1보병사단 (1950년 6월 편제)</b><span class="hint">진영 하나에 지휘 방식 하나</span></div>
+    <div class="opts">${[['manual','수동','모든 부대를 직접 명령합니다.'],['algo','내장 AI','진영 교리 프로필대로 서비스가 지휘합니다. 원하는 부대만 수동 지정해 직접 명령합니다.'],['ext','외부 AI',vs?'순위전에서는 쓸 수 없습니다. 친선전에서만 고를 수 있습니다.':'본인 API 키로 제공사 모델이 지휘합니다. 원하는 부대만 수동 지정.']].map(([k,n,s])=>`<button class="opt ${D.ctl===k?'on':''}" data-act="dctl" data-v="${k}" ${vs&&k==='ext'?'disabled':''}><b>${n}</b><span>${s}</span></button>`).join('')}</div>
+    ${ex?`<div class="form"><label>제공사</label><div class="seg">${[['anthropic','Anthropic'],['google','Google (Gemini)']].map(([k,n])=>`<button data-act="dprov" data-v="${k}" class="${D.prov===k?'on':''}">${n}</button>`).join('')}<span class="hint" style="margin:0 0 0 8px">OpenAI는 출시 이후 검토</span></div>
+      <label>모델</label><select data-act="dmodel">${MODELS[D.prov].map(m=>`<option ${m===D.model?'selected':''}>${m}</option>`).join('')}</select>
+      <label>effort</label><div class="seg">${['낮음','보통','높음','최고'].map(e=>`<button data-act="deff" data-v="${e}" class="${D.effort===e?'on':''}">${e}</button>`).join('')}<span class="hint" style="margin:0 0 0 8px">${D.prov==='anthropic'?'output_config.effort':'thinkingLevel'}로 옮김</span></div>
+      <label>구간</label><div class="seg">${[15,30,60].map(v=>`<button data-act="dcyc" data-v="${v}" class="${D.cycle===v?'on':''}">게임 ${v}분</button>`).join('')}<span class="hint" style="margin:0 0 0 8px">리그전은 30분 고정</span></div>
+      <label>API 키</label><div><span class="badge" style="color:var(--ok);border-color:var(--ok)">● 등록됨</span> <span class="hint">키는 설정 화면에서 바꿉니다. 여기서는 다시 보여 주지 않습니다.</span></div>
+      <label>호출 상한</label><div>이번 전투 <b>72</b>회 · 토큰 <b>400k</b> <span class="hint">넘으면 내장 AI로 넘어감 · 지금 12회 / 38k 사용</span></div></div>
+      <div class="note">외부 AI가 늦거나 실패하면 그 구간만 내장 AI가 대신합니다. 외부 AI에는 아군이 볼 수 있는 정보만 보냅니다.</div>`:''}
+    <div class="note">수동 지정: ${alive('B').filter(u=>u.manual).length}개 부대 — 부대 현황 창에서 바꿉니다.${D.ctl==='manual'?' 지휘 방식이 수동이면 수동 지정은 의미가 없습니다.':''}</div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="side-row"><b style="color:var(--red)">상대 진영 · 북한 인민군 제13보병사단</b><span>${vs?'상대 플레이어가 정합니다 — 공개되지 않음':'내장 AI (1인 대전의 상대)'}</span></div>`}
+  else{const f=S.logFilter,selIds=[...S.sel];const rows=AILOG.filter(r=>f==='all'||(f==='ext'&&r[1]==='외부 AI')||(f==='alt'&&r[1].includes('대체'))||(f==='sel'&&selIds.includes(r[2])));
+    body=`<div class="tiles" style="margin-bottom:10px"><div class="tile"><b>12회</b>호출</div><div class="tile"><b>6.2초</b>평균 응답</div><div class="tile"><b>1회</b>내장 AI 대체</div><div class="tile"><b>38k</b>토큰</div><div class="tile"><b>${S.ext.model} · ${S.ext.effort}</b>현재 설정</div></div>
+    <div class="seg" style="margin-bottom:8px">${[['all','전체'],['ext','외부 AI'],['alt','내장 AI 대체'],['sel',`선택 부대만 (${selIds.length})`]].map(([k,n])=>`<button data-act="lfil" data-v="${k}" class="${f===k?'on':''}">${n}</button>`).join('')}</div>
+    <table><thead><tr><th>게임 시각</th><th>지휘자</th><th>부대</th><th>명령</th><th>이유</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtT(r[0])}</td><td>${r[1]==='외부 AI'?'<span class="badge ai">외부 AI</span>':'<span class="badge man">내장 AI · 대체</span>'}</td><td>${byId(r[2]).name}</td><td>${r[3]}</td><td style="white-space:normal;min-width:260px">${r[4]}</td></tr>`).join('')||'<tr><td colspan="5" class="hint">기록 없음</td></tr>'}</tbody></table>
+    <div class="note">수동 지정 부대에는 AI 명령이 가지 않습니다. 기록은 리플레이에서도 다시 볼 수 있습니다.</div>`}
+  d.innerHTML=`<div class="tabs"><button data-act="dtab" data-v="ctl" class="${S.dlgTab==='ctl'?'on':''}">지휘 방식</button><button data-act="dtab" data-v="log" class="${S.dlgTab==='log'?'on':''}">AI 명령 기록</button></div>
+   ${vs?'<div class="ribbon">대전 중입니다 — 이 창을 열어도 전투는 멈추지 않습니다.</div>':''}<div class="dbody">${body}</div>
+   <div class="dfoot">${S.dlgTab==='ctl'?`<span class="hint" style="margin-right:auto">적용하면 1초 뒤 반영됩니다</span><button data-act="dclose">취소</button><button data-act="dapply" class="on">적용</button>`:'<button data-act="dclose">닫기</button>'}</div>`}
+function renderProto(){$('proto').innerHTML=`<span class="t">설계 비교 스위치</span>
+  <span class="grp"><span>모드</span><button data-act="mode" data-v="solo" class="${S.mode==='solo'?'on':''}">1인 대전</button><button data-act="mode" data-v="vs" class="${S.mode==='vs'?'on':''}">대전</button></span>
+  <span class="grp"><span>대전 배속</span>${[1,2,5].map(v=>`<button data-act="vsSpeed" data-v="${v}" class="${S.vsSpeed===v?'on':''}" ${S.mode==='vs'?'':'disabled'}>×${v}</button>`).join('')}</span>
+  <span class="grp"><span>현황 창</span><button data-act="sui" data-v="drawer" class="${S.statusUI==='drawer'?'on':''}">서랍</button><button data-act="sui" data-v="modal" class="${S.statusUI==='modal'?'on':''}">모달</button></span>`;
+  document.querySelectorAll('[data-act=label]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.label))}
+function renderLegend(){const it=[['B','inf',{},'아군'],['R','inf',{lv:2},'적 · 식별'],['R','inf',{lv:1},'적 · 미식별'],['R','inf',{lv:2,ghost:true},'잔상 (마지막 위치)']];
+  $('legend').innerHTML=it.map((_,k)=>`<canvas id="lg${k}" width="34" height="26"></canvas><span>${it[k][3]}</span>`).join('')+`<span style="display:inline-block;width:30px;height:14px;background:rgba(10,13,20,.6);border:1px solid #444"></span><span>관측 밖 (지형만 보임)</span>`;
+  it.forEach(([s,t,o],k)=>drawSym($('lg'+k).getContext('2d'),17,14,11,s,t,'',o))}
+function renderAll(){renderTop();renderSide();renderStatus();renderDlg();renderProto();$('map').classList.toggle('cmd',!!S.cmd);
+  const b=$('banner');if(S.cmd){b.style.display='block';b.textContent=`${CMDS.find(c=>c[0]===S.cmd)[1]} — 지도에서 목표를 누르세요 (Esc·우클릭 취소)`}else b.style.display='none'}
+let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2600)}
+function tickLat(now){const age=(now-S.snap.at)/1000,p=S.pending.length;
+  $('lat').innerHTML=`<div>적 위치 갱신: 2초마다 · 마지막 <b>${age.toFixed(1)}초</b> 전</div><div class="bar"><i style="width:${clamp(age/2*100,0,100)}%"></i></div>
+  <div class="hint" style="margin-top:3px">아군 위치는 매끄럽게 보간 · 명령은 1초 뒤 반영${p?` · <b style="color:#fff">대기 ${p}건</b>`:''}</div>`}
+
+// ---------- 입력
+function setSel(ids){S.sel=new Set(ids);S.enemySel=null;if(S.cmd&&!cmdState(S.cmd)[0])S.cmd=null}
+function setPause(p){if(S.mode==='vs'){toast('대전에서는 일시정지가 없습니다');return}S.paused=p;renderTop()}
+function openStatus(v){S.statusOpen=v??!S.statusOpen;if(S.statusUI==='modal'&&S.mode==='solo'){if(S.statusOpen&&!S.paused){S.paused=true;S.wasRun=true}else if(!S.statusOpen&&S.wasRun){S.paused=false;S.wasRun=false}}renderAll()}
+function openDlg(tab){S.dlg=true;S.dlgTab=tab;S.draft={ctl:S.ctl==='llm'?'ext':S.ctl,...S.ext};if(S.mode==='solo'&&!S.paused){S.paused=true;S.wasRunD=true}renderAll()}
+function closeDlg(){S.dlg=false;if(S.wasRunD){S.paused=false;S.wasRunD=false}renderAll()}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;if(t.tagName==='A')ev.preventDefault();
+  if(a==='speed'){S.speed=+v;S.paused=false;renderTop()}
+  else if(a==='pause')setPause(!S.paused);
+  else if(a==='mode'){S.mode=v;if(v==='vs'){S.paused=false;S.wasRun=S.wasRunD=false;if(S.dlg&&S.draft.ctl==='ext')S.draft.ctl='algo';if(S.ctl==='llm'){S.ctl='algo';toast('순위전이라 외부 AI를 내장 AI로 바꿨습니다')}}renderAll()}
+  else if(a==='vsSpeed'){S.vsSpeed=+v;renderAll()}
+  else if(a==='sui'){S.statusUI=v;renderAll()}
+  else if(a==='label'){S.label=v;renderProto()}
+  else if(a==='zoom'){const k=+v,mx=VW/2,my=VH/2;V.ox=mx-(mx-V.ox)*k;V.oy=my-(my-V.oy)*k;V.s*=k}
+  else if(a==='fit')fit();
+  else if(a==='status')openStatus();
+  else if(a==='dlg')openDlg(v);
+  else if(a==='cmd')startCmd(v);
+  else if(a==='manual'){const u=byId(v);u.manual=t.dataset.on==='1';log(`${u.name}: ${u.manual?'수동 지정':ctlShort()+'에 돌려줌'}`,u.hex);renderAll()}
+  else if(a==='manualSel'){for(const id of S.sel)byId(id).manual=t.dataset.on==='1';renderAll()}
+  else if(a==='pick'){setSel(alive('B').filter(u=>v==='art'?u.rng:u.t===v).map(u=>u.id));renderAll()}
+  else if(a==='goto'){if(+v>=0)centerOn(+v)}
+  else if(a==='sort'){S.sort=v;renderStatus()}
+  else if(a==='chk'){ev.stopPropagation();S.sel.has(v)?S.sel.delete(v):S.sel.add(v);setSel([...S.sel]);renderAll()}
+  else if(a==='chkAll'){setSel(t.checked?alive('B').map(u=>u.id):[]);renderAll()}
+  else if(a==='row'){if(ev.target.closest('button,input'))return;setSel(ev.shiftKey?[...S.sel,v]:[v]);if(S.statusUI==='drawer')centerOn(byId(v).hex);renderAll()}
+  else if(a==='selGrp'){setSel(alive('B').filter(u=>u.grp===v).map(u=>u.id));renderAll()}
+  else if(a==='showSel'){const u=byId([...S.sel][0]);if(S.statusUI==='modal')openStatus(false);if(u)centerOn(u.hex)}
+  else if(a==='dtab'){S.dlgTab=v;renderDlg()}
+  else if(a==='dctl'){S.draft.ctl=v;renderDlg()}
+  else if(a==='dprov'){S.draft.prov=v;S.draft.model=MODELS[v][0];renderDlg()}
+  else if(a==='deff'){S.draft.effort=v;renderDlg()}
+  else if(a==='dcyc'){S.draft.cycle=+v;renderDlg()}
+  else if(a==='lfil'){S.logFilter=v;renderDlg()}
+  else if(a==='dclose')closeDlg();
+  else if(a==='dapply'){const D=S.draft;S.pending.push({type:'ctl',ids:[],hex:-1,at:performance.now()+1000,label:'지휘 방식 변경',name:'진영',apply:()=>{S.ctl=D.ctl==='ext'?'llm':D.ctl;Object.assign(S.ext,{prov:D.prov,model:D.model,effort:D.effort,cycle:D.cycle});log(`지휘 방식: ${ctlName()}`)}});closeDlg()}
+});
+document.addEventListener('change',ev=>{if(ev.target.dataset.act==='dmodel'){S.draft.model=ev.target.value}});
+let drag=null;
+function hitAt(mx,my){const h=symH();for(let k=HIT.length-1;k>=0;k--){const it=HIT[k];if(Math.abs(mx-it.x)<h*.9&&Math.abs(my-it.y)<h*.75)return it}return null}
+cv.addEventListener('mousedown',e=>{if(e.button===0)drag={x:e.offsetX,y:e.offsetY,ox:V.ox,oy:V.oy,moved:false}});
+cv.addEventListener('mousemove',e=>{S.hover=hexAt((e.offsetX-V.ox)/V.s,(e.offsetY-V.oy)/V.s);if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){V.ox=drag.ox+dx;V.oy=drag.oy+dy}}});
+cv.addEventListener('mouseup',e=>{if(e.button!==0||!drag)return;const d=drag;drag=null;if(d.moved)return;const it=hitAt(e.offsetX,e.offsetY),hex=it?it.hex:S.hover;
+  if(S.cmd){if(hex>=0)issue(S.cmd,hex);return}
+  if(it&&it.side==='B'){if(e.shiftKey){S.sel.has(it.id)?S.sel.delete(it.id):S.sel.add(it.id);setSel([...S.sel])}else setSel([it.id])}
+  else if(it){S.enemySel=it.id;if(!e.shiftKey)S.sel.clear()}
+  else if(!e.shiftKey)setSel([]);
+  renderAll()});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(S.cmd){S.cmd=null;renderAll();return}if(!S.sel.size)return;const it=hitAt(e.offsetX,e.offsetY);if(it&&it.side==='R'){if(cmdState('attack')[0])issue('attack',it.hex)}else if(S.hover>=0)issue('move',S.hover)});
+cv.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaY<0?1.15:1/1.15,ns=clamp(V.s*k,.6,5),r=ns/V.s;V.ox=e.offsetX-(e.offsetX-V.ox)*r;V.oy=e.offsetY-(e.offsetY-V.oy)*r;V.s=ns},{passive:false});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+  if(k==='escape'){if(S.dlg)closeDlg();else if(S.cmd){S.cmd=null;renderAll()}else if(S.statusOpen&&S.statusUI==='modal')openStatus(false);else{setSel([]);renderAll()}return}
+  if(S.dlg)return;
+  if(k===' '){e.preventDefault();setPause(!S.paused)}
+  else if(k==='u')openStatus();
+  else if('1234'.includes(k)&&k){if(S.mode==='vs')toast('대전에서는 배속을 바꿀 수 없습니다');else{S.speed=[1,2,5,10][+k-1];S.paused=false;renderTop()}}
+  else{const c=CMDS.find(c=>c[2].toLowerCase()===k);if(c)startCmd(c[0])}});
+addEventListener('resize',()=>{resize();draw(performance.now())});
+
+// ---------- 루프
+let last=performance.now(),slow=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  const run=!(S.mode==='solo'&&S.paused);if(run)sim(dt*(S.mode==='vs'?S.vsSpeed:S.speed));
+  for(const p of S.pending.slice())if(now>=p.at&&!S.freeze){S.pending.splice(S.pending.indexOf(p),1);p.apply?p.apply():applyCmd(p);renderAll()}
+  if(now-S.visAt>500){S.visAt=now;computeVis()}
+  if(now-S.snap.at>=2000)snapshot(now);
+  S.fx=S.fx.filter(f=>f.until>now);
+  draw(now);tickLat(now);
+  if(now-slow>1000){slow=now;tickTop();if(!$('side').matches(':hover'))renderSide();if(S.statusOpen&&!$('status').matches(':hover'))renderStatus()}
+  else if(S.pending.length&&!$('side').matches(':hover')&&now-slow>250)renderSide();
+  requestAnimationFrame(frame)}
+
+// ---------- 시작 (#shot=… 으로 스크린숏용 상태를 바로 만든다)
+resize();centerOn(I(22,15),1.35);
+for(const m of[['e319',I(10,10),2,25],['esu',I(36,11),1,40]])S.mem.set(m[0],{id:m[0],hex:m[1],lv:m[2],t:S.gT-m[3],et:byId(m[0]).t,sz:byId(m[0]).sz});
+byId('b112').path=bfs(byId('b112').hex,I(24,15));byId('b112').order={type:'move',label:'이동',target:I(24,15)};
+S.fires.push({hex:I(21,9),at:S.gT+4,name:'제17포병대대 (M2)',from:'a17'});byId('a17').order={type:'fire',label:'사격 임무'};byId('a17').ammo--;
+byId('et34').revealUntil=S.gT+90;log('제17포병대대 (M2): 사격 요청 — 나루 북쪽 전차대대',I(21,9));log('수색중대: 적 전차대대 식별 (21,8)',I(21,8));
+const shot=new URLSearchParams(location.hash.slice(1)).get('shot');
+if(shot){S.freeze=true;
+  if(shot==='select'){setSel(['b111']);issue('move',I(17,14))}
+  if(shot==='multi'){setSel(['b111','b211','b311','a17']);S.cmd='move';S.hover=I(17,14)}
+  if(shot==='status'){byId('b212').manual=true;byId('rec').manual=true;byId('a17').manual=true;setSel(['b212','b215']);S.statusOpen=true;S.sort='man'}
+  if(shot==='status-modal'){byId('b212').manual=true;byId('rec').manual=true;S.statusUI='modal';S.sort='org';setSel(['b215']);openStatus(true)}
+  if(shot==='command'){S.ctl='llm';byId('b212').manual=true;openDlg('ctl')}
+  if(shot==='ailog'){S.ctl='llm';setSel(['b212']);openDlg('log')}
+  if(shot==='versus'){S.mode='vs';S.vsSpeed=2;setSel(['rec']);S.statusOpen=true;S.sort='org';setTimeout(()=>setPause(true),1500)}
+}
+computeVis();snapshot(performance.now());renderAll();renderLegend();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
