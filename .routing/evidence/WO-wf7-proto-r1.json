@@ -1,0 +1,204 @@
+{
+ "task_id": "wf-7",
+ "order_id": "WO-wf7-proto-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "8e433d0ad79f453f64f47cef5a10c7943bdb509c",
+ "goal": "웹 브라우저 역사·군사 교육 게임의 기술 검증(버리는 프로토타입): 정수·고정소수점과 시드 난수만 쓰는 Rust 크레이트가 네이티브와 WASM에서 비트 단위로 같은 결과를 내는지 확인 (이슈 #7)",
+ "playbook_id": "prototype",
+ "decision": {
+  "question": "PRD 7장의 Rust 공용 코어(서버 네이티브 + 브라우저 WASM) 안을 유지할 수 있는가: 정수·고정소수점 코어가 두 빌드에서 비트 단위로 같은가?",
+  "observed_answer": "예. 시드 100개 레코드의 SHA-256이 네이티브 2개 프로필, WASM 3개 프로필(Node), Chrome 156에서 모두 같았다."
+ },
+ "changes": [
+  {
+   "path": "spikes/wasm-determinism/Cargo.toml"
+  },
+  {
+   "path": "spikes/wasm-determinism/Cargo.lock"
+  },
+  {
+   "path": "spikes/wasm-determinism/.cargo/config.toml"
+  },
+  {
+   "path": "spikes/wasm-determinism/.gitignore"
+  },
+  {
+   "path": "spikes/wasm-determinism/src/lib.rs"
+  },
+  {
+   "path": "spikes/wasm-determinism/src/main.rs"
+  },
+  {
+   "path": "spikes/wasm-determinism/run_wasm.mjs"
+  },
+  {
+   "path": "spikes/wasm-determinism/index.html"
+  },
+  {
+   "path": "spikes/wasm-determinism/README.md"
+  },
+  {
+   "path": "spikes/wasm-determinism/evidence/browser_snapshot.txt"
+  },
+  {
+   "path": "spikes/wasm-determinism/evidence/browser_console.txt"
+  },
+  {
+   "path": ".routing/evidence/WO-wf7-proto-r1.json"
+  }
+ ],
+ "units": [
+  {
+   "name": "detcore-spike",
+   "path": "spikes/wasm-determinism/",
+   "kind": "disposable_prototype"
+  }
+ ],
+ "reproduction": {
+  "cwd": "spikes/wasm-determinism/",
+  "commands": [
+   "rustup target add wasm32-unknown-unknown x86_64-unknown-linux-musl",
+   "cargo run -q --release -- records 100 | sha256sum",
+   "cargo run -q --profile small -- records 100 | sha256sum",
+   "cargo build -q --lib --target wasm32-unknown-unknown --profile dev|release|small",
+   "node run_wasm.mjs target/wasm32-unknown-unknown/<debug|release|small>/detcore_spike.wasm 100 100000",
+   "cargo run -q --release -- probe 100000",
+   "python3 -m http.server 8787 --bind 127.0.0.1 ; Playwright Chrome -> http://127.0.0.1:8787/index.html"
+  ],
+  "toolchain": {
+   "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+   "cargo": "1.100.1",
+   "node": "v24.21.0",
+   "browser": "Chrome/156.0.0.0 (Playwright)"
+  }
+ },
+ "results": {
+  "records": {
+   "seeds": "0..99",
+   "bytes": 8000,
+   "layout": "seed마다 i64 10개 LE: seed, 행군분(Q16.16), 단계체크섬, 시선마스크(8쌍), 여유고합, 공격손실, 방어손실, 공격사기, 방어사기, 후퇴",
+   "sha256": {
+    "native_musl_release": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3",
+    "native_musl_small": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3",
+    "wasm_dev_node": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3",
+    "wasm_release_node": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3",
+    "wasm_small_node": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3",
+    "wasm_release_chrome156": "2ba83d4710afa7e7ed4f780ce6913c672cf8a982b49fbc6da0f95a9384e295c3"
+   },
+   "mismatches": 0,
+   "branch_coverage_note": "100 seeds: 83 seeds with at least one visible LOS pair, 2 retreats"
+  },
+  "wasm_size_bytes": {
+   "dev": {
+    "raw": 2143164,
+    "gzip9": 464330
+   },
+   "release": {
+    "raw": 37531,
+    "gzip9": 15069
+   },
+   "small_optz_lto_strip": {
+    "raw": 36462,
+    "gzip9": 15897
+   },
+   "note": "float_probe(libm exp/sin/pow) 포함 크기. wasm-opt 미적용(장비에 없음)."
+  },
+  "native_size_bytes": {
+   "musl_release": 601384,
+   "musl_small": 405016
+  },
+  "float_probe_100000": {
+   "note": "FNV-1a over result bits; same input sequence",
+   "exp": {
+    "native_musl": "ab38d0424652ed5f",
+    "wasm": "3b764aa85b550cf4",
+    "js_math": "3b764aa85b550cf4"
+   },
+   "sin": {
+    "native_musl": "e1e49eed0a9e37a9",
+    "wasm": "e1e49eed0a9e37a9",
+    "js_math": "e9afe41980177eef"
+   },
+   "powf_1_7": {
+    "native_musl": "c6699b48417e282d",
+    "wasm": "29228cd097a3eb90",
+    "js_math": "91c9dd593d7bb44b"
+   },
+   "sqrt": {
+    "native_musl": "3bcbc096e7f4713d",
+    "wasm": "3bcbc096e7f4713d",
+    "js_math": "3bcbc096e7f4713d"
+   },
+   "memo": "사칙연산·sqrt는 IEEE 올바른 반올림이라 어디서나 같지만, exp·sin·pow 같은 초월함수는 libm(musl/Rust libm)과 JS 엔진 구현이 달라 마지막 비트가 어긋난다. 규칙 계산에서는 쓰지 않는다."
+  },
+  "browser_load": {
+   "verified": "wasm-bindgen 없는 원시 ABI: WebAssembly.instantiateStreaming(fetch(wasm), {}) → run(n) 포인터에서 n*80 바이트 읽기 (import 없음, JS 접착 코드 불필요)",
+   "not_verified": "wasm-bindgen 0.2.130: 빌드 스크립트(proc-macro2, quote, rustversion, wasm-bindgen-shared) 링크에 호스트 cc가 필요해 'linker `cc` not found'로 실패. cargo install wasm-bindgen-cli도 같은 이유로 실행하지 않음."
+  }
+ },
+ "verification": [
+  {
+   "check": "native vs wasm(Node) records SHA-256",
+   "surface": "local: musl native binary + Node v24.21.0",
+   "result": "pass",
+   "evidence_ref": "spikes/wasm-determinism/README.md#결과"
+  },
+  {
+   "check": "browser load + SHA-256",
+   "surface": "Chrome 156 via Playwright, localhost",
+   "result": "pass",
+   "evidence_ref": "spikes/wasm-determinism/evidence/browser_snapshot.txt"
+  },
+  {
+   "check": "browser console errors",
+   "surface": "Chrome 156",
+   "result": "only favicon.ico 404 (no wasm errors)",
+   "evidence_ref": "spikes/wasm-determinism/evidence/browser_console.txt"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "no secrets in files, commits or output",
+   "no sub-agents used (ENF-2)",
+   "CLAUDE.md was already modified in the worktree before this order; not staged or committed",
+   "repository checks (typecheck/lint/test/engines/e2e) not run: disposable prototype, no product code changed and no package.json in this branch"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "정수·Q16.16 코어의 시드 100개 결과가 네이티브와 WASM(Node, Chrome)에서 비트 단위로 같다",
+   "evidence_ref": ".routing/evidence/WO-wf7-proto-r1.json#/results/records",
+   "label": "observed"
+  },
+  {
+   "claim": "release .wasm 37,531 B(gzip 15,069 B), small 36,462 B(gzip 15,897 B), dev 2,143,164 B",
+   "evidence_ref": ".routing/evidence/WO-wf7-proto-r1.json#/results/wasm_size_bytes",
+   "label": "observed"
+  },
+  {
+   "claim": "exp·pow는 네이티브 musl과 WASM이 다르고, sin은 JS Math만 다르며, sqrt는 모두 같다",
+   "evidence_ref": ".routing/evidence/WO-wf7-proto-r1.json#/results/float_probe_100000",
+   "label": "observed"
+  },
+  {
+   "claim": "원시 ABI 방식은 브라우저에서 동작한다. wasm-bindgen은 이 장비에서 검증하지 못했다",
+   "evidence_ref": "spikes/wasm-determinism/evidence/browser_snapshot.txt",
+   "label": "observed"
+  },
+  {
+   "claim": "glibc 네이티브(Vercel 실제 타깃)에서도 정수 코어는 같은 해시를 낼 것이다",
+   "evidence_ref": null,
+   "label": "inference (libc 호출 없음), 측정하지 않음"
+  }
+ ],
+ "out_of_scope_findings": [
+  "장비에 C 툴체인(cc, libc6-dev)이 없다. sudo가 없어 설치하지 못했다. 네이티브 빌드는 rustup의 x86_64-unknown-linux-musl 타깃과 rust-lld로 정적 링크했다(rustup target 추가는 order의 rustup 설치 범위로 해석함).",
+  "Playwright MCP가 스냅샷을 write_scope 밖(worktree 루트 .playwright-mcp/)에 썼다. 내용을 spikes/wasm-determinism/evidence/로 옮기고 그 디렉터리를 삭제했다. 커밋된 적은 없다."
+ ],
+ "open_decisions": [
+  "wasm-bindgen 경로 검증이 필요하면 C 툴체인이 있는 장비(또는 CI)에서 다시 돌려야 한다. 원시 ABI로 충분하면 필요 없다.",
+  "glibc 네이티브·Firefox·Safari 대조는 하지 않았다. PRD 12장 재생 일치 테스트를 CI에 둘 때 함께 넣는 것을 제안한다."
+ ]
+}
