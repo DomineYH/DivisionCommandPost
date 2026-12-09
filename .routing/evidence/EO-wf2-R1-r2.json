@@ -1,0 +1,461 @@
+{
+  "format": "evidence_packet_delta",
+  "scope_id": "wf-2/EO-wf2-R1-r2",
+  "scope_snapshot": "main@f1a8700 + untracked /mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html (972,617B, 1,630줄) + untracked /mnt/c/dev/DivisionCommandPost/GLOSSARY.md (25줄)",
+  "filled": {
+    "유닛 카탈로그": {
+      "개요": "4개 진영(rok, kpa, pva, ija)이 WG.NATIONS에 정의되며, 모든 진영의 items 맨 앞에 공통 사단 본부(HQ)가 자동 삽입(unshift)된다. 편성 시 보병연대(reg) 최소 1개가 필수이며, 사단 본부(hq)는 비용 0으로 자동 1개 포함된다. 공격 측은 방어 기준 크레딧(80/100/130)의 1.3배(반올림)를 받는다.",
+      "공통_기본값_및_코드표": {
+        "병과_TYPE_NAME": { "inf": "보병", "art": "포병", "mor": "박격포", "arm": "기갑", "rec": "정찰", "eng": "공병", "at": "대전차", "hq": "본부", "line": 267 },
+        "이동방식_MV_NAME": { "foot": "도보", "truck": "차량 견인", "horse": "마필 견인", "track": "궤도", "line": 266 },
+        "지형명_TER_NAME": ["평지", "구릉", "산악", "강", "바다"],
+        "헬퍼_기본값": {
+          "HQ": { "id": "hq", "n": "사단 본부", "un": "사단 본부", "t": "hq", "sz": "XX", "cnt": 1, "men": 300, "sa": 2, "ha": 0, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 2, "rng": 0, "fp": 0, "ammo": 0, "cost": 0, "max": 1, "line": 188 },
+          "inf": { "t": "inf", "sz": "II", "cnt": 3, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "max": 3, "line": 189 },
+          "art": { "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 10, "spot": 2, "line": 190 },
+          "sup": { "sz": "I", "cnt": 1, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "line": 191 }
+        },
+        "속성_의미": "sz=부대 규모 기호(I 중대, II 대대, III 연대, XX 사단), cnt=구매 1회당 생성 부대 수, men=부대당 병력, sa=대인 공격, ha=대장갑 공격, df=방어, arm=장갑 등급(0/1/2), mv=이동 방식, vr=도로 속도(km/h), vo=야지 평지 속도(km/h), emp=방열 시간(분), spot=관측 거리(헥스), rng=간접사격 사거리(헥스, 1헥스=500m), fp=포격 화력, ammo=최대 탄약(사격 임무 횟수), cost=크레딧 비용, max=보유 상한"
+      },
+      "진영별_카탈로그": {
+        "rok": {
+          "진영_속성": { "name": "대한민국", "force": "육군 보병사단", "era": "1950~53년 · 6·25전쟁기 편제", "div": "제1보병사단", "regs": ["제11연대", "제12연대", "제15연대"], "night": 0.8, "supply": 0.4, "stealth": 0, "mtnf": 0.6, "nmove": 0, "hold": 28, "ai_pick_order": ["reg", "reg", "m3", "rec", "reg", "m2", "eng", "at", "m2", "mor", "tank", "h155", "rec", "mor", "m2", "at"], "lines": "194-211" },
+          "유닛": [
+            { "id": "hq", "n": "사단 본부", "un": "사단 본부", "t": "hq", "sz": "XX", "cnt": 1, "men": 300, "sa": 2, "ha": 0, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 2, "rng": 0, "fp": 0, "ammo": 0, "cost": 0, "max": 1, "line": "188,265" },
+            { "id": "reg", "n": "보병연대 (3개 대대)", "un": "대대", "t": "inf", "sz": "II", "cnt": 3, "men": 800, "sa": 8, "ha": 1, "df": 8, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 18, "max": 3, "line": 200 },
+            { "id": "m3", "n": "105mm 포병대대 (M3)", "un": "포병대대(M3)", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 8, "spot": 2, "rng": 14, "fp": 6, "ammo": 10, "cost": 7, "max": 1, "line": 201 },
+            { "id": "m2", "n": "105mm 포병대대 (M2A1 · 1950년 가을~)", "un": "포병대대(M2)", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 10, "spot": 2, "rng": 22, "fp": 8, "ammo": 14, "cost": 11, "max": 3, "line": 202 },
+            { "id": "h155", "n": "155mm 포병대대 (M1 · 1952~)", "un": "155mm 포병대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 18, "vo": 8, "emp": 15, "spot": 2, "rng": 29, "fp": 12, "ammo": 10, "cost": 15, "max": 1, "line": 203 },
+            { "id": "mor", "n": "4.2인치 중박격포 중대 (1951~)", "un": "중박격포 중대", "t": "mor", "sz": "I", "cnt": 1, "men": 160, "sa": 1, "ha": 0, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 4, "spot": 3, "rng": 8, "fp": 4, "ammo": 10, "cost": 4, "max": 2, "line": 204 },
+            { "id": "rec", "n": "수색중대", "un": "수색중대", "t": "rec", "sz": "I", "cnt": 1, "men": 150, "sa": 3, "ha": 1, "df": 3, "arm": 0, "mv": "foot", "vr": 4.5, "vo": 3, "emp": 0, "spot": 6, "rng": 0, "fp": 0, "ammo": 0, "cost": 4, "max": 2, "line": 205 },
+            { "id": "eng", "n": "공병대대", "un": "공병대대", "t": "eng", "sz": "II", "cnt": 1, "men": 550, "sa": 4, "ha": 2, "df": 6, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 5, "max": 1, "line": 206 },
+            { "id": "at", "n": "대전차포중대 (57mm)", "un": "대전차포중대", "t": "at", "sz": "I", "cnt": 1, "men": 140, "sa": 2, "ha": 5, "df": 4, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 3, "max": 2, "line": 207 },
+            { "id": "tank", "n": "전차중대 (M36 · 1951~)", "un": "전차중대", "t": "arm", "sz": "I", "cnt": 1, "men": 110, "sa": 7, "ha": 11, "df": 6, "arm": 1, "mv": "track", "vr": 25, "vo": 15, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 9, "max": 1, "line": 208 }
+          ]
+        },
+        "kpa": {
+          "진영_속성": { "name": "북한", "force": "조선인민군 보병사단", "era": "1950년 · 6·25전쟁기 편제", "div": "제13보병사단", "regs": ["제19연대", "제21연대", "제23연대"], "night": 0.9, "supply": 0.25, "stealth": 0, "mtnf": 0.6, "nmove": 0, "hold": 28, "ai_pick_order": ["reg", "reg", "a76", "rec", "t34", "reg", "a122", "su76", "eng", "a76", "mor", "at", "rec", "mor"], "lines": "212-229" },
+          "유닛": [
+            { "id": "hq", "n": "사단 본부", "un": "사단 본부", "t": "hq", "sz": "XX", "cnt": 1, "men": 300, "sa": 2, "ha": 0, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 2, "rng": 0, "fp": 0, "ammo": 0, "cost": 0, "max": 1, "line": "188,265" },
+            { "id": "reg", "n": "보병연대 (3개 대대)", "un": "대대", "t": "inf", "sz": "II", "cnt": 3, "men": 650, "sa": 9, "ha": 3, "df": 8, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 21, "max": 3, "line": 218 },
+            { "id": "a76", "n": "76mm 포병대대 (ZiS-3)", "un": "76mm 포병대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 8, "spot": 2, "rng": 26, "fp": 6, "ammo": 9, "cost": 8, "max": 2, "line": 219 },
+            { "id": "a122", "n": "122mm 곡사포대대 (M-30)", "un": "122mm 포병대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 12, "spot": 2, "rng": 23, "fp": 10, "ammo": 9, "cost": 11, "max": 1, "line": 220 },
+            { "id": "mor", "n": "120mm 박격포 중대", "un": "120mm 박격포 중대", "t": "mor", "sz": "I", "cnt": 1, "men": 120, "sa": 1, "ha": 0, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 5, "spot": 3, "rng": 11, "fp": 5, "ammo": 9, "cost": 4, "max": 2, "line": 221 },
+            { "id": "su76", "n": "SU-76 자주포대대", "un": "자주포대대", "t": "arm", "sz": "II", "cnt": 1, "men": 150, "sa": 7, "ha": 6, "df": 5, "arm": 1, "mv": "track", "vr": 20, "vo": 12, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 8, "max": 1, "line": 222 },
+            { "id": "t34", "n": "전차대대 (T-34/85)", "un": "전차대대", "t": "arm", "sz": "II", "cnt": 1, "men": 160, "sa": 12, "ha": 12, "df": 10, "arm": 2, "mv": "track", "vr": 25, "vo": 15, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 18, "max": 1, "line": 223 },
+            { "id": "at", "n": "대전차대대 (45mm)", "un": "대전차대대", "t": "at", "sz": "II", "cnt": 1, "men": 250, "sa": 2, "ha": 5, "df": 4, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 3, "max": 1, "line": 224 },
+            { "id": "rec", "n": "정찰중대", "un": "정찰중대", "t": "rec", "sz": "I", "cnt": 1, "men": 150, "sa": 3, "ha": 1, "df": 3, "arm": 0, "mv": "foot", "vr": 4.5, "vo": 3, "emp": 0, "spot": 6, "rng": 0, "fp": 0, "ammo": 0, "cost": 4, "max": 2, "line": 225 },
+            { "id": "eng", "n": "공병대대", "un": "공병대대", "t": "eng", "sz": "II", "cnt": 1, "men": 500, "sa": 4, "ha": 2, "df": 6, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 5, "max": 1, "line": 226 }
+          ]
+        },
+        "pva": {
+          "진영_속성": { "name": "중국", "force": "인민지원군 보병사단", "era": "1950~53년 · 6·25전쟁기 편제", "div": "제114사단", "regs": ["제340연대", "제341연대", "제342연대"], "night": 1.25, "supply": 0.18, "stealth": 1, "mtnf": 0.75, "nmove": 1, "hold": 28, "ai_pick_order": ["reg", "reg", "reg", "rec", "pack", "mor", "rec", "eng", "a76", "kat", "a122", "mor", "a76", "at", "rec"], "lines": "230-247" },
+          "유닛": [
+            { "id": "hq", "n": "사단 본부", "un": "사단 본부", "t": "hq", "sz": "XX", "cnt": 1, "men": 300, "sa": 2, "ha": 0, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 2, "rng": 0, "fp": 0, "ammo": 0, "cost": 0, "max": 1, "line": "188,265" },
+            { "id": "reg", "n": "보병연대 (3개 대대)", "un": "대대", "t": "inf", "sz": "II", "cnt": 3, "men": 850, "sa": 9, "ha": 1, "df": 7, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 18, "max": 3, "line": 236 },
+            { "id": "pack", "n": "산포대대 (75mm)", "un": "산포대대", "t": "art", "sz": "II", "cnt": 1, "men": 350, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 8, "spot": 2, "rng": 15, "fp": 5, "ammo": 7, "cost": 6, "max": 1, "line": 237 },
+            { "id": "mor", "n": "박격포 중대 (82mm)", "un": "박격포 중대", "t": "mor", "sz": "I", "cnt": 1, "men": 130, "sa": 1, "ha": 0, "df": 2, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 4, "spot": 3, "rng": 6, "fp": 3, "ammo": 8, "cost": 3, "max": 2, "line": 238 },
+            { "id": "a76", "n": "76mm 야포대대 (ZiS-3 · 1951~)", "un": "76mm 야포대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 8, "spot": 2, "rng": 26, "fp": 6, "ammo": 7, "cost": 8, "max": 2, "line": 239 },
+            { "id": "a122", "n": "122mm 곡사포대대 (M-30 · 1952~)", "un": "122mm 포병대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 12, "spot": 2, "rng": 23, "fp": 10, "ammo": 7, "cost": 11, "max": 1, "line": 240 },
+            { "id": "kat", "n": "로켓포대대 (BM-13 · 1951~)", "un": "로켓포대대", "t": "art", "sz": "II", "cnt": 1, "men": 300, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "truck", "vr": 20, "vo": 8, "emp": 10, "spot": 2, "rng": 17, "fp": 15, "ammo": 3, "cost": 12, "max": 1, "line": 241 },
+            { "id": "rec", "n": "정찰중대", "un": "정찰중대", "t": "rec", "sz": "I", "cnt": 1, "men": 150, "sa": 3, "ha": 1, "df": 3, "arm": 0, "mv": "foot", "vr": 4.5, "vo": 3, "emp": 0, "spot": 6, "rng": 0, "fp": 0, "ammo": 0, "cost": 4, "max": 3, "line": 242 },
+            { "id": "eng", "n": "공병중대", "un": "공병중대", "t": "eng", "sz": "I", "cnt": 1, "men": 200, "sa": 3, "ha": 2, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 3, "max": 1, "line": 243 },
+            { "id": "at", "n": "대전차 화기 중대", "un": "대전차 중대", "t": "at", "sz": "I", "cnt": 1, "men": 150, "sa": 2, "ha": 4, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 3, "max": 1, "line": 244 }
+          ]
+        },
+        "ija": {
+          "진영_속성": { "name": "일본", "force": "육군 사단 (3단위 편제)", "era": "1940년대 · 태평양전쟁기 편제", "div": "제20사단", "regs": ["보병 제78연대", "보병 제79연대", "보병 제80연대"], "night": 1.05, "supply": 0.18, "stealth": 0, "mtnf": 0.6, "nmove": 0, "hold": 15, "ai_pick_order": ["reg", "reg", "fa75", "rec", "reg", "fa75", "tank", "eng", "h105", "at", "fa75", "tank", "at"], "lines": "248-263" },
+          "유닛": [
+            { "id": "hq", "n": "사단 본부", "un": "사단 본부", "t": "hq", "sz": "XX", "cnt": 1, "men": 300, "sa": 2, "ha": 0, "df": 4, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 2, "rng": 0, "fp": 0, "ammo": 0, "cost": 0, "max": 1, "line": "188,265" },
+            { "id": "reg", "n": "보병연대 (3개 대대)", "un": "대대", "t": "inf", "sz": "II", "cnt": 3, "men": 1100, "sa": 10, "ha": 2, "df": 9, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 24, "max": 3, "line": 254 },
+            { "id": "fa75", "n": "야포병대대 (75mm 야포)", "un": "야포병대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "horse", "vr": 5, "vo": 3.5, "emp": 8, "spot": 2, "rng": 23, "fp": 6, "ammo": 7, "cost": 8, "max": 3, "line": 255 },
+            { "id": "h105", "n": "야포병대대 (91식 10cm 유탄포)", "un": "유탄포대대", "t": "art", "sz": "II", "cnt": 1, "men": 450, "sa": 1, "ha": 1, "df": 2, "arm": 0, "mv": "horse", "vr": 5, "vo": 3.5, "emp": 10, "spot": 2, "rng": 21, "fp": 9, "ammo": 7, "cost": 11, "max": 1, "line": 256 },
+            { "id": "rec", "n": "수색연대", "un": "수색연대", "t": "rec", "sz": "III", "cnt": 1, "men": 700, "sa": 5, "ha": 2, "df": 4, "arm": 0, "mv": "foot", "vr": 9, "vo": 5, "emp": 0, "spot": 6, "rng": 0, "fp": 0, "ammo": 0, "cost": 7, "max": 1, "line": 257, "특이사항": "속도는 9/5km/h이나 sup 기본값으로 mv='foot'을 상속받아 산악 통과 및 도보 도섭 가능" },
+            { "id": "tank", "n": "전차중대 (97식 중전차)", "un": "전차중대", "t": "arm", "sz": "I", "cnt": 1, "men": 100, "sa": 7, "ha": 4, "df": 5, "arm": 1, "mv": "track", "vr": 18, "vo": 10, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 7, "max": 2, "line": 258 },
+            { "id": "eng", "n": "공병연대", "un": "공병연대", "t": "eng", "sz": "III", "cnt": 1, "men": 900, "sa": 6, "ha": 2, "df": 7, "arm": 0, "mv": "foot", "vr": 4, "vo": 2.4, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 6, "max": 1, "line": 259 },
+            { "id": "at", "n": "속사포중대 (1식 47mm)", "un": "속사포중대", "t": "at", "sz": "I", "cnt": 1, "men": 130, "sa": 2, "ha": 5, "df": 4, "arm": 0, "mv": "horse", "vr": 5, "vo": 3.5, "emp": 0, "spot": 3, "rng": 0, "fp": 0, "ammo": 0, "cost": 3, "max": 2, "line": 260 }
+          ]
+        }
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:183-268",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:347-348",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:367-379",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:963",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:995",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1022"
+      ]
+    },
+    "게임 공식": {
+      "이동_시간": {
+        "통과_가능_여부": "바다(ter=4) 항상 불가(Infinity). 다리 없는 강(ter=3 && !road)은 foot만 60분 고정 도섭, 그 외 불가. 도로 없는 산악(ter=2 && !road)은 foot만 가능, horse/truck/track은 불가(tm=0 → Infinity).",
+        "도로_판정": "road = (m.rdA[to] && m.rdA[from]) — 출발·도착 헥스 모두 도로여야 도로 이동 적용.",
+        "속도_공식_kmh": {
+          "도로": "v = vr * (storm?0.7 : rain?0.9 : 1) * (snow?0.75 : 1) * (night ? (N.nmove ? 1 : 0.8) : 1). 여기서 snow = (wx.k==='snow' || scn.snow).",
+          "야지": "v = vo * tm * 강수배수 * 적설배수 * 야간배수. 지형배수 tm: foot [평지 1, 구릉 0.8, 산악 N.mtnf(일반 0.6, pva 0.75)], horse [1, 0.7, 0], truck [1, 0.5, 0], track [1, 0.55, 0]. 강수배수[rain, storm]: foot [0.9, 0.75], track [0.8, 0.6], truck/horse [0.6, 0.4]. 적설배수: truck/horse 0.6, foot/track 0.8. 야간배수: N.nmove?0.9:0.67 (pva만 nmove=1)."
+        },
+        "헥스당_소요_분": "기본 min = 30 / v (500m 기준). 오르막(dh = elA[to] - elA[from] > 0) 시 min += dh * (foot||horse ? 0.1 : 0.03) * (road ? 0.5 : 1). 도로 없는 하천(stA[to] && !road) 시 min += (foot ? 8 : 15).",
+        "접촉_및_경로탐색_규칙": "적 인접 시(foesAdj.length > 0) 이동 소요 시간 2배(c *= 2). 다익스트라 경로 탐색(pathTo)에서 관측된 적 점유 헥스는 차단(공격 이동 시 목표 헥스만 예외), 관측된 적 인접 헥스는 비용 2배(목표 헥스 제외). 방열 화기(emp>0)가 방열 상태에서 이동 시작 시 철수 지연 delay = emp * 0.5분. 이동 개시 즉시 ent=0, emplaced=false.",
+        "매복_및_접적_정지": "다음 헥스에 미관측 적이 있으면 매복 발동: 이동 부대에 str 손실 (3 + rng()*4), org 손실 18, 매복 적 idUntil = g.t + 30, 양측 spotNow 후 이동 중단. 헥스 도착 후 인접한 미관측 적과 새로 접촉하면 공격 명령이 아닌 경우 경로·명령을 취소하고 정지. 이동 중 목표 헥스 도착 시 inf/arm/rec/eng이면 즉시 점령(capture).",
+        "틱_분할": "WG.advance(g, dt)는 dt(게임 분)를 최대 0.25분 단위로 쪼개 moveUnits를 호출하고, 누적 g.t가 정수 분(g.minute + 1)을 넘을 때마다 minuteTick 실행."
+      },
+      "시야_판정_및_정찰": {
+        "거리_및_시선_LOS": "큐브 좌표 거리 dist = max(|dx|, |dz|, |dx+dz|). LOS(a, b)는 양 끝점 고도 ea = elA[a]+8, eb = elA[b]+8 사이를 N=dist 등분해 중간 헥스 i=1..N-1의 고도가 ea + (eb-ea)*(i/N) + 10 초과면 차단(false). 결과는 m.los에 캐시.",
+        "기본_관측거리": "baseRange(o) = max(1, round(o.t.spot * (night ? 0.5 : 1) * WX[wx.k].spot)).",
+        "지형_가시_타일_vis": "각 아군 o에 대해 d <= 1이거나 (d <= R + clamp(floor((elA[o]-elA[j])/100), 0, 2) && los(o, j))이면 vis[S][j] = 1.",
+        "은폐_conceal": "(산악 ter===2 ? 1 : 0) + (마을 townA ? 1 : 0) + N.stealth(pva 1, 기타 0) + (ent >= 2 && !moving ? 1 : 0).",
+        "노출_expose": "(g.t - firedAt <= 10 ? 3 : 0) + (moving && 평지 ter===0 ? 1 : 0) + (moving && mv!=='foot' ? 1 : 0).",
+        "포착_단계_미식별_식별": "초기 lv = (idUntil >= g.t ? 2 : revealUntil >= g.t ? 1 : 0). 관측자 o와 d <= 1이면 즉시 lv=2. d <= ef(ef = baseRange + 고도보너스[0..2] - conceal + expose) && los(o, e)이면, o.t.t === 'rec' 또는 d <= ceil(ef/2)일 때 lv=2(식별), 그 외 lv=1(미식별). 같은 헥스(pm.idx===e.idx)에 이전 mem 기록이 더 높은 lv이면 그 lv 유지. lv=1은 위치와 '?'만, lv=2는 병과·대략 병력(max(50, round(men/100)*100))·진지 단계 여부·이동 여부 표시(사기는 불명).",
+        "잔상_mem": "포착 시 mem[S].set(e.id, {idx, t: g.t, lv}). 현재 seen에 없는 잔상은 ① 적 와해(!e.alive), ② 90분 경과(g.t - gm.t > 90), ③ 해당 헥스가 현재 아군 시야(vis[gm.idx]) 안에 들어옴 중 하나라도 해당하면 삭제.",
+        "정찰대_파견_patrol": "사거리: rec 8헥스(4km), inf 4헥스(2km), 기타 0. 부대당 동시 1개. 소요 시간 d*10분(시속 3km). 도착 시 탐색 반경 rec 2헥스 / inf 1헥스 내 적마다 확률 pr = (rec?0.9:0.7) - d*0.12 - E.N.stealth*0.12 - (night?0.15:0) - (WX.spot<0.6?0.1:0)로 성공 시 e.idUntil = g.t + 30. 1개 이상 발견 시 20% 확률로 정찰대 발각 → 파견 부대에 hurt(4, 6)."
+      },
+      "교전_판정": {
+        "공격_가능_병과": "canAssault: inf, arm, rec, eng, at (art, mor, hq 제외).",
+        "전투_효율_eff": "eff(u) = (u.str / 100) * (0.45 + 0.55 * u.org / 100).",
+        "공격력_A": "기본 = (d.t.arm ? a.t.ha * (d.t.arm === 2 ? 0.75 : 1) : a.t.sa) * eff(a). 보정 곱: 야간 * Na.night(rok 0.8, kpa 0.9, pva 1.25, ija 1.05), 폭우/눈 * 0.9, 기갑(a.t.arm)이 구릉·산악 이상(td>=1) 공격 * 0.8, 오르막 공격(elA[d]-elA[a] > 80) * 0.8, 공격자 강 위(terA[a]===3) * 0.6, 협공 * (1 + 0.1 * min(3, 목표 인접 다른 아군 inf/arm/eng/rec 수)).",
+        "방어력_D": "tm = [평지 1, 구릉 1.3, 산악 1.6, 강 0.8][td] + (마을 ? 0.25 : 0). D = d.t.df * eff(d) * tm * (1 + 0.2 * floor(d.ent)). 기갑 대 비장갑(a.t.arm && !d.t.arm)이면 D *= clamp(0.55 + d.t.ha / (a.t.arm * 8), 0.55, 1).",
+        "전력비_r": "r = A / max(0.05, D). 참모 판단 등급(odds): <0.6 매우 불리, <0.9 불리, <1.25 대등, <1.9 유리, >=1.9 압도적.",
+        "돌격_assault": "분당 1회(인접 && 정지). k = (0.8 + rng() * 0.4) / 60. 방어측 피해: str -= clamp(7 * r^0.9, 1, 35) * k * 0.6, org -= (10 + 12 * min(3, r)) * k. 공격측 피해: str -= clamp(7.5 * r^-0.9, 1, 30) * k * 0.6, org -= (6 + 8 * min(3, 1/r)) * k. 돌격 시 방어측 최후방어사격 자동 발동 시도. 방어측 와해·후퇴 시 공격측(inf/arm/rec/eng)은 빈 헥스 점령 이동(seize). 표적을 시야에서 놓치면(d>1) 공격 취소, d>1이면 5분마다 경로 재탐색.",
+        "접촉_교전_skirmish": "인접(dist===1)한 적 쌍은 양측 즉시 spotNow(idUntil >= g.t + 3). 상대에게 돌격 중이 아닌 쪽이 canAssault면 분당 k = 0.15 / 60으로 상대에게 str -= clamp(7 * r^0.9, 1, 35) * k, org -= (10 + 12 * min(3, r)) * k * 0.5.",
+        "와해_및_손실_계상": "str <= 12이면 와해(kill). hurt에서 누적 lost += men * loss / 100, kill 시 잔여 병력의 50%(men * max(0, str)/100 * 0.5)를 lost에 추가하고 상대 kills++."
+      },
+      "원거리_지원_유닛_규칙": {
+        "방열_및_철수": "emp > 0인 부대(art, mor)는 이동 시작 시 emplaced=false, 철수 지연 delay = emp * 0.5분. 이동 종료 후 정지 상태에서 매 분 setupLeft -= 1(초기값 emp: 4~15분), 0 도달 시 emplaced=true.",
+        "사격_조건_fireCheck": "rng > 0, !moving, emplaced === true, ammo >= 1, 2 <= dist <= rng (최소 사거리 1km).",
+        "요청_지연_지속": "관측 판정(hexObserved): vis[S][idx] 또는 해당 헥스의 적이 seen[S]에 존재. 지연(delay) 및 효력사 지속(left): 최후방어사격(fpf) 지연 1분·효력사 4분 / 관측 사격 지연 3분·효력사 5분 / 무관측 사격 지연 6분·효력사 5분.",
+        "탄약_소모_및_쿨다운": "효력사 첫 분(!ms.started) 시작 시 ammo -= 1 차감(지연 중 이동·정지 취소 시 미소모; 효력사 시작 후에는 orderStop으로 취소 불가). 종료 후 cool = 2분.",
+        "대포병_노출": "효력사 매 분 firedAt = g.t, 6% 확률로 revealUntil = g.t + 15(미식별 노출).",
+        "포격_피해_공식": "목표 헥스의 모든 적에게 매 분 적용. cover = ([평지 1, 구릉 0.9, 산악 0.8, 강 1][ter] || 1) * (마을 ? 0.85 : 1) * (1 - 0.12 * floor(e.ent)) * (e.t.arm ? 0.35 : 1) * (moving(e) ? 1.15 : 1). 분당 str 손실 v = (fp * 0.9 * 0.75 / 5) * (현재 obs ? 1 : 0.35) * WX[wx.k].art * (0.7 + rng() * 0.6) * cover, org 손실 = v * 2.2. (FPF는 4분 지속이나 분모가 5로 동일하여 일반 5분 사격 대비 4/5 총화력).",
+        "최후방어사격_FPF": "돌격(assault) 시 방어 측 임무 없는 포병·박격포 중 g.t - fpfAt >= 20분이고 fireCheck를 통과하는 첫 1개 부대가 공격자 헥스에 자동 사격(fpf=true, fpfAt=g.t).",
+        "자동_사격_auto": "u.auto && cool <= 0 && emplaced && !moving && ammo >= 1일 때 pickTarget(g, u, 3) 실행. 표적 점수 = (art?1.3 : arm?0.5 : 1) * (식별?1:0.7) * (1 - 0.1*floor(ent)) * (moving?0.7:1) * (아군 인접?1.8:1) * (목표 헥스?1.5:1). ammo >= 3 또는 점수 >= 1.5일 때 발사.",
+        "탄약_보충": "recoverTick에서 ammo 속성이 있는 부대는 매 분 ammo = min(max_ammo, ammo + N.supply / 60) 자동 보충(시간당 rok 0.4, kpa 0.25, pva 0.18, ija 0.18; 전투·이동 중에도 보충)."
+      },
+      "사기_수치와_후퇴": {
+        "범위_및_초기값": "org 0~100, 초기 100.",
+        "사기_회복_recoverTick": "매 분 실행. fight = (g.t - fightAt < 10 || g.t - hitAt < 10). 시간당 회복량 rec = (fight ? 0 : moving ? 2 : 5) + (!fight && 생존 HQ와 dist <= 10 ? 1 : 0) - (temp <= -8 || temp >= 33 ? 1 : 0). 분당 org = clamp(org + rec / 60, 0, 100). 혹한/혹서 시 교전 중에도 rec = -1 적용.",
+        "후퇴_조건": "돌격(assault) 중 방어측 d.org < N.hold (rok/kpa/pva 28, ija 15) 또는 rng() < max(0, r - 1.8) * 0.03.",
+        "후퇴_경로_및_포위": "인접 헥스 중 ter < 3, passable, hexMinutes !== Infinity, 적 미점유 헥스에 대해 점수 s = md*3 - adj*2 + rng() + (방어측 남쪽/공격측 북쪽 행차 * 0.5) 최고점 선택. 최고점 bs >= 3이면 즉시 이동, 이동/명령/사격임무/진지(ent=0)/방열 해제, retreatAt = g.t. 후보 없거나 bs < 3(포위)이면 후퇴 실패 후 hurt(1.5, 0.5), str <= 12면 포위 와해.",
+        "공격_돈좌": "돌격 중인 공격측 a.org < 22이면 공격 명령 및 경로 취소(후퇴는 하지 않음)."
+      },
+      "방어_보너스_진지화": {
+        "범위_및_초기값": "ent 0.0~3.0(전투·표시 계산 시 floor(ent)로 0/1/2/3단계 적용). 전투 개시(WG.start) 시 방어 측(role==='def') 전 부대는 ent=3, 공격 측은 0으로 시작.",
+        "구축_속도": "정지(!moving) 및 최근 10분 비교전·비피격(!fight) 시 매 분 e / 180 증가. 기본 e=1(3시간=180분당 1단계), 자신이 공병(eng)이거나 인접(dist===1)에 아군 공병이 있으면 e=2(1.5시간=90분당 1단계). 상한 3.",
+        "소멸": "이동 시작(moveUnits) 또는 후퇴(retreat) 시 즉시 ent = 0.",
+        "효과": "근접 방어력 *(1 + 0.2 * floor(ent))(최대 +60%), 포격 피해 *(1 - 0.12 * floor(ent))(최대 -36%), 정지 상태에서 ent >= 2이면 은폐 +1헥스, AI 포병 표적 우선순위 *(1 - 0.1 * floor(ent))."
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:321-336",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:388",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:446-719",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1478"
+      ]
+    },
+    "점수와 승·무·패 판정, 전투 시간, 배속·일시정지": {
+      "점수_공식": "sc[S] = (진영 S가 점유한 목표들의 vp 합계) + Math.floor(상대 진영 누적 인원 손실 lost / 800). 시작 시 모든 목표는 방어측(g.def) 소유.",
+      "승무패_판정": "diff = sc.B - sc.R 기준 5단계: diff >= 7 '결정적 승리', 2 <= diff <= 6 '승리', -1 <= diff <= 1 '무승부', -6 <= diff <= -2 '패배', diff <= -7 '결정적 패배'.",
+      "전투_종료_조건": "g.t >= g.dur (2,160분 = 36시간 도달) 또는 양측 중 한쪽이 기동·전투 가능 병과(inf, arm, eng, rec)를 전멸(0개)당하면 즉시 phase = 'end'로 전환하고 WG.score 확정.",
+      "전투_시간": "게임 시간 단위 = 분(g.t). 시작 시각 06:00(tm = 360 + floor(g.t)), 총 지속 시간 WG.DUR = 36 * 60 = 2,160분(36시간, 1일차 06:00 ~ 2일차 18:00).",
+      "배속_및_일시정지": {
+        "시간_비율": "기본 ×1 배속에서 현실 1초 = 게임 1분(현실 1분 = 게임 1시간). 프레임당 dt = min(0.1, (ts - last)/1000)초에 S.speed를 곱해 WG.advance(g, dt * S.speed) 호출.",
+        "배속_단계": "SPEEDS = [1, 2, 5, 10] (상단 버튼 또는 숫자키 1~4).",
+        "일시정지_동작": "배치 중 paused=true, 전투 개시 시 paused=false, speed=1. 전투 중 Space키 또는 'Ⅱ' 버튼으로 토글, 일시정지 상태에서도 명령 하달 가능. 자동전투/부대 현황/규칙 모달 열면 실행 중이던 경우 자동 일시정지(S.wasRun=true)되고 닫을 때 자동 재개. 외부 AI 호출 중 A.wait=true이면 시뮬레이션 일시 정지."
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:338-358",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:701-727",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1063-1095",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1114-1117",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1305",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1428",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1548",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1603",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1615"
+      ]
+    },
+    "날씨·밤낮, 지형 생성(고도 자료의 출처와 내장 방식, 전장 3곳과 커스텀 전장)": {
+      "날씨와_밤낮": {
+        "밤낮_규칙": "현재 시각 h = (6 + floor(g.t / 60)) % 24. g.night = (h >= scn.nf || h < scn.nt). 다부동(8월) 20~05시, 백마고지(10월) 18~06시, 횡성(2월) 18~07시. 커스텀 계절: 봄(4월) 19~06시, 여름(8월) 20~05시, 가을(10월) 18~06시, 겨울(1월) 18~07시(snow:true).",
+        "날씨_6종_WG_WX": {
+          "clear": { "이름": "맑음", "spot": 1, "art": 1 },
+          "cloud": { "이름": "흐림", "spot": 1, "art": 1 },
+          "rain": { "이름": "비", "spot": 0.8, "art": 0.85 },
+          "storm": { "이름": "폭우", "spot": 0.5, "art": 0.7 },
+          "snow": { "이름": "눈", "spot": 0.7, "art": 0.85 },
+          "fog": { "이름": "안개", "spot": 0.4, "art": 0.8 }
+        },
+        "생성_알고리즘_genWeather": "3시간(180분) 단위 13개 구간 생성. 기온 = lo + (hi - lo) * (0.5 - 0.5 * cos(2π*(h-3)/24)) + (rng()-0.5)*2, 강수 시 -3℃. 설정 모드 3종: clear(맑음 고정), climate(시나리오 clim.wet/keep 사용), bad(wet=0.5, keep=0.8). 마르코프 전이 wet = rng() < (wet ? pk : pw). wet이면 temp <= 1일 때 snow, 아니면 rng() < heavy ? storm : rain. !wet이면 h===3||6에 rng() < fog로 fog, 아니면 35% cloud, 나머지 clear.",
+        "기타_환경_영향": "적설(snow 또는 scn.snow)은 이동 감속 및 설경 렌더링, 폭우/눈은 근접 공격력 ×0.9, 혹한(temp <= -8℃)/혹서(temp >= 33℃)는 사기 회복 -1/시간, WX.spot < 0.6(폭우/안개)은 정찰대 식별 확률 -0.1, 야간은 관측거리 ×0.5·이동 감속·진영별 야간 공격 보정·정찰대 식별 확률 -0.15."
+      },
+      "고도_자료_출처와_내장_방식": {
+        "공통_격자_규격": "cols=44, rows=30(총 1,320헥스), pph=12 px/hex, pxw=534, pxh=316, 픽셀당 500/12 ≈ 41.67m(실제 영역 약 22.25×13.17km, UI 표기 22×13km).",
+        "내장_전장_3곳_출처_및_내장": "도움말(L1617)에 'SRTM 30m 표고 자료로 만들었다'고 명시. HTML 169~173줄의 <script>window.WG_MAPS=[...]</script>에 3개 전장 JSON을 각 1줄(255~261KB)로 직접 인라인 내장(window.WG_MAPS가 없을 때만 fetch('maps.json') 폴백). 픽셀 고도 hm은 534×316=168,744바이트 8비트 양자화 배열의 Base64 문자열(224,992자, 복원 zmin + byte*(zmax-zmin)/255), 수면/하천 마스크 wm은 [시작, 길이, 값(1소하천/2강·바다/3대하천)] RLE 정수 배열, 헥스 속성 el(정수 1,320개), ter/st/rd(1,320자 문자열), roads/labels/objs/towns 포함.",
+        "커스텀_실제_지형_출처_및_방식": "약 110m 간격 2000년 측량 기준 SRTM 표고(L1326, L1360, L1618). 게시 환경에서 주입되는 window.WG_DEM 메타데이터와 외부 PNG 타일 dem/N{lat}E{lon}.png, dem/overview.png를 로드. R·G 채널 16비트 빅엔디안 표고(/ DEM.scale), B 채널 수면 마스크. 이중선형 보간 후 [1,2,1]/4 평활화 필터 가로·세로 2회 적용. 단, 단일 HTML 파일 자체에는 WG_DEM과 dem/*.png가 포함되지 않아 로컬 실행 시 무작위 생성 지형으로 폴백."
+      },
+      "내장_전장_3곳": [
+        { "id": "dabu", "name": "다부동", "sub": "낙동강 방어선 · 경북 칠곡", "date": "1950년 8월 (1950-08-18)", "lat": 36.04, "lon": 128.49, "zmin": 17.0, "zmax": 890.8, "pair": ["rok", "kpa"], "snow": false, "clim": { "hi": 31, "lo": 23, "wet": 0.2, "keep": 0.55, "heavy": 0.3, "fog": 0.05 }, "objs": [{ "n": "다부동", "q": 26, "r": 13, "vp": 3 }, { "n": "유학산", "q": 23, "r": 8, "vp": 3 }, { "n": "가산", "q": 38, "r": 15, "vp": 2 }, { "n": "수암산", "q": 13, "r": 10, "vp": 1 }, { "n": "왜관", "q": 5, "r": 27, "vp": 2 }], "지형_분포": { "평지": 165, "구릉": 578, "산악": 517, "강": 60, "하천": 8, "도로": 104, "도로노선": 4, "마을": 3 }, "line": "170,272-274" },
+        { "id": "baek", "name": "백마고지", "sub": "철의 삼각지대 · 강원 철원", "date": "1952년 10월 (1952-10-06)", "lat": 38.285, "lon": 127.15, "zmin": 103.2, "zmax": 588.3, "pair": ["rok", "pva"], "snow": false, "clim": { "hi": 19, "lo": 5, "wet": 0.08, "keep": 0.4, "heavy": 0.1, "fog": 0.35 }, "objs": [{ "n": "백마고지", "q": 21, "r": 11, "vp": 4 }, { "n": "철원", "q": 31, "r": 20, "vp": 3 }, { "n": "359고지", "q": 12, "r": 20, "vp": 1 }, { "n": "261고지", "q": 6, "r": 12, "vp": 1 }, { "n": "254고지", "q": 21, "r": 18, "vp": 1 }], "지형_분포": { "평지": 601, "구릉": 629, "산악": 90, "강": 0, "하천": 117, "도로": 65, "도로노선": 2, "마을": 1 }, "line": "171,275-277" },
+        { "id": "hoeng", "name": "횡성", "sub": "홍천–횡성 축선 · 강원 횡성", "date": "1951년 2월 (1951-02-11)", "lat": 37.546, "lon": 127.95, "zmin": 104.3, "zmax": 895.9, "pair": ["rok", "pva"], "snow": true, "clim": { "hi": 3, "lo": -9, "wet": 0.12, "keep": 0.5, "heavy": 0.2, "fog": 0.08 }, "objs": [{ "n": "횡성", "q": 28, "r": 28, "vp": 4 }, { "n": "350고지", "q": 30, "r": 14, "vp": 1 }, { "n": "315고지", "q": 33, "r": 21, "vp": 1 }, { "n": "295고지", "q": 38, "r": 12, "vp": 1 }], "지형_분포": { "평지": 98, "구릉": 778, "산악": 444, "강": 0, "하천": 93, "도로": 80, "도로노선": 3, "마을": 1 }, "line": "172,278-280" }
+      ],
+      "커스텀_전장_생성_파이프라인": {
+        "선택_방식": "① 한반도 개요 지도 클릭/위경도 입력/주요 지점 22곳 프리셋, ② 무작위 실제 위치(육지 판정 최대 400회 시도), ③ 무작위 가상 지형(WG.genTerrain: mulberry32 시드, 64×64 Value Noise 5옥타브 중 하위 2옥타브 리지드, 회전 능선 + 사인파 큰 계곡 1개, base 30~140 + relief 420~1040 * n^1.45 * k).",
+        "지형_추출_WG_buildMap": "픽셀 경사도(도) 계산 → Priority-Flood 최소힙으로 유역 면적 acc(km²) 계산 → 수면 마스크(W>127→2, acc>=25→3, acc>=3→1; 가상 지형은 acc>=110 반경 2px을 강 2로) → 헥스 반경 PPH*0.52 집계(수면>45%면 해발<1.5m 비율>30%일 때 바다 4 아니면 강 3; 육지는 평균 경사 <6° 평지 0, <17.5° 구릉 1, >=17.5° 산악 2; 최대 유역면적 >=30km² 육지이면 하천 st=1).",
+        "도로_및_목표_자동생성": "중앙 저지대(ctr)와 4개 가장자리 저지대를 다익스트라 최소비용(비용 [1,2.6,7,9,∞][ter] + |Δel|/22 - 기존도로 0.6)으로 연결. 반경 내 주요 지점 최대 3곳 + 중앙 '교차로'(★3)를 마을/목표로 등록하고, r=9..24·q=3..40의 국소 최고점 중 돌출도 >=25m인 고지를 도로 인접·돌출도 순으로 최대 5개까지 추가(돌출도 >=150m ★2, 미만 ★1). 육지 비율 >=50% 및 목표 >=1개여야 적용 가능. 날짜는 [1951, 계절월, 10] 고정."
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:169-173",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:270-320",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:876-953",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:966-981",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1029-1061",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1309-1384",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1617-1618"
+      ]
+    },
+    "화면 구성과 조작(패널, 부대 현황 창, 단축키), 지휘 방식(수동/내장 AI/외부 AI)과 수동 지정": {
+      "화면_흐름_3단계": [
+        "scr-setup (설정): 지휘 사단 4국 카드, 상대 4국 세그먼트(동족전 허용), 전장 3곳+사용자 지정 카드, 임무(방어/공격)·크레딧(80/100/130)·날씨(평년/맑음/악천후), 하단 요약 도크.",
+        "scr-org (사단 편성): 유닛 스테퍼(비용·최대치·제원 표시), 우측 스티키 크레딧 장부(잔여 크레딧·총 병력·보병대대·포병·기갑 수, 권장 편성/비우기/이전/전장으로). 보병연대 >=1 필수.",
+        "scr-game (배치·전투·종료): 상단 상태바 + 좌측 2D 캔버스 지도 + 우측 330px 상황 패널 + 모달 5종(부대 현황, 자동전투 설정, 사용자 지정 전장, 전투 결과, 규칙 요약)."
+      ],
+      "상단바_및_지도_오버레이": {
+        "상단바": "경과 시간(c-turn), 날짜·주야(c-date), 날씨·기온(c-wx), 아군/적 점수(c-b, c-r), 배속 버튼(Ⅱ, ×1, ×2, ×5, ×10), 부대 현황(#b-force), 자동전투(#b-auto), 규칙(#b-help), 배치 완료/전투 개시(#b-end).",
+        "지도_렌더링_및_오버레이": "3배 업샘플 지형 음영·50m/250m 등고선·육각 격자·도로·마을, 관측 불가/배치구역 외 반투명 베일, 야간/안개 막, 사격·정찰 사거리 하이라이트, 경로·공격선·사격 십자선·정찰대선, 목표 원·깃발·★점수, 잔상 점선 부호, NATO 군대부호+병력/사기 막대+진지/방열 마크, 겹침 회피 라벨(drawLabels), 폭발·교전·정찰 이펙트, 비/눈 입자. 좌상단 '부대 정보: 요약/상세/끔' 버튼(localStorage 'wg-info'), 좌하단 +/-/⤢ 줌 버튼, 우하단 범례, 중앙 상단 3초 배너, 호버 툴팁(#tip)."
+      },
+      "우측_상황_패널": {
+        "p-unit": "배치 시: 배치 수·자동 배치·모두 회수·부대 로스터(클릭 시 선택 및 지도 중앙 이동). 전투 시: 적 선택(식별 시 병력·진지·이동·단일 아군 대비 참모 판단, 미식별 시 안내), 단일 아군 선택(상태·병력/사기/진지 바·지형/능력치·이동/사격/수색정찰/정지/자동 사격/연대 전체/지휘 수동 토글/선택 해제), 다중 아군 선택(목록·집중 사격·일괄 명령·일괄 수동 토글), 미선택 시 '포병/보병/정찰 전체' 빠른 선택 버튼.",
+        "p-obj": "목표 지점 목록, ★점수, 현재 점유 진영(아군/적).",
+        "p-log": "아군 가시 전투 기록 최신 40건(역순). 항목 클릭 시 해당 헥스로 지도 중앙 이동(centerOn)."
+      },
+      "부대_현황_창_forceDialog": {
+        "요약_타일": "생존 병력(편제·손실), 병력 가중 평균 사기, 전투 가능 기동 부대 수(canAssault && str>35 && org>28, 와해 수), 포병 탄약 합계/최대.",
+        "정렬_4종": "편제 순(사단 직할 / 연대별 / 포병 / 기갑 그룹화 및 그룹 소계·평균 사기), 사기 낮은 순, 병력 적은 순, 수동 지정 먼저.",
+        "조작": "전체/그룹/개별 체크박스 선택 후 일괄 '수동으로', '자동으로', '지도에서 선택'(모달 닫고 선택 적용·첫 부대 위치로 이동). 각 행 지휘 버튼으로 개별 수동/자동 즉시 전환. 열면 전투 자동 일시정지, 닫으면 재개."
+      },
+      "마우스_터치_및_단축키": {
+        "포인터_조작": "드래그 팬(이동 7px 초과 시 드래그), 마우스 휠(×1.15) 및 2핑거 핀치 줌(배율 smin~7), 클릭 선택/명령(Shift+클릭 다중 선택 토글; 다중 이동 시 freeNear로 목표 인근 분산 배치; 배치 시 배치된 아군 클릭=회수, 빈 유효 헥스 클릭=배치).",
+        "키보드_단축키": "전투 진행 중(phase==='run')이고 모달이 닫혀 있을 때만 활성: Space(일시 정지 토글), 1/2/3/4(×1/×2/×5/×10 배속 전환 및 정지 해제), Escape(부대·적 선택 해제), u/U(부대 현황 창 열기)."
+      },
+      "지휘_방식_및_수동_지정": {
+        "지휘_방식_ctl": "아군(B)은 ''(수동), 'algo'(내장 AI), 'llm'(외부 AI) 중 선택 가능(상단 #b-auto → autoDialog). 적(R)은 항상 내장 알고리즘으로 고정(human: false). algo/llm 활성화 시 수동 지정되지 않은 포병·박격포의 u.auto가 자동 true 설정.",
+        "수동_지정_WG_setManual": "u.manual=true인 부대는 내장 AI(aiAssign, aiThink)와 외부 AI(applyOrders에서 'under manual control' 거부, aiState에 manual:true 표시) 모두 무시. 수동 지정 시 원거리 부대의 u.auto는 false로 꺼지며, 자동 복귀 시 자동전투가 켜진 전투 중이면 true로 복구. 부대 패널 및 부대 현황 창에서 개별·일괄 전환 가능."
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:52-167",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:703",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:712",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:800-807",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:982-1026",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1096-1307",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1427-1626"
+      ]
+    },
+    "외부 AI 연동": {
+      "호출_대상_및_모델_PROV": {
+        "sample": {
+          "표시명": "Claude 내장 연결 (API 키 불필요)",
+          "호출_방식": "window.claude.use('sample') — Claude 게시 아티팩트 환경 전용. 단일 문자열(system + '\\n\\n' + user)과 옵션 {cache:false, signal, model?, effort?, modelTier:'default'(model 또는 effort 지정 시)} 전달.",
+          "모델_목록": ["(비움=기본 모델)", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+          "effort_목록": ["", "low", "medium", "high"]
+        },
+        "anthropic": {
+          "표시명": "Anthropic API 키",
+          "기본_URL": "https://api.anthropic.com/v1/messages (base URL 사용자 변경 가능)",
+          "헤더": "content-type: application/json, x-api-key, anthropic-version: 2023-06-01, anthropic-dangerous-direct-browser-access: true",
+          "요청_본문": "{model, max_tokens: test?1024:16000, system, messages:[{role:'user', content:user}], output_config?:{effort}}",
+          "응답_추출": "data.content 중 type==='text' 항목들의 text 결합",
+          "모델_목록": ["claude-sonnet-5-5(기본)", "claude-haiku-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+          "effort_목록": ["", "low", "medium", "high", "xhigh", "max"]
+        },
+        "openai": {
+          "표시명": "OpenAI API 키",
+          "기본_URL": "https://api.openai.com/v1/responses (Responses API, base URL 사용자 변경 가능)",
+          "헤더": "content-type: application/json, authorization: 'Bearer ' + key",
+          "요청_본문": "{model, instructions: system, input: user, reasoning?:{effort}}",
+          "응답_추출": "data.output_text 또는 data.output 중 type==='message'의 output_text 결합",
+          "모델_목록": ["gpt-6.2-astra(기본)", "gpt-6.2-sol"],
+          "effort_목록": ["", "none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        "공통_설정": "모델 필드는 datalist가 달린 자유 텍스트 입력(목록 외 모델 직접 입력 가능). 명령 주기 A.every: 30/60(기본)/120/180 게임분. 응답 대기 중 시간 정지 A.wait(기본 true). 모달 내 '연결 시험' 버튼으로 단문 테스트 지원."
+      },
+      "상황_보고_형식_aiPrompt_aiState": {
+        "system_프롬프트": "진영/전장/날짜/임무/승패 규칙/좌표계(q 0..43, r 0..29, 1헥스=500m) + 44×30 ASCII 지형도('.' 평지, 'h' 구릉, 'M' 산악, '~' 강·바다, '=' 도로) + 6개 명령 규칙·수동 부대 무시 지침·다음 명령 주기 안내·JSON 출력 스키마.",
+        "user_메시지": "'현재 상황(JSON):\\n' + JSON.stringify(WG.aiState(g, S)).",
+        "aiState_필드": {
+          "전역": "time, hours_left, night, weather, mission('attack'|'defend'), score:{mine, enemy}, previous:{intent, accepted, rejected(최대 12건)} | null",
+          "objectives": "[{name, q, r, vp, owner('mine'|'enemy'), elev}]",
+          "units": "[{id, name, type, q, r, men, str, org, ent, status, dest?, eta_min?, target?, range?, ammo?, emplaced?, auto_fire?, patrol_out?, armor?, manual?}]",
+          "enemies": "현재 seen[S]에 있는 적만: [{id, type(식별 시 병과, 미식별 시 'unknown'), q, r, men(식별 시 100명 반올림·최소 50, 미식별 시 null), entrenched(식별 시 ent>=2, 미식별 시 null), moving}]",
+          "last_seen": "현재 seen에 없는 mem[S] 잔상만: [{id, q, r, min_ago}]"
+        }
+      },
+      "명령_형식_parseOrders_applyOrders": {
+        "파싱": "마크다운 코드펜스 제거 후 첫 '{' ~ 마지막 '}' 구간을 JSON.parse, orders 배열 존재 검증.",
+        "스키마": "{\"intent\": \"지휘 의도(최대 300자 절삭)\", \"orders\": [...]} (요청당 최대 80건 처리).",
+        "지원_액션_6종": [
+          "move: {u, a:'move', q, r} — 직접 이동 실패 시 freeNear로 인근 가능 헥스 폴백",
+          "attack: {u, a:'attack', t} — 현재 관측된 적(eOk) 대상 돌격",
+          "fire: {u, a:'fire', q, r} 또는 {u, a:'fire', t} — 관측 적 t가 유효하면 적 위치 우선, 아니면 (q,r) 대상 fireCheck 후 사격",
+          "patrol: {u, a:'patrol', q, r} — 정찰대 파견",
+          "hold: {u, a:'hold'} — orderStop",
+          "auto_fire: {u, a:'auto_fire', on} — 원거리 부대 자동 사격 설정(on !== false)"
+        ],
+        "거부_사유": "no such unit, under manual control, bad hex, unreachable, target not visible, cannot attack, bad target, fireCheck 사유, out of range or patrol already out, not artillery, unknown action. 결과는 lastAI 및 전투 기록(kind:'ai')에 기록."
+      },
+      "실패_처리": [
+        "effort 미지원 자동 복구: HTTP 400이고 응답 본문에 effort|output_config|reasoning 패턴이 있으면 A.noEffort = conn|model에 캐시하고 effort를 빼고 즉시 1회 재요청(전투 기록 알림).",
+        "AbortError: 전투 종료/모드 전환/재시작 시 AbortController로 취소되며 오류로 취급하지 않음.",
+        "사용량 제한(err.code === 'rate_limited'): 다음 호출 시각을 g.t + A.every * 2로 늦춤(모드 유지).",
+        "JSON/파싱 오류(/JSON|orders|Unexpected|token/i) && A.fail < 2: g.t + min(20, A.every)에 1회 재시도.",
+        "그 외 모든 오류(네트워크 차단, HTTP 오류, 2회 이상 파싱 실패 등): setCtl('algo')로 내장 알고리즘 자동전투로 영구 전환하고 전투 기록과 배너에 알림."
+      ],
+      "키_처리": "브라우저에서 직접 제공사 API 서버로 전송(Anthropic은 'anthropic-dangerous-direct-browser-access': 'true' 헤더 포함). 입력창은 password 타입. 'API 키를 이 브라우저에 저장'(A.save, 기본 false)이 꺼져 있으면 메모리(A.key)에만 보관하고 localStorage('wg-auto')에는 빈 문자열 저장. 켜면 localStorage('wg-auto')에 평문 JSON으로 저장. sample 연결 시 키 불필요.",
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:808-874",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1066-1074",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1091-1092",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1386-1473"
+      ]
+    },
+    "내장 AI의 행동 규칙": {
+      "편성_aiPick": "진영별 우선순위 배열 N.ai를 2패스 순회. 1패스는 배열 등장 횟수(최대 it.max)까지, 2패스는 it.max까지 잔여 크레딧으로 구매.",
+      "배치_autoDeploy": {
+        "방어측_r7_29": "목표를 vp 내림차순 정렬. 보병+공병을 ① 구역 내 목표 헥스 → ② vp>=3 목표 전방 2~3헥스 최고 고지 → ③ 전선 대역(z[0]..z[0]+5)별 고지·도로 인접·아군 분산(3헥스 이내 -200) 최고점 → ④ 잔여 부대는 최고 vp 목표 후방(r+3) 예비 배치. 포병은 목표 가중 중심 후방(top.r+8) 도로 인근, 박격포는 목표 후방(r+2), 본부는 후방(top.r+11) 도로 인근, 정찰은 전선(z[0]..z[0]+1) 대역별 고지, 기갑은 최고 vp 목표 후방(r+2+i) 도로 인근, 대전차는 목표 전방(r-1) 도로 인근.",
+        "공격측_r0_3": "보병+공병을 목표별 vp*3 - cnt*2.6 점수로 배분해 각 목표 축선 북쪽 출발선(z[1], 5번째부터 z[1]-1)에 전개. 정찰은 목표 축선 z[1], 기갑은 최고 vp 축선 도로 인근(반경 30), 대전차·박격포는 z[1]-1, 포병은 z[0]+1 도로 인근, 본부는 z[0] 도로 인근."
+      },
+      "전략_목표_배정_aiAssign": "전투 개시 시 1회 + 매 30게임분마다 실행(manual 제외, inf/arm/eng 대상). 이미 아군 소유 목표에 정지해 있으면 고수. 그 외 적 소유 목표 중 통과 가능한 곳을 vp*3 - dist*0.5 - cnt*2.5 최고점으로 분산 배정. 탈환 목표가 없으면 방어측은 초기 위치(u.post), 공격측은 최단 거리 관측 적 위치 배정.",
+      "전술_판단_aiThink": {
+        "실행_주기": "부대별 (g.minute + u.id) % 10 === 0 (10게임분마다 분산 실행, manual 제외).",
+        "공격_임계_전력비_thr": "기본 공격 0.85 / 방어 1.25. 야간에는 N.night > 1.1(중국) ×0.75, N.night < 0.85(국군) ×1.15; 주간에는 N.night > 1.1 ×1.15. 인접 대치 횟수(u.wait)마다 -0.1씩 완화(하한 0.5).",
+        "포병_박격포": "관측 적 거리 <=3이면 후방 5행 퇴피(fallBack). 임무·이동 중이 아닐 때: 공격측은 최선봉 보병과 거리가 rng*0.6 초과면 전방 추진(front.r - min(6, floor(rng/3))); 방열 완료 && 탄약 >= max-0.5이면 12% 확률로 적 잔상 위치에 무관측 사격. 일반 사격은 artyTick의 u.auto + pickTarget(예비탄 3발 유지 또는 표적 점수 >=1.5)으로 매 분 수행.",
+        "본부_hq": "관측 적 거리 <=3이고 비이동 중이면 후방 5행 퇴피.",
+        "정찰_rec": "관측 적 거리 <=2이면 후방 4행 퇴피. 아니면 비이동 중이며 (공격측 또는 g.t > 120분)일 때 가장 가까운 적 소유 목표에서 5헥스 앞까지 접근(경로 끝 4헥스 절삭). 정찰대 미파견 상태면 ① 8헥스 내 적 잔상 → ② 8헥스 내 적 소유 목표 → ③ 전방 6행 무작위 지점 순으로 파견.",
+        "기동_부대_inf_arm_eng_at": "돌격 중 인접 적과 r < thr*0.5 && org < 45이면 공격 중단(orderStop). (str < 32 || org < 24) && 관측 적 거리 <=2이면 방어측은 안전한 u.post 복귀, 아니면 후방 3행 퇴피. 대전차(at)는 공격측이면 가장 가까운 아군 보병 3헥스 이내 추종, 인접 기갑 상대 r >= 1.1이면 공격. 인접 관측 적이 있으면 목표 위 적 ×1.15 가중으로 최고 r 표적 선택해 br >= thr이면 돌격(wait=0), 아니면 wait++. 방어측은 배정 목표가 post와 다르고 org > 45 && 거리 <=7이며 자신이 아군 목표를 지키고 있지 않으면 탈환 이동, 아니면 post 이탈 && org > 50 && 비접촉 시 post 복귀. 공격측은 배정 목표가 현 위치와 다르고 (!adj.length || wait >= 3)이면 목표를 향해 이동/공격(goTo)."
+      },
+      "source_refs": [
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:361-365",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:399-444",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:610-619",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:644",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:706",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:712",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:729-798"
+      ]
+    },
+    "PRD 4장과 어긋나는 점 목록": {
+      "항목": [
+        {
+          "항목": "전장 실제 세로 크기",
+          "PRD_4장": "44×30칸, 한 칸 500 m (약 22×15 km) (PRD L82)",
+          "데모_구현": "44×30칸, pxw=534, pxh=316, pph=12(MPP=500/12m)로 실제 크기는 약 22.25×13.17 km이며 데모 UI·설명 곳곳에 '22×13km'로 명시 (pointy-top 육각 격자 행 간격 √3/2 반영).",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:82", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:59", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:879", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1336", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1349"]
+        },
+        {
+          "항목": "양측 시작 크레딧 및 방어측 진지화 부여 방식",
+          "PRD_4장": "양측 크레딧은 같게 시작하고, 방어측에 진지화 시간을 주는 것으로 공방 차이를 만듦(제안) (PRD L102)",
+          "데모_구현": "공격 측이 기본 크레딧의 1.3배(+30%)를 받으며, 방어 측은 별도 진지화 시간 없이 전투 개시(WG.start) 시 모든 방어 부대가 즉시 최대치 ent=3 상태로 시작.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:102", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:62", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:347", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:703", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:963"]
+        },
+        {
+          "항목": "배치 단계 상대 배치 비가시성",
+          "PRD_4장": "방어측 먼저 배치 후 공격측 배치, '서로의 배치는 보이지 않는다' (PRD L87)",
+          "데모_구현": "플레이어가 공격 측일 때 방어 측(적)이 먼저 배치된 상태에서 아군을 놓을 때마다 updateVision이 실행되어, 출발선 시야에 들어오는 적 방어 부대가 배치 도중부터 지도에 노출됨.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:87", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1081", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1275", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1511", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1618"]
+        },
+        {
+          "항목": "포병 탄약 유한성 vs 자동 보충",
+          "PRD_4장": "포병 '탄약은 유한하다' (PRD L91)",
+          "데모_구현": "보유 상한(ammo)은 있으나 매 분 진영별 보급률(N.supply/60: 시간당 국군 0.4, 북한 0.25, 중국·일본 0.18발)로 전투·이동 여부와 무관하게 무한 자동 보충됨.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:91", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:196", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:214", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:232", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:250", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:666"]
+        },
+        {
+          "항목": "배속 고정·일시정지 금지 및 대전 이탈 처리",
+          "PRD_4장": "대전에서는 배속 고정·일시정지 없음, 연결 끊김 시 내장 AI 대행 후 몰수패 (PRD L85, L100)",
+          "데모_구현": "1인 로컬 대전 전용으로 전투 중 언제든 ×1/×2/×5/×10 배속 전환과 일시정지(수동·모달·LLM 대기) 가능. 멀티플레이·이탈·몰수패 로직 없음.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:85", "PRD/DivisionCommandPost_PRD.md:100", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1075", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1090-1093", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1114-1117"]
+        },
+        {
+          "항목": "무승부 점수 차 폭",
+          "PRD_4장": "무승부로 보는 점수 차의 폭은 미결 (PRD L96)",
+          "데모_구현": "점수 차 -1~+1(|diff|<=1)을 무승부로 고정 구현하고 5단계 판정(결정적 승리 >=7, 승리 2..6, 무승부 -1..1, 패배 -6..-2, 결정적 패배 <=-7) 사용.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:96", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:720-726"]
+        },
+        {
+          "항목": "진영 단위 지휘 방식 선택 범위 및 용어",
+          "PRD_4장": "진영 단위로 수동·알고리즘·외부 AI 중 선택 (PRD L95; GLOSSARY.md는 지휘 방식/내장 AI/수동 지정 사용 규정)",
+          "데모_구현": "UI에서 아군(B)만 수동/알고리즘/외부 AI 선택 가능하고 적(R)은 항상 내장 알고리즘 고정(llmTurn도 'B' 하드코딩). UI 문구는 용어집 비권장 표현인 '자동전투', '알고리즘'을 사용.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:95", "/mnt/c/dev/DivisionCommandPost/GLOSSARY.md:7-21", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:346", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:712", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1415", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1430"]
+        },
+        {
+          "항목": "커스텀 전장 실제 지형의 단일 파일 독립 실행 불가",
+          "PRD_4장": "커스텀 전장은 실제 지도에서 위치를 찍어 만들거나 무작위 지형을 생성 (PRD L83)",
+          "데모_구현": "단일 HTML 파일에 window.WG_DEM 및 dem/*.png 타일이 내장되어 있지 않아 로컬 단독 실행 시 실제 지도 기반 커스텀 전장은 실패하고 무작위 생성 지형만 동작.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:83", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1312", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1319", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1364", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1379-1382"]
+        },
+        {
+          "항목": "이동 방식·야간 이동·도하 등 세부 이동 규칙",
+          "PRD_4장": "도보(도로 4, 야지 2.4, 오르막), 차량·궤도 별도 속도, 지형·날씨 감속만 요약 (PRD L89)",
+          "데모_구현": "마필 견인(horse: 5/3.5 km/h) 이동 방식, 야간 이동 감속(일반 도로 0.8·야지 0.67, 중국 nmove:1은 1.0·0.9), 강 도섭(도보 60분·차량 불가), 하천 추가 시간(+8/+15분), 적 인접 시 속도 절반(*2)이 구현되어 있음.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:89", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:255-260", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:481-499", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:686"]
+        },
+        {
+          "항목": "전투 판정의 대인/대장갑 분기 및 방호 구조",
+          "PRD_4장": "병력, 화력, 방호, 지형, 진지화 정도, 사기로 결과 산출 (PRD L90)",
+          "데모_구현": "공격력이 대인(sa)/대장갑(ha)으로 분기되고, 방어치(df)와 별도로 장갑 등급(arm: 0/1/2)이 존재하여 장갑2 대상 ha*0.75, 기갑 대 비장갑 시 상대 ha 부족에 따른 방어력 최대 45% 저하, 포격 시 기갑 피해 ×0.35 규칙이 적용됨.",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:90", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:185", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:550-561", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:633"]
+        },
+        {
+          "항목": "전장의 안개 보안 경계 및 외부 AI 실패 폴백(4장 연계)",
+          "PRD_4장": "전장의 안개는 서버가 필터링 전송(1장 L34·6장 BT-3), 외부 AI 실패·지연 시 해당 주기만 내장 AI 대행(6장 AI-5·7장 L317)",
+          "데모_구현": "클라이언트 단일 파일 메모리에 양측 전체 상태 보유. 외부 AI 응답 지연 시 기본값은 시간 정지 대기(A.wait=true), 일반 오류 시 해당 주기 대행이 아니라 내장 알고리즘으로 영구 전환(setCtl('algo')).",
+          "source_refs": ["PRD/DivisionCommandPost_PRD.md:34", "PRD/DivisionCommandPost_PRD.md:242", "PRD/DivisionCommandPost_PRD.md:317", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1092", "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1420-1425"]
+        }
+      ],
+      "source_refs": [
+        "PRD/DivisionCommandPost_PRD.md:76-103",
+        "/mnt/c/dev/DivisionCommandPost/GLOSSARY.md:1-25",
+        "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:59-1626"
+      ]
+    }
+  },
+  "source_refs": [
+    "PRD/DivisionCommandPost_PRD.md:1-617",
+    "/mnt/c/dev/DivisionCommandPost/GLOSSARY.md:1-25",
+    "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1-1630"
+  ],
+  "unknowns_resolved": [
+    "repo:Demo/사단지휘소.html 내 4개 진영(rok, kpa, pva, ija) 전체 유닛 카탈로그·기본값·줄 번호 확인 완료",
+    "repo:Demo/사단지휘소.html 내 이동·시야/LOS/잔상/정찰·교전·포병/최후방어사격·사기/후퇴·진지화 전체 게임 공식 확인 완료",
+    "repo:Demo/사단지휘소.html 내 점수·승무패 판정·종료 조건·전투 시간(36시간)·배속/일시정지 규칙 확인 완료",
+    "repo:Demo/사단지휘소.html 내 날씨/밤낮 생성 로직, 3개 내장 전장(dabu, baek, hoeng) 인라인 데이터 구조 및 커스텀 전장 생성 파이프라인 확인 완료",
+    "repo:Demo/사단지휘소.html 내 화면 3단계·패널·부대 현황 창·단축키·지휘 방식·수동 지정 규칙 확인 완료",
+    "repo:Demo/사단지휘소.html 내 외부 AI 연동(sample/anthropic/openai)·상황 보고·명령 스키마·실패 폴백·API 키 처리 확인 완료",
+    "repo:Demo/사단지휘소.html 내 내장 AI(편성·배치·목표 배정·전술 판단·포병 자동 사격) 행동 규칙 확인 완료",
+    "repo:PRD/DivisionCommandPost_PRD.md 4장 및 GLOSSARY.md와 데모 구현 간 불일치 항목 11건 식별 완료"
+  ],
+  "unknowns_remaining": [
+    "repo:window.WG_DEM 객체의 실제 스키마 값(res, scale, tiles 목록, ov 경계 좌표) 및 외부 에셋 dem/*.png, dem/overview.png, maps.json은 저장소와 /mnt/c/dev/DivisionCommandPost/Demo/ 디렉터리에 존재하지 않아 실제 값 검증 불가",
+    "repo:내장 전장 3곳(dabu, baek, hoeng)을 SRTM 30m 원자료에서 window.WG_MAPS JSON(L170-172)으로 변환한 오프라인 전처리 스크립트는 저장소에 존재하지 않아 세부 전처리 파라미터 검증 불가"
+  ],
+  "diagnostics_run": [
+    {
+      "command": "python3 -c '<Demo/사단지휘소.html 총 줄 수 및 500자 초과 줄 조사>'",
+      "exit_status": 0,
+      "result_ref": "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:1-1630 (총 1,630줄, L170~172 각 255~261KB 내장 지도 JSON)"
+    },
+    {
+      "command": "python3 -c '<L170-172 window.WG_MAPS JSON 구조·목표·지형 분포·Base64 고도·RLE 수면 마스크 파싱>'",
+      "exit_status": 0,
+      "result_ref": "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:170-172 (dabu, baek, hoeng 메타·objs·ter/st/rd·hm 168,744B 검증)"
+    },
+    {
+      "command": "node -e '<L175-954 엔진 코드 로드 후 WG.NATIONS 최종 병합 속성 검증>'",
+      "exit_status": 0,
+      "result_ref": "/mnt/c/dev/DivisionCommandPost/Demo/사단지휘소.html:175-954 (4개 진영·38개 유닛 항목 최종 속성값 일치 확인)"
+    },
+    {
+      "command": "ls -la /mnt/c/dev/DivisionCommandPost/Demo/ && git -C /mnt/c/dev/DivisionCommandPost-wt/demo-rules rev-parse --short HEAD",
+      "exit_status": 0,
+      "result_ref": "Demo/ 디렉터리 내 사단지휘소.html(972,617B) 단일 파일 존재 및 worktree HEAD f1a8700 확인"
+    }
+  ]
+}
