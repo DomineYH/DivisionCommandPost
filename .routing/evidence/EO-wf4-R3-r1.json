@@ -1,0 +1,433 @@
+[
+  {
+    "question": "AC1 Anthropic: 추론 강도 매개변수 이름·허용 값·지원 모델(2026-12)",
+    "fact": {
+      "parameter": "output_config.effort (Messages API 요청 본문)",
+      "allowed_values": ["low", "medium", "high", "xhigh", "max"],
+      "default": "high. 단 claude-opus-5-5, claude-haiku-5-5 는 medium",
+      "supported_models": ["claude-fable-5-2", "claude-mythos-5-2", "claude-fable-5-1", "claude-mythos-5-1", "claude-fable-5", "claude-mythos-5", "claude-mythos-preview", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5", "claude-haiku-5-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-4-6", "claude-opus-4-5-20251101"],
+      "level_exceptions": "xhigh 는 Opus 4.6, Sonnet 4.6 에 없음(max 는 있음). Opus 4.5 는 폐기 예정 모델",
+      "current_lineup": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      "note": "effort 는 엄격한 토큰 상한이 아니라 행동 신호. Fable 5.2·Opus 5.5 는 thinking 을 끌 수 없어 effort 가 유일한 조절 수단"
+    },
+    "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+    "source_title": "Effort - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Set `output_config.effort` on the request. With no value, the model's default level applies.",
+    "version_or_date_of_source": "페이지에 날짜 없음. 예제 헤더 anthropic-version: 2026-10-21",
+    "confidence": "high",
+    "limitations": "Mythos 계열은 검증된 조직만 사용 가능. 현행 4종 목록은 models/overview 의 'Latest models' 표 기준.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC1 OpenAI: 추론 강도 매개변수 이름·허용 값·지원 모델(2026-12)",
+    "fact": {
+      "parameter": "Responses API: reasoning.effort / Chat Completions: reasoning_effort",
+      "allowed_values_union": ["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+      "default": "medium (GPT-5.5, GPT-5.6, GPT-6 계열)",
+      "per_model": {
+        "gpt-6.2-astra": ["low", "medium", "high", "xhigh", "max"],
+        "gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max"],
+        "gpt-6.1-terra": ["none", "low", "medium", "high", "xhigh", "max"],
+        "gpt-6-luna": ["none", "low", "medium", "high", "xhigh", "max"]
+      },
+      "note": "허용 값은 모델마다 다름. 지원하지 않는 값(예: gpt-6.2-astra 에 none)은 HTTP 400"
+    },
+    "source_url": "https://developers.openai.com/api/docs/guides/reasoning",
+    "source_title": "Reasoning models - OpenAI API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Supported values are model-dependent. Some models support only a subset of these values.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "모델별 허용 값 표는 https://developers.openai.com/api/docs/models 에서 가져옴. 두 페이지 모두 WebFetch 요약 모델을 거쳐 읽었으므로 구현 전에 원문 재확인 필요. gpt-5.x 계열의 모델별 허용 값은 확인하지 않음. platform.openai.com/docs 는 developers.openai.com/api/docs 로 301 이동.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC1 Google(Gemini): 추론 강도 매개변수 이름·허용 값·지원 모델(2026-12)",
+    "fact": {
+      "parameter_interactions_api": "generation_config.thinking_level (POST /v1beta/interactions)",
+      "parameter_generate_content": "generationConfig.thinkingConfig.thinkingLevel (enum: MINIMAL, LOW, MEDIUM, HIGH, XHIGH). thinkingBudget(정수) 필드도 참조 문서에 남아 있음",
+      "per_model": {
+        "gemini-4-carbon": {"default": "medium", "levels": ["low", "medium", "high"]},
+        "gemini-4-neon": {"default": "high", "levels": ["low", "medium", "high", "xhigh"]},
+        "gemini-4-hydrogen": {"default": "high", "levels": ["low", "medium", "high", "xhigh"]},
+        "gemini-3.8-flash": {"default": "medium", "levels": ["low", "medium", "high"]},
+        "gemini-3.6-flash": {"default": "medium", "levels": ["minimal", "low", "medium", "high"]},
+        "gemini-3.5-flash-lite": {"default": "minimal", "levels": ["minimal", "low", "medium", "high"]},
+        "gemini-3.1-pro-preview": {"default": "high", "levels": ["low", "medium", "high"]}
+      },
+      "note": "Gemini 4 계열과 gemini-3.8-flash 는 minimal 미지원. thinking 을 완전히 끄는 값은 문서에 없음. gemini-4-argon 은 폐기 예정(2026-12-15 부터 gemini-4-carbon 으로 라우팅)"
+    },
+    "source_url": "https://aistudio.google.com/docs/thinking",
+    "source_title": "Thinking - Gemini API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "`minimal` is not supported on Gemini 4 models or `gemini-3.8-flash`.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "ai.google.dev/gemini-api/docs/* 는 aistudio.google.com/docs/* 로 301 이동. 안내 문서는 Interactions API 기준으로만 서술. generateContent 필드명은 https://aistudio.google.com/api-reference/generate-content 발췌(잘린 본문, BidiGenerateContentSetup 절)에서 확인해 generateContent 본문과 정확히 같은지 재확인 필요. generateContent 가 폐기 대상인지는 확인되지 않음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Anthropic: 구조화 출력·도구 호출 방식",
+    "fact": {
+      "structured_output": "output_config.format = {type: \"json_schema\", schema: {...}}. 베타 헤더 불필요. 구 output_format 은 폐기",
+      "tool_calling": "tools[] 에 {name, description, input_schema}. 도구별 strict: true 로 스키마 강제(additionalProperties: false 필요)",
+      "limits": "요청당 strict 도구 20개, 선택 매개변수 합계 24개, 유니언 타입 매개변수 16개. 재귀 스키마·수치/문자열 길이 제약 미지원",
+      "incompatible": ["citations", "assistant prefill"],
+      "failure_modes": "stop_reason 이 refusal 또는 max_tokens 이면 스키마와 맞지 않을 수 있음",
+      "models": "모든 모델에서 사용 가능"
+    },
+    "source_url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "source_title": "Structured outputs - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "The first time you use a specific schema, there is additional latency while the grammar compiles.",
+    "version_or_date_of_source": "페이지에 날짜 없음. 예제 헤더 anthropic-version: 2026-10-21",
+    "confidence": "high",
+    "limitations": "컴파일된 문법은 마지막 사용 후 24시간 캐시. 최신 모델(Fable 5.1/5.2, Opus 5.5, Sonnet 5.5)이 tool_choice 강제(any/tool)를 거부하는지는 이번에 공식 페이지로 확인하지 못함(가격 표에서 해당 칸이 비어 있는 것만 확인).",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 OpenAI: 구조화 출력·도구 호출 방식",
+    "fact": {
+      "structured_output": "Responses API: text.format = {type: \"json_schema\", name, strict: true, schema}. Chat Completions: response_format = {type: \"json_schema\", ...}",
+      "tool_calling": "tools[] 에 {type: \"function\", name, description, parameters, strict}. strict 모드는 모든 객체에 additionalProperties: false, 모든 필드 required(선택 필드는 null 타입 허용으로 표현)",
+      "tool_choice": ["auto", "required", "{type: function, name}", "allowed_tools", "none"],
+      "parallel": "기본 병렬 호출. parallel_tool_calls: false 로 0~1개로 제한"
+    },
+    "source_url": "https://developers.openai.com/api/docs/guides/function-calling",
+    "source_title": "Function calling - OpenAI API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "`additionalProperties` must be set to `false` for each object in the `parameters`.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "구조화 출력 요청 형태와 첫 요청 지연 문구(\"the first request you make with any schema will have additional latency\")는 https://developers.openai.com/api/docs/guides/structured-outputs 앞 10만 자에서 확인. 지원 스키마 목록 절은 잘려서 읽지 못함.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Google(Gemini): 구조화 출력·도구 호출 방식",
+    "fact": {
+      "structured_output_interactions": "response_format = {type: text, mime_type: \"application/json\", schema: {...}}",
+      "structured_output_generate_content": "generationConfig.responseMimeType = \"application/json\" + responseJsonSchema",
+      "tool_calling": "tools[] 에 {type: \"function\", name, description, parameters}. generation_config.tool_choice = auto | any | none | validated. allowed_tools 로 제한",
+      "caveats": "도구 선언은 저장되지 않아 매 요청 재전송. 무상태 모드에서는 모델 step 을 signature 필드까지 그대로 돌려보내야 하며 누락 시 400",
+      "schema_limits": "JSON Schema 부분 집합. minLength, maxLength, uniqueItems 등은 강제되지 않음. 너무 크거나 깊으면 400 INVALID_ARGUMENT",
+      "combine": "Gemini 3·4 계열은 구조화 출력과 함수 호출을 함께 쓸 수 있음(프리뷰)"
+    },
+    "source_url": "https://aistudio.google.com/docs/function-calling",
+    "source_title": "Function calling - Gemini API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Send them back unchanged, including their `signature` field, or the next request fails with a `400` error.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "구조화 출력은 https://aistudio.google.com/docs/structured-output 에서 확인. 두 페이지 모두 Interactions API 기준이며 함수 호출 페이지는 뒤 4만 자를 읽지 못함. generateContent 필드명은 API 참조 발췌 기준.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Anthropic: 토큰 가격(USD / 100만 토큰)",
+    "fact": {
+      "claude-fable-5-2": {"input": 8, "output": 40, "cache_read": 0.20},
+      "claude-opus-5-5": {"input": 4, "output": 20, "cache_read": 0.20},
+      "claude-sonnet-5-5": {"input": 2, "output": 10, "cache_read": 0.10},
+      "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "over_100k_prompt": {"input": 0.50, "output": 2.50}},
+      "cache_write": "5분 1.25배, 1시간 2배",
+      "batch": "입출력 50% 할인",
+      "free_tier": "없음. 최소 크레딧 구매 5달러",
+      "note": "thinking 토큰은 출력 토큰으로 과금. Claude 4.7 이후 토크나이저는 같은 글에 약 30% 더 많은 토큰"
+    },
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "source_title": "Pricing - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "The Claude API has no free tier or self-serve trial, and new accounts don't include free credits.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "high",
+    "limitations": "이전 세대 모델 가격은 같은 페이지 표 참조. Bedrock·Vertex 가격은 별도.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 OpenAI: 토큰 가격(USD / 100만 토큰, Standard, 입력 27.2만 토큰 이하)",
+    "fact": {
+      "gpt-6.2-astra": {"input": 8.00, "cached_input": 0.40, "output": 40.00},
+      "gpt-6.2-sol": {"input": 2.00, "cached_input": 0.10, "output": 10.00},
+      "gpt-6.1-terra": {"input": 1.00, "cached_input": 0.05, "output": 5.00},
+      "gpt-6-luna": {"input": 0.10, "cached_input": 0.01, "output": 0.50},
+      "batch": "Standard 의 약 절반",
+      "fast_mode": "Standard 의 약 2배(구 Priority, 2026-07-30 개명)",
+      "long_context": "입력 27.2만 토큰 초과 시 더 비쌈"
+    },
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "source_title": "Pricing - OpenAI API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "gpt-6.2-astra: $8.00 input, $0.40 cached input, $40.00 output (표의 행)",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "WebFetch 요약으로 읽은 표. 추론 토큰이 출력 토큰으로 과금되는지는 이번에 확인하지 않음. gpt-5.x 가격은 같은 페이지 참조.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Google(Gemini): 토큰 가격(USD / 100만 토큰, 유료 Standard)",
+    "fact": {
+      "gemini-4-carbon": {"input": 4.00, "output": 20.00, "free_tier": false},
+      "gemini-4-neon": {"input": 3.00, "output": 15.00, "free_tier": false},
+      "gemini-4-hydrogen": {"input": 1.50, "output": 7.50, "free_tier": true},
+      "gemini-3.8-flash": {"input": 0.75, "output": 3.75, "free_tier": true, "from_2027-01-01": {"input": 1.50, "output": 7.50}},
+      "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50, "free_tier": true},
+      "note": "출력 가격에 thinking 토큰 포함"
+    },
+    "source_url": "https://aistudio.google.com/docs/pricing",
+    "source_title": "Gemini API pricing",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Output price (including thinking tokens)",
+    "version_or_date_of_source": "페이지에 날짜 없음. 2026-12-31 가격 변경 예고 포함",
+    "confidence": "medium",
+    "limitations": "페이지 뒤 1.5만 자는 읽지 못함. 캐시·배치 가격은 추출하지 않음. section_or_quote 는 요약 모델이 전한 표 머리글로 원문 대조 필요.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Anthropic: 요청 한도",
+    "fact": {
+      "scope": "조직 단위(워크스페이스별 하향 설정 가능). API 키 단위가 아님",
+      "dimensions": ["RPM", "ITPM", "OTPM"],
+      "tiers_monthly_spend_cap_usd": {"Start": 500, "Build": 1000, "Scale": 200000},
+      "start_tier_examples": {
+        "claude-fable-5-2": {"rpm": 4000, "itpm": 500000, "otpm": 100000},
+        "claude-opus-5-5": {"rpm": 4000, "itpm": 2000000, "otpm": 400000},
+        "claude-sonnet-5-5": {"rpm": 4000, "itpm": 2000000, "otpm": 400000},
+        "claude-haiku-5-5": {"rpm": 4000, "itpm": 2000000, "otpm": 400000}
+      },
+      "errors": "초과 시 429 rate_limit_error + retry-after 헤더. 월 지출 상한 도달 429 는 retry-after 없음(error.details.error_code = enforced_spend_limit_reached). 급증 시 ramp_limit_exceeded",
+      "headers": "anthropic-ratelimit-{requests,input-tokens,output-tokens}-{limit,remaining,reset}",
+      "note": "신규 조직은 표준보다 낮은 Evaluation 등급에서 시작할 수 있음. 캐시 읽기 토큰은 ITPM 에 세지 않음"
+    },
+    "source_url": "https://platform.claude.com/docs/en/api/rate-limits",
+    "source_title": "Rate limits - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Limits are set at the organization level.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "high",
+    "limitations": "Evaluation 등급의 실제 수치는 페이지에 없음. 사용자 키마다 조직·등급이 달라 게임 서버가 미리 알 수 없음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 OpenAI: 요청 한도",
+    "fact": {
+      "scope": "조직·프로젝트 단위(사용자 단위 아님). 모델별로 다름",
+      "dimensions": ["RPM", "RPD", "TPM", "TPD", "IPM"],
+      "tiers": {
+        "Free": {"qualification": "허용 지역", "monthly_usage_limit_usd": 100},
+        "Build": {"qualification": "누적 크레딧 구매 5달러", "monthly_usage_limit_usd": 500},
+        "Launch": {"qualification": "누적 100달러", "monthly_usage_limit_usd": 5000},
+        "Grow": {"qualification": "누적 500달러", "monthly_usage_limit_usd": 200000}
+      },
+      "build_tier_example": "5,000 RPM. Astra·Sol·Terra 1M TPM, Luna 2M TPM",
+      "errors": "429 rate_limit_error(급증 시 code slow_down), 과부하는 503 server_is_overloaded. Retry-After 헤더",
+      "headers": "x-ratelimit-{limit,remaining,reset}-{requests,tokens}"
+    },
+    "source_url": "https://developers.openai.com/api/docs/guides/rate-limits",
+    "source_title": "Rate limits - OpenAI API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Rate limits are defined at the organization level and at the project level, not user level.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "WebFetch 요약으로 읽음. 등급이 모델 접근을 보장하지 않는다고 명시되어 있어 Free 등급에서 쓸 수 있는 모델은 확인되지 않음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Google(Gemini): 요청 한도",
+    "fact": {
+      "scope": "프로젝트 단위(API 키 단위 아님)",
+      "dimensions": ["RPM", "TPM(입력)", "RPD"],
+      "tiers": {
+        "Free": "활성 프로젝트 또는 무료 체험",
+        "Tier 1": "결제 설정 + 선불 잔액 5달러 이상(또는 후불 결제 계정 연결)",
+        "Tier 2": "선불 누적 100달러(후불은 100달러 결제 + 3일)",
+        "Tier 3": "선불 누적 1,000달러(후불은 1,000달러 결제 + 30일)"
+      },
+      "actual_limits": null,
+      "note": "RPD 는 태평양 시간 자정에 초기화. 실제 수치는 문서에 없고 https://aistudio.google.com/rate-limit 에서 프로젝트별로 확인"
+    },
+    "source_url": "https://aistudio.google.com/docs/rate-limits",
+    "source_title": "Rate limits - Gemini API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Rate limits are applied per project, not per API key.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "모델·등급별 수치는 공개 문서에서 찾지 못함(로그인한 AI Studio 화면에서만 보임). 초과 시 오류 코드·헤더는 추출하지 않음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Anthropic: 응답 시간에 관한 공식 언급",
+    "fact": {
+      "comparative_latency": {"claude-fable-5-2": "Moderate", "claude-opus-5-5": "Moderate", "claude-sonnet-5-5": "Fast", "claude-haiku-5-5": "Fastest"},
+      "effort": "낮은 effort 는 응답 시간과 비용을 크게 줄일 수 있음. max 는 xhigh 보다 느리고 비쌈",
+      "numbers": null
+    },
+    "source_url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "source_title": "Models overview - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Comparative latency: Relative to the current lineup. Actual latency depends on prompt length, output length, and thinking effort.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "high",
+    "limitations": "초 단위 수치는 공식 문서에 없음. effort 문구는 effort 페이지(\"low effort can significantly reduce response times and costs\"). 스키마 첫 사용 시 문법 컴파일 지연이 추가됨(구조화 출력 기록 참조).",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 OpenAI: 응답 시간에 관한 공식 언급",
+    "fact": {
+      "effort": "none 은 지연에 민감한 작업용, low 는 지연이 조금 늘어남, medium 은 지연·성능·비용의 균형, high 는 품질이 지연보다 중요할 때, xhigh 는 평가로 이득이 확인될 때만",
+      "numbers": null
+    },
+    "source_url": "https://developers.openai.com/api/docs/guides/reasoning",
+    "source_title": "Reasoning models - OpenAI API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Only use when your evals show a clear benefit that justifies the extra latency and cost.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "초 단위 수치는 찾지 못함. 스키마 첫 요청에 추가 지연이 있다는 문구는 structured-outputs 안내서에 있음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC2 Google(Gemini): 응답 시간에 관한 공식 언급",
+    "fact": null,
+    "source_url": "https://aistudio.google.com/docs/thinking",
+    "source_title": "Thinking - Gemini API docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": null,
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "low",
+    "limitations": "thinking, models, pricing, rate-limits 네 페이지에서 지연 관련 문구를 추출하지 못함. 지연을 명시적으로 묻는 질의는 하지 않았고 전용 지연·성능 페이지도 찾아보지 않음. 미해결.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC3 Anthropic: 사용자 키를 받아 제3자 서버가 호출하는 것에 대한 약관 조건",
+    "fact": {
+      "explicit_key_sharing_clause": null,
+      "commercial_terms": "API 키 공유·양도를 직접 다루는 조항은 없음. 고객은 자기 계정의 모든 활동에 책임(D.5). 승인 없는 재판매 금지(D.4(a)). 서비스는 고객이 자기 고객·최종 사용자에게 제공하는 제품에 쓸 수 있음(A.1)",
+      "help_center": "키를 공유하지 말 것. 제3자 도구에 키를 올리면 그 개발자에게 Console 계정 접근을 주는 것. 신뢰할 수 없는 제공자에게는 주지 말 것",
+      "reading": "사용자가 자기 키를 게임 서버에 맡기는 것을 금지하는 조항은 확인되지 않음. 다만 권고에 어긋나며 그 키의 사용 책임은 키 소유자(사용자)에게 있음"
+    },
+    "source_url": "https://www.anthropic.com/legal/commercial-terms",
+    "source_title": "Commercial Terms of Service - Anthropic",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Customer is responsible for all activity under its account.",
+    "version_or_date_of_source": "Effective Jun 17, 2025",
+    "confidence": "medium",
+    "limitations": "도움말 문구(\"don't share your API key\", \"you are giving the developer of that tool access to your Claude Console account\")는 https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure 이며 약관이 아닌 권고. Usage Policy 와 소비자 약관은 읽지 않음. 'reading' 은 조사자의 해석이며 법률 검토가 아님.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC3 OpenAI: 사용자 키를 받아 제3자 서버가 호출하는 것에 대한 약관 조건",
+    "fact": {
+      "services_agreement": "계정 접근 자격 증명을 여러 사용자 사이에 공유 금지(3.1). 제3자와 API 키를 사고팔거나 양도 금지(3.3(g)). 계정 접근 재판매·임대 금지(3.1). 고객은 최종 사용자 활동을 포함해 계정의 모든 활동에 책임(3.2)",
+      "help_center": "API 키 공유는 지원하지 않으며 이용 약관 위반이라고 명시",
+      "reading": "사용자가 자기 OpenAI 키를 게임 서버(제3자)에 넘기는 구조는 3.3(g)의 '제3자에게 키 양도'와 도움말의 공유 금지에 걸릴 위험이 있음. 세 제공사 가운데 문구가 가장 엄격함"
+    },
+    "source_url": "https://openai.com/policies/services-agreement/",
+    "source_title": "OpenAI Services Agreement",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "buy, sell, or transfer API keys from, to, or with a third party",
+    "version_or_date_of_source": "Effective January 1, 2026",
+    "confidence": "medium",
+    "limitations": "도움말 문구(\"The sharing of API keys is against the Terms of Use\")는 https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety (표시: 2일 전 갱신). 개인 사용자는 Services Agreement 가 아니라 개인용 Terms of Use 적용일 수 있으나 읽지 않음. BYOK 앱을 명시적으로 허용·금지하는 문구는 찾지 못함. 'reading' 은 조사자의 해석이며 법률 검토가 아님.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC3 Google(Gemini): 사용자 키를 받아 제3자 서버가 호출하는 것에 대한 약관 조건",
+    "fact": {
+      "google_apis_tos": "자격 증명을 기밀로 유지하고 다른 API 클라이언트가 쓰지 못하게 합리적으로 노력할 것(4(b)(1)). 제3자를 위한 API 재허가 금지(4(a)(1)). 최종 사용자에게 법과 약관 준수를 요구할 것(2(a))",
+      "gemini_additional_terms": "키 공유 조항은 없음. 18세 이상만 사용, 18세 미만 대상 클라이언트 금지. 제공 지역 안에서만. EEA·스위스·영국 사용자에게 API 클라이언트를 제공할 때는 유료 서비스만. 무료 등급 입력·출력은 제품 개선에 쓰이고 사람이 검토할 수 있음",
+      "reading": "사용자가 자기 키를 다른 클라이언트(게임 서버)가 쓰게 하는 것은 4(b)(1)의 기밀 유지 의무와 충돌할 소지가 있음. 교육용 게임이라도 미성년 이용자 조건에 걸림"
+    },
+    "source_url": "https://developers.google.com/terms",
+    "source_title": "Google APIs Terms of Service",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "You will keep your credentials confidential.",
+    "version_or_date_of_source": "Last modified November 9, 2021",
+    "confidence": "medium",
+    "limitations": "Gemini 추가 약관은 https://aistudio.google.com/docs/terms (Effective March 23, 2026; \"You must be 18 years of age or older to use the APIs.\"). 'reading' 은 조사자의 해석이며 법률 검토가 아님. 한국이 제공 지역인지는 확인하지 않음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC4 직접 호출: 사용자 키 지원, Rust 서버에서 사용 가능 여부",
+    "fact": {
+      "byok": "제공사 API 를 사용자 키로 직접 호출하므로 기술적 제약 없음(약관은 AC3 참조)",
+      "rust_official_sdk": {"anthropic": false, "openai": false, "google": false},
+      "official_sdk_languages": {
+        "anthropic": ["Python", "TypeScript", "C#", "Go", "Java", "PHP", "Ruby"],
+        "openai": ["TypeScript/JavaScript", "Python", ".NET", "Java", "Go", "Ruby"],
+        "google": ["Python", "JavaScript/TypeScript", "Go", "Java", "C#"]
+      },
+      "rust_path": "세 곳 모두 공식 문서에 cURL(HTTP+JSON) 예제가 있어 Rust HTTP 클라이언트로 호출 가능. OpenAI 는 Rust 를 커뮤니티 라이브러리로만 소개",
+      "cost": "요청 형식·effort 매개변수·구조화 출력 필드가 제공사마다 달라 어댑터 3개 필요"
+    },
+    "source_url": "https://platform.claude.com/docs/en/cli-sdks-libraries/overview",
+    "source_title": "SDKs, CLI, and libraries - Claude Platform Docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "General-purpose Messages API clients for Python, TypeScript, C#, Go, Java, PHP, and Ruby.",
+    "version_or_date_of_source": "페이지에 날짜 없음. SDK 버전 표 포함",
+    "confidence": "high",
+    "limitations": "OpenAI: https://developers.openai.com/api/docs/libraries (\"built and maintained by the broader developer community\"). Google: https://aistudio.google.com/docs/libraries. 커뮤니티 Rust 크레이트의 품질·유지 상태는 조사하지 않음(crates.io 메타데이터 미조회).",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC4 Vercel AI Gateway: 사용자 키(BYOK) 지원, Rust 서버에서 사용 가능 여부",
+    "fact": {
+      "byok_team_scoped": "대시보드에 팀 단위로 저장(제공사당 최대 10개). 게임 사용자별 키에는 맞지 않음",
+      "byok_request_scoped": "요청 본문 providerOptions.gateway.byok.<provider>[] 에 키를 실어 보냄. Chat Completions, Messages, Responses 의 cURL 예제 제공",
+      "credential_shapes": {"anthropic": "{apiKey}", "openai": "{apiKey}", "vertex": "{project, location, googleCredentials}", "bedrock": "{accessKeyId, secretAccessKey, region?}"},
+      "fees": "BYOK 토큰에 가산금 없음. 단 유료 등급이고 AI Gateway 크레딧 잔액이 양수여야 함(아니면 402)",
+      "fallback_risk": "기본값은 사용자 키 실패 시 Vercel 키로 재시도하고 그 비용을 게이트웨이 소유 팀 크레딧에서 차감. 끄면 BYOK 요청 1,000건당 0.20달러",
+      "budgets": "BYOK 지출은 게이트웨이 예산으로 상한을 걸 수 없음",
+      "rust": "공식 Rust SDK 언급 없음. base URL https://ai-gateway.vercel.sh/v1 에 Bearer 인증하는 OpenAI·Anthropic 호환 HTTP API 이고 cURL 은 SDK 불필요로 표기",
+      "effort": "reasoning 옵션은 모델·API 형식마다 다르다고만 명시"
+    },
+    "source_url": "https://vercel.com/docs/ai-gateway/authentication-and-byok/byok",
+    "source_title": "Bring Your Own Key (BYOK) to AI Gateway - Vercel docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "you can pass provider credentials on a per-request basis using the `byok` option in `providerOptions.gateway`",
+    "version_or_date_of_source": "last_updated: 2026-12-02",
+    "confidence": "high",
+    "limitations": "API 형식·Rust 관련은 https://vercel.com/docs/ai-gateway/sdks-and-apis (last_updated 2026-11-11). 요청 단위 BYOK 의 자격 증명 표에 Google AI Studio(Gemini API 키)가 없고 Vertex 만 있음: Gemini API 키를 요청 단위로 넘길 수 있는지 미확인. 게이트웨이를 거칠 때 제공사별 effort 값이 그대로 전달되는지는 reasoning 페이지를 읽지 않아 미확인. 사용자 키가 Vercel 을 한 번 더 거치므로 AC3 약관 쟁점은 그대로 남음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "AC4 OpenRouter: 사용자 키(BYOK) 지원, Rust 서버에서 사용 가능 여부",
+    "fact": {
+      "byok_provider_keys": "제공사 키를 OpenRouter 워크스페이스 설정(또는 관리 API)에 저장하는 방식. 요청마다 제공사 키를 넘기는 방식은 문서에 없음",
+      "byok_fee": "같은 모델·제공사의 OpenRouter 정가의 5% 를 크레딧에서 차감. 종량제는 월 25,000달러어치까지 포함",
+      "fallback": "기본값은 키 실패 시 OpenRouter 공유 엔드포인트로 넘어가 크레딧을 씀. 키별로 끌 수 있음",
+      "per_user_alternative": "OAuth PKCE 로 사용자 소유 OpenRouter API 키를 받아 그 사용자의 OpenRouter 크레딧으로 과금. 이 경우 사용자는 제공사 키가 아니라 OpenRouter 계정이 필요",
+      "rust": "공식 Rust SDK 는 확인하지 않음. HTTP API(예: https://openrouter.ai/api/v1/responses) 이므로 Rust HTTP 클라이언트로 호출 가능"
+    },
+    "source_url": "https://openrouter.ai/docs/guides/overview/auth/byok",
+    "source_title": "BYOK - OpenRouter docs",
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": "Your provider keys are securely encrypted and used for all requests routed through the specified provider.",
+    "version_or_date_of_source": "페이지에 날짜 없음",
+    "confidence": "medium",
+    "limitations": "OAuth PKCE 는 https://openrouter.ai/docs/guides/overview/auth/oauth (\"Their requests are billed to their own OpenRouter credits\"). 지원 제공사 전체 목록, effort 매개변수 전달 방식, 구조화 출력 지원은 조사하지 않음. WebFetch 요약으로 읽음.",
+    "conflicts_with_other_sources": []
+  },
+  {
+    "question": "미해결 항목(unknowns)",
+    "fact": null,
+    "source_url": null,
+    "source_title": null,
+    "retrieved_on": "2026-12-10",
+    "section_or_quote": null,
+    "version_or_date_of_source": null,
+    "confidence": "low",
+    "limitations": [
+      "external: Gemini 공식 문서의 응답 시간 언급을 찾지 못함",
+      "external: Gemini 모델·등급별 실제 RPM/TPM/RPD 수치는 공개 문서에 없음",
+      "external: Gemini generateContent 가 Interactions API 로 대체·폐기되는지 확인되지 않음",
+      "external: OpenAI gpt-5.x 계열의 모델별 effort 허용 값, 추론 토큰 과금 방식",
+      "external: Anthropic 최신 모델의 tool_choice 강제(any/tool) 거부 여부를 공식 페이지로 확인하지 못함",
+      "external: Vercel AI Gateway 요청 단위 BYOK 가 Gemini API 키(AI Studio)를 받는지, effort 가 제공사로 그대로 전달되는지",
+      "external: 세 제공사 모두 BYOK 앱을 명시적으로 허용한다는 문구는 찾지 못함. 약관 해석은 법률 검토 필요",
+      "external: 커뮤니티 Rust 크레이트 현황(crates.io 메타데이터 미조회)",
+      "external: OpenAI·Gemini·OpenRouter·약관 페이지는 WebFetch 요약 모델을 거쳐 읽어 인용문의 글자 단위 정확성은 원문 대조 전",
+      "repo: 저장소에 제품 코드가 없어(커밋 f1a8700 은 PRD 와 라우팅 설정뿐) 버전 대조 대상이 없었음"
+    ],
+    "conflicts_with_other_sources": []
+  }
+]
