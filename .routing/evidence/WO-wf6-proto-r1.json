@@ -1,0 +1,271 @@
+{
+ "task_id": "wf-6",
+ "order_id": "WO-wf6-proto-r1",
+ "order_revision": 1,
+ "status": "NEEDS_DECISION",
+ "head_revision": null,
+ "goal": "웹 브라우저 역사·군사 교육 게임 기술 검증: Vercel icn1 Rust(Axum) 함수 ↔ Supabase 서울 Supavisor(6543) '요청 시 따라잡기' 왕복 지연 측정 (이슈 #6)",
+ "playbook_id": "prototype",
+ "decision": "명령마다 한 트랜잭션(읽기→적용→쓰기)이 명령 응답으로 쓸 만큼 빠른가? 행 잠금과 advisory 잠금 중 무엇이 싼가?",
+ "environment": {
+  "client": "이 PC(한국), WSL2 Linux 6.18, Node v24.21.0 내장 fetch(keep-alive), 순차 호출",
+  "vercel": {
+   "team": "domines-projects",
+   "project": "dcp-latency-spike",
+   "project_id": "prj_vc4XEqXu5aIFkjnZZhcXGgXbYNgo",
+   "region": "icn1",
+   "runtime": "Rust(vercel_runtime 2.4, axum 0.8) 함수 1개",
+   "x_vercel_id_example": "icn1::icn1::gdn65-1796829844486-1115cb38120e"
+  },
+  "supabase": {
+   "org": "observer",
+   "project": "dcp-latency-spike",
+   "ref": "kmgpiibkgruhygduzcac",
+   "region": "ap-northeast-2",
+   "postgres": "17.12",
+   "pooler": "aws-0-ap-northeast-2.pooler.supabase.com:6543 (Supavisor 트랜잭션 모드), TLS 인증서 검증 없음(sslmode=require 동등)",
+   "role": "spike(전용 로그인 역할, snapshots에 SELECT/UPDATE만)"
+  },
+  "measured_at_utc": "2026-12-09T15:23Z–15:46Z"
+ },
+ "snapshot": {
+  "units": 300,
+  "fields_per_unit": 10,
+  "meta_fields": 5,
+  "format": "JSON(jsonb)",
+  "json_bytes": 27388,
+  "stored_bytes_toast": 6583,
+  "read_ms_server": {
+   "p50": 4.94,
+   "p95": 5.32,
+   "n": 200
+  },
+  "write_ms_server": {
+   "p50": 7.27,
+   "p95": 7.81,
+   "n": 200
+  }
+ },
+ "results": {
+  "a_empty_roundtrip": {
+   "client_ms": {
+    "p50": 31.52,
+    "p95": 47.52,
+    "n": 200
+   },
+   "evidence": "spikes/latency/results/ping.json"
+  },
+  "b_tx_row_lock": {
+   "client_ms": {
+    "p50": 49.96,
+    "p95": 62.98,
+    "n": 200
+   },
+   "server_ms": {
+    "begin": {
+     "p50": 3.62,
+     "p95": 4,
+     "n": 200
+    },
+    "lock": {
+     "p50": 0,
+     "p95": 0,
+     "n": 200
+    },
+    "read": {
+     "p50": 4.94,
+     "p95": 5.32,
+     "n": 200
+    },
+    "apply": {
+     "p50": 0,
+     "p95": 0,
+     "n": 200
+    },
+    "write": {
+     "p50": 7.27,
+     "p95": 7.81,
+     "n": 200
+    },
+    "commit": {
+     "p50": 4.69,
+     "p95": 5.08,
+     "n": 200
+    },
+    "total": {
+     "p50": 20.7,
+     "p95": 21.75,
+     "n": 200
+    }
+   },
+   "evidence": "spikes/latency/results/row.json"
+  },
+  "b_tx_advisory_lock": {
+   "client_ms": {
+    "p50": 53.58,
+    "p95": 67.03,
+    "n": 200
+   },
+   "server_ms": {
+    "begin": {
+     "p50": 3.56,
+     "p95": 3.94,
+     "n": 200
+    },
+    "lock": {
+     "p50": 3.51,
+     "p95": 3.87,
+     "n": 200
+    },
+    "read": {
+     "p50": 4.8,
+     "p95": 5.18,
+     "n": 200
+    },
+    "apply": {
+     "p50": 0,
+     "p95": 0,
+     "n": 200
+    },
+    "write": {
+     "p50": 7.18,
+     "p95": 7.73,
+     "n": 200
+    },
+    "commit": {
+     "p50": 4.63,
+     "p95": 4.99,
+     "n": 200
+    },
+    "total": {
+     "p50": 23.77,
+     "p95": 25.19,
+     "n": 200
+    }
+   },
+   "evidence": "spikes/latency/results/advisory.json"
+  },
+  "b_contended_4_clients_same_row": {
+   "client_ms": {
+    "p50": 88.13,
+    "p95": 96.6,
+    "n": 200
+   },
+   "server_total_ms": {
+    "p50": 62.76,
+    "p95": 76.57,
+    "n": 200
+   },
+   "instances": 3,
+   "note": "서버 총합에 행 잠금 대기와 인스턴스 내 연결 뮤텍스 대기가 섞여 있음. 확장 시 새 인스턴스 첫 호출 2건: 클라이언트 130.2/99.8 ms",
+   "evidence": "spikes/latency/results/contend.json"
+  },
+  "c_cold_start": {
+   "samples": [
+    {
+     "file": "spikes/latency/results/cold-1.json",
+     "trigger": "새 배포 직후",
+     "client_ms": 540.2,
+     "server_total_ms": 135.3,
+     "db_connect_ms": 96.3,
+     "cold_flag": true
+    },
+    {
+     "file": "spikes/latency/results/cold-2.json",
+     "trigger": "새 배포 직후",
+     "client_ms": 739.4,
+     "server_total_ms": 102.9,
+     "db_connect_ms": 33.0,
+     "cold_flag": true
+    },
+    {
+     "file": "spikes/latency/results/cold-3.json",
+     "trigger": "새 배포 직후",
+     "client_ms": 526.8,
+     "server_total_ms": 62.6,
+     "db_connect_ms": 32.9,
+     "cold_flag": true
+    },
+    {
+     "file": "spikes/latency/results/cold-4.json",
+     "trigger": "새 배포 직후",
+     "client_ms": 475.0,
+     "server_total_ms": 60.6,
+     "db_connect_ms": 32.6,
+     "cold_flag": true
+    },
+    {
+     "file": "spikes/latency/results/cold-idle15m.json",
+     "trigger": "15분 유휴",
+     "client_ms": 795.0,
+     "server_total_ms": 176.0,
+     "db_connect_ms": 127.4,
+     "cold_flag": true
+    }
+   ],
+   "note": "표본 5개라 p95 없음. 새 배포 직후 4건 클라이언트 475–739 ms(중앙 533.5), 15분 유휴 뒤 795 ms(새 인스턴스)"
+  }
+ },
+ "changes": [
+  "spikes/latency/Cargo.toml",
+  "spikes/latency/Cargo.lock",
+  "spikes/latency/vercel.json",
+  "spikes/latency/api/main.rs",
+  "spikes/latency/measure.mjs",
+  "spikes/latency/README.md",
+  "spikes/latency/results/*"
+ ],
+ "units": [],
+ "reproduction": "SPIKE_TOKEN=... node spikes/latency/measure.mjs https://dcp-latency-spike-domines-projects.vercel.app <ping|row|advisory|contend|cold> 200 out.json",
+ "verification": [
+  {
+   "check": "측정 실행",
+   "surface": "배포된 Vercel 함수(icn1) + Supabase 서울",
+   "result": "pass",
+   "evidence": "spikes/latency/results/"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "비밀값은 파일·커밋에 없음(git grep으로 확인). DB 비밀번호는 SCRAM 검증자만 SQL로 보냈고, 원문은 Vercel 민감 환경 변수로만 넣었다. 다만 MCP 도구 호출 인자로 한 번 지나갔다(대화 기록에 남음). 프로젝트를 삭제하면 무효가 된다.",
+   "로컬에 C 링커가 없어 cargo build를 못 했다. 컴파일 확인은 Vercel 빌드(성공)로 대신했다.",
+   "기존 Supabase 프로젝트 gxpfbharxdbjvmafawhn에는 어떤 작업도 하지 않았다."
+  ]
+ },
+ "claims": [
+  {
+   "claim": "웜 상태 명령 왕복(행 잠금) 클라이언트 p50 50.0 / p95 63.0 ms, 서버 20.7 / 21.8 ms",
+   "evidence": "spikes/latency/results/row.json"
+  },
+  {
+   "claim": "advisory 잠금은 행 잠금보다 서버 p50 기준 3.1 ms 느리다(잠금 왕복 1회 추가, 3.5 ms)",
+   "evidence": "spikes/latency/results/advisory.json"
+  },
+  {
+   "claim": "빈 요청 왕복 p50 31.5 / p95 47.5 ms",
+   "evidence": "spikes/latency/results/ping.json"
+  },
+  {
+   "claim": "콜드 스타트 첫 호출 475–795 ms(5건)",
+   "evidence": "spikes/latency/results/cold-*.json"
+  },
+  {
+   "claim": "스냅샷 JSON 27,666 B / 저장 6,994 B, 서버 읽기 p50 4.9 ms, 쓰기 p50 7.3 ms",
+   "evidence": "spikes/latency/results/row.json"
+  }
+ ],
+ "deletion": {
+  "status": "pending_user_action",
+  "reason": "Vercel MCP에는 프로젝트 삭제 도구가 없고(get_project_deletion_link는 링크만 반환), Supabase MCP에도 삭제 도구가 없다. 이 PC의 vercel·supabase CLI는 로그인되어 있지 않다.",
+  "vercel_dashboard": "https://vercel.com/domines-projects/dcp-latency-spike/settings/general#delete-project",
+  "supabase_dashboard": "https://supabase.com/dashboard/project/kmgpiibkgruhygduzcac/settings/general",
+  "confirmed_by_list": false
+ },
+ "out_of_scope_findings": [
+  "Supabase 풀러의 중간 CA 인증서(Supabase Intermediate 2021 CA)에 X.509 확장이 없어 rustls/webpki로는 체인을 검증할 수 없다. 제품 단계에서 TLS 검증 방식(루트 고정 등)을 따로 정해야 한다."
+ ],
+ "open_decisions": [
+  "두 버리는 프로젝트를 삭제할 방법: (1) 사용자가 `! npx vercel login`과 `! npx supabase login`을 실행하면 작업자가 CLI로 삭제하고 목록으로 확인한다. (2) 사용자가 위 대시보드 링크에서 직접 삭제하면 작업자가 MCP 목록 조회로 확인한다."
+ ]
+}

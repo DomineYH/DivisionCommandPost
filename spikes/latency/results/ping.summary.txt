@@ -1,0 +1,17 @@
+{
+ "scenario": "ping",
+ "path": "/ping",
+ "n": 200,
+ "at": "2026-12-09T15:24:03.936Z",
+ "client": {
+  "n": 200,
+  "p50": 31.52,
+  "p95": 47.52,
+  "min": 22.19,
+  "max": 236.51
+ },
+ "instances": 1,
+ "cold_samples": 0,
+ "reconnects": 0,
+ "vercel_id_example": "icn1::icn1::vqr5q-1796829837010-2f0255650dd2"
+}

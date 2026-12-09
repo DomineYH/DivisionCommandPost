@@ -1,0 +1,117 @@
+{
+ "summary": {
+  "scenario": "cold",
+  "path": "/cmd?game=4&lock=row",
+  "n": 2,
+  "at": "2026-12-09T15:46:15.883Z",
+  "client": {
+   "n": 2,
+   "p50": 100.08,
+   "p95": 794.99,
+   "min": 100.08,
+   "max": 794.99
+  },
+  "server": {
+   "begin": {
+    "n": 2,
+    "p50": 3.46,
+    "p95": 3.64,
+    "min": 3.46,
+    "max": 3.64
+   },
+   "lock": {
+    "n": 2,
+    "p50": 0,
+    "p95": 0,
+    "min": 0,
+    "max": 0
+   },
+   "read": {
+    "n": 2,
+    "p50": 4.72,
+    "p95": 23.84,
+    "min": 4.72,
+    "max": 23.84
+   },
+   "apply": {
+    "n": 2,
+    "p50": 0,
+    "p95": 0,
+    "min": 0,
+    "max": 0
+   },
+   "write": {
+    "n": 2,
+    "p50": 7.79,
+    "p95": 14.87,
+    "min": 7.79,
+    "max": 14.87
+   },
+   "commit": {
+    "n": 2,
+    "p50": 5.07,
+    "p95": 6.25,
+    "min": 5.07,
+    "max": 6.25
+   },
+   "total": {
+    "n": 2,
+    "p50": 21.05,
+    "p95": 176.02,
+    "min": 21.05,
+    "max": 176.02
+   }
+  },
+  "json_bytes": 27654,
+  "stored_bytes": 6993,
+  "instances": 1,
+  "cold_samples": 1,
+  "reconnects": 1,
+  "vercel_id_example": "icn1::icn1::tccsj-1796831175160-f4ab3d70a96b"
+ },
+ "warmup": [],
+ "samples": [
+  {
+   "client_ms": 794.985,
+   "vercel_id": "icn1::icn1::tccsj-1796831175160-f4ab3d70a96b",
+   "cold": true,
+   "hit": 0,
+   "instance": "18efa06f2889c9c0-8",
+   "json_bytes": 27656,
+   "lock": "row",
+   "ms": {
+    "apply": 0.002206,
+    "begin": 3.640295,
+    "commit": 6.248089,
+    "connect": 127.41641200000001,
+    "lock": 0.000215,
+    "read": 23.843409,
+    "total": 176.017226,
+    "write": 14.865039999999999
+   },
+   "stored_bytes": 6988,
+   "version": 9
+  },
+  {
+   "client_ms": 100.0824,
+   "vercel_id": "icn1::icn1::77b6g-1796831175875-056ae2e4a92e",
+   "cold": false,
+   "hit": 1,
+   "instance": "18efa06f2889c9c0-8",
+   "json_bytes": 27654,
+   "lock": "row",
+   "ms": {
+    "apply": 0.00221,
+    "begin": 3.456214,
+    "commit": 5.073569,
+    "connect": null,
+    "lock": 0.000111,
+    "read": 4.722255,
+    "total": 21.046470000000003,
+    "write": 7.789611
+   },
+   "stored_bytes": 6993,
+   "version": 10
+  }
+ ]
+}
