@@ -1,0 +1,8 @@
+# This machine has no C toolchain (no `cc`, no glibc crt files), so the native build
+# is a static musl binary linked by the rust-lld that ships with rustup.
+[build]
+target = "x86_64-unknown-linux-musl"
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
+rustflags = ["-Clinker-flavor=ld.lld", "-Clink-self-contained=yes"]

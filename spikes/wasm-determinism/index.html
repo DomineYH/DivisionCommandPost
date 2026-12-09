@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>detcore spike</title>
+<!-- Browser load without wasm-bindgen: serve this folder over HTTP after the wasm32 release build. -->
+<pre id="out">running…</pre>
+<script type="module">
+  const res = await WebAssembly.instantiateStreaming(
+    fetch("target/wasm32-unknown-unknown/release/detcore_spike.wasm"), {});
+  const { run, record_bytes, memory } = res.instance.exports;
+  const n = 100, ptr = run(n);
+  const bytes = new Uint8Array(memory.buffer, ptr, n * record_bytes()).slice();
+  const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  document.getElementById("out").textContent = `records_sha256 ${hex}\n${navigator.userAgent}`;
+</script>

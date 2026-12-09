@@ -1,0 +1,23 @@
+[package]
+name = "detcore-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "native"
+path = "src/main.rs"
+
+# Size experiment: release (opt-level 3) vs small (opt-level z + LTO + strip).
+[profile.release]
+panic = "abort"
+
+[profile.small]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
