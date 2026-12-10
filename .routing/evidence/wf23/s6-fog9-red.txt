@@ -1,0 +1,34 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts -t 9\.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.e2e.test.ts (3 tests | 1 failed | 2 skipped) 12ms
+   × 9. during deployment the attacker's responses carry nothing of the defender's units 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > 9. during deployment the attacker's responses carry nothing of the defender's units
+ApiError: invalid_deploy
+ ❯ Module.submitDeploy src/api/fake/rooms.ts:299:13
+    297|     if (!Number.isInteger(p?.hex?.q) || !Number.isInteger(p.hex.r)) th…
+    298|     if (!d.roster.some((u) => u.id === p.unitId && u.side === side) ||…
+    299|       throw new ApiError("invalid_deploy", "unknown_unit");
+       |             ^
+    300|     const i = p.hex.r * 44 + p.hex.q;
+    301|     if (p.hex.q < 0 || p.hex.q >= 44 || !zone.has(i)) throw new ApiErr…
+ ❯ submitDeploy src/api/fake/client.ts:128:13
+ ❯ api.<computed> [as submitDeploy] src/api/fake/client.ts:222:89
+ ❯ src/api/fake/fog.e2e.test.ts:139:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:54:38
+   Duration  232ms (transform 60%, import 25%, tests 11%, worker 4%)
+

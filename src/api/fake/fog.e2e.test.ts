@@ -1,8 +1,8 @@
 // 안개 테스트(이슈 #23 수용 기준 2, 계획 5장 1~10): 각본 전투를 끝까지 돌리며 두 진영의 매 sync 응답을 검사한다.
 import { expect, test } from "vitest";
-import type { BattleSync, CommandId, ContactId, EnemyContact, GameApi, Side, SyncResponse, UnitId } from "@/api/types";
+import type { BattleSync, CommandId, ContactId, DeploySync, EnemyContact, GameApi, Side, SyncResponse, UnitId } from "@/api/types";
 import type { SimUnit } from "@/api/fake/sim";
-import { demoBattle, START } from "@/api/fake/testkit";
+import { demoBattle, line, roomMatch, START } from "@/api/fake/testkit";
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 const same = (a: { q: number; r: number }, b: { q: number; r: number }) => a.q === b.q && a.r === b.r;
@@ -129,4 +129,19 @@ test.each([0, 1])("every sync response of both sides shows only what that side m
   // 10. 헛돌지 않음
   expect(flags.attacker).toEqual({ unidentified: true, identified: true, ghost: true, ghostGone: true, recapture: true });
   expect(flags.defender).toEqual({ unidentified: true, identified: true, ghost: true, ghostGone: true, recapture: true });
+});
+
+test("9. during deployment the attacker's responses carry nothing of the defender's units", async () => {
+  const { atk, def, matchId } = await roomMatch();
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 3), line("kpa-art", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 2)], command: { mode: "manual" } });
+  const mine = (await def.sync(matchId)) as DeploySync;
+  const deployed = await def.submitDeploy(matchId, { placements: [{ unitId: mine.myUnits[0].id, hex: { q: 41, r: 12 } }] });
+  const texts = [JSON.stringify(await atk.sync(matchId)), JSON.stringify(await atk.submitDeploy(matchId, { placements: [] }) ?? null)];
+  expect(deployed).toBeUndefined();
+  for (const text of texts) {
+    for (const u of mine.myUnits) expect(text).not.toContain(`"${u.id}"`);
+    expect(text).not.toMatch(/kpa-(inf|art)/);
+    expect(text).not.toMatch(/"q":(39|4[0-3])\b/); // 방어측 배치 구역(q ≥ 39)의 칸
+  }
 });

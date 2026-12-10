@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 53ms
+   × deploy: defender first, zones and occupancy checked, missing units placed, then battle 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > deploy: defender first, zones and occupancy checked, missing units placed, then battle
+AssertionError: expected 'resolved' to deeply equal [ 'not_your_turn', undefined ]
+
+- Expected:
+[
+  "not_your_turn",
+  undefined,
+]
+
++ Received:
+"resolved"
+
+ ❯ src/api/fake/server.test.ts:68:69
+     66|   expect(a0).toMatchObject({ phase: "deploy", turn: "defender", remain…
+     67|   expect(a0.myUnits.every((u) => u.hex === null)).toBe(true);
+     68|   expect(await code(atk.submitDeploy(matchId, { placements: [] }))).to…
+       |                                                                     ^
+     69|   const d0 = (await def.sync(matchId)) as DeploySync;
+     70|   await def.submitDeploy(matchId, { placements: [{ unitId: d0.myUnits[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:09
+   Duration  285ms (transform 46%, tests 34%, import 18%, worker 3%)
+

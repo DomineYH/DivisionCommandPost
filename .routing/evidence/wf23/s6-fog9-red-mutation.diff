@@ -1,0 +1,15 @@
+=== 변이: deploy-leak
+diff --git a/src/api/fake/fog.ts b/src/api/fake/fog.ts
+index 80f6601..e2fb7fd 100644
+--- a/src/api/fake/fog.ts
++++ b/src/api/fake/fog.ts
+@@ -134,8 +134,7 @@ export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId |
+ }
+ 
+ export function deployUnits(roster: SimUnit[], side: Side, placed: Map<UnitId, Hex>): DeployUnit[] {
+-  return roster
+-    .filter((u) => u.side === side)
++  return roster // 빨강 증거용 변이: 상대 부대까지 내보낸다
+     .map((u) => ({ ...ownUnit(u, false, undefined), hex: placed.get(u.id) ?? null }));
+ }
+ 
