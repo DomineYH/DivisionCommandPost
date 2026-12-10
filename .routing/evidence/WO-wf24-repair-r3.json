@@ -1,0 +1,106 @@
+{
+ "task_id": "wf-24",
+ "order_id": "WO-wf24-repair-r3",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "9b53b27 (코드 마지막 커밋; 이 보고서·증거는 다음 커밋 하나)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」: 엔진–가짜 서버 경계의 안개 누설(검토 WO-wf24-rev-r3 F-1·F-2·F-3)을 고친다",
+ "playbook_id": "feature",
+ "findings": [
+  {
+   "id": "F-1",
+   "blocking": true,
+   "commit": "c875501",
+   "fix": "EngineSim.read()가 엔진 진영 장부 s.mem(관측 순간의 칸·병과·대략 병력·진지·이동)을 Truth.ledger로 싣고(살아 있고 지금 포착 중인 것만), fog.refresh()는 접촉의 칸·속성을 장부 사본에서만 만든다(실제 u.hex·strength·entrench·moving을 읽지 않음, 번호 순서 정렬도 장부 칸). aim은 장부 칸을 쓰는 refreshAll→resolveContact 그대로라 함께 고쳐진다. 엔진 combat.ts 돌격 사건에 교전 칸 idx(돌격 순간 대상의 칸, 기존 from)를 담고 engagement 사건이 그것을 쓴다",
+   "test": "src/api/fake/fog.boundary.test.ts 'F-1: …' — 검토자 PROBE 1 재현(백마고지 안개, u1(24,10)·u3(22,10) 공격, u2(24,11) 진지 3·사기 10, 지연 0): 1분에 u2가 보이지 않는 (25,11)로 물러난 것과 장부 (24,11)·진지를 확인한 뒤, 접촉 = 장부 사본, 응답 어디에도 실제 칸 없음, u3 aim = (24,11), engagement 칸 = (24,11). fog.engine.test 불변식이 접촉을 실제 부대 칸 대신 그 경계의 장부 사본과 대조하도록 고침(검토 지적 40행)",
+   "red": ".routing/evidence/WO-wf24-repair-r3/red-F1-F2.txt",
+   "green": ".routing/evidence/WO-wf24-repair-r3/green-F1.txt",
+   "mutation": "교전 사건 칸을 step 뒤 실제 칸으로 → F-1 실패(.routing/evidence/WO-wf24-repair-r3/mutations-F1-F3.txt)",
+   "note": "두 세계 형식(후퇴 도착지만 다른 두 판)은 쓰지 않았다: 도착지만 바꾸려면 주변 지형·부대를 바꿔야 해 다른 값도 함께 바뀐다. 대신 한 판에서 실제 도착지가 시야 밖임을 확인하고 응답 전체에 그 칸이 없음을 단언"
+  },
+  {
+   "id": "F-2",
+   "blocking": true,
+   "commit": "0ee410a",
+   "fix": "recordLosses가 before.seen || after.seen 대신 Truth.observed(엔진의 그 분 관측 s.seen — 그 분에 와해된 부대 포함, 접촉용 seen의 F8 와해 제외와 분리)로 귀속. 대역 ScriptedSim의 observed는 시야 안의 적(와해 포함)",
+   "test": "fog.boundary.test.ts 799+1 짝: (A) 0분에 본 u2를 1분 앞에 시야 밖 (24,13)으로 옮기고 관측 없는 포격 → 명중·미관측 확인 뒤 enemyLosses 0; (B) 0분에 못 본 u2를 1분 앞에 u1 옆으로 옮겨 병력 12.01, u1 공격 → 그 분 포착·와해 확인 뒤 접촉 0개·enemyLosses 1",
+   "red": ".routing/evidence/WO-wf24-repair-r3/red-F1-F2.txt",
+   "green": ".routing/evidence/WO-wf24-repair-r3/green-F2.txt",
+   "mutation": "옛 before.seen || after.seen 조건 → 짝 둘 다 실패(.routing/evidence/WO-wf24-repair-r3/mutations-F1-F3.txt)"
+  },
+  {
+   "id": "F-3",
+   "blocking": false,
+   "commit": "9b53b27",
+   "fix": "① fog.engine.test 불변식에 잔상 칸 = 그 접촉을 마지막으로 본 경계(lastSeenAt)의 접촉 칸 단언(확인한 잔상 수 > 0). ② commander.test에 tokenCap 상한 테스트(tokenCap 1 → 호출 1·대체 4). ③ control({kind:'setup'}) 때 s.ai.fallback = false",
+   "test": "③은 '설정 변경이 대체 구간을 끝낸다': 45분 대체 구간에 수동→외부로 바꾼 뒤 60분 경계에 지휘 방식 입력이 또 생기지 않음(리플레이 입력 기록으로 관측)",
+   "red": ".routing/evidence/WO-wf24-repair-r3/red-F3.txt",
+   "green": ".routing/evidence/WO-wf24-repair-r3/green-F3.txt",
+   "mutation": "검토자 M2(잔상 칸 = 적의 지금 실제 칸) → 불변식 L=0·1 실패; tokenCap 검사 제거 → tokenCap 테스트 실패; fallback 초기화 제거 → ③ 실패(.routing/evidence/WO-wf24-repair-r3/mutations-F1-F3.txt). ①②는 지금 동작을 지키는 단언이라 고치기 전에도 통과(빨강 없음, 변이로 확인)",
+   "not_done": "④ types.ts:259 주석('재생기는 이 값과 맞춰 본다')과 replayPlayer 동작 차이: 수리 지시서 F-3 목록에 없고 계약 파일 types.ts는 바꾸지 않는 범위라 손대지 않음"
+  }
+ ],
+ "parity": "엔진 변경은 사건 기록(상태·해시·추적 밖)의 돌격 사건에 idx 하나. 엔진 테스트 135 통과·대조 묶음 변화 없음, 결정 패치·첫 차이 표 갱신 불필요. 리플레이 고정 기록 끝 해시(C7)도 그대로 통과",
+ "verification": [
+  {
+   "id": "V-typecheck",
+   "command": "npm run typecheck",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-repair-r3/check-typecheck.txt"
+  },
+  {
+   "id": "V-lint",
+   "command": "npm run lint",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-repair-r3/check-lint.txt"
+  },
+  {
+   "id": "V-test",
+   "command": "npm run test",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-repair-r3/check-test.txt",
+   "note": "파일 43 통과·2 건너뜀, 테스트 367 통과·12 건너뜀"
+  },
+  {
+   "id": "V-engines",
+   "command": "npm run engines",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-repair-r3/check-engines.txt"
+  },
+  {
+   "id": "V-e2e",
+   "command": "E2E_PORT=3145 npm run e2e",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-repair-r3/check-e2e.txt",
+   "note": "58 통과(1.2분)"
+  }
+ ],
+ "merge": "git merge m1/integration: 이미 최신(Already up to date, d8dfe9b 포함)",
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": "42d263c..HEAD 전체 재독. 계약 types.ts 변경 없음(내부 sim.ts의 Truth에 ledger·observed 추가), 화면 코드·의존성 변경 없음, 디버그 출력 없음. 커밋은 지적별 셋(F-1 커밋은 F-2·F-3 부분을 빼고 tsc·관련 테스트 통과 확인 뒤 커밋)"
+ },
+ "claims": [
+  {
+   "claim": "후퇴한 분의 접촉·aim·교전 사건이 관측 칸(24,11)·관측 순간 진지 값을 낸다",
+   "evidence": ".routing/evidence/WO-wf24-repair-r3/green-F1.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "C4 799+1 두 전이 모두 결정대로",
+   "evidence": ".routing/evidence/WO-wf24-repair-r3/green-F2.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "Truth.observed는 엔진의 그 분 관측이다; 같은 분의 이동 부분 단계(분 첫머리 관측 전)에 생긴 손실(매복 등)도 그 분 관측으로 귀속된다",
+   "evidence": "src/engine/battle.ts advance/minuteTick 순서",
+   "label": "inferred"
+  }
+ ],
+ "out_of_scope_findings": [
+  "F-3 ④ types.ts:259 주석과 replayPlayer(hash()를 부르는 쪽이 endHash와 대조) — 계약 주석 수정은 host 결정"
+ ],
+ "open_decisions": [
+  "손실 귀속의 '발생 시점'을 분 단위(엔진의 그 분 관측)로 했다. 매복처럼 분 첫머리 관측 전 이동 단계에서 생긴 손실은 그 분의 새 관측으로 귀속된다(엔진 hurt() 안에서 진영별로 더하면 순간 단위가 되지만 엔진 상태·해시·대조가 바뀐다). 지시서 문구('엔진이 내는 부대별 lost(분·양)와 그 분의 관측 여부')를 따름"
+ ]
+}
