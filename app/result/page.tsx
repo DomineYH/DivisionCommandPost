@@ -1,5 +1,3 @@
-"use client";
-
 import { Suspense } from "react";
 import { MatchResult } from "@/components/result/MatchResult";
 import { ko } from "@/messages/ko";
