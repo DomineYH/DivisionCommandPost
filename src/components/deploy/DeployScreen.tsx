@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type UnitId, type UnitType } from "@/api";
+import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleScreen } from "@/components/map/BattleScreen";
 import { clock, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
@@ -25,6 +25,7 @@ function deployError(e: unknown): string {
 export function MatchScreen({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
   const [reload, setReload] = useState(0);
+  const [submitted, setSubmitted] = useState<Side[]>([]); // 차례가 넘어가 다시 마운트돼도 "내가 확정함"을 잃지 않는다
   const pull = useRef<() => void>(() => {});
   const refresh = useCallback(() => pull.current(), []);
 
@@ -79,16 +80,26 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
         <Button onClick={() => setReload((n) => n + 1)}>{t.retry}</Button>
       </>
     );
-  return <Deploy key={`${view.sync.mySide}:${view.sync.turn}`} {...view} matchId={matchId} refresh={refresh} />;
+  const side = view.sync.mySide;
+  return (
+    <Deploy
+      key={`${side}:${view.sync.turn}`}
+      {...view}
+      matchId={matchId}
+      refresh={refresh}
+      submitted={submitted.includes(side)}
+      onSubmitted={() => setSubmitted((x) => [...x, side])}
+    />
+  );
 }
 
 // 한 진영의 한 차례. 차례나 진영이 바뀌면 새로 마운트해 놓은 자리를 서버 상태에서 다시 시작한다
-function Deploy({ matchId, sync: s, map, unitTypes, at, refresh }: Loaded & { matchId: MatchId; refresh: () => void }) {
+type DeployProps = Loaded & { matchId: MatchId; refresh: () => void; submitted: boolean; onSubmitted: () => void };
+function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSubmitted }: DeployProps) {
   const [placed, setPlaced] = useState<Placed>(() => serverPlaced(s));
   const [picked, setPicked] = useState<UnitId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [now, setNow] = useState(at);
   const live = useRef(true);
   const note = notice(s, submitted);
@@ -134,7 +145,7 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh }: Loaded & { ma
       const placements = s.myUnits.flatMap((u) => (placed[u.id] ? [{ unitId: u.id, hex: placed[u.id]! }] : []));
       await getGameApi().submitDeploy(matchId, { placements });
       if (!live.current) return;
-      setSubmitted(true);
+      onSubmitted();
       refresh();
     } catch (e) {
       if (live.current) setError(deployError(e));

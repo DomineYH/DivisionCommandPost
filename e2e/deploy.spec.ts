@@ -108,3 +108,15 @@ test("OR-4: when my five minutes run out the server places my units and the scre
   await expect(remaining(page)).toHaveText(/^[45]:\d\d$/); // 이제 상대의 5분
   await expect(page.getByRole("button", { name: t.submit })).toHaveCount(0);
 });
+
+test("OR-3: after confirming, the defender waits for the attacker with its own placement shown", async ({ page }) => {
+  await page.goto("/battle?match=deploy-def");
+  await expect(page.getByText(t.myTurn)).toBeVisible();
+  await clickHex(page, { q: 40, r: 8 });
+  await expect(placed(page)).toHaveCount(1);
+  await page.getByRole("button", { name: t.submit }).click();
+  await expect(page.getByText(t.theirTurn)).toBeVisible();
+  await expect(side(page).getByRole("status")).toHaveText(t.notices.submitted);
+  await expect(side(page).getByText(t.waitNote)).toBeVisible();
+  await expect(page.getByRole("button", { name: t.submit })).toHaveCount(0);
+});
