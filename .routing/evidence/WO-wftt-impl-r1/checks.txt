@@ -1,0 +1,40 @@
+## typecheck ( 13:32:55 up  4:36,  1 user,  load average: 19.61, 15.00, 12.39)
+npm notice run typecheck
+npm notice run next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+exit=0
+## lint ( 13:33:11 up  4:36,  1 user,  load average: 17.56, 14.88, 12.40)
+npm notice run lint
+npm notice run eslint .
+exit=0
+## test ( 13:33:26 up  4:36,  1 user,  load average: 17.49, 14.98, 12.48)
+ Test Files  13 passed (13)
+      Tests  77 passed (77)
+   Start at  13:33:29
+   Duration  17.73s (tests 74%, transform 13%, import 11%, worker 1%)
+
+    Isolate  13 workers spawned · ~1.38s startup each (spawn + environment, per file)
+             at least ~1.18s faster with isolate: false — reuses workers across files instead of one per file
+
+exit=0
+## engines ( 13:33:47 up  4:37,  1 user,  load average: 17.33, 15.13, 12.58)
+   Doc-tests rules_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+native hash: 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7
+wasm hash:   924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7
+exit=0
+## e2e ( 13:34:53 up  4:38,  1 user,  load average: 13.50, 14.67, 12.61)
+  ✓  2 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (1.9s)
+  ✓  4 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (1.2s)
+  ✓  3 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (2.5s)
+  ✓  5 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (744ms)
+  ✓  6 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (650ms)
+  ✓  7 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (1.3s)
+
+  7 passed (48.7s)
+exit=0
