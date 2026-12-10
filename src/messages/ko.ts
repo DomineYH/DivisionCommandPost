@@ -70,7 +70,7 @@ export const ko = {
     },
     errors: {
       room_not_found: "그 코드의 방이 없다. 방 코드를 확인한다.",
-      room_full: "방이 다 찼다. 한 방에는 두 명까지만 들어간다.",
+      room_full: "이 방은 이미 가득 찼다.",
       room_closed: "이미 시작했거나 닫힌 방이다.",
       invalid_request: "방 설정을 확인한다.",
       generic: "잠시 뒤 다시 한다.",

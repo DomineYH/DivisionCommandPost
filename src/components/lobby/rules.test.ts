@@ -24,3 +24,7 @@ test("errors map to fixed text by code, never the error's own message", () => {
   expect(lobbyError(new ApiError("rate_limited"))).toBe(t.errors.generic);
   expect(lobbyError(new Error("room_full"))).toBe(t.errors.generic);
 });
+
+test("the full-room refusal does not state a head count: one-person rooms are full at one (F-1)", () => {
+  expect(lobbyError(new ApiError("room_full"))).toBe("이 방은 이미 가득 찼다.");
+});
