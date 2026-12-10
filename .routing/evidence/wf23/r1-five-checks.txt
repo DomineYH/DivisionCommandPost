@@ -14,13 +14,13 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
 
  Test Files  12 passed (12)
-      Tests  72 passed (72)
-   Start at  12:13:59
-   Duration  2.47s (tests 84%, import 11%, transform 4%, worker 1%)
+      Tests  73 passed (73)
+   Start at  12:16:49
+   Duration  2.34s (tests 85%, import 10%, transform 3%, worker 1%)
 
 npm notice run engines
 npm notice run bash scripts/engines.sh
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
      Running unittests src/lib.rs (target/debug/build/rules-core/563558af485ca544/out/rules_core-563558af485ca544)
 
 running 1 test
@@ -45,7 +45,7 @@ npm notice run playwright test
 
 Running 2 tests using 1 worker
 
-  ✓  1 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (225ms)
-  ✓  2 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (803ms)
+  ✓  1 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (212ms)
+  ✓  2 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (862ms)
 
-  2 passed (7.5s)
+  2 passed (7.6s)
