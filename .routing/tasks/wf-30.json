@@ -335,6 +335,14 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "ND-1 multi-user e2e",
+   "decision": "fake server is per document, so separate browser contexts cannot share a room. Host chose: add fake data only in src/api/fake/seed.ts — a full room (two seed users) with a known code; dev user joining it is rejected (AC-2 in one tab); waiting room 2-player via seed-hosted public room. Live two-user interaction items -> not_run, follow-up after #29 ② (same-tab sign-out). No lobby sign-out button."
+  },
+  {
+   "id": "repair1",
+   "decision": "F-1 capacity-neutral full-room copy; F-3 1-person rooms forced private, no invite panel; F-2 hide leave for non-members; F-4 unmount guards; F-5 assert map name, clipboard guard"
   }
  ],
  "inherited_risk_floor": null,
@@ -350,7 +358,11 @@
  "consultations_evaluated": {
   "advisor_triggers": [],
   "issued": [],
-  "skipped": []
+  "skipped": [],
+  "before_repair1": {
+   "advisor_triggers": [],
+   "skip_reason": "single clear copy defect with reproduction proof; fix options obvious (ADV-3 not met)"
+  }
  },
  "work_orders": [
   {
@@ -359,7 +371,25 @@
    "at_stage": "implement_and_verify",
    "workspace": "~/wt/DivisionCommandPost/wf30",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:p0"
+   "pane_id": "wN:p0",
+   "result": "RESULT_SUBMITTED @ab35211"
+  },
+  {
+   "order_id": "WO-wf30-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "see herdr wf30-rev",
+   "target": "ab35211",
+   "result": "FAIL: F-1 block (room_full copy vs 1-person capacity), F-2..F-5 nb"
+  },
+  {
+   "order_id": "WO-wf30-repair-r1",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p0",
+   "repair_cycle": 1
   }
  ]
 }

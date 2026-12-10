@@ -1,0 +1,58 @@
+{
+  "task_id": "wf-33",
+  "order_id": "WO-wf33-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "11fa3a8c56d26af47af8790c7ca10dc4929d4def",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "MatchResult의 useEffect에 취소 플래그와 matchId 변경 시 상태 초기화가 없다.",
+      "proof": "src/components/result/MatchResult.tsx:16-18은 Leaderboards.tsx:22-35와 달리 live 취소 플래그 없이 getGameApi().sync(matchId).then(setSync, ...)를 호출한다. 같은 마운트 안에서 ?match 쿼리가 바뀌고 지연이 있으면 이전 요청 응답이 최신 결과를 덮거나 잠시 이전 경기 결과가 보일 수 있다. 현재 화면에는 /result에서 다른 /result?match로 직접 이동하는 링크가 없어 미래 변경 시에만 발현한다.",
+      "file_line": "src/components/result/MatchResult.tsx:16-18"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "640px 이하 좁은 화면의 AI 모델 리그 접힌 요약 줄에 판당 평균 호출 수(avgCalls)가 빠진다.",
+      "proof": "src/components/leaderboard/BoardTable.tsx:27,50은 avgCalls 열을 styles.wide로 숨기지만, 34행의 narrow 요약 배열 extra에는 mainFaction·provider·model·effort만 포함하고 r.ai.avgCalls는 넣지 않는다. 375px 프로브와 06-leaderboard-375-ai-league.png에서 핵심 순위 단위(사용자+제공사+모델+effort)와 포인트·승무패는 모두 표시된다.",
+      "file_line": "src/components/leaderboard/BoardTable.tsx:34"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "seedPastMatch가 seedDemoMatch 이후에 진영만 맞바꿔 past-1의 편성·배치 부대 typeId와 진영이 엇갈린다.",
+      "proof": "src/api/fake/seed.ts:77-80에서 seedDemoMatch는 demoScenario()의 공격측 rok-*·방어측 kpa-* 부대로 m.sides.*.loadout과 m.deployment를 채운 뒤, 79-80행에서 attacker.faction='kpa', defender.faction='rok'로 덮어쓴다. #33 결과 화면과 현재 테스트 255건·e2e 23건에는 영향이 없으나, #34에서 replay('past-1')를 열 때 진영과 부대 종류 접두사가 어긋날 수 있다.",
+      "file_line": "src/api/fake/seed.ts:77-80"
+    },
+    {
+      "id": "F-4",
+      "blocking": false,
+      "summary": "지난 전투 진영 표시의 '대' 문구가 ko.ts가 아니라 MyRecord.tsx에 직접 적혀 있다.",
+      "proof": "src/components/leaderboard/MyRecord.tsx:82에서 `${t.factions[m.myFaction]} 대 ${t.factions[m.opponentFaction]}`로 한국어 단어 '대'를 컴포넌트에 인라인했다. 나머지 문구는 모두 src/messages/ko.ts에 분리돼 있다.",
+      "file_line": "src/components/leaderboard/MyRecord.tsx:82"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 src/api/index.ts:11-15는 typeof window === 'undefined'에서 예외를 던지도록 브라우저 전용을 강제하고, src/routes.ts:14-15와 src/components/session/RouteGate.tsx:13-31은 /result를 signedIn 관문으로 막고 /leaderboard는 public으로 열어 둔다. 또한 src/api/fake/client.ts:184-188은 leaderboard()를 인증 없이 허용하되 myRecord()와 sync()는 auth()를 강제하고, src/api/fake/battle.ts:58-63,66-69의 startBattle 1초 알림 타이머는 m.phase !== 'battle'이면 즉시 중단되므로 seedPastMatch의 즉시 finish() 호출이 타이머 누수를 남기지 않는다. 또한 leaks.test.ts·fog.e2e.test.ts 등 기존 가짜 서버 테스트는 seed() 대신 새 FakeServer에 seedDemoMatch만 직접 불러 past-1 추가의 영향을 받지 않는다.",
+    "level": "ran",
+    "ref": "src/api/index.ts:11-15, src/routes.ts:14-15, src/components/session/RouteGate.tsx:13-31, src/api/fake/client.ts:184-188, src/api/fake/battle.ts:58-69, SSR curl GET(/leaderboard, /result?match=past-1 → HTTP 200), npm run test(24 files/255 passed), E2E_PORT=3151 npm run e2e(23 passed)"
+  },
+  "cleared": [
+    "AC1 (BT-6, RK-1, RK-2, AC-4 e2e·단위 테스트): e2e/results.spec.ts가 BT-6(점수 6:1 및 내역 5/0·1/1, 5단계 판정 강조, 손실 800/0·1,400/1, 포인트 +3·순위 변동, /replay?match=past-1 이동, 진행 중 전투 demo), RK-1·RK-2(로그아웃 상태 3종 순위표·AI 리그 열·규칙 패널·시즌 선택 2026-3), 375px 비넘침, AC-4(내 전적 미등재 4/10판·1/10판 및 지난 전투 → /result?match=past-1)를 실제로 검증. ResultView.test.ts(4건)가 무승부 −1~+1·순위 숫자·반영되지 않은 판(counted=false)·비순위전(standing=null)·리플레이 링크를, season.test.ts(2건)가 분기 선택과 폴백을 확인",
+    "AC2 (375px 폭 가로 넘침 없음 — 직접 실측): 빌드된 프로덕션 서버(next start -p 3152) Chromium 375×800 실측 결과 로그아웃 상태 3개 탭 모두 main(375/375), season select(218/218, right=248), tablist(319/319, right=347), 개별 tab(right≤320.5), tabpanel(319/319), 각 순위표 table(319/319, right=347) 전부 scrollWidth <= clientWidth 및 right <= 375. 로그인 상태에서도 MyRecord 패널(317/317)과 내부 표 2개(내 전적·지난 전투 각 285/285, right=330) 모두 넘침 없음을 실측 및 스크린숏으로 확인. 1440×900 데스크톱(/result?match=past-1, /leaderboard)도 docScroll=mainScroll=1440 확인",
+    "AC3 (재계산 금지): ResultView.tsx는 서버 EndedSync의 verdict·score·losses·standing(pointsGained, rankBefore/After, counted)을 그대로 렌더(ScoreParts에 합계 필드가 없어 objectives+enemyLosses 합만 표시). BoardTable.tsx와 MyRecord.tsx도 서버의 rank·points·승무패를 그대로 렌더하며 등재 여부는 서버 b.rank null 여부로만 분기(무승부 −1~+1, 승3·무1·패0, 10판 판정, 하루 3판 제한 로직 중복 구현 없음)",
+    "AC4 (공개/로그인 경계·표시 이름만): /leaderboard는 로그아웃 상태에서 3종 순위표를 표시하고 MyRecord는 로그인 안내만 노출(myRecord 미호출), 본문에 user-seed·user-google·이메일 미노출. /result?match=past-1은 로그아웃 시 RouteGate('로그인이 필요한 화면')로 차단되고 전투 자료('다부동') 미노출. /result(쿼리 없음)와 /result?match=does-not-exist는 role='alert' 오류 문구 표시 확인",
+    "AC5 (seed.ts 변경 범위): src/api/fake/seed.ts 변경은 seedPastMatch() 가짜 자료 1건 추가뿐이며 계약(src/api/types.ts)과 계산 로직(fog.ts·battle.ts) 미변경. 기존 안개·누설·서버 단위 테스트 및 전체 e2e 23건 모두 통과",
+    "AC6 (커밋 9d163a2 서버 컴포넌트 전환): app/result/page.tsx와 app/leaderboard/page.tsx는 서버 컴포넌트이고 getGameApi() 호출은 'use client' 컴포넌트(MatchResult.tsx:17, Leaderboards.tsx:24, MyRecord.tsx:32)의 useEffect 안에만 존재. 프로덕션 빌드 및 SSR HTTP GET(/result?match=past-1, /leaderboard) 모두 200 OK·오류 없음 확인",
+    "AC7 (문구·#40 컴포넌트·토큰·접근성·용어): #40 Panel·Table·Tabs·Select·Badge·Button.module.css와 디자인 토큰만 사용(하드코딩 색상 없음). GLOSSARY.md 금지어 0건. 모든 표에 th[scope=col|row] 및 aria-label 부여, 판정 척도 ol[aria-label]·aria-current='true', 탭 키보드 이동(ArrowRight→AI 모델 리그, End→사람 대 내장 AI, Home→사람 대 사람) 라이브 브라우저 확인",
+    "AC8 (다섯 검사 독립 실행 @11fa3a8): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 24 files passed | 1 skipped, 255 passed | 9 skipped, 시간 초과 없음), npm run engines(exit 0, native=wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), E2E_PORT=3151 npm run e2e(exit 0, 23 passed, 34.7s)"
+  ],
+  "not_reviewed": [
+    "공통 상단 내비게이션(#40)의 375px 폭 넘침(host 결정에 따라 별도 수정 목록으로 제외)",
+    "반영되지 않은 판의 지난 전투 목록 표시·10판 미만 미등재 목록·AI 모델별 합산 통계·설정의 내 전적 카드(host 결정에 따라 범위 밖)",
+    "getGameApi().leaderboard() 또는 myRecord()가 실패(Promise reject)했을 때의 라이브 브라우저 오류 UI(정적 코드 경로 Leaderboards.tsx:30,37 및 MyRecord.tsx:32,38만 확인)",
+    "병합 커밋 16ebc0c로 들어온 m1/integration의 .routing/tasks/*.json 변경분(이 브랜치 범위 밖)"
+  ]
+}

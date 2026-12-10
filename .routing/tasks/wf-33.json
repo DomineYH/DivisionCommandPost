@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "merged",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "standard",
@@ -337,6 +337,14 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "impl-questions",
+   "decision": "season format 'YYYY-Q' accepted; uncounted-game flag in MyRecord, sub-10 list, per-model totals need contract fields -> out of M1 scope, listed for follow-up; settings 'my record' card after #29 ② merge; 375px nav overflow is #40 shell -> final fix list."
+  },
+  {
+   "id": "accept",
+   "decision": "merged 2762eb3. nb F-3 (past-1 faction swap vs unit typeIds) -> #34 replay order; F-1 cancel flag, F-2 avgCalls in narrow row, F-4 inline '대' -> final fix list"
   }
  ],
  "inherited_risk_floor": null,
@@ -350,9 +358,10 @@
  "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
  "design_note": "WO-wf33-impl-r1 §설계 노트: /result, /leaderboard (public) + MyRecord component; candidates (a) client recompute rejected (b) render received values adopted",
  "consultations_evaluated": {
-  "advisor_triggers": [],
-  "issued": [],
-  "skipped": []
+  "after_review": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, non-blocking findings only"
+  }
  },
  "work_orders": [
   {
@@ -361,7 +370,16 @@
    "at_stage": "implement_and_verify",
    "workspace": "~/wt/DivisionCommandPost/wf33",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:p11"
+   "pane_id": "wN:p11",
+   "result": "RESULT_SUBMITTED @11fa3a8"
+  },
+  {
+   "order_id": "WO-wf33-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "11fa3a8",
+   "result": "PASS (4 nb) @11fa3a8"
   }
  ]
 }

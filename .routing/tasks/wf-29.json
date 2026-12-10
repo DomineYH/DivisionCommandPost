@@ -260,7 +260,9 @@
   }
  ],
  "not_run_with_reasons": [],
- "unresolved_blockers": [],
+ "unresolved_blockers": [
+  "V8 manual password-manager check -> #36 checklist (user)"
+ ],
  "repair_cycles": 0,
  "rollout_status": "not_performed",
  "testing_mode": "test_with_change",
@@ -298,6 +300,14 @@
   {
    "id": "rev1-nb",
    "decision": "F-2 (DisplayNameForm busy not reset on success) and F-3 (unhandled rejections in confirm/signOut) carried into order ②; F-1 (router.push without unmount guard) carried into order ② as a guard."
+  },
+  {
+   "id": "H5-heap",
+   "decision": "heap snapshot L3 stable on real app (normal 0/10, deliberate 10/10, twice) -> promoted to required in CI e2e (HEAP_CHECK=1 env in ci.yml e2e job); opt-in locally."
+  },
+  {
+   "id": "V8",
+   "decision": "real Chrome password-save prompt check (V8/U7) not runnable here (headless) -> #36 checklist."
   }
  ],
  "inherited_risk_floor": null,
@@ -362,7 +372,15 @@
    "at_stage": "implement_and_verify",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pQ",
-   "note": "order ② settings+keys; builds on merged ① and #40"
+   "note": "order ② settings+keys; builds on merged ① and #40",
+   "result": "RESULT_SUBMITTED @040d63f"
+  },
+  {
+   "order_id": "WO-wf29-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "040d63f"
   }
  ]
 }
