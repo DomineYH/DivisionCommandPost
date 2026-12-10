@@ -1,0 +1,157 @@
+{
+  "task_id": "wf-34",
+  "order_id": "WO-wf34-repair-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "(이 보고서를 싣는 커밋; 마지막 줄 참조) — 수리 코드 커밋 4b7c4a1",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 리플레이 화면 수리(#34, WO-wf34-rev-r1 FAIL: F-1·F-2 차단, F-3·F-4 비차단).",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/components/replay/playback.ts",
+      "what": "새 순수 리듀서: {duration, at, playing, draft}와 tick/play/pause/seek/grab/release. tick은 isRunning(playing && draft===null && at<duration)일 때만, 끝에 닿으면 playing=false. play는 끝에서 no-op(되감지 않음)."
+    },
+    {
+      "path": "src/components/replay/ReplayScreen.tsx",
+      "what": "at·draft·playing useState → useReducer(playback). rAF 루프: 한 번에 step=max(1, round(speed×0.1))분, 앞 프레임 간격이 BUSY_MS=50ms를 넘으면 그 틱은 쉬고, carry는 step으로 상한(밀린 시간 따라잡기 없음). 재생 버튼은 끝에서 disabled. 자료를 {matchId, data}로 두어 다른 match면 이전 자료를 안 보이고 <Player key={matchId}>."
+    },
+    {
+      "path": "src/components/replay/playback.test.ts",
+      "what": "F-1(멈춤 뒤 tick 무시, 끝에서 play no-op), F-2(끝 → 막대 뒤로 → 멈춘 채), F-4(잡은 동안 진행 없음, 놓으면 거기서 계속)."
+    },
+    {
+      "path": "e2e/replay.spec.ts",
+      "what": "F-2 e2e: 170분 → ×60 재생 → 180분 → 재생 버튼 disabled → 막대 100 → 1.5초 동안 300ms마다 시각 100분·'멈춤' 버튼 없음. RK-3 테스트는 그대로(느슨하게 하지 않음)."
+    }
+  ],
+  "units": [
+    {
+      "commit": "(작업 트리, 수리 전 코드 f1345f6 빌드)",
+      "unit": "수리 전 실패 기록",
+      "checks": [
+        {
+          "cmd": "load.sh(코어 8개에 yes) + E2E_PORT=3164 npx playwright test e2e/replay.spec.ts --repeat-each 5 --workers 3",
+          "result": "RK-3 5/5 실패(replay.spec.ts:26 멈춤 뒤 분이 계속 감: Expected 97/102/62/86 → Received 180/180/173/141), 15 passed"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts -g F-2 --repeat-each 5 --workers 1 (부하 없음)",
+          "result": "5/5 실패(Received '116분 / 180분'·'117분', '멈춤' 버튼 1개). 600ms 한 번 확인하던 첫 판은 3/5만 빨강이라 1.5초 동안 300ms마다 확인하도록 강화"
+        }
+      ]
+    },
+    {
+      "commit": "4b7c4a1",
+      "unit": "리듀서·시간 예산·key",
+      "checks": [
+        {
+          "cmd": "npx vitest run src/components/replay",
+          "result": "7/7 pass"
+        },
+        {
+          "cmd": "변이 1: tick이 끝에서 playing을 내리지 않게",
+          "result": "F-2 단위 테스트 red(1 failed)"
+        },
+        {
+          "cmd": "변이 2: tick이 isRunning을 무시",
+          "result": "3 failed (F-1·F-2·F-4)"
+        },
+        {
+          "cmd": "npm run typecheck; npx eslint src/components/replay e2e/replay.spec.ts",
+          "result": "pass"
+        },
+        {
+          "cmd": "load.sh + e2e/replay.spec.ts --repeat-each 5 --workers 3",
+          "result": "20/20 pass (2.1m)"
+        },
+        {
+          "cmd": "load.sh + e2e/replay.spec.ts e2e/battle-map.spec.ts e2e/results.spec.ts --repeat-each 5 --workers 3",
+          "result": "replay 20/20 pass; 전체 68 passed 2 failed — 실패 2건은 battle-map.spec.ts:32 'a cancelled pointer ends the drag'의 30초 테스트 시간 초과(mouse.move), 렌더러·그 spec 무수정"
+        },
+        {
+          "cmd": "검토자 프로브 /tmp/wf34-rev/diag-pause.mjs(×60, 6분에 멈춤)",
+          "result": "부하 없음 clickMs 405·406, 멈춘 시각 12분 유지(600·1600ms 뒤 동일). 코어 8개 yes 부하 clickMs 737·1606·1504, 12·18·18분에서 유지, 되감기 없음 (수리 전 검토자 측정 3572·5587ms, 180분까지 진행 뒤 0분부터 다시 재생)"
+        },
+        {
+          "cmd": "포인터 끌기 프로브(×1 재생 중 막대를 잡고 2.5초 유지 → 놓기)",
+          "result": "잡은 동안 91분 고정, 놓은 뒤 91분에서 계속(2.5초 뒤 92분)"
+        }
+      ]
+    },
+    {
+      "commit": "4b7c4a1 (m1/integration c9be063 merge: Already up to date)",
+      "unit": "다섯 검사",
+      "checks": [
+        {
+          "cmd": "npm run typecheck / lint / test / engines(지시서 PATH·링커 env)",
+          "result": "all exit 0; test 374 passed 12 skipped; engines native=wasm 924e7efa…090be7"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npm run e2e",
+          "result": "62 passed"
+        }
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "criterion": "F-1 ×60 멈춤이 바로 먹고 부하에서 견딤, 끝 뒤 '재생' 클릭이 되감지 않음",
+      "check": "RK-3 e2e(무수정) 부하 반복 + diag-pause 프로브 + playback.test.ts + F-2 e2e의 toBeDisabled",
+      "result": "pass (수리 전 부하 5/5 red → 수리 후 20/20 green, 2차 부하 20/20)",
+      "ref": "/tmp/claude-1000/s/155247500446/scratchpad/pre-load.log, post-load.log, post-load2.log (스크래치, 커밋 안 함)"
+    },
+    {
+      "criterion": "F-2 끝에 닿으면 멈추고, 막대를 옮겨도 재생이 시작되지 않음",
+      "check": "e2e 'F-2: …' + 단위 테스트",
+      "result": "수리 전 5/5 red → 수리 후 green(단독·부하 모두)",
+      "ref": "e2e/replay.spec.ts, src/components/replay/playback.test.ts"
+    },
+    {
+      "criterion": "F-3 ?match가 바뀌면 Player를 새로 만듦",
+      "check": "코드: data는 loaded.matchId === matchId일 때만, <Player key={matchId}>",
+      "result": "inferred — seed에 끝난 전투가 past-1 하나뿐이고 화면에 다른 리플레이로 가는 링크가 없어 e2e로 오래된 상태를 재현할 수 없다(시험 없음)",
+      "ref": "src/components/replay/ReplayScreen.tsx"
+    },
+    {
+      "criterion": "F-4 끄는 동안 재생 루프 정지",
+      "check": "단위 테스트 + 포인터 끌기 프로브",
+      "result": "pass",
+      "ref": "playback.test.ts, 프로브 출력 {held0:91, held1:91, released:91, later:92}"
+    },
+    {
+      "criterion": "다섯 검사",
+      "check": "typecheck, lint, test, engines, e2e(E2E_PORT=3164)",
+      "result": "pass",
+      "ref": "units[2]"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "수리 diff(4파일)를 다시 읽음: 디버그 출력·임시 파일 없음(dbg/drag/shots .tmp.mjs는 실행 뒤 지움), 주석은 이유만, 테스트 기대값은 지시서·검토 결함에서 옴. RK-3 e2e는 기대 범위·배속을 바꾸지 않았다. 렌더러·API·엔진·package.json 무수정."
+  },
+  "claims": [
+    {
+      "claim": "F-1의 원인은 소프트웨어 GL에서 지도 갱신마다 렌더러의 300ms 접촉 이동 보간이 무거운 프레임을 이어 가는데 루프가 그 사이에도 진행하고 밀린 시간까지 따라잡은 것이다. 지금은 무거운 프레임 뒤에는 진행을 쉬고 따라잡지 않는다",
+      "evidence": "measured — 수리 전 rAF 간격 ~130ms·CDP (program) 우세(r1 보고), 수리 후 diag 프로브 clickMs 수치"
+    },
+    {
+      "claim": "대가: 렌더링이 무거운 환경(헤드리스 소프트웨어 GL)에서는 재생이 명목 배속보다 느리다(×1에서 2.5초에 1분)",
+      "evidence": "measured — 끌기 프로브"
+    },
+    {
+      "claim": "하드웨어 GPU 브라우저에서는 프레임이 50ms 아래라 명목 배속으로 돈다",
+      "evidence": "inferred (GPU 브라우저에서 재지 않음)"
+    }
+  ],
+  "choices": [
+    "멈춤을 ref 대신 리듀서로 즉시화: 동작이 들어온 순서대로 적용되므로 멈춤 뒤에 처리되는 tick은 상태를 바꾸지 않는다. 끝·끌기·되감기 규칙도 한 곳(playback.ts)에서 순수 함수로 시험한다.",
+    "시간 예산은 '앞 프레임 간격 ≤ 50ms일 때만 진행, 진행량은 step분 상한'으로 둠. 한 틱의 동기 작업(분 진행 + frame() + 지도 갱신)이 무거우면 다음 틱들이 쉬어 클릭이 먼저 처리된다.",
+    "끝에서 '재생'은 disabled(늦은 클릭이 0분부터 되감던 경로 제거). 처음부터 다시 보려면 막대를 옮긴 뒤 재생한다."
+  ],
+  "out_of_scope_findings": [
+    "e2e/battle-map.spec.ts:32 'a cancelled pointer ends the drag'가 코어 8개 CPU 부하 + 3워커에서 2/5 시간 초과(30초). 렌더러·그 spec은 이 작업이 건드리지 않음.",
+    "이전 보고의 셸 375px 겹침·상대 시야 색은 그대로(검토에서도 제외)."
+  ],
+  "open_decisions": [
+    "#26은 아직 m1/integration에 없다(c9be063). 통합 병합 때 렌더러 속성 변화를 맞춰야 한다."
+  ]
+}
