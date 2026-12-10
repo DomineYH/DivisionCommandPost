@@ -1,0 +1,288 @@
+{
+ "task_id": "wf-27",
+ "order_id": "WO-wf27-impl-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "e4cdd2c",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 전투 화면의 부대 현황 창(지도 아래 서랍), GitHub 이슈 #27",
+ "playbook_id": "feature",
+ "changes": [
+  {
+   "path": "src/components/battle/roster/rows.ts",
+   "what": "순수 함수 rows(units, sort)·summary(units). 정렬 네 가지(편제 순+그룹 머리줄, 사기 낮은 순, 병력 적은 순, 수동 지정 먼저), 요약 값"
+  },
+  {
+   "path": "src/components/battle/roster/rows.test.ts",
+   "what": "정렬 네 가지와 요약 값 Vitest 6개"
+  },
+  {
+   "path": "src/components/battle/roster/Roster.tsx",
+   "what": "서랍(높이 손잡이·접기·한 줄 요약), 요약 타일, 표, 일괄·행별 수동 지정/AI 돌려주기, 1인 대전 모달(열면 일시정지, 닫으면 원래대로)"
+  },
+  {
+   "path": "src/components/battle/BattleView.tsx",
+   "what": "서랍 section 자리를 Roster로 바꿈. 범례와 Roster를 지도 아래쪽 dock에 함께 둠. manual 요청 함수를 SidePanel·Roster가 같이 씀. U 키·상태바 버튼은 기존 drawer 상태 그대로"
+  },
+  {
+   "path": "src/components/battle/SidePanel.tsx",
+   "what": "orderText에 export 한 단어(현재 명령 문구를 표에서 재사용)"
+  },
+  {
+   "path": "src/components/battle/battle.module.css",
+   "what": "dock·drawer·grip·tiles·roster 표 스타일"
+  },
+  {
+   "path": "src/messages/ko.ts",
+   "what": "ko.battle.rosterView 문구, AI-3 토스트에 '부대 현황에서도 되돌린다' 추가"
+  },
+  {
+   "path": "e2e/roster.spec.ts",
+   "what": "e2e 5개: BT-5, 서랍을 연 채 지도 클릭·명령·확대·끌기, 1인 대전 모달 일시정지·복귀, 대전은 모달 없음·안 멈춤, AI-3(일괄·행별)"
+  }
+ ],
+ "units": [
+  {
+   "id": "U1",
+   "commit": "18a6927",
+   "what": "rows·summary 순수 함수와 Vitest",
+   "check": "npx vitest run src/components/battle/roster 6 통과; tsc·eslint. 변이 4개(정렬 내림차순, 수동 나중, 후퇴 중도 전투 가능, 와해 부대 포함) 모두 실패로 잡힘",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/green-roster-unit.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-sort-descending.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-manual-last.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-ready-counts-retreating.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-keeps-destroyed.txt"
+   ]
+  },
+  {
+   "id": "U2",
+   "commit": "6f6f578",
+   "what": "Roster 컴포넌트, BattleView 연결, CSS, 문구",
+   "check": "tsc·eslint·battle 단위 테스트 24 통과; 실행 중인 앱(next dev 1440×900)에서 서랍 열기·행 누르기·정렬·접기·모달 직접 확인; 손잡이 끌기 버그(잡은 위치 기준이 아님) 발견 → 잡은 위치 기준으로 고침",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/01-drawer-open.png",
+    ".routing/evidence/WO-wf27-impl-r1/02-folded.png",
+    ".routing/evidence/WO-wf27-impl-r1/03-sort-morale-low.png",
+    ".routing/evidence/WO-wf27-impl-r1/04-solo-modal.png"
+   ]
+  },
+  {
+   "id": "U3",
+   "commit": "d6e1bcd",
+   "what": "e2e/roster.spec.ts",
+   "check": "개발 서버에 대해 5/5 통과; 변이(모달 닫아도 재개 안 함) → 1인 대전 모달 테스트가 Expected false/Received true로 실패",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/mutation-modal-no-resume.txt"
+   ]
+  },
+  {
+   "id": "U4",
+   "commit": "e4cdd2c",
+   "what": "AI-3 토스트 문구에 부대 현황 언급(설계 #8 Q1: 되돌리기는 부대 현황 창이나 선택 패널)",
+   "check": "tsc; 전체 e2e의 battle.spec AI-3(t.toManualToast 참조) 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt"
+   ]
+  }
+ ],
+ "reproduction": null,
+ "verification": [
+  {
+   "id": "V-typecheck",
+   "command": "npm run typecheck",
+   "required_by": "repository",
+   "surface": "repo",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf27-impl-r1/check-typecheck.txt",
+   "at": "e4cdd2c"
+  },
+  {
+   "id": "V-lint",
+   "command": "npm run lint",
+   "required_by": "repository",
+   "surface": "repo",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf27-impl-r1/check-lint.txt",
+   "at": "e4cdd2c"
+  },
+  {
+   "id": "V-test",
+   "command": "npm run test",
+   "required_by": "repository",
+   "surface": "repo",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf27-impl-r1/check-test.txt",
+   "at": "e4cdd2c",
+   "notes": "402 통과. 앞선 두 번의 전체 실행에서는 src/api/fake/decisions.test.ts '수정 5'가 부하(load avg ~10)로 5초 시간 초과(단독 0.9초 통과: .routing/evidence/WO-wf27-impl-r1/check-test-decisions-alone.txt). 이 변경은 src/api를 건드리지 않음"
+  },
+  {
+   "id": "V-engines",
+   "command": "npm run engines",
+   "required_by": "repository",
+   "surface": "repo",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf27-impl-r1/check-engines.txt",
+   "at": "e4cdd2c"
+  },
+  {
+   "id": "V-e2e",
+   "command": "E2E_PORT=3162 npm run e2e",
+   "required_by": "repository",
+   "surface": "browser (next build+start, Chromium 1440×900)",
+   "result": "pass_with_rerun",
+   "ref": ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt",
+   "at": "e4cdd2c",
+   "notes": "전체 80개: 75 통과, 2 건너뜀, 3 실패 — 셋 다 시간 초과(battle-map '취소된 포인터' mouse.move 30초, battle.spec BT-1·BT-2 90초, roster BT-5 click 90초). 다른 작업자 e2e와 겹친 부하(load avg 15~22). 단언을 고치지 않고 세 개만 단독 재실행 → 3/3 통과: .routing/evidence/WO-wf27-impl-r1/check-e2e-rerun-alone.txt. 로그 맨 위의 'already used' 한 줄은 같은 파일에 쓰려던 중복 실행 시도가 남긴 것(그 실행은 시작하지 못함)"
+  }
+ ],
+ "acceptance": [
+  {
+   "criterion": "1. BT-5, AI-3 e2e",
+   "checks": [
+    "e2e/roster.spec.ts:34 BT-5 (전체 실행 부하 시간 초과 → 단독 통과)",
+    "e2e/roster.spec.ts:183 AI-3 (전체 실행 통과)",
+    "e2e/battle.spec.ts:209 AI-3 (전체 실행 통과)"
+   ],
+   "result": "pass",
+   "refs": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e-rerun-alone.txt"
+   ]
+  },
+  {
+   "criterion": "2. 서랍을 연 채로 지도 클릭, 명령, 확대·이동",
+   "checks": [
+    "e2e/roster.spec.ts:97 — 행 클릭으로 지도 가운데 이동, 지도 가운데 클릭으로 선택, 끌기 150px 뒤 그 자리 클릭으로 선택, 확대(×1.25) 뒤 187.5px 자리 클릭으로 선택, M+칸 클릭으로 이동 명령 반영"
+   ],
+   "result": "pass",
+   "refs": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt"
+   ]
+  },
+  {
+   "criterion": "3. 1인 대전만 모달 선택, 모달 동안 일시정지·닫으면 다시 흐름; 대전은 모달 선택 없고 안 멈춤",
+   "checks": [
+    "e2e/roster.spec.ts:137 — ×5에서 모달 열면 일시정지, 닫으면 ×5로 재개; 이미 멈췄으면 Esc로 닫아도 멈춘 채; '서랍으로 보기'로 돌아가면 재개",
+    "e2e/roster.spec.ts:173 — versus에 '모달로 보기' 없음, 서랍 연 채 게임 시각이 흐름",
+    "변이: 닫을 때 재개를 빼면 :137 실패"
+   ],
+   "result": "pass",
+   "refs": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-modal-no-resume.txt",
+    ".routing/evidence/WO-wf27-impl-r1/04-solo-modal.png"
+   ]
+  },
+  {
+   "criterion": "4. 다섯 검사(e2e E2E_PORT=3162)",
+   "checks": [
+    "V-typecheck",
+    "V-lint",
+    "V-test",
+    "V-engines",
+    "V-e2e"
+   ],
+   "result": "pass (e2e는 부하 시간 초과 3개를 단독 재실행으로 확인)",
+   "refs": [
+    ".routing/evidence/WO-wf27-impl-r1/check-typecheck.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-lint.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-test.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-engines.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt",
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e-rerun-alone.txt"
+   ]
+  }
+ ],
+ "choices": [
+  "서랍 배치는 설계 노트 후보 (a) 지도 위 겹침. 근거: 렌더러가 Pixi resizeTo로 크기를 재는데 ResizePlugin은 window resize 이벤트만 듣는다(node_modules/pixi.js/lib/app/ResizePlugin.mjs:20). (b) 세로 분할은 서랍을 열거나 높이를 바꿀 때 캔버스가 옛 크기로 남아 렌더러 수정이 필요하다. 겹침은 지도 크기를 그대로 두고, 서랍이 덮지 않은 부분은 그대로 누르고 끌 수 있다. 범례는 서랍과 같은 dock에 넣어 서랍 위로 올라가게 했다(가려지지 않게)",
+  "'1인 대전'은 sync.pace.fixed가 false인 전투로 판정(배속·일시정지를 바꿀 수 있다는 API 신호이고 StatusBar도 같은 값을 씀)",
+  "모달 형태 선택은 Roster 지역 상태로 전투 동안 기억(닫아도 Roster가 마운트된 채 null을 돌려줌). 모달의 닫기·Esc는 현황 창을 닫고, '서랍으로 보기'는 서랍으로 돌아간다. 일시정지는 #26의 pace()→control 경로, 열 때 이미 멈춰 있었으면 닫을 때 건드리지 않음",
+  "와해된 부대는 표에서 뺀다(고를 수도 명령할 수도 없음, 기존 선택도 와해 부대를 거른다). 손실은 '생존 병력(손실)' 타일에 들어간다",
+  "병력 적은 순은 병력 절대값 오름차순(문구 그대로). 같은 값은 편제 순 유지",
+  "사기 '낮으면 붉게'의 기준 35는 지도 표지 사기 막대가 붉어지는 값과 같게(src/components/map/symbols.ts:67)",
+  "전투 가능 기동 부대 = 보병·기갑·정찰·공병 중 살아 있고 후퇴 중이 아닌 수 / 기동 부대 전체 수(엔진·가짜 서버의 MANEUVER와 같은 병과). 포병 탄약 = 살아 있는 포병·박격포의 탄약 합/최대 합 %",
+  "서랍 높이는 화면 높이 %(15~75), 기본 40. 손잡이는 role=separator, 끌기는 잡은 위치 기준, ↑↓ 5씩",
+  "행 클릭은 그 부대만 고르고 지도를 그 부대로 옮긴다(이름 칸이 버튼이라 키보드로도 됨). 체크는 선택에 더하고 빼기, 그룹 머리줄 체크는 그룹 전체. 체크 상태가 곧 지도 선택(BattleView의 같은 selection)",
+  "문구는 ko.battle.rosterView 아래에 둠: ko의 최상위 키는 라우트별(title 필수, src/components/Nav.tsx:17)이라 최상위에 두면 타입 검사가 깨진다",
+  "범위 이탈 하나: SidePanel.tsx의 orderText에 export만 붙임(쓰기 범위 목록 밖). 현재 명령 문구를 복제하지 않으려고"
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "diff 전체(37953d7..e4cdd2c)를 다시 읽음: 설명조·잔여 주석 없음(주석은 왜만: 겹침 이유, 끌기 기준, 이미 멈춘 경우, 키보드로 행 고르기)",
+   "디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음",
+   "추측성 추상화·불필요한 방어 코드 없음(rows/summary 두 함수, Roster 안의 Tiles·Body·Command는 같은 파일의 표시 조각)",
+   "관계없는 수정·포맷 변경 없음(BattleView는 import, manual 함수, dock 자리만)",
+   "이름과 구조는 SidePanel·StatusBar를 따름(t=ko 묶음, styles=battle.module.css, Button/Badge/Modal 재사용)",
+   "next dev가 다시 쓴 AGENTS.md는 커밋하지 않고 되돌림"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "정렬 네 가지와 요약 값이 요구대로 계산된다",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/green-roster-unit.txt"
+   ],
+   "label": "measured"
+  },
+  {
+   "claim": "서랍을 연 채 지도 클릭·명령·확대·끌기가 된다",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt"
+   ],
+   "label": "measured"
+  },
+  {
+   "claim": "1인 대전 모달은 열면 일시정지, 닫으면 원래 배속으로 재개; 이미 멈췄으면 그대로",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt",
+    ".routing/evidence/WO-wf27-impl-r1/mutation-modal-no-resume.txt"
+   ],
+   "label": "measured"
+  },
+  {
+   "claim": "대전에는 모달 선택이 없고 서랍을 열어도 전투가 흐른다",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e.txt"
+   ],
+   "label": "measured"
+  },
+  {
+   "claim": "서랍·접힘·사기 낮은 순·모달 화면 1280×800(1440×900 축소)",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/01-drawer-open.png",
+    ".routing/evidence/WO-wf27-impl-r1/02-folded.png",
+    ".routing/evidence/WO-wf27-impl-r1/03-sort-morale-low.png",
+    ".routing/evidence/WO-wf27-impl-r1/04-solo-modal.png"
+   ],
+   "label": "measured"
+  },
+  {
+   "claim": "세로 분할이었다면 캔버스가 다시 재어지지 않는다",
+   "evidence": [
+    "node_modules/pixi.js/lib/app/ResizePlugin.mjs:20"
+   ],
+   "label": "inferred"
+  },
+  {
+   "claim": "전체 e2e의 시간 초과 3개는 부하 때문이다",
+   "evidence": [
+    ".routing/evidence/WO-wf27-impl-r1/check-e2e-rerun-alone.txt"
+   ],
+   "label": "inferred"
+  }
+ ],
+ "out_of_scope_findings": [
+  "BattleView의 단축키 처리는 초점이 input 안이면 무시한다(BattleView.tsx:193). 서랍의 체크박스를 누른 뒤에는 M/A/S/U/Space가 초점을 옮길 때까지 듣지 않는다. Space는 체크박스를 토글하는 기본 동작과도 겹쳐 고치려면 정책 결정이 필요해 손대지 않음",
+  "지도 렌더러는 window resize에만 캔버스 크기를 다시 잰다(scene.ts:91의 resizeTo). 나중에 지도 영역 크기를 바꾸는 배치(세로 분할 등)를 하려면 ResizeObserver가 필요하다",
+  "src/api/fake/decisions.test.ts '수정 5'는 전체 병렬 실행·높은 부하에서 기본 5초 시간 제한에 걸린 적이 있다(단독 0.9초)",
+  "작업 환경: 백그라운드 셸 완료 알림이 실제 프로세스보다 먼저 와서 e2e 실행이 같은 포트·로그에서 겹친 적이 있다. 최종 증거는 끝까지 돈 한 번의 전체 실행과 단독 재실행이다"
+ ],
+ "open_decisions": [
+  "서랍 체크박스에 초점이 있으면 전투 단축키가 막히는 것을 그대로 둘지(위 첫 번째 발견). 권장: 이번 이슈 밖으로 두고 필요하면 별도 이슈"
+ ]
+}
