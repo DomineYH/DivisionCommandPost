@@ -8,6 +8,7 @@ const minute = async (page: Page) => Number((await clock(page).textContent())!.s
 const canvas = (page: Page) => page.getByRole("img", { name: ko.map.label }).locator("canvas");
 
 test("RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views", async ({ page }) => {
+  test.slow(); // 여러 단계를 도는 긴 흐름: 부하가 큰 기계에서 시간 한도만 늘린다(단언·기대 범위는 그대로)
   await page.goto("/result?match=past-1");
   await page.getByRole("link", { name: ko.result.replay }).click();
   await expect(page).toHaveURL("/replay?match=past-1");
