@@ -1,0 +1,75 @@
+// 엔진 안쪽 자료. 이름과 단위는 데모(Demo/사단지휘소.html)와 같다: 오라클 대조가 필드 대 필드다.
+
+export type Side = "attacker" | "defender";
+export const SIDES: readonly Side[] = ["attacker", "defender"];
+export type NationId = "rok" | "kpa" | "pva" | "ija";
+export type MapId = "dabu" | "baek" | "hoeng";
+export type UnitKind = "inf" | "art" | "mor" | "arm" | "rec" | "eng" | "at" | "hq";
+export type Mobility = "foot" | "truck" | "horse" | "track";
+export type Commander = "manual" | "builtin" | "external";
+
+// 편제 항목. sa 대인·ha 대장갑·df 방어, vr 도로·vo 야지 속도(km/h), emp 방열(분), spot 관측·rng 사거리(칸)
+export type UnitItem = {
+  id: string; n: string; un: string; t: UnitKind; sz: string; cnt: number; men: number;
+  sa: number; ha: number; df: number; arm: number; mv: Mobility; vr: number; vo: number;
+  emp: number; spot: number; rng: number; fp: number; ammo: number; cost: number; max: number; d: string;
+};
+export type Nation = {
+  key: NationId; name: string; force: string; era: string; div: string; regs: string[];
+  night: number; supply: number; stealth: number; mtnf: number; nmove: number; hold: number;
+  blurb: string; traits: string[]; items: UnitItem[]; ai: string[];
+};
+export type Climate = { hi: number; lo: number; wet: number; keep: number; heavy: number; fog: number; txt: string };
+export type Scenario = { date: number[]; nf: number; nt: number; snow: boolean; pair: NationId[]; clim: Climate; hist: string };
+export type WxKind = "clear" | "cloud" | "rain" | "storm" | "snow" | "fog";
+export type WxDef = { n: string; spot: number; art: number };
+export type Wx = { k: WxKind; temp: number; h: number };
+
+export type Objective = { n: string; q: number; r: number; vp: number };
+export type RawMap = {
+  id: MapId; name: string; sub: string; date: string; lat: number; lon: number; cols: number; rows: number;
+  zmin: number; zmax: number; el: number[]; ter: string; st: string; rd: string;
+  roads: number[][][]; labels: { n: string; k: string; x: number; y: number; q: number; r: number; e: number }[];
+  objs: Objective[]; towns: number[][];
+};
+export type EngineMap = RawMap & {
+  n: number; elA: Int16Array; terA: Uint8Array; stA: Uint8Array; rdA: Uint8Array; townA: Uint8Array;
+  cx: Int16Array; cz: Int16Array; nb: number[][]; objIdx: number[];
+  los: Map<number, boolean>; // 순수 메모. 상태·해시에 넣지 않는다
+};
+
+export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean };
+export type Mission = { idx: number; delay: number; left: number; started: boolean; fpf: boolean; men: number; obs: boolean; hit: Record<number, number> };
+export type Patrol = { idx: number; from: number; t0: number; eta: number };
+export type Mem = { idx: number; t: number; lv: number };
+
+export type Unit = {
+  n: number; // 1부터, 투입 순서. 데모의 u.id: 순회 순서와 내장 AI 주기 (minute + n) % 10
+  id: string; side: Side; t: UnitItem; name: string; grp: string;
+  q: number; r: number; idx: number;
+  str: number; org: number; ent: number; ammo: number;
+  nextIdx: number; prog: number; stepMin: number; path: number[]; order: Order | null; delay: number;
+  emplaced: boolean; setupLeft: number; mission: Mission | null; cool: number; patrol: Patrol | null;
+  auto: boolean; manual: boolean; alive: boolean; wait: number; post: number;
+  firedAt: number; hitAt: number; fightAt: number; retreatAt: number; idUntil: number; revealUntil: number; fpfAt: number;
+};
+
+export type SideState = { nation: NationId; commander: Commander; lost: number; kills: number };
+
+// 함수·클래스가 없는 순수 자료. structuredClone으로 저장점을 만든다.
+export type State = {
+  t: number; minute: number; rng: number; phase: "run" | "end";
+  units: Unit[]; objOwner: Side[]; weather: Wx[]; wx: Wx; hour: number; night: boolean;
+  sides: Record<Side, SideState>;
+  seen: Record<Side, Map<number, number>>; mem: Record<Side, Map<number, Mem>>;
+  vis: Record<Side, Uint8Array>; aiTgt: Record<Side, Record<number, number>>;
+};
+
+export type AiReason =
+  | "evade_artillery" | "advance_artillery" | "fire_on_ghost" | "evade_hq" | "evade_recon" | "advance_recon" | "patrol"
+  | "break_off" | "withdraw" | "return_to_post" | "follow_infantry" | "attack_armor" | "attack_adjacent"
+  | "retake_objective" | "go_to_objective";
+// 내장 AI가 낸 명령. to는 이동·사격·정찰의 칸, 공격의 대상 n, 정지는 -1. 상태·난수에 영향이 없다.
+export type AiOrder = { minute: number; n: number; reason: AiReason; kind: "move" | "attack" | "fire" | "patrol" | "stop"; to: number };
+
+export type Game = State & { map: EngineMap; scn: Scenario; aiLog: AiOrder[] };

@@ -1,0 +1,3 @@
+# env -u DEV_UI npm run build && env -u DEV_UI next start -p 3141 (97a8e30)
+GET /dev/ui -> 404
+GET /lobby -> 200

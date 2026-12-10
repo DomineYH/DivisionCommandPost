@@ -1,0 +1,27 @@
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+dabu rok:kpa 시드 12345 | 비교한 분 2160 | 종료 end | 점수 17:5 | 손실 4022.7/5348.1 | 데모 4896ms 이식 5298ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 12345 11324ms
+dabu rok:kpa 시드 2024 | 비교한 분 2160 | 종료 end | 점수 15:7 | 손실 3733.5/5708.4 | 데모 7799ms 이식 11938ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 2024 22520ms
+dabu rok:kpa 시드 77 | 비교한 분 2160 | 종료 end | 점수 18:3 | 손실 2561.9/5654.6 | 데모 12275ms 이식 12647ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 77 29837ms
+baek rok:pva 시드 12345 | 비교한 분 2160 | 종료 end | 점수 18:5 | 손실 4061.9/6669.2 | 데모 9248ms 이식 6829ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 12345 18955ms
+baek rok:pva 시드 2024 | 비교한 분 2160 | 종료 end | 점수 13:10 | 손실 4891.8/5775.3 | 데모 8918ms 이식 13044ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 2024 23411ms
+baek rok:pva 시드 77 | 비교한 분 2160 | 종료 end | 점수 16:4 | 손실 2719.9/6011.1 | 데모 4890ms 이식 11062ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 77 17839ms
+hoeng pva:rok 시드 12345 | 비교한 분 2160 | 종료 end | 점수 6:13 | 손실 6562.0/3957.3 | 데모 3721ms 이식 4983ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 12345 10265ms
+hoeng pva:rok 시드 2024 | 비교한 분 2160 | 종료 end | 점수 6:14 | 손실 7130.3/4205.0 | 데모 2827ms 이식 10843ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 2024 16451ms
+hoeng pva:rok 시드 77 | 비교한 분 2160 | 종료 end | 점수 6:13 | 손실 7138.0/3750.0 | 데모 7859ms 이식 11169ms | 불일치 없음
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 77 21455ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  13:37:18
+   Duration  172.49s (tests 100%)
+
+real	2m53.892s
+user	2m46.849s
+sys	0m5.666s

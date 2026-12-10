@@ -3,7 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { errorText } from "@/components/account/errors";
 import { useSession } from "@/components/session/SessionProvider";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
+import { TextInput } from "@/components/ui/TextInput";
 import { ko } from "@/messages/ko";
+import styles from "./account.module.css";
 
 const t = ko.account.name;
 
@@ -13,11 +17,15 @@ export function NameStep() {
   return (
     <>
       <h1>{t.title}</h1>
-      <p>{t.note}</p>
-      <DisplayNameForm />
-      <button type="button" onClick={() => void signOut()}>
-        {ko.account.signOut}
-      </button>
+      <div className={styles.box}>
+        <Panel>
+          <p className={styles.note}>{t.note}</p>
+          <DisplayNameForm />
+        </Panel>
+      </div>
+      <p>
+        <Button onClick={() => void signOut()}>{ko.account.signOut}</Button>
+      </p>
     </>
   );
 }
@@ -42,15 +50,18 @@ export function DisplayNameForm() {
   }
 
   return (
-    <form onSubmit={save}>
-      <label>
-        {t.label}
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} required />
-      </label>
-      <button type="submit" disabled={busy}>
-        {t.save}
-      </button>
-      {error && <p role="alert">{error}</p>}
+    <form onSubmit={save} className={styles.form}>
+      <TextInput label={t.label} value={name} onChange={(e) => setName(e.target.value)} maxLength={12} required />
+      <div className={styles.actions}>
+        <Button variant="primary" type="submit" disabled={busy}>
+          {t.save}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
     </form>
   );
 }

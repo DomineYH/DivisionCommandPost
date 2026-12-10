@@ -1,0 +1,11 @@
+## git diff 289be64 -- src/api eslint.config.mjs vitest.config.ts package.json (empty = unchanged)
+## isolated: npx vitest run src/api/boundary.test.ts src/api/fake/fog.e2e.test.ts ( 13:17:36 up  4:20,  1 user,  load average: 13.78, 11.94, 10.28)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+      Tests  1 failed | 12 passed (13)
+   Duration  11.78s (tests 92%, import 6%, transform 1%)
+## base 289be64 full suite: npm run test ( 13:17:57 up  4:21,  1 user,  load average: 14.15, 12.14, 10.38)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 72 passed (73)

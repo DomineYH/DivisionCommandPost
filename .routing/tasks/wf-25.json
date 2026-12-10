@@ -311,8 +311,10 @@
  },
  "verification_results": [],
  "not_run_with_reasons": [],
- "unresolved_blockers": [],
- "repair_cycles": 0,
+ "unresolved_blockers": [
+  "60fps real-GPU measurement -> #36 checklist (user)"
+ ],
+ "repair_cycles": 1,
  "rollout_status": "not_performed",
  "testing_mode": "test_with_change",
  "testing_decision": {
@@ -337,6 +339,22 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "fps",
+   "decision": "60fps criterion cannot be measured here (WSL, SwiftShader 5-7 fps; script p95 9.6-16.5 ms). User chose (2026-12-10): measure on a GPU machine at the #36 checkpoint; #25 merges as 'real measurement pending' and the item goes to the #36 checklist."
+  },
+  {
+   "id": "patrol-circle",
+   "decision": "API has no patrol range; renderer must label the circle as observation range (관측 범위), not patrol range, until #24 ③/#26 provides patrol range. Carried to #26 order."
+  },
+  {
+   "id": "fixture-param",
+   "decision": "pending reviewer opinion on /battle?fixture= in product route"
+  },
+  {
+   "id": "repair-1",
+   "decision": "repair F-1 (blocking) + F-2 (destroy Graphics context), F-3 (gate /battle?fixture behind DEV_UI request-time check like /dev/ui, bound N), F-5 (attack arrow for adjacent attackers, pointercancel); F-4 measurement note only. Also merge #40 (shell.fullWidth for /battle) and rename patrol circle to observation range."
   }
  ],
  "inherited_risk_floor": null,
@@ -352,7 +370,11 @@
  "consultations_evaluated": {
   "advisor_triggers": [],
   "issued": [],
-  "skipped": []
+  "skipped": [],
+  "before_repair_1": {
+   "advisor_triggers": [],
+   "skip_reason": "ADV-1..5 not triggered: single blocking finding with executed proof and an obvious fix (guard before MapScene.create, destroy on init failure); no design ambiguity, first repair"
+  }
  },
  "work_orders": [
   {
@@ -361,7 +383,17 @@
    "at_stage": "implement_and_verify",
    "workspace": "~/wt/DivisionCommandPost/wf25 (m1/25-map)",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:pE"
+   "pane_id": "wN:pE",
+   "result": "RESULT_SUBMITTED @77bb73c"
+  },
+  {
+   "order_id": "WO-wf25-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pX",
+   "target": "77bb73c",
+   "result": "FAIL @77bb73c (1 blocking F-1 unmount race leak, 4 non-blocking)"
   }
  ]
 }

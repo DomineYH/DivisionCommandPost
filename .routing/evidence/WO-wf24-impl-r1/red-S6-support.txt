@@ -1,0 +1,4 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '1분 부대 n=1 ent: 데모 0.00555555555555555…' to be null
+AssertionError: expected '1분 부대 n=1 ent: 데모 0.00555555555555555…' to be null
+      Tests  2 failed | 10 skipped (12)

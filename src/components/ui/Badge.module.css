@@ -1,0 +1,51 @@
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.neutral {
+  border: 1px solid var(--color-line);
+  background: var(--color-tag);
+  color: var(--color-tag-ink);
+}
+
+.gradeA,
+.gradeB,
+.gradeC {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.gradeA {
+  background: var(--color-grade-a);
+}
+
+.gradeB {
+  background: var(--color-grade-b);
+}
+
+.gradeC {
+  background: var(--color-grade-c);
+}
+
+.success {
+  border: 1px solid var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success-ink);
+}
+
+.warning {
+  border: 1px solid var(--color-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.danger {
+  border: 1px solid var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-ink);
+}

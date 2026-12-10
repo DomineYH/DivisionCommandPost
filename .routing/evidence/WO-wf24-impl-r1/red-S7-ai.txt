@@ -1,0 +1,9 @@
+     × 다부동, 국군:북한군, 매복·도로·지휘 방식 전환·수동 지정 3390ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '31분.aiTgt.attacker.0: 데모 ["2",375] / …' to be null
+      Tests  1 failed | 1 passed | 10 skipped (12)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '0분.aiTgt.attacker.0: 데모 ["2",375] / 이…' to be null
+AssertionError: expected '0분.aiTgt.attacker.0: 데모 ["2",505] / 이…' to be null
+AssertionError: expected '0분.aiTgt.attacker.0: 데모 ["2",1260] / …' to be null
+      Tests  6 failed | 6 skipped (12)

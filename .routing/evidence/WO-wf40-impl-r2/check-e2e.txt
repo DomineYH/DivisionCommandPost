@@ -1,0 +1,30 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3143 -H 127.0.0.1
+
+Running 18 tests using 4 workers
+
+  ✓   3 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (1.8s)
+  ✓   2 [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby (1.8s)
+  ✓   1 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.7s)
+  ✓   4 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (2.5s)
+  ✓   6 [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards (1.9s)
+  ✓   7 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (1.7s)
+  ✓   8 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (1.7s)
+  ✓   5 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (2.9s)
+  ✓  10 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (1.4s)
+  ✓   9 [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in (2.2s)
+  ✓  11 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (1.9s)
+  ✓  12 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.2s)
+  ✓  13 [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works (1.7s)
+  ✓  14 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (1.8s)
+  ✓  15 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (1.9s)
+  ✓  16 [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name (1.7s)
+  ✓  17 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (1.6s)
+  ✓  18 [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too (1.0s)
+
+  18 passed (19.1s)
+e2e exit=0 @ 0a0c6ad

@@ -5,6 +5,7 @@ import { getGameApi, type BattleMap, type BattleSync, type Hex, type MatchId, ty
 import { BattleMapView, type LabelMode, type MapMode } from "@/components/map/BattleMapView";
 import { MapLegend } from "@/components/map/MapLegend";
 import { ko } from "@/messages/ko";
+import shell from "@/styles/shell.module.css";
 
 const MATCH = "demo" as MatchId;
 const POLL_MS = 1000;
@@ -50,7 +51,7 @@ export default function BattlePage() {
   }, []);
 
   return (
-    <>
+    <div className={shell.fullWidth}>
       <h1>{ko.battle.title}</h1>
       <div role="group" aria-label={ko.map.labels.title}>
         {ko.map.labels.title}{" "}
@@ -80,6 +81,6 @@ export default function BattlePage() {
         </div>
         <MapLegend />
       </div>
-    </>
+    </div>
   );
 }
