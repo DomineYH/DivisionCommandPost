@@ -194,9 +194,12 @@ function stateStrings(root: unknown): string {
     if (typeof v === "string") return void out.push(v);
     if (v === null || typeof v !== "object" || seen.has(v)) return;
     seen.add(v);
-    if (v instanceof Map) for (const [k, e] of v) (walk(k), walk(e));
-    else if (v instanceof Set) for (const e of v) walk(e);
-    else for (const k of Object.keys(v)) (out.push(k), walk((v as Record<string, unknown>)[k]));
+    const entries: [unknown, unknown][] =
+      v instanceof Map ? [...v] : v instanceof Set ? [...v].map((e) => [null, e]) : Object.entries(v);
+    for (const [key, e] of entries) {
+      walk(key);
+      walk(e);
+    }
   };
   walk(root);
   return out.join("\n");
