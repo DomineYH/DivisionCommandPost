@@ -36,12 +36,12 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
   const sent = useRef<Command[]>([]); // 응답(acks)을 받기 전까지 매 sync에 같은 id로 다시 싣는다
   const pull = useRef<() => void>(() => {});
   const live = useRef(true);
+  const say = (text: string) => setToast((x) => ({ text, n: (x?.n ?? 0) + 1 }));
 
   useEffect(() => {
     live.current = true;
     const api = getGameApi();
     let map: BattleMap | null = null, unitTypes: UnitType[] = [], rev = -1;
-    const say = (text: string) => setToast((x) => ({ text, n: (x?.n ?? 0) + 1 }));
     const read = async () => {
       const commands = sent.current;
       try {
@@ -103,10 +103,9 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
     <>
       <Battle
         {...view}
-        matchId={matchId}
         link={link}
         outbox={outbox}
-        say={(text) => setToast((x) => ({ text, n: (x?.n ?? 0) + 1 }))}
+        say={say}
         send={(cmds) => {
           setOutbox((sent.current = [...sent.current, ...cmds]));
           pull.current();
@@ -116,7 +115,7 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
             .control(matchId, req)
             .then((ack) => {
               if (!live.current) return;
-              if (!ack.accepted) setToast((x) => ({ text: t.reject[ack.reason], n: (x?.n ?? 0) + 1 }));
+              if (!ack.accepted) say(t.reject[ack.reason]);
               pull.current();
             })
             .catch(() => live.current && setLink(false))
@@ -128,7 +127,6 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
 }
 
 type BattleProps = Loaded & {
-  matchId: MatchId;
   link: boolean;
   outbox: Command[];
   say: (text: string) => void;

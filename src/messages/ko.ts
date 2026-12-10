@@ -211,7 +211,6 @@ export const ko = {
     realMin: (m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : m >= 1 ? `${m}분` : "1분 미만"),
     pace: "배속",
     pause: "일시정지",
-    resume: "재개",
     speed: (s: number) => `×${s}`,
     fixed: (s: number) => `×${s} 고정 · 일시정지 없음`,
     fixedPause: "대전에서는 일시정지가 없다.",
