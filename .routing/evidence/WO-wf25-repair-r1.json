@@ -1,0 +1,228 @@
+{
+ "task_id": "wf-25",
+ "order_id": "WO-wf25-repair-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "087ec1f",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 전투 지도 렌더러 결함 수리(#25): 검토 WO-wf25-rev-r1 FAIL(F-1 차단) 수리, 비차단 F-2·F-3·F-5, 관측 범위 원, #40 통합",
+ "playbook_id": "feature",
+ "changes": [
+  {
+   "path": "src/components/map/BattleMapView.tsx, scene.ts",
+   "what": "F-1: import 뒤 dead·host 가드, create 안에서 초기화 뒤 실패하면 장면(Pixi Application) 파괴 후 다시 던짐, 끝난 뒤 dead면 즉시 파괴(기존)"
+  },
+  {
+   "path": "src/components/map/scene.ts",
+   "what": "F-2: dropView()·DROP={children,context}로 표지·라벨·목표·앱 파괴 때 GraphicsContext 즉시 해제. F-5: pointercancel·lostpointercapture로 드래그 해제. 캔버스 바탕 --color-map-bg"
+  },
+  {
+   "path": "app/battle/page.tsx, src/components/map/BattleScreen.tsx, fixtureQuery.ts, fixture.ts",
+   "what": "F-3: 전투 페이지를 서버 컴포넌트(force-dynamic)로, searchParams·process.env를 요청 때 읽어 fixtureQuery로 판정(운영은 DEV_UI=1일 때만, N 1~1000 정수, mode 알려진 값만) → 클라이언트 BattleScreen. fixtureSync는 모든 N에서 예외 없이 정확히 N개"
+  },
+  {
+   "path": "src/components/map/overlays.ts",
+   "what": "F-5: routePoints()로 경로가 빈 인접 공격 부대도 대상까지 공격 화살표. 정찰 모드 원은 관측 범위 원(주석·색 상수)"
+  },
+  {
+   "path": "src/components/map/MapLegend.tsx(.module.css), BattleMapView.module.css, BattleScreen.module.css, symbols.ts, src/messages/ko.ts",
+   "what": "#40: 범례는 Panel, 라벨 단계·+/−/전체 보기는 Button(선택된 단계는 primary), 셸 .fullWidth 안에서 막대 아래 높이 전부 사용. 범례에 사거리·관측 범위 항목, 안개·밤 견본은 평지 색 위 덮개"
+  },
+  {
+   "path": "e2e/battle-map.spec.ts, src/components/map/{fixture,scene,overlays}.test.ts",
+   "what": "결함별 재현 테스트"
+  }
+ ],
+ "units": [
+  {
+   "id": "R0",
+   "commit": "138a25a",
+   "what": "m1/integration(#40) 병합, ko.ts·routes.ts·battle/page.tsx 충돌 해결(map·ui·devUi·account 모두 유지, fullWidth 감쌈)",
+   "check": "typecheck·lint 0",
+   "result": "pass"
+  },
+  {
+   "id": "R1",
+   "commit": "9a02bb6",
+   "what": "F-1",
+   "check": "e2e 'leaving the battle screen while the map module is still loading leaks nothing' 빨강(pageerror 'Cannot read properties of null (reading appendChild)' 2건) → 초록(pageerror 0, 살아 있는 WebGL 컨텍스트 0, canvas 0)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-repair-r1/f1-red.log",
+    ".routing/evidence/WO-wf25-repair-r1/f1-green.log"
+   ]
+  },
+  {
+   "id": "R2",
+   "commit": "df19390",
+   "what": "F-3",
+   "check": "fixture.test.ts 빨강 4건(fixtureSync(1) TypeError 포함) → 초록 4; 운영 빌드 next start에서 DEV_UI 없음/1 비교",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-repair-r1/f3-red.log",
+    ".routing/evidence/WO-wf25-repair-r1/f3-green.log",
+    ".routing/evidence/WO-wf25-repair-r1/f3-gate-probe.txt"
+   ]
+  },
+  {
+   "id": "R3",
+   "commit": "776695f",
+   "what": "F-2",
+   "check": "scene.test.ts 빨강(context.destroyed false, 13행) → 초록",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-repair-r1/f2-red.log",
+    ".routing/evidence/WO-wf25-repair-r1/f2-green.log"
+   ]
+  },
+  {
+   "id": "R4",
+   "commit": "01c9f12",
+   "what": "F-5",
+   "check": "overlays.test.ts 빨강 1/3(빈 경로 공격) → 초록 3; e2e 'a cancelled pointer ends the drag' 빨강(기대 (19,15), 실제 (11,10)) → 초록, battle-map 전체 4 passed",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-repair-r1/f5-arrow-red.log",
+    ".routing/evidence/WO-wf25-repair-r1/f5-arrow-green.log",
+    ".routing/evidence/WO-wf25-repair-r1/f5-cancel-red.log",
+    ".routing/evidence/WO-wf25-repair-r1/f5-cancel-green.log"
+   ]
+  },
+  {
+   "id": "R5",
+   "commit": "d32afdc",
+   "what": "관측 범위 원 이름·범례·문구, 공통 Button·Panel, 전체 폭 배치",
+   "check": "vitest map+routes 20 passed, e2e 22 passed 1 skipped(E2E_PORT=3146)",
+   "result": "pass"
+  },
+  {
+   "id": "R6",
+   "commit": "deafbc9",
+   "what": "범례 안개·밤 견본 가독성",
+   "check": "실행 중 앱 스크린숏 04 확인, tsc·eslint 0",
+   "result": "pass"
+  },
+  {
+   "id": "R7",
+   "commit": "087ec1f",
+   "what": "m1/integration(routing 기록) 병합 후 다섯 검사",
+   "check": "typecheck·lint·test(267 passed, 9 skipped)·engines·e2e(22 passed, 1 skipped) 모두 exit 0, E2E_PORT=3146",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-repair-r1/check-typecheck.txt",
+    ".routing/evidence/WO-wf25-repair-r1/check-lint.txt",
+    ".routing/evidence/WO-wf25-repair-r1/check-test.txt",
+    ".routing/evidence/WO-wf25-repair-r1/check-engines.txt",
+    ".routing/evidence/WO-wf25-repair-r1/check-e2e.txt"
+   ]
+  }
+ ],
+ "verification": [
+  {
+   "id": "F-1",
+   "criterion": "모듈 로드 중 언마운트에도 pageerror 0, Pixi 누수 없음",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/f1-red.log → f1-green.log",
+   "notes": "재현: 로비에서 청크 요청을 1.5초씩 늦춘 뒤 내비게이션으로 /battle 진입 → 지도 자리가 생기면 곧바로 로비로, 두 번 반복 → 5초 대기. getContext를 감싸 만든 WebGL 컨텍스트 중 isContextLost()가 아닌 것 0개, 남은 canvas 0개를 단언."
+  },
+  {
+   "id": "F-2",
+   "criterion": "사라진 표지·라벨 파괴 때 GraphicsContext 즉시 해제",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/f2-red.log → f2-green.log"
+  },
+  {
+   "id": "F-3",
+   "criterion": "/battle?fixture=N은 요청 때 DEV_UI=1일 때만, 작은 N에서 예외 없음",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/f3-gate-probe.txt, f3-green.log",
+   "notes": "같은 운영 빌드: DEV_UI 없음 → 모든 쿼리에서 fixture:null(일반 전투). DEV_UI=1 → fixture=200·1·5(night,patrol) 적용, 0·99999 무시. /dev/ui와 같이 NODE_ENV가 production이 아니면(개발 서버) 허용. e2e 서버는 playwright.config의 DEV_UI=1로 이 경로를 쓴다."
+  },
+  {
+   "id": "F-5",
+   "criterion": "빈 경로 인접 공격 화살표, pointercancel 드래그 해제",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/f5-*.log"
+  },
+  {
+   "id": "F-4",
+   "criterion": "측정 보고서 주석",
+   "result": "noted",
+   "notes": "WO-wf25-impl-r1의 fps-measure.txt 값(5.1~6.8fps, 메인 스레드 p50 4.9~5.8ms·p95 9.6~16.5ms)은 유휴 프레임 포함이다: fixture가 일시정지이고 5초 뒤 전송 중 명령이 끝나 카메라 입력 사이 프레임(회차당 약 40%)은 다시 그리지 않아 ~0ms로 잡혀 p50·평균 fps를 희석한다. 렌더 프레임의 JS 몫은 p95 쪽이 대표한다. 이번 수리에서 재측정은 하지 않았다(부하 평균 15~19, 소프트웨어 GL)."
+  },
+  {
+   "id": "host-5",
+   "criterion": "정찰 원 → 관측 범위 원",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/05-fixture40-patrol-mode-selected.png(정찰대 파견 모드에서 선택 부대의 초록 점선 원), 01(범례 '관측 범위 (선택 부대, 정찰대 파견 모드)')"
+  },
+  {
+   "id": "host-7",
+   "criterion": "#40 통합: fullWidth, 공통 컴포넌트, 1440×900 스크린숏",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/01~07 (1440×900 화면을 1280×800으로 줄여 저장), check-e2e.txt",
+   "notes": "실행 중 앱(운영 빌드, DEV_UI=1, 개발 자동 로그인)에서 클릭 (20,5)·우클릭 (25,12)·정찰 모드 우클릭 (22,2)이 기대 칸과 일치, pageerror·console error 0."
+  },
+  {
+   "id": "checks",
+   "criterion": "다섯 검사",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-repair-r1/check-*.txt (head 087ec1f)"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": "수리 diff를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음, 추측성 추상화 없음(dropView·routePoints·fixtureQuery는 테스트로 관찰하는 경계로만 뺌), 관계없는 수정 없음, 주변 관례(CSS 모듈·ko 문구·@/ 경로) 따름. 표지 색은 프로토타입 색을 그대로 두었고 셸의 --color-side-blue/red와는 다르다(아래 out_of_scope)."
+ },
+ "claims": [
+  {
+   "claim": "모듈 로드 중 언마운트해도 WebGL 컨텍스트가 남지 않는다",
+   "evidence": ".routing/evidence/WO-wf25-repair-r1/f1-green.log",
+   "label": "measured"
+  },
+  {
+   "claim": "운영 빌드에서 DEV_UI 없이는 fixture 쿼리를 무시한다",
+   "evidence": ".routing/evidence/WO-wf25-repair-r1/f3-gate-probe.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "create() 안 초기화 뒤 실패 경로(appendChild 등)에서도 Application이 파괴된다",
+   "evidence": "scene.ts create try/catch — 이 경로를 일부러 일으키는 테스트는 없음(F-1 e2e는 앞 단계 가드로 막힘)",
+   "label": "inferred"
+  },
+  {
+   "claim": "측정 쪽 프로세스 정리는 내 worktree의 next-server만 대상으로 했다",
+   "evidence": "/proc/<pid>/cwd 비교 스크립트; 처음 쓴 pgrep -x next-server는 이름이 잘려 아무것도 맞지 않았다",
+   "label": "measured"
+  }
+ ],
+ "choices": [
+  {
+   "choice": "전투 페이지 = 서버 컴포넌트 + 클라이언트 BattleScreen(src/components/map)",
+   "why": "DEV_UI를 /dev/ui처럼 요청 때 서버에서 읽어야 한다. 쓰기 범위가 src/components/map/**라 클라이언트 몸체를 그쪽에 둠"
+  },
+  {
+   "choice": "fixture 허용 범위 1~1000",
+   "why": "서쪽·동쪽 칸 풀(각 720칸)에서 겹치지 않게 뽑을 수 있는 상한 안. 테스트가 1·2·3·6·7·200·1000에서 정확히 N개를 단언"
+  },
+  {
+   "choice": "관측 범위 원은 정찰대 파견 모드(mode=patrol)에서만 그대로 그림",
+   "why": "host 결정은 이름·범례·문구만 바로잡는 것. 표시 시점은 #26 명령 패널이 정한다"
+  },
+  {
+   "choice": "라벨 단계 중 고른 것은 Button primary + aria-pressed",
+   "why": "공통 Button에 눌림 상태 스타일이 없어 variant로 구분"
+  },
+  {
+   "choice": "스크린숏은 1440×900으로 찍고 브라우저 안에서 1280×800으로 줄여 저장",
+   "why": "host는 1440×900 갱신, 공통 규칙은 폭 1280px 이하. 이미지 도구(PIL 등)가 없어 Playwright로 축소"
+  }
+ ],
+ "out_of_scope_findings": [
+  "지도 표지 색(아군 #5b9be0·적 #e0675c)은 프로토타입 값이고 #40 토큰 --color-side-blue(#77a3d6)·--color-side-red(#da7b6a)와 다르다. 맞출지는 디자인 결정.",
+  "공통 Button에는 aria-pressed(토글) 상태 스타일이 없다. 토글 버튼이 늘면 Button에 눌림 상태를 두는 편이 낫다(#40)."
+ ],
+ "open_decisions": [
+  "AC-2(하드웨어 가속 크롬 60fps 측정)는 WO-wf25-impl-r1 그대로 열려 있다.",
+  "정찰대 파견 거리는 API에 없다: 정찰 범위 원은 #26 이후(host 결정대로)."
+ ]
+}
