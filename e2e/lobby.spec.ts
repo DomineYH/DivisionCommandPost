@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { SEED_FULL_ROOM_CODE } from "@/api/fake/seed";
 import { ko } from "@/messages/ko";
 
 const t = ko.lobby;
@@ -149,17 +148,17 @@ test("MM-4: auto matching pairs with a waiting player and opens the army screen"
 
 test("MM-5: a third person cannot enter a full room and the screen says why", async ({ page }) => {
   await page.goto("/lobby");
-  await tab(page, t.tabs.open);
+  const full = await openCodeOf(page, "철원1952");
   await expect(row(page, "철원1952")).toContainText("2/2");
   await page.getByRole("button", { name: `철원1952 ${t.join}` }).click();
   await expect(alert(page)).toHaveText(t.errors.room_full);
 
   await tab(page, t.tabs.code);
-  await page.getByRole("textbox", { name: t.code }).fill(SEED_FULL_ROOM_CODE);
+  await page.getByRole("textbox", { name: t.code }).fill(full);
   await page.getByRole("button", { name: t.join }).click();
   await expect(alert(page)).toHaveText(t.errors.room_full);
   await expect(page).toHaveURL("/lobby");
 
-  await page.goto(`/lobby/join/${SEED_FULL_ROOM_CODE}`);
+  await page.goto(`/lobby/join/${full}`);
   await expect(alert(page)).toHaveText(t.errors.room_full);
 });

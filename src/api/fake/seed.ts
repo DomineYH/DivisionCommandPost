@@ -12,7 +12,7 @@ import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
 export const DEV_USER = GOOGLE_USER; // 자동 로그인하면 가짜 구글 로그인 사용자로 시작한다
 const DEV_NAME = "칠곡의밤";
 // 두 명이 이미 찬 공개 방의 코드. 생성 코드(4자)와 겹치지 않게 6자로 둔다
-export const SEED_FULL_ROOM_CODE = "CHEOLW";
+const SEED_FULL_ROOM_CODE = "CHEOLW";
 
 // 각본 전투 하나를 지금 시작한다. 편성·배치를 건너뛴다.
 export function seedDemoMatch(
