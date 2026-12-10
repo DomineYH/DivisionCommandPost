@@ -301,6 +301,10 @@
   {
    "id": "order2-open",
    "decision": "O1 AI exact reads of identified contacts, O2 snapshot vs live, O4 harness real hex -> order ③ (ledger); O3 re-detection rules kept (game rules); O5 parity timing under load recorded. See orders/wf24-host-decisions.md"
+  },
+  {
+   "id": "accept-order2",
+   "decision": "merged order ②. nb F-1 (two-world tests should assert the hidden difference explicitly), F-2 (ai.goTo should read ledger g.mem not g.units+seen), F-3 (attack_armor estimate() missing from O1 audit list) -> order ③ carry-in."
   }
  ],
  "inherited_risk_floor": null,
@@ -329,6 +333,10 @@
   "after_order2": {
    "advisor_triggers": [],
    "skip_reason": "open items fall inside order ③ scope already advised (C5-C9 ledger); no conflicting evidence"
+  },
+  "after_review2": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS; nb findings fall inside order ③ (ledger) scope"
   }
  },
  "work_orders": [
@@ -373,7 +381,22 @@
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pZ",
    "note": "order ② decisions; fresh implementer (previous at 86% context)",
-   "result": "RESULT_SUBMITTED @02ac194 (e2e blocked by integration MyRecord typecheck break)"
+   "result": "RESULT_SUBMITTED @32037b8 (five checks pass after integration fix)"
+  },
+  {
+   "order_id": "WO-wf24-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "32037b8",
+   "result": "PASS (3 nb) @32037b8"
+  }
+ ],
+ "host_checks": [
+  {
+   "id": "order2",
+   "level": "ran",
+   "statement": "npx vitest run src/engine on 32037b8: 7 files passed, 132 tests passed, 10 skipped (PARITY_LONG)"
   }
  ]
 }
