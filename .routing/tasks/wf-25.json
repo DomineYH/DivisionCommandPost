@@ -394,6 +394,13 @@
    "pane_id": "wN:pX",
    "target": "77bb73c",
    "result": "FAIL @77bb73c (1 blocking F-1 unmount race leak, 4 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf25-repair-r1",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pE"
   }
  ]
 }
