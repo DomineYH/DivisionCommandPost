@@ -148,7 +148,7 @@ test("AI-8: a ranked match offers no external AI and says why", async ({ page })
 });
 
 test("league: the standard loadout is shown read-only for the chosen faction and submitted as is", async ({ page }) => {
-  await joinSeedRoom(page, "낙동강");
+  await joinSeedRoom(page, "장진호");
   const standard = page.getByRole("region", { name: t.standardTitle });
   await expect(standard).toContainText(t.standardNote);
   await expect(standard.getByRole("button")).toHaveCount(0);

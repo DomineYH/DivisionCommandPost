@@ -55,7 +55,7 @@ export function seed(srv: FakeServer) {
   setReady(srv, rooms[0].hostId, rooms[0].id, true);
   // 준비를 마친 리그전 방: 들어가 준비하면 표준 편성 단계가 열린다
   const leagueHost = "user-seed-6" as UserId;
-  srv.user(leagueHost).displayName = "낙동강";
+  srv.user(leagueHost).displayName = "장진호";
   const league = createRoom(srv, leagueHost, { ...settings, kind: "league" });
   setReady(srv, leagueHost, league.id, true);
 
