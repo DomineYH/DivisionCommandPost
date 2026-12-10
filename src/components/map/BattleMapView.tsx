@@ -30,7 +30,8 @@ export function BattleMapView(props: BattleMapViewProps) {
   useEffect(() => {
     let dead = false;
     import("@/components/map/scene").then(async ({ MapScene }) => {
-      const s = await MapScene.create(host.current!, {
+      if (dead || !host.current) return;
+      const s = await MapScene.create(host.current, {
         hexClick: (h) => latest.current.onHexClick?.(h),
         unitClick: (id, shift) => latest.current.onUnitClick?.(id, shift),
         contactClick: (id) => latest.current.onContactClick?.(id),

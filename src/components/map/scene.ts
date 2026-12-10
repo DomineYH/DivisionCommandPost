@@ -82,13 +82,18 @@ export class MapScene {
     const app = new Application();
     await app.init({ resizeTo: host, antialias: true, background: 0x0c0f12, resolution: devicePixelRatio, autoDensity: true });
     const scene = new MapScene(app, on);
-    host.appendChild(app.canvas);
-    app.stage.eventMode = "none"; // 입력은 listen()이 직접 판정한다
-    scene.world.addChild(scene.terrain, scene.fog, scene.night);
-    app.stage.addChild(scene.world, scene.over, scene.objLayer, scene.markers, scene.leaders, scene.labelLayer, scene.pendingLayer);
-    scene.listen(app.canvas);
-    app.ticker.remove(app.render, app);
-    app.ticker.add(() => scene.frame() && app.render());
+    try {
+      host.appendChild(app.canvas);
+      app.stage.eventMode = "none"; // 입력은 listen()이 직접 판정한다
+      scene.world.addChild(scene.terrain, scene.fog, scene.night);
+      app.stage.addChild(scene.world, scene.over, scene.objLayer, scene.markers, scene.leaders, scene.labelLayer, scene.pendingLayer);
+      scene.listen(app.canvas);
+      app.ticker.remove(app.render, app);
+      app.ticker.add(() => scene.frame() && app.render());
+    } catch (e) {
+      scene.destroy();
+      throw e;
+    }
     return scene;
   }
 

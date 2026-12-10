@@ -28,6 +28,42 @@ test("map clicks and right-clicks are passed out as hex events, and label modes 
   await expect(labels.getByRole("button", { name: ko.map.labels.detail })).toHaveAttribute("aria-pressed", "true");
 });
 
+// F-1: 지도 모듈(Pixi)을 받는 사이에 화면을 떠나도 오류가 없고 WebGL 컨텍스트가 남지 않는다.
+test("leaving the battle screen while the map module is still loading leaks nothing", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __gl: WebGLRenderingContext[] };
+    const get = HTMLCanvasElement.prototype.getContext;
+    w.__gl = [];
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof get>) {
+      const ctx = get.apply(this, args);
+      const gl = ctx as unknown as WebGLRenderingContext;
+      if (ctx && /webgl/.test(String(args[0])) && !w.__gl.includes(gl)) w.__gl.push(gl);
+      return ctx;
+    } as typeof get;
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/lobby");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ko.lobby.title);
+  const nav = page.getByRole("navigation", { name: ko.nav.label });
+  // 이제부터 받는 코드 청크(전투 화면, 지도 장면, Pixi)를 늦춘다
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  for (let i = 0; i < 2; i++) {
+    await nav.getByRole("link", { name: ko.battle.title, exact: true }).click();
+    await expect(page.getByRole("img", { name: ko.map.label })).toBeAttached({ timeout: 15_000 });
+    await nav.getByRole("link", { name: ko.lobby.title, exact: true }).click();
+    await expect(page).toHaveURL("/lobby");
+  }
+  await page.waitForTimeout(5000);
+  expect(errors).toEqual([]);
+  const live = await page.evaluate(() => (window as unknown as { __gl: WebGLRenderingContext[] }).__gl.filter((g) => !g.isContextLost()).length);
+  expect(live).toBe(0);
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
+
 // 수용 기준 2의 측정. 하드웨어 가속 여부에 따라 값이 달라 CI에서는 돌리지 않는다: MEASURE_FPS=1 npx playwright test battle-map
 test("frame rate with 200 markers and detailed labels while zooming and panning", async ({ page }) => {
   test.skip(!process.env.MEASURE_FPS, "MEASURE_FPS=1 일 때만 잰다");
