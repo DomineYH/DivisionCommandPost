@@ -1,0 +1,352 @@
+{
+  "task_id": "wf-24",
+  "order_id": "WO-wf24-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "4b6607e",
+  "goal": "웹 브라우저 역사·군사 교육 게임(육각 격자 워게임 웹앱) 「사단 지휘소」 규칙 엔진 이식 1단계: Demo/사단지휘소.html의 규칙 엔진을 DOM 없는 TypeScript(src/engine/**)로 데모와 값 그대로 옮기고, 데모 HTML을 직접 돌리는 오라클과 매 분 상태를 비교하는 대조 테스트를 만든다 (#24, 지시서 ①). 앱은 엔진을 아직 쓰지 않는다.",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "eslint.config.mjs",
+      "what": "화면(src/api 밖)→@/engine import 금지 패턴 추가. src/engine/** 전용 블록: @/*·api·react·next·pixi.js·node:* import 금지, DOM·Date·performance·console 등 전역 금지, Math.random과 초월함수 금지. num.ts만 초월함수 허용. testkit/**·*.test.ts는 node 모듈·전역 허용"
+    },
+    {
+      "path": "scripts/extract-demo-data.mjs",
+      "what": "일회용 추출: 데모의 WG.NATIONS(byId 제외)·WG.SCN·WG.WX와 WG_MAPS에서 hm·wm(화면용 픽셀 자료)을 뺀 칸 자료를 src/engine/data/*.json으로"
+    },
+    {
+      "path": "src/engine/data/{nations,scenarios,weather}.json, data/maps/{dabu,baek,hoeng}.json",
+      "what": "생성물. 전장 JSON 각 10~11 KB"
+    },
+    {
+      "path": "src/engine/data/{nations,scenarios,maps}.ts",
+      "what": "JSON에 타입을 붙이고 MAPS는 prepMap으로 준비(시야선 메모 포함)"
+    },
+    {
+      "path": "src/engine/types.ts",
+      "what": "Side·Unit·State·Game 등. Unit 필드 이름·단위는 데모 그대로, 데모 u.id 자리는 n"
+    },
+    {
+      "path": "src/engine/{num,rng,hex,weather,units,vision,move,orders,combat,support,ai,deploy}.ts",
+      "what": "데모 규칙 전부(이동·시야·포착·교전·포격·정찰대·사기·진지·보급·내장 AI·편성·자동 배치)를 식의 결합 순서와 난수 호출 순서 그대로 이식. 화면 문장(logit·fx)만 뺐다. ai.ts는 판단 지점마다 사유 코드를 aiLog에 남긴다(상태·난수 무관)"
+    },
+    {
+      "path": "src/engine/battle.ts",
+      "what": "createBattle(setup)과 Battle: step(1분 = 이동 0.25분×4 → 분 처리), check/apply(거부 사유 코드), setCommander/setManual, takeAiOrders, ended, score, hash(정준 JSON + cyrb53 계열 64비트), save/restore(structuredClone)"
+    },
+    {
+      "path": "src/engine/index.ts",
+      "what": "공개 면: createBattle, DUR, MAPS, NATIONS, SCENARIOS, aiPick, autoDeploy, buildRoster, canPlace, zone, 타입"
+    },
+    {
+      "path": "src/engine/testkit/demo.ts",
+      "what": "테스트 전용 오라클: loadDemo(sha256 고정, 패치 find 정확히 1회, vm 문맥에서 Math.random·Date.now를 던지게), 관측 전용 패치 RNG_PROBE, 각본 Script/Cmd, traceOf, runDemo, runPort, portSetup, firstDiff"
+    },
+    {
+      "path": "src/engine/{boundary,data,rules,parity,parity.long,determinism,battle}.test.ts",
+      "what": "S0 경계, S1 자료, S2 전투 밖 규칙, 대조 묶음(시작·명령·기본·야간), 전 구간(PARITY_LONG), 결정론, 명령 접수·AI 기록"
+    }
+  ],
+  "units": [
+    {
+      "id": "S0",
+      "commit": "e578229",
+      "what": "lint 경계",
+      "check": "npx vitest run src/engine/boundary.test.ts: 빨강 26 실패 → 초록 32 통과",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S0-boundary.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-S0-boundary.txt"
+      ]
+    },
+    {
+      "id": "S1",
+      "commit": "49a7f61",
+      "what": "오라클 하네스 loadDemo와 자료 추출",
+      "check": "npx vitest run src/engine/data.test.ts: 자료 JSON을 치운 채 빨강(모듈 없음) → 초록 5 통과",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S1-data.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-S1-data.txt"
+      ]
+    },
+    {
+      "id": "S2",
+      "commit": "4a07ca9",
+      "what": "날씨·거리·시야선·aiPick·buildRoster·autoDeploy",
+      "check": "npx vitest run src/engine/rules.test.ts 51 통과. 이식을 테스트보다 먼저 써서 빨강은 변이 둘(구름 확률 0.35→0.5, 공격 축선 분산 2.6→1)로 확인: 18 실패",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S2-rules-mutation.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-S2-rules.txt"
+      ]
+    },
+    {
+      "id": "S3",
+      "commit": "4a07ca9",
+      "what": "시야·포착(updateVision, spotNow, hexObserved)",
+      "check": "parity.test.ts '시작 상태': 연결 전 빨강 3 실패(0분 seen·vis) → 연결 뒤 3 통과",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S3-vision.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-S3-vision.txt"
+      ]
+    },
+    {
+      "id": "S4-S6",
+      "commit": "4a07ca9",
+      "what": "이동·명령, 교전, 포격·정찰대·회복·보급·점수를 차례로 분 처리에 연결",
+      "check": "parity.test.ts '명령': 이동 연결 전·교전 연결 전 빨강(1분 부대 1 ent에서 갈라짐) → 지원까지 연결 뒤 각본 A(양측 수동 180분) 통과, 각본 B는 31분 aiTgt에서 갈라짐(내장 AI 미연결 = S7 빨강)",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S4-move.txt",
+        ".routing/evidence/WO-wf24-impl-r1/red-S5-combat.txt",
+        ".routing/evidence/WO-wf24-impl-r1/red-S6-support.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-S6-red-S7-commands.txt"
+      ]
+    },
+    {
+      "id": "S7",
+      "commit": "4a07ca9",
+      "what": "내장 AI(aiAssign·aiThink·setControl) 연결",
+      "check": "npx vitest run src/engine/parity.test.ts 12 통과, 불일치 0",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/red-S7-ai.txt",
+        ".routing/evidence/WO-wf24-impl-r1/green-parity.txt",
+        ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt"
+      ]
+    },
+    {
+      "id": "D",
+      "commit": "cb3d76c",
+      "what": "결정론·저장점·금지 의존 한 판, PARITY_LONG, 패치 규칙",
+      "check": "determinism.test.ts 6 통과, data.test.ts 7 통과, PARITY_LONG=1 9 통과",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt",
+        ".routing/evidence/WO-wf24-impl-r1/parity-long.txt"
+      ]
+    },
+    {
+      "id": "C",
+      "commit": "1126ae1, b8ab3b0",
+      "what": "명령 거부 사유 코드, 내장 AI 명령 기록, 부대 생성 정리",
+      "check": "battle.test.ts 4 통과",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt"
+      ]
+    },
+    {
+      "id": "M",
+      "commit": "4b6607e",
+      "what": "m1/integration 병합(#29 등), 다섯 검사 재실행",
+      "check": "아래 verification",
+      "result": "typecheck·lint·engines·e2e pass, test inconclusive(기존 부하 의존 시간 초과 1건)",
+      "evidence": []
+    }
+  ],
+  "verification": [
+    {
+      "id": "V1-typecheck",
+      "command": "npm run typecheck",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-typecheck.txt"
+    },
+    {
+      "id": "V1-lint",
+      "command": "npm run lint",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-lint.txt"
+    },
+    {
+      "id": "V1-test",
+      "command": "npm run test",
+      "result": "inconclusive",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-test.txt; check-test-rerun.txt; check-test-serial.txt; check-test-api-alone.txt",
+      "note": "첫 실행(load 10~16): 205 통과·4 실패, 재실행(load 10~11, 27.4초): 204 통과·1 실패. 남는 1건은 src/api/boundary.test.ts의 첫 ESLint 호출 5초 시간 초과로, 원래 eslint 설정에서도 같은 부하에서 실패(S0 중 측정 5.4~8.6초)했고 WO-wf29-impl-r1 check-test-base-same-load.txt가 손대지 않은 m1/integration에서 같은 실패를 기록했다. 첫 실행의 나머지 3건(fog.e2e 2, decisions 수정 5 1)은 src/api의 5초 시간 초과이고 단독 실행(21 통과)·직렬·재실행에서 통과했다. 이 변경의 엔진 테스트가 병렬 실행에서 CPU 경쟁을 더해 그 시간 초과를 부추길 수 있다(inferred)"
+    },
+    {
+      "id": "V1-engines",
+      "command": "npm run engines (PATH·링커 환경은 지시서대로)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-engines.txt"
+    },
+    {
+      "id": "V1-e2e",
+      "command": "npm run e2e",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-e2e.txt",
+      "note": "13 통과(49.7초). 포트 3100을 다른 worktree가 쓰는 동안 한 번 \"already used\"로 시작하지 못해 빌 때까지 기다린 뒤 실행"
+    },
+    {
+      "id": "V2",
+      "command": "npx vitest run src/engine/parity.test.ts",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt",
+      "note": "12 통과, 불일치 0. 묶음 시간 합계 17.2초(load 9~11). 같은 파일 단독 실행 22.5초(load 14), 54초(load 17)도 측정됨"
+    },
+    {
+      "id": "V3",
+      "command": "npx vitest run src/engine/determinism.test.ts",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt"
+    },
+    {
+      "id": "V4",
+      "command": "PARITY_LONG=1 npx vitest run src/engine/parity.long.test.ts",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/parity-long.txt",
+      "note": "전장 3 × 시드 3(12345, 2024, 77) × 2,160분 = 19,440분 비교, 불일치 0. 9판 모두 시간 종료. 실행 172.5초(real 2분 54초, load 10~20). 판마다 데모 2.8~12.3초, 이식(추적 포함) 5.0~13.0초"
+    },
+    {
+      "id": "V5",
+      "command": "단계별 빨강 기록",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/red-*.txt",
+      "note": "S2는 이식이 테스트보다 먼저 쓰여 변이로 빨강을 확인했다(units S2)"
+    },
+    {
+      "id": "4.4",
+      "command": "추적 없이 createBattle + step()을 끝까지(내장 AI 대 내장 AI, 시드 12345) 두 번씩",
+      "result": "measured",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/perf-step.txt",
+      "note": "step() 평균 분당 1.04~1.94 ms, 2,160분 따라잡기 2.3~4.2초(load 9~11). 계획 4.4의 실패 조건(5 ms)보다 낮다"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "criterion": "src/engine/**에 규칙 전부, DOM·Math.random·현재 시각 의존 없음, lint 경계(화면→엔진 금지, 엔진→@/api·React·DOM 금지)와 던지게 바꾼 채 한 판",
+      "check": "boundary.test.ts 32, parity 불일치 0, determinism.test.ts '던지게 바꾼 채 한 판'",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/green-S0-boundary.txt; check-test-engine.txt"
+    },
+    {
+      "id": "AC-2",
+      "criterion": "loadDemo(sha256 고정, find 1회)·runDemo·runPort가 같은 모양 추적, 기본·야간·명령 묶음 불일치 0, 어긋나면 첫 분·부대·필드",
+      "check": "parity.test.ts 12 통과, data.test.ts 패치 규칙, firstDiff가 '31분.aiTgt.attacker.0'·'1분 부대 n=1 ent' 꼴로 보고(빨강 기록)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/green-parity.txt; red-S7-ai.txt"
+    },
+    {
+      "id": "AC-3",
+      "criterion": "결정론: 같은 시드·입력 → 같은 해시(두 번 + JSON 왕복 세 번째), 시드 바꾸면 다름, 읽기 함수가 해시를 바꾸지 않음, save()/restore()",
+      "check": "determinism.test.ts 6 통과",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt"
+    },
+    {
+      "id": "AC-4",
+      "criterion": "PARITY_LONG=1 전 구간 한 번, 수치 보고, CI 밖",
+      "check": "parity.long.test.ts(환경 변수 없으면 9 skipped)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf24-impl-r1/parity-long.txt"
+    },
+    {
+      "id": "AC-5",
+      "criterion": "다섯 검사 통과(묶음 합계 30초 초과면 NEEDS_DECISION)",
+      "check": "typecheck·lint·engines·e2e 통과. test는 src/api/boundary.test.ts 부하 의존 시간 초과 1건(기존 문제)으로 exit 1. 대조 묶음 합계 17.2초(30초 예산 안)",
+      "result": "inconclusive",
+      "ref": "verification V1-test, V1-e2e"
+    }
+  ],
+  "trace_fields": {
+    "per_minute": "minute, t, rng(mulberry32 내부 상태), phase, hour, night, wx, weather(13구간 전체), cmd(그 분 명령의 접수 여부), score, commander(진영별), objOwner, sides.lost·kills, seen(넣은 순서 그대로), mem(순서·idx·t·lv), vis(진영별 칸 전체), aiTgt(진영별)",
+    "per_unit": "n, side, item, name, grp, q, r, idx, str, org, ent, ammo, nextIdx, prog, stepMin, path, order(k, dest | tid, since, on), delay, emplaced, setupLeft, mission(idx, delay, left, started, fpf, men, obs, hit), cool, patrol(idx, from, t0, eta), auto, manual, alive, wait, post, firedAt, hitAt, fightAt, retreatAt, idUntil, revealUntil, fpfAt",
+    "excluded": "화면 전용 log, fx, visVer, occ(배치 단계 전용), credits, men0, lastAI, result(score로 대신), nid·byId(색인). ghosts는 지시서 ②의 D1에서 생기는 필드라 ①의 데모·이식 모두에 없다 — ①에서 같은 역할은 mem이 하고 추적에 들어 있다",
+    "conventions": "데모는 role 'atk'(B = 공격측)로만 돌린다. 진영 순회 B→R = 공격측→방어측. 부대 번호 n = 데모 u.id = 투입 순서(공격측 편제표 항목 순서, 이어서 방어측 편제표 항목 순서; 연대는 대대 셋). 편성은 aiPick(진영, 크레딧 100; 공격측은 ×1.3 반올림). 배치는 양측 autoDeploy(방어측 먼저), 배치 중 시야 계산 없음. 데모 R 진영은 human = true로 두고 지휘 방식은 setControl(''·'algo'·'llm' = 수동·내장·외부)로 양 진영에 같게 건다. 시드: 대조 묶음 3(시작), 7·11(명령), 12345·2024(기본), 12345(야간), 12345·2024·77(전 구간). 방어측 명령은 각본 A·B와 결정론 입력에 들어 있다"
+  },
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 전체를 다시 읽었다: 설명조·잔여 주석 없음(모듈 머리의 데모 줄 참조와 한 줄 이유 주석만), 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음(측정용 _scratch.test.ts는 지웠다), 추측성 추상화·불필요한 방어 코드 없음, 관계없는 수정·포맷 변경 없음(src/api·app·components·Demo·package.json 손대지 않음), 이름은 데모를 따르고 파일 구성은 계획 1.3을 따름",
+      "이식 코드는 데모의 한 줄 압축 서식을 대체로 유지했다: 식의 결합 순서를 눈으로 데모와 줄 대 줄 맞대기 위해서다",
+      "300줄 넘는 파일 없음(가장 큰 testkit/demo.ts 203줄, battle.ts 157줄)"
+    ]
+  },
+  "choices": [
+    {
+      "choice": "단위 helper 파일 units.ts 추가(계획 1.3 목록에 없음)",
+      "why": "hurt·kill·capture·foesAdj·own을 move·combat·support·ai가 함께 쓴다. move.ts에 두면 combat↔move 순환 import가 생긴다"
+    },
+    {
+      "choice": "autoDeploy를 S7이 아니라 S2에서 이식",
+      "why": "모든 대조 묶음이 배치에서 시작하므로 먼저 필요했다"
+    },
+    {
+      "choice": "편성·국가·전장 자료를 손으로 옮기지 않고 데모에서 뽑은 JSON + 타입 붙인 TS로",
+      "why": "수치 사본을 두지 않고 data.test.ts가 오라클과 통째로 대조한다. 계획의 data/nations.ts 자리는 JSON을 감싸는 TS다"
+    },
+    {
+      "choice": "오라클 RNG_PROBE(관측 전용 패치 2개)",
+      "why": "host 결정 ① C1이 rng 내부 상태를 추적에 넣으라고 했다. 데모 mulberry32는 클로저라 읽을 길이 없어 상태 getter만 붙였다. 반환값·호출 순서 불변, decision 'harness'로 표시하고 테스트로 상태 전이(+0x6D2B79F5)를 확인"
+    },
+    {
+      "choice": "오라클 엔진 블록을 내장 객체(Math·Map 등)를 지역 인자로 받는 함수로 감싸 vm에서 실행",
+      "why": "vm 문맥의 전역 조회가 느려 240분 한 판이 14.4초 → 1.3초로 줄었다. 같은 문맥의 같은 객체라 동작은 그대로다(대조 불일치 0)"
+    },
+    {
+      "choice": "Battle에 snapshot()·RULE_VERSION·DATA_VERSION·step()의 사건 반환을 아직 두지 않음",
+      "why": "①의 수용 기준에 필요 없다. 어댑터와 리플레이(지시서 ③)가 모양을 정할 때 더한다. 읽기 사본은 지금 save()가 준다"
+    },
+    {
+      "choice": "Unit.lost(계획 1.1의 새 필드) 미추가",
+      "why": "D3(지시서 ②·③)의 필드다. ①은 데모 그대로"
+    },
+    {
+      "choice": "apply는 check로 사유를 정한 뒤 데모 명령 함수를 그대로 부른다",
+      "why": "데모 orderAttack은 경로가 없을 때 기존 명령을 지운다. 거부라도 이 부작용을 데모와 같게 두어야 대조가 맞는다(unknown_unit·not_own은 데모에 없는 바깥 검사라 부르지 않는다)"
+    },
+    {
+      "choice": "결정론 테스트는 백마고지 240분(계획 4.2는 360분)",
+      "why": "같은 성질을 보면서 묶음 시간을 줄였다. 입력 25개, 60분마다와 끝의 해시 5개를 비교"
+    },
+    {
+      "choice": "scripts/extract-demo-data.mjs를 지시서 write 목록 밖인 scripts/에 둠",
+      "why": "계획 3장 S1과 1.3이 이 경로를 지정했다. 일회용 생성기이고 package.json scripts는 바꾸지 않았다"
+    },
+    {
+      "choice": "엔진 boundary 테스트는 src/engine/boundary.test.ts에",
+      "why": "계획은 src/api/boundary.test.ts에 사례 추가였지만 지시서가 src/api/** 수정을 금지한다"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "이식 엔진은 패치 없는 데모(관측 패치만)와 대조 묶음 전부에서 매 분 모든 추적 필드가 값 그대로 같다",
+      "evidence": ".routing/evidence/WO-wf24-impl-r1/check-test-engine.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "전 구간 9판 19,440분 불일치 0, 다부동 시드 12345 점수 17:5·손실 4022.7/5348.1은 계획 4.1의 데모 측정값과 같다",
+      "evidence": ".routing/evidence/WO-wf24-impl-r1/parity-long.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "엔진은 Math.random·Date·performance를 던지게 바꿔도 같은 해시로 한 판을 마친다",
+      "evidence": "src/engine/determinism.test.ts",
+      "label": "measured"
+    },
+    {
+      "claim": "src/api 시간 초과 4건은 이 변경의 코드가 아니라 부하·병렬 경쟁에서 온다",
+      "evidence": ".routing/evidence/WO-wf24-impl-r1/check-test-api-alone.txt; check-test-serial.txt",
+      "label": "measured (단독·직렬 결과), 병렬 경쟁 기여는 inferred"
+    },
+    {
+      "claim": "앱 동작 변화 없음: src/api·app·components는 엔진을 import하지 않는다",
+      "evidence": "git diff 4b6607e^1 범위에 그 폴더 변경 없음; lint 규칙",
+      "label": "measured"
+    }
+  ],
+  "out_of_scope_findings": [
+    "src/api/boundary.test.ts는 첫 ESLint 호출을 데우지 않아 부하에서 5초 제한을 넘는다(원래 설정에서도 확인). 엔진 쪽 boundary 테스트처럼 beforeAll로 데우면 된다 — src/api 수정 금지라 쓰지 않음",
+    "src/api/fake/fog.e2e.test.ts·decisions.test.ts '수정 5'가 병렬 부하에서 5초 제한에 걸린다. 이 변경의 대조 묶음(단일 작업자 CPU 약 17~22초)이 병렬 경쟁을 더한다. 시간 제한 상향 또는 대조 묶음을 별도 프로젝트/직렬로 돌리는 vitest 설정은 범위 밖(vitest.config.ts·package.json 수정 금지)",
+    "playwright.config.ts의 포트 3100이 고정이라 같은 기계의 다른 worktree e2e와 겹치면 'already used'로 실패한다(이번에도 한 번 겪고 기다려서 돌림)"
+  ],
+  "open_decisions": [
+    "npm run test의 src/api 시간 초과(부하 의존)를 어떻게 다룰지: 부하 낮을 때 재실행, 또는 별도 수정 지시(시간 제한·워밍업·대조 묶음 분리)",
+    "Battle 공개 면의 나머지(snapshot, 사건 반환, 규칙·자료 버전)는 지시서 ③에서 어댑터와 함께 정한다"
+  ]
+}

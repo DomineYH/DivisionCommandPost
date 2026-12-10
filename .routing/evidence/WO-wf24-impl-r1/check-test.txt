@@ -1,0 +1,55 @@
+npm notice run test
+npm notice run vitest run src
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+ ❯ src/api/fake/decisions.test.ts (8 tests | 1 failed) 11825ms
+   × 수정 5: event numbers are per side; an event only the enemy saw does not shift mine 5149ms
+ ❯ src/api/fake/fog.e2e.test.ts (3 tests | 2 failed) 15418ms
+   × every sync response of both sides shows only what that side may see (L=0) 7943ms
+   × every sync response of both sides shows only what that side may see (L=1) 7418ms
+ ❯ src/api/boundary.test.ts (10 tests | 1 failed) 20956ms
+   × app/battle/page.tsx may not import @/api/fake/server 20068ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/boundary.test.ts:14:82
+     12| const fakeImports = ["@/api/fake/server", "../../src/api/fake/server",…
+     13|
+     14| test.each(outside.flatMap((file) => fakeImports.map((source) => [file,…
+       |                                                                                  ^
+     15|   "%s may not import %s",
+     16|   async (file, source) => {
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  src/api/fake/decisions.test.ts > 수정 5: event numbers are per side; an event only the enemy saw does not shift mine
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/fake/decisions.test.ts:97:1
+     95| }
+     96|
+     97| test("수정 5: event numbers are per side; an event only the enemy saw do…
+       | ^
+     98|   const plain = await eventsOf(false);
+     99|   const extra = await eventsOf(true);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=1)
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/fake/fog.e2e.test.ts:14:18
+     12| type Seen = { unidentified: boolean; identified: boolean; ghost: boole…
+     13|
+     14| test.each([0, 1])("every sync response of both sides shows only what t…
+       |                  ^
+     15|   const { clock, sim, atk, def, matchId } = demoBattle(L);
+     16|   const api: Record<Side, GameApi> = { attacker: atk, defender: def };
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  3 failed | 18 passed | 1 skipped (22)
+      Tests  4 failed | 201 passed | 9 skipped (214)
+   Start at  13:41:57
+   Duration  43.28s (tests 77%, import 12%, transform 10%, worker 1%)
+    Isolate  22 workers spawned · ~1.51s startup each (spawn + environment, per file)
+             at least ~3.24s faster with isolate: false — reuses workers across files instead of one per file
+
+real	0m45.300s
+user	1m34.419s
+sys	0m9.872s
