@@ -92,6 +92,9 @@ export function seed(srv: FakeServer) {
   enterQueue(srv, q);
   srv.user(DEV_USER);
   seedDemoMatch(srv, { id: "demo" as MatchId, kind: "solo", attacker: DEV_USER, defender: null });
+  // 진행 중인 친선전(versus): 배속 고정 대전. 개발 사용자 진영도 내장 AI가 지휘해 부대를 수동 지정으로 빼 볼 수 있다
+  const builtin = { mode: "builtin" } as const;
+  seedDemoMatch(srv, { id: "versus" as MatchId, kind: "friendly", attacker: DEV_USER, defender: "user-seed-2" as UserId, commanders: { attacker: builtin, defender: builtin } });
   seedPastMatch(srv);
   seedDeployMatch(srv, "deploy-atk" as MatchId, "attacker");
   seedDeployMatch(srv, "deploy-def" as MatchId, "defender");

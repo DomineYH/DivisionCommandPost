@@ -14,6 +14,7 @@ export type BattleMapViewProps = SceneInput & {
   onUnitClick?: (id: UnitId, shift: boolean) => void;
   onContactClick?: (id: ContactId) => void;
   onContextMenu?: (target: ContextTarget) => void;
+  focus?: { hex: Hex } | null; // 바뀔 때마다 그 칸을 가운데로 옮긴다(같은 칸도 새 객체면 다시)
 };
 
 const ZOOM_STEP = 1.25;
@@ -23,7 +24,7 @@ export function BattleMapView(props: BattleMapViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<MapScene | null>(null);
   const latest = useRef(props);
-  const { map, sync, unitTypes, selection, mode, labels } = props;
+  const { map, sync, unitTypes, selection, mode, labels, focus } = props;
 
   useEffect(() => {
     latest.current = props;
@@ -53,6 +54,10 @@ export function BattleMapView(props: BattleMapViewProps) {
   useEffect(() => {
     scene.current?.update({ map, sync, unitTypes, selection, mode, labels });
   }, [map, sync, unitTypes, selection, mode, labels]);
+
+  useEffect(() => {
+    if (focus) scene.current?.centerOn(focus.hex);
+  }, [focus]);
 
   return (
     <div className={styles.view}>
