@@ -317,7 +317,11 @@
    "WO-wf24-adv-r1"
   ],
   "skipped": [],
-  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued"
+  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued",
+  "before_order2": {
+   "advisor_triggers": [],
+   "note": "ADV-1..5 not triggered: review PASS, no repair, plan+advisor already cover order ②"
+  }
  },
  "work_orders": [
   {
@@ -352,6 +356,15 @@
    "pane_id": "wN:pW",
    "target": "9f9a2ff",
    "result": "PASS @9f9a2ff (4 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf24-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine-2)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pZ",
+   "note": "order ② decisions; fresh implementer (previous at 86% context)"
   }
  ]
 }
