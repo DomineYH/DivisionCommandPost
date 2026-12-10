@@ -43,6 +43,7 @@ export function drawOverlays(g: Graphics, c: OverlayCtx) {
     }
   }
   for (const u of c.sync.myUnits) {
+    if (u.status === "destroyed") continue;
     const pts = routePoints(c.unitAt(u), u.path.map(hexPt), u.order.type === "attack" ? c.targetOf(u) : null);
     if (!pts.length) continue;
     const color = u.order.type === "attack" ? 0xff6a5c : 0x6fb1ff;

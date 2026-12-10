@@ -141,6 +141,11 @@ export class MapScene {
     this.cam = { s, ox: p.x - ((p.x - this.cam.ox) * s) / this.cam.s, oy: p.y - ((p.y - this.cam.oy) * s) / this.cam.s };
   }
 
+  centerOn(h: Hex) {
+    const p = center(h), V = this.app.screen;
+    this.cam = { ...this.cam, ox: V.width / 2 - p.x * this.cam.s, oy: V.height / 2 - p.y * this.cam.s };
+  }
+
   fit() {
     if (!this.input) return;
     const { w, h } = mapSize(this.input.map.width, this.input.map.height), V = this.app.screen;
