@@ -247,3 +247,17 @@ test("C3 두 세계: 후퇴한 적이 간 보이지 않는 칸이나 생사만 �
   }
   expect(compared).toBeGreaterThan(3);
 });
+
+test("C2 두 세계: 미식별 접촉 둘 가운데 하나의 병과만 다른 두 판에서 자동 사격 대상과 내장 AI의 명령·사유가 같다", () => {
+  // u1·u2 보병이 3칸 앞의 u4·u5를 미식별로 본다. u3 포병(내장 AI, 자동 사격)이 둘 가운데 하나를 고른다.
+  const world = (hidden: string) => {
+    const b = mini([["attacker", "reg", 24, 13], ["attacker", "reg", 27, 13], ["attacker", "m2", 24, 16], ["defender", "reg", 24, 10], ["defender", hidden, 27, 10], ...KEEP], { attacker: "builtin", defender: "manual" });
+    const log: unknown[] = [];
+    for (let m = 1; m <= 8; m++) { b.step(); log.push(attackerView(b), b.takeAiOrders()); }
+    return { b, log };
+  };
+  const inf = world("reg"), art = world("a76");
+  for (const { b } of [inf, art]) expect([...b.save().seen.attacker]).toEqual([[4, 1], [5, 1]]);
+  expect(art.log).toEqual(inf.log);
+  expect(attackerView(inf.b).units.find((u) => u.n === 3)?.mission?.idx).toBe(hex(24, 10)); // 같은 점수면 편성 순서가 앞선 접촉
+});

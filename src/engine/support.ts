@@ -9,11 +9,12 @@ import { foe, hurt, kill, moving, nationOf, own } from "./units";
 import { hexObserved } from "./vision";
 
 // 포착 중인 접촉을 관측한 칸 가운데 쏠 칸. 없으면 -1.
+// 미식별 접촉은 칸만 안다(C2): 병과·진지·이동 여부는 식별된 접촉에서만 점수에 넣는다.
 function pickTarget(g: Game, u: Unit, reserve: number) {
   const m = g.map, S = u.side; let best = -1, bs = 0;
   for (const e of g.units) {
     const c = g.mem[S].get(e.n); if (!c || fireCheck(g, u, c.idx)) continue;
-    let s = (e.t.t === "art" ? 1.3 : e.t.arm ? 0.5 : 1) * (c.lv === 2 ? 1 : 0.7) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1), adj = false;
+    let s = c.lv === 2 ? (e.t.t === "art" ? 1.3 : e.t.arm ? 0.5 : 1) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1) : 0.7, adj = false;
     for (const o of g.units) if (o.alive && o.side === S && o.idx >= 0 && dist(m, o.idx, c.idx) === 1) { adj = true; break; }
     if (adj) s *= 1.8; if (m.objIdx.includes(c.idx)) s *= 1.5; if (s > bs) { bs = s; best = c.idx; }
   }

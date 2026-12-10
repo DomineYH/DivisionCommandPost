@@ -114,6 +114,14 @@ export const DECISIONS: Patch[] = [
     find: "function knownEnemies(g, S) { const out = []; for (const e of own(g, foe(S))) if (g.seen[S].has(e.id)) out.push(e); return out; }",
     replace: "function knownEnemies(g, S) { const out = []; for (const e of g.units) if (e.side !== S && g.seen[S].has(e.id)) out.push({ id: e.id, idx: g.mem[S].get(e.id).idx }); return out; }",
   },
+  // C2: 미식별 접촉은 접촉 수준이 허용하는 값(칸)만 판단에 쓴다. 자동 사격 점수에서 병과·진지·이동 여부는 식별된 접촉에만 넣는다.
+  // (식별된 접촉의 점수는 데모 그대로: × 1을 뺀 것만 다르고 값은 같다.)
+  {
+    id: "C2-target",
+    decision: "C2",
+    find: "let s = (e.t.t === 'art' ? 1.3 : e.t.arm ? 0.5 : 1) * (g.seen[S].get(e.id) === 2 ? 1 : 0.7) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1), adj = false;",
+    replace: "let s = g.seen[S].get(e.id) === 2 ? (e.t.t === 'art' ? 1.3 : e.t.arm ? 0.5 : 1) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1) : 0.7, adj = false;",
+  },
 ];
 
 // 결정 하나만 건 패치 묶음(결정별 첫 차이 표).
