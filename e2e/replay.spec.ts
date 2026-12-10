@@ -1,0 +1,77 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ko } from "@/messages/ko";
+
+const t = ko.replay;
+// 기대값은 가짜 서버의 고정 자료다(src/api/fake/seed.ts의 past-1): 개발 사용자가 방어측(국군), 양측 내장 AI의 180분 전투, 시간 종료.
+const clock = (page: Page) => page.locator("output").filter({ hasText: /분 \/ 180분$/ });
+const minute = async (page: Page) => Number((await clock(page).textContent())!.split("분")[0]);
+const canvas = (page: Page) => page.getByRole("img", { name: ko.map.label }).locator("canvas");
+
+test("RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views", async ({ page }) => {
+  await page.goto("/result?match=past-1");
+  await page.getByRole("link", { name: ko.result.replay }).click();
+  await expect(page).toHaveURL("/replay?match=past-1");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+  await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+  await expect(clock(page)).toHaveText(t.clock(0, 180));
+
+  const speeds = page.getByRole("group", { name: t.speed });
+  await speeds.getByRole("button", { name: t.speedLabel(60) }).click();
+  await expect(speeds.getByRole("button", { name: t.speedLabel(60) })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: t.play }).click();
+  await expect.poll(() => minute(page)).toBeGreaterThan(5);
+  await page.getByRole("button", { name: t.pause }).click();
+  const paused = await minute(page);
+  await page.waitForTimeout(500);
+  expect(await minute(page)).toBe(paused);
+
+  // 시간 막대로 옮겨 가기: 앞으로, 뒤로
+  const bar = page.getByRole("slider", { name: t.timeline });
+  await bar.fill("150");
+  await expect(clock(page)).toHaveText(t.clock(150, 180));
+  await bar.fill("40");
+  await expect(clock(page)).toHaveText(t.clock(40, 180));
+
+  // AI 명령 기록: 내 진영(방어측 내장 AI)이 40분까지 낸 명령만
+  const log = page.getByRole("table", { name: t.aiLog });
+  await expect(log.getByRole("row").nth(1)).toBeVisible();
+  const ats = (await log.getByRole("row").locator("td:first-child").allTextContents()).map(Number);
+  expect(ats.length).toBeGreaterThan(0);
+  expect(Math.max(...ats)).toBeLessThanOrEqual(40);
+  await expect(log.getByRole("cell", { name: ko.replay.commanders.builtin }).first()).toBeVisible();
+
+  // 시야 전환: 세 시야가 서로 다른 그림이다(진영 시야는 안개와 접촉, 전체는 양측 부대)
+  const views = page.getByRole("group", { name: t.view });
+  const shots: Buffer[] = [];
+  for (const v of [t.views.all, t.views.mine, t.views.theirs]) {
+    await views.getByRole("button", { name: v }).click();
+    await expect(views.getByRole("button", { name: v })).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(300);
+    shots.push(await canvas(page).screenshot());
+  }
+  expect(shots[0].equals(shots[1])).toBe(false);
+  expect(shots[1].equals(shots[2])).toBe(false);
+
+  // 끝까지 가면 끝난 까닭과 점수(결과 화면과 같은 8 : 3)
+  await bar.fill("180");
+  await expect(page.getByText(t.ended(ko.result.endReasons.time))).toBeVisible();
+  const score = page.getByRole("region", { name: t.score });
+  await expect(score.getByRole("definition")).toHaveText(["3", "8"]);
+});
+
+test("a battle still in progress has no replay yet", async ({ page }) => {
+  await page.goto("/replay?match=demo");
+  await expect(page.getByRole("alert").filter({ hasText: t.notReady })).toBeVisible();
+});
+
+test("at 375px wide the replay can be watched without sideways overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/replay?match=past-1");
+  await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: t.play }).click();
+  await expect.poll(() => minute(page)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: t.pause }).click();
+  await expect(page.getByRole("slider", { name: t.timeline })).toBeVisible();
+  for (const el of [page.locator("html"), page.getByRole("main")])
+    expect(await el.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
