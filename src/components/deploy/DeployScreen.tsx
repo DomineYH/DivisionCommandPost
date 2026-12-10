@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
-import { BattleScreen } from "@/components/map/BattleScreen";
+import { BattleView } from "@/components/battle/BattleView";
 import { clock, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +71,7 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
     };
   }, [matchId, reload]);
 
-  if (view.status === "other") return <BattleScreen fixture={null} />;
+  if (view.status === "other") return <BattleView matchId={matchId} />;
   if (view.status === "loading") return <p role="status">{t.loading}</p>;
   if (view.status === "error")
     return (

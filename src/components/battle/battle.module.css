@@ -1,0 +1,307 @@
+/* 셸 막대 아래 높이를 다 쓴다(.fullWidth 안): 상태바 50px + 지도 + 오른쪽 패널 */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--bar-height));
+}
+
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  height: 50px;
+  padding: 0 var(--space-4);
+  border-bottom: var(--border);
+  background: var(--color-bar);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.status h1 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.cell,
+.score {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.cell > span,
+.score > span {
+  color: var(--color-dim);
+  font-size: var(--text-xs);
+}
+
+.score {
+  position: relative;
+  cursor: help;
+}
+
+.tip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  display: none;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-2);
+  color: var(--color-ink);
+}
+
+.score:hover .tip,
+.score:focus-within .tip {
+  display: block;
+}
+
+.pace,
+.row,
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.end .cell {
+  align-items: flex-end;
+  margin-right: var(--space-2);
+}
+
+/* 단축키 표시 */
+.status kbd,
+.orders kbd {
+  margin-left: var(--space-1);
+  color: var(--color-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.mapCol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.hud {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: rgb(20 23 15 / 88%);
+  font-size: var(--text-sm);
+}
+
+.legend {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
+/* 부대 현황 서랍 자리(#27이 채운다): 지도 아래에서 화면 높이 40%로 올라온다 */
+.drawer {
+  flex: none;
+  height: 40%;
+  padding: var(--space-3) var(--space-4);
+  overflow: auto;
+  border-top: var(--border);
+  background: var(--color-panel);
+}
+
+.panel {
+  flex: none;
+  width: var(--side-panel-width);
+  overflow: auto;
+  border-left: var(--border);
+  background: var(--color-panel);
+  font-size: var(--text-sm);
+}
+
+.section {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.head h2 {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.head > span,
+.dim {
+  color: var(--color-dim);
+}
+
+.section h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.section p {
+  margin: var(--space-1) 0;
+}
+
+.orders {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.orders [data-blocked="true"] {
+  opacity: 0.55;
+}
+
+.aim {
+  color: var(--color-accent);
+}
+
+.note {
+  color: var(--color-warning);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+
+.stats dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.meter,
+.bar {
+  display: inline-block;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-panel-2);
+}
+
+.meter > span,
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-success);
+}
+
+.bar > span {
+  background: var(--color-accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips button {
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-tag);
+  color: var(--color-tag-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.groups > span {
+  flex-basis: 100%;
+}
+
+.list,
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding: 2px 0;
+}
+
+.list .bar {
+  flex-basis: 100%;
+}
+
+.mine {
+  color: var(--color-side-blue);
+}
+
+.theirs {
+  color: var(--color-side-red);
+}
+
+.log button {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.log button:hover {
+  color: var(--color-accent);
+}
+
+.log time {
+  color: var(--color-dim);
+}
