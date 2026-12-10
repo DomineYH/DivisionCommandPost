@@ -1,0 +1,56 @@
+ 14:41:13 up  5:44,  1 user,  load average: 9.34, 9.93, 10.52
+npm notice run npx
+npm notice run 'vitest' run src/engine/parity.long.test.ts --reporter=verbose
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 12345
+dabu rok:kpa 시드 12345 | 비교한 분 2160 | 종료 end | 점수 14:7 | 손실 4094.6/4431.7 | 데모 18444ms 이식 17722ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 12345 42749ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 2024
+dabu rok:kpa 시드 2024 | 비교한 분 2160 | 종료 end | 점수 12:9 | 손실 4527.7/4675.1 | 데모 21315ms 이식 15075ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 2024 42450ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 77
+dabu rok:kpa 시드 77 | 비교한 분 2160 | 종료 end | 점수 15:5 | 손실 3045.5/4970.0 | 데모 12638ms 이식 9122ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 77 24482ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 12345
+baek rok:pva 시드 12345 | 비교한 분 2160 | 종료 end | 점수 15:7 | 손실 3552.8/7085.7 | 데모 9981ms 이식 14236ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 12345 27286ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 2024
+baek rok:pva 시드 2024 | 비교한 분 2160 | 종료 end | 점수 13:8 | 손실 2655.1/6937.3 | 데모 11952ms 이식 15357ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 2024 30804ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 77
+baek rok:pva 시드 77 | 비교한 분 2160 | 종료 end | 점수 13:8 | 손실 3972.0/5622.6 | 데모 6569ms 이식 4735ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 77 13072ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 12345
+hoeng pva:rok 시드 12345 | 비교한 분 2160 | 종료 end | 점수 4:13 | 손실 6168.1/3153.7 | 데모 5826ms 이식 7564ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 12345 16256ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 2024
+hoeng pva:rok 시드 2024 | 비교한 분 2160 | 종료 end | 점수 7:11 | 손실 6353.5/3833.1 | 데모 9968ms 이식 13430ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 2024 27202ms
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 77
+hoeng pva:rok 시드 77 | 비교한 분 2160 | 종료 end | 점수 6:12 | 손실 6729.9/3100.9 | 데모 8596ms 이식 9430ms | 불일치 없음
+
+ ✓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 77 20708ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  14:41:16
+   Duration  247.74s (tests 99%)
+
+
+real	4m11.180s
+user	3m22.888s
+sys	0m7.638s
+ 14:45:24 up  5:48,  1 user,  load average: 15.77, 13.95, 12.12

@@ -1,0 +1,13 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] Failed to type check.
+[WebServer] 
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+
+real	0m11.070s
+user	0m21.215s
+sys	0m2.199s
+exit 1

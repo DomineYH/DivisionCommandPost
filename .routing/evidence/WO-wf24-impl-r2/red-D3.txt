@@ -1,0 +1,31 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/decisions.test.ts (1 test | 1 failed) 111ms
+   × D3: 부대별 lost는 깎인 병력만큼, 와해되면 남은 인원의 절반을 더한다. 진영 손실과 합이 같고 분마다 늘어난 만큼이 그 분의 손실이다 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/decisions.test.ts > D3: 부대별 lost는 깎인 병력만큼, 와해되면 남은 인원의 절반을 더한다. 진영 손실과 합이 같고 분마다 늘어난 만큼이 그 분의 손실이다
+AssertionError: expected +0 to be close to 45.65895327537815, received difference is 45.65895327537815, but expected 5e-10
+ ❯ src/engine/decisions.test.ts:42:18
+     40|   const s = b.save(), e = s.units[1], o = s.units[0];
+     41|   expect(killedAt).toBeGreaterThan(0);
+     42|   expect(e.lost).toBeCloseTo((men * (13 - e.str)) / 100 + (men * e.str…
+       |                  ^
+     43|   expect(o.lost).toBeCloseTo((o.t.men * (100 - o.str)) / 100, 9);
+     44|   for (const side of ["attacker", "defender"] as const)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:16:37
+   Duration  1.76s (transform 55%, import 32%, tests 10%, worker 3%)
+

@@ -1,0 +1,6 @@
+npm notice run typecheck
+npm notice run next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+src/components/leaderboard/MyRecord.tsx(26,34): error TS2339: Property 'session' does not exist on type '{ status: "error"; } | { status: "signedIn"; session: Session; }'.
+  Property 'session' does not exist on type '{ status: "error"; }'.
