@@ -1,4 +1,4 @@
- 14:55:09 up  5:58,  1 user,  load average: 3.78, 8.26, 10.55
+ 15:10:06 up  6:13,  1 user,  load average: 6.21, 4.02, 6.33
 npm notice run test
 npm notice run vitest run src
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
@@ -8,17 +8,12 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
 
 
- Test Files  30 passed | 1 skipped (31)
-      Tests  299 passed | 10 skipped (309)
-   Start at  14:55:10
-   Duration  16.21s (tests 86%, import 10%, transform 2%, worker 1%)
+ Test Files  31 passed | 1 skipped (32)
+      Tests  304 passed | 10 skipped (314)
+   Start at  15:10:07
+   Duration  23.38s (tests 86%, import 10%, transform 2%, worker 1%)
 
-    Isolate  31 workers spawned · ~409ms startup each (spawn + environment, per file)
-             at least ~1.40s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  32 workers spawned · ~572ms startup each (spawn + environment, per file)
+             at least ~2.04s faster with isolate: false — reuses workers across files instead of one per file
 
-
-real	0m16.883s
-user	1m2.383s
-sys	0m6.893s
 exit 0
- 14:55:26 up  5:58,  1 user,  load average: 4.52, 8.14, 10.46

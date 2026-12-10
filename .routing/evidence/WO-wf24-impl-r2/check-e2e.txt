@@ -2,12 +2,65 @@ npm notice run e2e
 npm notice run playwright test
 [WebServer] npm notice run build
 [WebServer] npm notice run next build
-[WebServer] Failed to type check.
-[WebServer] 
-Error: Process from config.webServer was not able to start. Exit code: 1
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3145 -H 127.0.0.1
 
+Running 49 tests using 4 workers
 
-real	0m11.070s
-user	0m21.215s
-sys	0m2.199s
-exit 1
+  -   1 [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+  ✓   2 [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby (972ms)
+  ✓   3 [chromium] › e2e/lobby.spec.ts:22:1 › lobby shows the three tabs and auto matching (1.2s)
+  ✓   5 [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name (1.7s)
+  ✓   6 [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards (1.0s)
+  ✓   7 [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room (3.0s)
+  ✓   9 [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in (2.3s)
+  ✓   4 [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog (4.5s)
+  ✓   8 [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting (4.7s)
+  ✓  11 [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works (2.1s)
+  ✓  10 [chromium] › e2e/lobby.spec.ts:85:1 › MM-2: entering a room code joins that room; a wrong code shows why (2.4s)
+  ✓  13 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (956ms)
+  ✓  14 [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name (1.7s)
+  ✓  15 [chromium] › e2e/lobby.spec.ts:108:1 › MM-2: an invite link opens the room straight away, after sign-in at the same URL when signed out (2.6s)
+  ✓  17 [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too (1.5s)
+  ✓  16 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (3.5s)
+  ✓  18 [chromium] › e2e/lobby.spec.ts:130:1 › MM-3: joining from the open list; when both are ready the match starts and the army screen opens (2.1s)
+  ✓  19 [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link (2.1s)
+  ✓  22 [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet (1.3s)
+  ✓  20 [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step (2.3s)
+  ✓  21 [chromium] › e2e/lobby.spec.ts:143:1 › MM-4: auto matching pairs with a waiting player and opens the army screen (1.9s)
+  ✓  12 [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle (9.6s)
+  ✓  23 [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in (1.4s)
+  ✓  24 [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays (1.7s)
+  ✓  25 [chromium] › e2e/lobby.spec.ts:150:1 › MM-5: a third person cannot enter a full room and the screen says why (2.0s)
+  ✓  27 [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways (1.5s)
+  ✓  28 [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date (1.5s)
+  ✓  29 [chromium] › e2e/lobby.spec.ts:167:1 › a one-person room (solo practice) is never public and shows no invite link or room code (F-3) (1.7s)
+  ✓  30 [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result (1.5s)
+  ✓  31 [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it (2.1s)
+  ✓  32 [chromium] › e2e/lobby.spec.ts:183:1 › someone who is not in a public room can look at it but gets no ready or leave button (F-2) (2.3s)
+  ✓  33 [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record (1.8s)
+  ✓  34 [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered (2.1s)
+  ✓  35 [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) (1.9s)
+  ✓  36 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (2.3s)
+  ✓  37 [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration (2.2s)
+  ✓  38 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.0s)
+  ✓  39 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (1.9s)
+  ✓  40 [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice (1.6s)
+  ✓  41 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (1.8s)
+  ✓  42 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (2.1s)
+  ✓  43 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (981ms)
+  ✓  44 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (1.6s)
+  ✓  45 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.2s)
+  ✓  46 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (1.7s)
+  ✓  47 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (2.4s)
+  ✓  26 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (18.9s)
+  ✓  48 [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing (8.0s)
+  -  49 [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+
+  2 skipped
+  47 passed (53.6s)
+
+real	0m54.403s
+user	1m2.766s
+sys	0m14.681s
+exit 0
