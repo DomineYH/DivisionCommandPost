@@ -1,0 +1,51 @@
+{
+  "task_id": "wf-24",
+  "order_id": "WO-wf24-rev-r3",
+  "order_revision": 1,
+  "reviewed_revision": "42d263c84c7337d4bc9a7a3e1072eeb5e5c6b5ee",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": true,
+      "summary": "C3·O2 미이행: 같은 분에 후퇴한 적의 보이지 않는 도착지와 교전 후 속성이 EngineSim → fog.ts 경계에서 sync().contacts, sim.aim(), sync().events(engagement)로 누설된다.",
+      "proof": "src/api/fake/engineSim.ts:297-309의 EngineSim.read()는 엔진이 관측 순간에 기록한 s.mem[side](idx·br·ap·en·mv)를 버리고 s.seen[side](id→level)만 Truth에 싣는다. src/api/fake/fog.ts:45-66의 refresh()는 이를 교전·후퇴 뒤의 실제 부대 상태(u.hex·u.strength·u.entrench·u.moving)와 합쳐 EnemyContact를 만든다. 또한 src/engine/combat.ts:44는 assault 사건에 교전 칸(from)을 담지 않고, src/api/fake/engineSim.ts:112-113은 step 종료 후 s.units[e.tid - 1].idx(후퇴 완료 뒤의 실제 칸)를 읽어 engagement 사건으로 낸다. /tmp/wf24-rev-r3-exp 독립 재현(PROBE 1, 백마고지 안개 날씨 시야 1칸, 공격 u1(24,10)·u3(22,10), 방어 u2(24,11) org=10 ent=3, delaySec=0): 2분 돌격 뒤 u2가 미관측 칸 (25,11)(idx=509)으로 후퇴했을 때, 엔진 장부 mem.attacker[2]는 {idx:508, t:2, lv:2, br:'inf', ap:700, en:true, mv:false}이고 visibleHexes.has(509)===false인데도 FakeServer.sync()는 ① contacts[0]으로 {\"level\":\"identified\",\"contactId\":\"c1\",\"hex\":{\"q\":25,\"r\":11},\"branch\":\"inf\",\"strengthApprox\":600,\"entrenched\":false,\"moving\":false}(보이지 않는 후퇴 도착지 + 교전 후 병력/진지)을 반환했고, ② refreshAll()→sim.aim()이 인접하지 않은 u3의 order.toward를 미관측 칸 509로 바꿨으며({\"k\":\"attack\",\"tid\":2,\"since\":1,\"toward\":509,\"ai\":false}), ③ events[0]에도 {\"seq\":1,\"at\":2,\"kind\":\"engagement\",\"hex\":{\"q\":25,\"r\":11},\"unitId\":\"u1\"}로 미관측 후퇴 칸을 실었다. src/api/fake/fog.engine.test.ts:40도 c.hex를 관측 칸이 아니라 실제 u.hex(e.hex)와 대조하므로 이 누설을 잡지 못한다. host 채택 결정 C3(wf24-host-decisions.md:16, 숨은 후퇴 도착지가 접촉/aim/경로로 새지 않게)와 O2(wf24-host-decisions.md:22, 장부 항목은 관측 시각의 값 사본)에 직접 어긋난다.",
+      "file_line": "src/api/fake/engineSim.ts:112-113,297-309; src/api/fake/fog.ts:45-66; src/engine/combat.ts:44; src/api/fake/fog.engine.test.ts:40"
+    },
+    {
+      "id": "F-2",
+      "blocking": true,
+      "summary": "C4 미이행: fog.ts:recordLosses()의 before.seen || after.seen 조건과 EngineSim.read()의 와해 부대 seen 제외(F8) 조합 때문에, 미관측 포격 손실이 실시간 점수에 누설되고 같은 분에 처음 포착해 와해시킨 적의 손실은 누락된다.",
+      "proof": "host 채택 결정 C4(wf24-host-decisions.md:16, WO-wf24-adv-r1.json:50)는 손실 발생 시점에 관측한 진영에 증가분을 귀속하고 799+1 짝 테스트로 두 전이를 검증하라고 명시한다. 그러나 src/api/fake/fog.ts:105-111은 before.seen[side].has(u.id) || after.seen[side].has(u.id)를 그대로 쓰며, src/api/fake/engineSim.ts:297-298은 alive(n)으로 와해 부대를 Truth.seen에서 뺀다. /tmp/wf24-rev-r3-exp 독립 재현(PROBE 2, 안개 날씨, 사전 seenLoss=799, delaySec=0): ① 전이 A(미관측 손실 점수 누설) — 0분에 보였던 u2가 1분 시야 밖 (24,13)으로 옮겨져 after.seen.attacker.has('u2')===false인 상태에서 무관측 포격(u2.lost=1.0273)을 맞자 before.seen===true 때문에 fog.seenLoss가 800.0273으로 올라 sync().score.mine.enemyLosses가 0→1로 뛰며 미관측 포격 명중이 누설됐다. ② 전이 B(같은 분 포착·와해 손실 누락) — 0분에 안 보이던 u2가 1분 updateVision에서 포착(엔진 s.seen.attacker.has(2)===true)되고 같은 분 교전으로 와해(u2.alive===false, u2.lost=39.2835)됐으나, EngineSim.read()의 alive 필터로 truth.seen.attacker.has('u2')===false가 되어 fog.seenLoss가 799 그대로 남고 score.mine.enemyLosses가 0으로 머물렀다. grep -rn '799\\|C4\\|recordLosses' src/ 결과 C4 799+1 테스트도 없다.",
+      "file_line": "src/api/fake/fog.ts:105-111; src/api/fake/engineSim.ts:297-298"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "테스트·세부 경계 보강 여지: fog.engine.test.ts는 잔상 칸의 출처(마지막 관측 칸 여부)를 확인하지 않고, commander.test.ts는 tokenCap 상한을 직접 검증하지 않으며, control(setup) 전환 시 s.ai.fallback 플래그를 초기화하지 않는다.",
+      "proof": "① /tmp 변이 M2(fog.ts:68 잔상 생성 시 마지막 관측 칸 c.hex 대신 적의 현재 실제 칸 t.units[id].hex 사용)에서 fog.e2e.test.ts(2)·fog.test.ts(2)·leaks.test.ts(1)는 실패했지만 fog.engine.test.ts는 통과했다(48행이 키 집합 ['hex','lastSeenAt']만 검사). ② commander.ts:102는 callCap과 tokenCap을 함께 검사하지만 commander.test.ts:58-62는 callCap:2만 단언한다. ③ battle.ts:128-129에서 control({kind:'setup'})이 s.setup과 sim.setCommander를 바꿀 때 s.ai.fallback을 false로 내리지 않아, 대체 구간 안에 외부→수동→외부로 다시 바꾸면 다음 구간 경계 전까지 fallback 표시가 남을 수 있다. ④ types.ts:259 주석('재생기는 이 값과 맞춰 본다')과 달리 replayPlayer.ts는 openReplay 시점에 전체 분을 미리 돌리지 않고 player.hash()로 호출자·테스트가 endHash와 대조한다.",
+      "file_line": "src/api/fake/fog.engine.test.ts:48; src/api/fake/commander.test.ts:58-62; src/api/fake/battle.ts:128-129; src/api/types.ts:259"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 화면 진입점(app/**)과 UI 컴포넌트(src/components/**, map/fixture.ts 1줄과 ResultView.test.ts 1줄 제외)는 모두 @/api의 getGameApi()만 호출하고 src/engine·src/api/fake를 직접 import하지 않으며, 편성·배치·도감·결과 화면은 카탈로그의 UnitType.units·standardLoadouts와 DeploySync.zone을 하드코딩 없이 응답 자료 그대로 소비하므로 엔진 자료·배치 구역 교체와 past-1 지연 따라잡기 뒤에도 화면 코드 변경 없이 E2E 58건 전체가 정상 동작한다.",
+    "level": "ran",
+    "ref": "git diff d8dfe9b..42d263c -- app/ src/components/(app 변경 0건, components는 map/fixture.ts +1줄·result/ResultView.test.ts 1줄만); eslint.config.mjs:13-44; src/api/boundary.test.ts(29/29) 및 src/engine/boundary.test.ts(38/38); npm run lint PASS; E2E_PORT=3162 npm run e2e PASS(58 passed, 2 skipped, 1.6m)"
+  },
+  "cleared": [
+    "안개 변이 검증(/tmp/wf24-rev-r3-exp): 보고서 변이 M1(fog.ts:62 정확한 u.strength 노출) 재현 시 fog.test.ts 1건 실패; 보고서에 없는 변이 M2(fog.ts:68 잔상에 적 현재 실제 칸 사용) 주입 시 fog.e2e.test.ts(2)·fog.test.ts(2)·leaks.test.ts(1) 총 5건 실패; 보고서에 없는 변이 M3(fog.ts:56 미식별 접촉에 branch 노출) 주입 시 fog.e2e.test.ts(2)·fog.engine.test.ts(2)·fog.test.ts(1) 총 5건 실패.",
+    "엔진 내부 O1·O2 및 R2-F1~F3: src/engine/vision.ts:39-41 snap()이 관측 순간 사본(br·ap·en·mv)을 저장하고, ai.ts:38-41 seenAs()가 break_off·attack_armor(R2-F3)·attack_adjacent에 쓰이며, ai.ts:44-47 goTo()가 g.mem[u.side]를 읽고(R2-F2), support.ts:13-22 pickTarget()이 장부 사본만 읽는다. decisions.test.ts:218-220,245와 knowledge.test.ts:23,40,61-62에 두 세계가 실제로 다르다는 명시 단언(R2-F1)이 있다.",
+    "리플레이(C5~C9): Replay가 commanders·duration·end(reason·by)·inputs·endHash·ruleVersion·dataVersion·seed를 담고, replay.test.ts가 지연 0·1 모두에서 라이브 sim.hash() === replay.endHash === player.hash()로 검증한다(자기 일치 아님). /tmp 변이 실험에서 M4a(seek 복원 시 fogs 미복원 → C6 실패), M4b(cursor 미복원 → C6 실패), M4c(같은 분 order 역순 → C5·C9 지연 0/1 및 C6 3건 실패) 모두 탐지 확인. 고정 기록 src/api/fixtures/replay-dabu-v1.json 해시 3814a6d11947efa7 일치 및 버전·배치 불일치 ApiError('unavailable') 거부 확인. openReplay는 src/api/index.ts:20 예외 접근자이고 화면의 엔진 직접 import는 0건.",
+    "지휘 방식·가짜 외부 AI(6장, H8, H9): commander.ts:70 네 번째 호출마다 실패 → 해당 구간만 builtin_fallback 후 다음 구간 경계에서 external 복귀, callCap·tokenCap 초과 시 대체, fakeExternalAi 인자 타입 BattleView 한정(Truth 미전달), aiLog()·usage 본인 진영 한정, rooms.ts:256,264,291 외부 AI 진영 autoDeploy(H8) 확인.",
+    "카탈로그·편성(A2·A4·C8, #35 F-2, H2): typeId `${진영}-${항목}`, 4진영 38항목(rok 10·kpa 10·pva 10·ija 8) 모두 부대·reg 항목 보유, 리그전 표준 편성 aiPick(진영, 100), 연대 1 → 대대 셋 + 본부 및 둘째 대대 명령 JSON 왕복(rooms.test.ts), 보병연대 1개 이상 검증(no_infantry), 옛 id(rok-inf 등) saveLoadout·submitLoadout 모두 묵시 치환 없이 invalid_loadout/unknown_unit 거부, rok-reg 병력 가짜 출처(H2) 유지 확인.",
+    "죽은 부대 명령 거부(지시서 ① 검토 F-1): engineSim.ts:172-180 check()에서 !u.alive || this.b.ended()를 엔진 check() 전에 unit_gone으로 거부(move·attack·fire·patrol·stop 모두 포함, engineSim.test.ts:36-44 통과).",
+    "기존 화면 테스트 변경 범위: git diff d8dfe9b..42d263c 확인 결과 app/** 변경 0건, src/components/**는 map/fixture.ts(+1줄 units:1)·result/ResultView.test.ts(mapId)만, e2e/**는 army·deploy·results·units 4파일의 기대값·좌표·부대 이름만 수정됨. GLOSSARY.md 금지 용어(자동전투·알고리즘) 0건.",
+    "보고서 열린 결정 3건 판단: ① startBattle의 u.status !== 'destroyed' 필터(battle.ts:56)는 정상 크레딧에서 미배치 부대가 나오지 않아 변이가 잡히지 않을 뿐 수용 기준을 해치지 않음; ② 수동 부대 건너뛰기 두 겹(commander.ts:75·battle.ts:135)은 호출 시점 필터와 지연 도착 경합 방어의 각 역할이 다르며 도착 경합 가드는 commander.test.ts가 검증함; ③ O4 하네스 장부 칸 교체는 /tmp 확인 결과 각본 A 공격 1건(70분 n=21→40)·aim 2건과 각본 B 방어측 공격 1건(60분 n=24→2)·aim 1건이 여전히 실행되어 공방 양측 공격·aim 대조가 유지되므로 수용 기준을 해치지 않음.",
+    "다섯 검사 독립 실행 전부 통과(42d263c): npm run typecheck PASS, npm run lint PASS, npm run engines PASS(native==wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), npm run test PASS(42 passed | 2 skipped, 362 passed | 12 skipped, 33.59s), E2E_PORT=3162 npm run e2e PASS(58 passed, 2 skipped, 1.6m)."
+  ],
+  "not_reviewed": [
+    "PARITY_LONG=1 전 구간 대조(2,160분 × 9판)는 검토 지시서상 선택 항목으로 재실행하지 않고 기본·야간·명령 대조 12건 실행 및 .routing/evidence/WO-wf24-impl-r3/parity-record.md·parity-long.txt 검토로 갈음했다.",
+    "PERF_OUT 성능 측정 단독 재실행(H6에 따라 예산 숫자는 host 결정·지적 제외 항목).",
+    "m1/integration 병합 커밋(81fec35 #31 편성 화면, 6f11700 #32 배치 화면)으로 유입된 타 작업의 화면 코드 내부 로직."
+  ]
+}

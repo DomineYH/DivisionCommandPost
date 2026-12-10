@@ -1,0 +1,33 @@
+{
+  "task_id": "wf-24",
+  "order_id": "WO-wf24-rev-r4",
+  "order_revision": 1,
+  "reviewed_revision": "35d1a8fac37b65222544fef692922bd2c3d25f67",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "테스트 보강 여지(비차단): EngineSim.aiOrder()의 공격 기록 칸이 실제 적 칸으로 되돌아가는 회귀 변이(M-NEW2)는 기존 테스트에 잡히지 않는다(현재 코드 자체에는 누설 없음).",
+      "proof": "현재 코드(35d1a8f)의 src/api/fake/engineSim.ts:127은 o.kind === 'attack'일 때 ord?.k === 'attack' ? this.hex(ord.toward) : null을 반환하므로 누설이 없다(/tmp/wf24-rev-r4-exp 독립 PROBE 1b: 내장 AI u1이 9분에 u2를 공격해 u2가 미관측 (25,11)로 후퇴했을 때 seize가 u1.order를 move로 바꿔 aiLog()에 hex: null이 기록되고 (25,11)이 전혀 나타나지 않음을 확인). 다만 /tmp 변이 M-NEW2(engineSim.ts:127을 this.hex(s.units[o.to - 1].idx)로 변조)에서 기존 fog.boundary.test.ts·fog.engine.test.ts·commander.test.ts 13건이 모두 통과했다. 현재 결함이 아니라 미래 회귀 방어 여지이므로 non-blocking.",
+      "file_line": "src/api/fake/engineSim.ts:125-129"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 규칙 엔진(src/engine/vision.ts:30-44 updateVision/spotNow, src/engine/battle.ts:74-77,137 minuteTick/stateOf, src/engine/units.ts:19-21 hurt/kill)은 ① 분 첫머리에 g.seen[S]와 g.mem[S]를 관측 시점 사본(snap)으로 함께 갱신하고 같은 분 교전·포격으로 와해된 부대를 g.seen[S]에서 지우지 않으며, ② g.log를 stateOf()/hashState()/traceOf()에서 완전히 제외한다. 또한 재생기(src/api/replayPlayer.ts:29)와 전투 경로(src/api/fake/battle.ts:34-46) 모두 fog.ts:refresh()를 통해 Truth.ledger만 접촉으로 변환하므로, 이번 수리가 해시·대조를 깨지 않으면서 라이브·리플레이 양쪽의 접촉 경계를 함께 닫는다.",
+    "level": "ran",
+    "ref": "src/engine/vision.ts:30-44; src/engine/battle.ts:74-77,137; src/engine/units.ts:19-21; src/engine/testkit/demo.ts:87-116; src/api/replayPlayer.ts:28-32,77-85; npm run test (parity.test.ts 12/12, determinism.test.ts 6/6, replay.test.ts 7/7 고정 해시 3814a6d11947efa7, fog.boundary.test.ts 3/3, fog.engine.test.ts 4/4) PASS"
+  },
+  "cleared": [
+    "F-1 재현(PROBE 1) 및 경계 코드 확인: /tmp/wf24-rev-r4-exp 독립 재현(백마고지 안개, u1(24,10)·u3(22,10) 공격, u2(24,11) org=10 ent=3, delaySec=0)에서 1분 돌격 뒤 u2가 미관측 (25,11)(idx=509)로 후퇴하고 mem.attacker[2]={idx:508, en:true}인 상태에서 sync().contacts[0]이 장부 사본(hex (24,11), entrenched:true, branch/strengthApprox/moving=mem)만 내고, u3.order.toward=(24,11), engagement 사건 hex=(24,11), 적 후퇴 사건 0건, 응답 문자열에 (25,11) 부재를 확인. EngineSim.read()(src/api/fake/engineSim.ts:299-305)가 s.mem[side](s.seen&&alive 필터)만으로 Truth.ledger를 만들고 fog.ts:refresh()(src/api/fake/fog.ts:45-66)가 t.units를 읽지 않고 t.ledger[side]에서만 접촉을 조립함을 확인. 변이 M-F1a(ledger에 s.units[n-1].idx), M-F1b(ledger에 s.units[n-1].ent>=2), M-F1c(assault 사건에 s.units[e.tid-1].idx) 모두 fog.boundary.test.ts F-1에서 탐지(각 1 failed).",
+    "F-2(C4 799+1 짝 및 F8 비충돌): fog.boundary.test.ts가 두 전이(A: 시야를 벗어난 분의 미관측 포격 명중 → enemyLosses 0, B: 같은 분 처음 포착·와해 → contacts 0건[F8] 및 enemyLosses 1)를 모두 검증. /tmp에서 코드 6파일을 수리 전 42d263c로 되돌려 실행 시 F-1(66행)과 F-2 A(94행: 1!==0)·B(113행: 0!==1) 3건 전부 헛돌지 않음 단언을 통과한 뒤 누설/귀속 단언에서 실패함을 독립 확인. 변이 M-F2(fog.ts:102 before.seen||after.seen 복원) 시 F-2 A·B 둘 다 실패. 추가 /tmp PROBE 2(delaySec=1, 1분 미관측 피격 → 2분 갱신 → 3분 첫 포착·와해 → 4분 갱신)에서 미관측 손실 비누설, 3분(갱신 전) 0 유지, 4분(2L 경계) 1 반영 및 contacts 0건(F8 유지)을 확인.",
+    "F-3(잔상 칸 단언·tokenCap·fallback 초기화): /tmp 변이 실험에서 M-F3a(앞 검토 M2: fog.ts:60 잔상에 적 실제 칸 사용) 주입 시 fog.engine.test.ts L=0·L=1 2건 모두 실패 확인; M-F3b(commander.ts:102 tokenCap 검사 제거) 시 commander.test.ts 1건 실패 확인; M-F3c(battle.ts:130 s.ai.fallback=false 제거) 시 commander.test.ts 1건 실패 확인.",
+    "새 누설 경로 탐색(잔상 생성·손실 누계·aiLog): ① PROBE 1 2분(u1·u3 이탈로 (24,11) 시야 상실)에서 잔상이 후퇴 도착지 (25,11)이 아니라 마지막 관측 칸 (24,11)(lastSeenAt:1)에 생성됨을 확인; ② 변이 M-NEW1(fog.ts:188 battleView가 fog.enemyLoss 대신 t.lost[other(side)] 노출) 주입 시 fog.boundary.test.ts(1건)·leaks.test.ts(3건) 총 4건 실패, replay()는 client.ts:150에서 phase==='ended' 전 거부 확인; ③ PROBE 1b(내장 AI u1이 9분에 공격해 u2가 미관측 (25,11)로 후퇴)에서 aiLog()·sync() 어디에도 (25,11) 누설 없음 확인.",
+    "엔진 변경 불변성 및 범위 위생: src/engine 변경은 combat.ts:44·types.ts:83의 assault 사건 idx 필드 1개뿐이며 stateOf()(battle.ts:137)와 traceOf()(demo.ts:87-116) 밖이라 상태·난수·해시·대조에 무영향. 대조 12건·결정론 6건·리플레이 고정 기록 해시(3814a6d11947efa7) 모두 불변 통과. git diff 42d263c..35d1a8f 기준 src/api/types.ts·app/**·src/components/**·package.json 무변경, GLOSSARY.md 금지 용어 0건, 작업 트리 깨끗함 확인.",
+    "다섯 검사 독립 실행 전부 통과(35d1a8f): npm run typecheck PASS; npm run lint PASS; npm run engines(CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=~/.cache/wf22-toolchain/zigcc) PASS(native==wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7); npm run test PASS(43 passed | 2 skipped, 367 passed | 12 skipped, 39.17s); E2E_PORT=3162 npm run e2e PASS(58 passed, 2 skipped, 1.7m)."
+  ],
+  "not_reviewed": [
+    "PARITY_LONG=1 전 구간 대조(2,160분 × 9판) 및 PERF_OUT 성능 측정은 엔진 상태·난수 무변경 및 기본·야간·명령 대조 12건 통과로 재실행하지 않았다.",
+    "42d263c 이전 커밋(WO-wf24-rev-r3에서 이미 cleared된 항목 및 m1/integration 병합 화면 코드 내부)."
+  ]
+}
