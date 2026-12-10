@@ -8,7 +8,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run src",
-    "engines": "scripts/engines.sh",
+    "engines": "bash scripts/engines.sh",
     "e2e": "playwright test"
   },
   "dependencies": {
