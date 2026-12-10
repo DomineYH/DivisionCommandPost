@@ -1,0 +1,64 @@
+import type { BattleSync, DeploySync, EventCursor, Hex, MatchKind, UnitId } from "@/api";
+
+// 제출 전 내가 놓은 자리. 확정은 서버가 한다
+export type Placed = Partial<Record<UnitId, Hex>>;
+export type PlaceError = "out_of_zone" | "occupied";
+export type Notice = "external" | "auto" | "submitted" | null;
+
+const AI_ONLY: MatchKind[] = ["league", "practice"]; // 외부 AI 전용 경기(#31)
+const same = (a: Hex, b: Hex) => a.q === b.q && a.r === b.r;
+
+export const serverPlaced = (s: DeploySync): Placed => Object.fromEntries(s.myUnits.flatMap((u) => (u.hex ? [[u.id, u.hex]] : [])));
+
+// 부대 하나를 칸에 놓거나 옮긴다. 구역은 sync가 준 칸만 쓴다
+export function place(placed: Placed, zone: Hex[], unitId: UnitId, hex: Hex): Placed | PlaceError {
+  if (!zone.some((z) => same(z, hex))) return "out_of_zone";
+  if (Object.entries(placed).some(([id, h]) => id !== unitId && h && same(h, hex))) return "occupied";
+  return { ...placed, [unitId]: hex };
+}
+
+export function remove(placed: Placed, unitId: UnitId): Placed {
+  const rest = { ...placed };
+  delete rest[unitId];
+  return rest;
+}
+
+// 안내는 서버 상태만 보고 고른다: 외부 AI 전용 경기의 내 차례, 내가 내지 않았는데 이미 다 놓임(시간 초과·외부 AI), 내가 냄
+export function notice(s: DeploySync, submitted: boolean): Notice {
+  const allPlaced = s.myUnits.every((u) => u.hex !== null);
+  if (s.turn === s.mySide && AI_ONLY.includes(s.kind) && !allPlaced) return "external";
+  if (submitted && s.turn !== s.mySide) return "submitted";
+  return allPlaced ? "auto" : null;
+}
+
+// 지도 렌더러에 줄 입력. 놓은 내 부대만 그리고, 배치 구역 밖은 안개로 덮어 구역을 보인다. 상대 자료는 없다
+export function mapInput(s: DeploySync, placed: Placed, mapWidth: number): BattleSync {
+  const { matchId, kind, mySide, mapId, rev, opponent, acks } = s;
+  return {
+    matchId, kind, mySide, mapId, rev, opponent, acks,
+    phase: "battle",
+    gameTime: 0,
+    remainingMin: 0,
+    pace: { speed: 1, paused: true, fixed: true },
+    weather: { kind: "clear", tempC: 20 },
+    night: false,
+    sunsetAt: 0,
+    myUnits: s.myUnits.flatMap((u) => (placed[u.id] ? [{ ...u, hex: placed[u.id]! }] : [])),
+    mapWidth,
+    visibleHexes: s.zone.map((h) => h.r * mapWidth + h.q),
+    contacts: [],
+    ghosts: [],
+    enemy: { asOf: 0, ageMs: 0, refreshMs: 0 },
+    events: [],
+    cursor: "0" as EventCursor,
+    score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 0, enemyLosses: 0 } },
+    objectives: [],
+    command: { setup: { mode: "manual" }, usage: null },
+    pending: [],
+  };
+}
+
+export const clock = (ms: number) => {
+  const sec = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+};
