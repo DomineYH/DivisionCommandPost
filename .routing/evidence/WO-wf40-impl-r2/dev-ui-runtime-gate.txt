@@ -1,0 +1,12 @@
+# DEV_UI=1 npm run build (working tree on ed44364 + F-1)
+├ ƒ /dev/ui
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+env -u DEV_UI next start (same build): GET /dev/ui -> 200
+DEV_UI=1 next start (same build): GET /dev/ui -> 200
+# 같은 빌드를 DEV_UI 없이 띄웠을 때 응답 본문
+env -u DEV_UI next start: GET /dev/ui -> HTTP 200, 본문에 NEXT_HTTP_ERROR_FALLBACK;404 와 "could not be found"(Next 기본 404 화면, noindex), "UI 견본" 없음 -> 견본 내용은 나오지 않는다
+env -u DEV_UI next start: GET /nonexistent-xyz -> 404
+# 상태 코드가 200인 원인 실험 (app/layout.tsx에서 <RouteGate>만 잠시 뺀 빌드, 실험 뒤 되돌림)
+RouteGate 없이 env -u DEV_UI next start: GET /dev/ui -> 404
+원인: RouteGate(클라이언트)가 세션 확인 중에는 서버 렌더에서 children을 그리지 않아, 페이지의 notFound()가 응답 스트리밍이 시작된 뒤 RSC 스트림에서 처리된다. Next 문서(loading.md "Status codes"): 스트리밍이 시작된 뒤 notFound는 200을 유지하고 noindex를 붙인다; 404 상태가 필요하면 Proxy에서 검사하라.
