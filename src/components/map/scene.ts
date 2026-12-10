@@ -387,6 +387,9 @@ export class MapScene {
       else if (hit?.contactId) this.on.contactClick(hit.contactId);
       else if (hex) this.on.hexClick(hex);
     });
+    const endDrag = () => (this.drag = null);
+    add("pointercancel", endDrag);
+    add("lostpointercapture", endDrag);
     add("contextmenu", (e) => {
       e.preventDefault();
       const p = at(e), hex = hexOf(p);

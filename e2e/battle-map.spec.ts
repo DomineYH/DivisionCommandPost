@@ -28,6 +28,28 @@ test("map clicks and right-clicks are passed out as hex events, and label modes 
   await expect(labels.getByRole("button", { name: ko.map.labels.detail })).toHaveAttribute("aria-pressed", "true");
 });
 
+// F-5: 드래그 중 포인터가 취소되면(pointercancel) 그 뒤 마우스를 움직여도 지도가 끌려가지 않는다.
+test("a cancelled pointer ends the drag", async ({ page }) => {
+  const hexAfter = async (cancel: boolean) => {
+    await page.goto("/battle?fixture=20");
+    const canvas = page.getByRole("img", { name: ko.map.label }).locator("canvas");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 5 });
+    if (cancel) {
+      await canvas.dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true });
+      await page.mouse.move(x + 260, y + 100, { steps: 5 });
+    }
+    await page.mouse.up();
+    await canvas.click({ position: { x: box.width / 2, y: box.height / 2 }, button: "right" });
+    return page.locator("output").textContent();
+  };
+  expect(await hexAfter(true)).toBe(await hexAfter(false));
+});
+
 // F-1: 지도 모듈(Pixi)을 받는 사이에 화면을 떠나도 오류가 없고 WebGL 컨텍스트가 남지 않는다.
 test("leaving the battle screen while the map module is still loading leaks nothing", async ({ page }) => {
   await page.addInitScript(() => {

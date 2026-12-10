@@ -41,10 +41,8 @@ export function drawOverlays(g: Graphics, c: OverlayCtx) {
     }
   }
   for (const u of c.sync.myUnits) {
-    if (!u.path.length) continue;
-    const pts = [c.unitAt(u), ...u.path.map(hexPt)];
-    const target = u.order.type === "attack" ? c.targetOf(u) : null;
-    if (target) pts.push(target);
+    const pts = routePoints(c.unitAt(u), u.path.map(hexPt), u.order.type === "attack" ? c.targetOf(u) : null);
+    if (!pts.length) continue;
     const color = u.order.type === "attack" ? 0xff6a5c : 0x6fb1ff;
     polyline(g, pts);
     g.stroke({ width: c.selected.has(u.id) ? 2.6 : 1.6, color });
@@ -66,6 +64,12 @@ export function drawOverlays(g: Graphics, c: OverlayCtx) {
     g.circle(p.x, p.y, 10).moveTo(p.x - 15, p.y).lineTo(p.x + 15, p.y).moveTo(p.x, p.y - 15).lineTo(p.x, p.y + 15);
     g.stroke({ width: 2, color, alpha: 1 - age / SHELL_FADE_MIN });
   }
+}
+
+// 경로 화살표의 꼭짓점: 부대 → 경로 칸들 → (공격이면) 대상. 그릴 것이 없으면 빈 배열.
+export function routePoints(from: Point, path: Point[], target: Point | null): Point[] {
+  const pts = target ? [from, ...path, target] : [from, ...path];
+  return pts.length > 1 ? pts : [];
 }
 
 // 전송 중 명령의 화살표 끝(목적 칸 또는 대상). 정지는 부대 자리.
