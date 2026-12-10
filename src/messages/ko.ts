@@ -280,7 +280,6 @@ export const ko = {
     pause: "멈춤",
     speed: "배속",
     speedLabel: (n: number) => `×${n}`,
-    speedNote: "×1은 게임 1분을 1초에 본다.",
     timeline: "시간 막대",
     clock: (at: number, duration: number) => `${at}분 / ${duration}분`,
     view: "시야",

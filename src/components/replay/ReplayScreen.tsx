@@ -59,7 +59,7 @@ export function ReplayScreen() {
 function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
   const duration = player.duration;
   const [at, setAt] = useState(0);
-  const [draft, setDraft] = useState<number | null>(null); // 시간 막대를 끄는 동안의 표시 위치. 놓을 때 재생한다
+  const [draft, setDraft] = useState<number | null>(null); // 시간 막대를 끄는 동안의 표시 위치. 놓을 때 그 시각의 프레임을 계산한다
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(SPEEDS[1]);
   const [view, setView] = useState<ReplayView>("all");
