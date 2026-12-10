@@ -74,4 +74,11 @@ test("at 375px wide the replay can be watched without sideways overflow", async 
   await expect(page.getByRole("slider", { name: t.timeline })).toBeVisible();
   for (const el of [page.locator("html"), page.getByRole("main")])
     expect(await el.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  // 지도는 화면 높이의 60%를 지키고, 점수와 AI 명령 기록은 그 아래로 쌓여 페이지 스크롤로 본다
+  expect((await page.getByRole("img", { name: ko.map.label }).boundingBox())!.height).toBeGreaterThanOrEqual(480);
+  await page.getByRole("slider", { name: t.timeline }).fill("180");
+  const log = page.getByRole("region", { name: t.aiLog });
+  await log.scrollIntoViewIfNeeded();
+  await expect(log).toBeInViewport();
+  await expect(page.getByRole("region", { name: t.score })).toBeVisible();
 });

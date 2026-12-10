@@ -16,6 +16,7 @@ import styles from "./ReplayScreen.module.css";
 
 const t = ko.replay;
 const SPEEDS = [1, 5, 15, 60] as const; // 현실 1초에 보는 게임 분
+const STEP_S = 0.1; // 재생 중 지도를 다시 그리는 최소 간격(현실 초). 빠른 배속은 여러 분을 한 번에 건넌다
 const NO_SELECTION: never[] = [];
 type Loaded = { replay: Replay; player: ReplayPlayer; mySide: Side; map: BattleMap; unitTypes: UnitType[]; aiLog: AiLog };
 type Failure = "notReady" | "unavailable" | "loadError";
@@ -72,8 +73,8 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
     const tick = (now: number) => {
       carry += ((now - last) / 1000) * speed;
       last = now;
-      const whole = Math.floor(carry);
-      if (whole > 0) {
+      if (carry >= Math.max(1, speed * STEP_S)) {
+        const whole = Math.floor(carry);
         carry -= whole;
         setAt((a) => Math.min(duration, a + whole));
       }

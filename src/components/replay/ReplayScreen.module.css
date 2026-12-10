@@ -101,16 +101,23 @@
   }
 
   .body {
+    flex: none;
     flex-direction: column;
   }
 
   .map {
+    flex: none;
     height: 60vh;
   }
 
   .side {
     width: auto;
+    overflow: visible;
     border-left: 0;
     border-top: var(--border);
   }
+}
+
+.log td:nth-child(2) {
+  white-space: nowrap;
 }
