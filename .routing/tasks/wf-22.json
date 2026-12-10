@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "MERGED to m1/integration; CI pending",
+ "status": "DONE (merged to m1/integration; issue closes with PR #39)",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "standard",
@@ -366,6 +366,15 @@
     "screenshot 01-home.png",
     "gh api: actions/checkout v7.0.1, setup-node v7.2.0, wasm-bindgen 0.2.130 musl asset exist"
    ]
+  },
+  {
+   "check": "V4 CI",
+   "result": "pass",
+   "evidence": [
+    "gh run 48450885013 (push, 5ec9440): typecheck, lint, test, engines, e2e success",
+    "gh run 48450898582 (pull_request) success"
+   ],
+   "label": "newly_executed (CI)"
   }
  ],
  "not_run_with_reasons": [],
