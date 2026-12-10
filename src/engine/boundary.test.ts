@@ -34,6 +34,18 @@ test.each(["@/api", "@/api/fake/sim", "../api/fake/sim", "@/messages/ko", "react
   },
 );
 
+test.each([
+  ["src/engine/battle.ts", "fs"],
+  ["src/engine/battle.ts", "fs/promises"],
+  ["src/engine/battle.ts", "crypto"],
+  ["src/engine/battle.ts", "../components/Nav"],
+  ["src/engine/battle.ts", "../api/fake/sim"],
+  ["src/engine/data/maps.ts", "../../messages/ko"],
+])("%s may not import %s (Node 내장, 폴더 밖 상대 경로)", async (file, source) => {
+  const found = [...(await restrictedImports(file, source)), ...(await messages(file, importOf(source), "import/no-restricted-paths"))];
+  expect(found.length).toBeGreaterThan(0);
+});
+
 test("engine code may import its own modules", async () => {
   expect(await restrictedImports("src/engine/battle.ts", "./hex")).toHaveLength(0);
   expect(await restrictedImports("src/engine/data/maps.ts", "../types")).toHaveLength(0);

@@ -70,7 +70,8 @@ export function loadDemo(patches: Patch[] = []): Demo {
 
 export type Cmd = { at: number; side: Side; n: number } & (
   | { kind: "move" | "fire" | "patrol"; to: number }
-  | { kind: "attack"; target: number }
+  | { kind: "attack"; target: number; toward?: number } // toward가 없으면 명령 시점 진영 지식의 칸(못 보면 실제 칸)
+  | { kind: "aim"; toward?: number | null } // 장부 갱신 흉내. toward가 없으면 지금 진영 지식의 칸, 못 보면 null
   | { kind: "stop" }
   | { kind: "manual"; on: boolean }
   | { kind: "commander"; mode: Commander }
@@ -92,11 +93,12 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
   const unit = (u: any) => ({
     n: u.n ?? u.id, side: side(u.side), item: u.t.id, name: u.name, grp: u.grp, q: u.q, r: u.r, idx: u.idx,
     str: u.str, org: u.org, ent: u.ent, ammo: u.ammo, nextIdx: u.nextIdx, prog: u.prog, stepMin: u.stepMin, path: [...u.path],
-    order: u.order && (u.order.k === "move" ? { k: "move", dest: u.order.dest } : { k: "attack", tid: u.order.tid, since: u.order.since, on: !!u.order.on }),
+    order: u.order && (u.order.k === "move" ? { k: "move", dest: u.order.dest } : { k: "attack", tid: u.order.tid, since: u.order.since, on: !!u.order.on, toward: u.order.toward ?? null, ai: !!u.order.ai }),
     delay: u.delay, emplaced: u.emplaced, setupLeft: u.setupLeft,
     mission: u.mission && { ...u.mission, hit: Object.entries(u.mission.hit) },
     cool: u.cool, patrol: u.patrol && { ...u.patrol }, auto: !!u.auto, manual: !!u.manual, alive: u.alive, wait: u.wait, post: u.post,
     firedAt: u.firedAt, hitAt: u.hitAt, fightAt: u.fightAt, retreatAt: u.retreatAt, idUntil: u.idUntil, revealUntil: u.revealUntil, fpfAt: u.fpfAt,
+    lost: u.lost ?? 0,
   });
   return {
     minute: g.minute, t: g.t, rng, phase: g.phase, hour: g.hour, night: g.night, wx: { ...g.wx }, cmd, score,
@@ -106,6 +108,7 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
     sides: per((k) => ({ lost: g.sides[k].lost, kills: g.sides[k].kills })),
     seen: per((k) => [...g.seen[k].entries()]),
     mem: per((k) => [...g.mem[k].entries()].map(([id, x]) => [id, x.idx, x.t, x.lv])),
+    ghosts: per((k) => (g.ghosts?.[k] ?? []).map((x: { idx: number; t: number }) => [x.idx, x.t])),
     vis: per((k) => Array.from(g.vis[k] as Uint8Array).join("")),
     aiTgt: per((k) => Object.entries(g.aiTgt[k])),
     units: g.units.map(unit),
@@ -113,12 +116,17 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
 }
 export type Trace = ReturnType<typeof traceOf>;
 
-export function runDemo(script: Script, demo: Demo = loadDemo()): Trace[] {
+// 진영 k가 지금 포착 중인 적 n의 칸(마지막으로 본 칸). 못 보면 or.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- 데모 g와 이식 State를 같은 이름으로 읽는다
+export const knownAt = <T>(g: any, k: string, n: number, or: T): number | T => (g.seen[k].has(n) ? g.mem[k].get(n).idx : or);
+
+// defenderHuman = false면 데모 원래대로 R 진영은 늘 내장 AI다(D5 이전). 대조 묶음은 늘 true다.
+export function runDemo(script: Script, demo: Demo = loadDemo(), defenderHuman = true): Trace[] {
   const { WG } = demo;
   // 화면처럼 전장은 한 번만 준비한다(시야선 메모를 판끼리 나눈다).
   demo.prepared[script.map] ??= WG.prepMap(demo.maps.find((m) => m.id === script.map));
   const g = WG.newGame(demo.prepared[script.map], { player: script.attacker, enemy: script.defender, role: "atk", credits: script.credits, seed: script.seed });
-  g.sides.R.human = true;
+  if (defenderHuman) g.sides.R.human = true;
   WG.addForce(g, "B", WG.aiPick(script.attacker, g.sides.B.credits));
   WG.addForce(g, "R", WG.aiPick(script.defender, g.sides.R.credits));
   WG.autoDeploy(g, "R"); WG.autoDeploy(g, "B");
@@ -132,7 +140,8 @@ export function runDemo(script: Script, demo: Demo = loadDemo()): Trace[] {
       const u = g.byId[c.n];
       switch (c.kind) {
         case "move": return WG.orderMove(g, u, c.to) ? "ok" : "no";
-        case "attack": return WG.orderAttack(g, u, g.byId[c.target]) ? "ok" : "no";
+        case "attack": return WG.orderAttack(g, u, g.byId[c.target], c.toward ?? knownAt(g, key(c.side), c.target, g.byId[c.target].idx)) ? "ok" : "no";
+        case "aim": WG.aim?.(g, u, c.toward !== undefined ? c.toward : u.order?.k === "attack" ? knownAt(g, key(c.side), u.order.tid, null) : null); return "ok";
         case "fire": return WG.orderFire(g, u, c.to) ? "ok" : "no";
         case "patrol": return WG.orderPatrol(g, u, c.to) ? "ok" : "no";
         case "stop": WG.orderStop(g, u); return "ok";
@@ -165,12 +174,13 @@ export function runPort(script: Script): Trace[] {
   const out = [trace([])];
   for (let m = 0; m < script.minutes && !b.ended(); m++) {
     const cmd = (script.commands ?? []).filter((c) => c.at === m).map((c) => {
-      const id = `u${c.n}`;
+      const id = `u${c.n}`, s = b.save(), o = s.units[c.n - 1]?.order;
       switch (c.kind) {
         case "move": return b.apply(c.side, id, { kind: "move", to: c.to }) ?? "ok";
         case "fire": return b.apply(c.side, id, { kind: "fire", to: c.to }) ?? "ok";
         case "patrol": return b.apply(c.side, id, { kind: "patrol", to: c.to }) ?? "ok";
-        case "attack": return b.apply(c.side, id, { kind: "attack", target: `u${c.target}` }) ?? "ok";
+        case "attack": return b.apply(c.side, id, { kind: "attack", target: `u${c.target}`, toward: c.toward ?? knownAt(s, c.side, c.target, s.units[c.target - 1].idx) }) ?? "ok";
+        case "aim": b.aim(id, c.toward !== undefined ? c.toward : o?.k === "attack" ? knownAt(s, c.side, o.tid, null) : null); return "ok";
         case "stop": return b.apply(c.side, id, { kind: "stop" }) ?? "ok";
         case "manual": b.setManual(id, c.on); return "ok";
         case "commander": b.setCommander(c.side, c.mode); return "ok";

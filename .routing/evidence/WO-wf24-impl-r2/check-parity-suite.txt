@@ -1,0 +1,29 @@
+ 14:45:32 up  5:48,  1 user,  load average: 16.27, 14.08, 12.18
+npm notice run npx
+npm notice run 'vitest' run src/engine/parity.test.ts --reporter=verbose
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > dabu rok:kpa 322ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > baek rok:pva 114ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > hoeng pva:rok 99ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 백마고지, 국군:중국군, 이동·공격·사격·정찰대·정지 3302ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 다부동, 국군:북한군, 매복·도로·지휘 방식 전환·수동 지정 2337ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 12345 3137ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 2024 2409ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 12345 3407ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 2024 2448ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 12345 2284ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 2024 2418ms
+ ✓ src/engine/parity.test.ts > 야간 > 다부동 0→960분(일몰 20시를 지난다) 12532ms
+ ↓ src/engine/parity.test.ts > 결정별 첫 차이 > 표
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 1 skipped (13)
+   Start at  14:45:34
+   Duration  36.26s (tests 98%, import 1%, transform 1%)
+
+ 14:46:11 up  5:49,  1 user,  load average: 16.43, 14.37, 12.35

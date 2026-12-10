@@ -1,0 +1,49 @@
+{
+  "task_id": "wf-24",
+  "order_id": "WO-wf24-rev-r2",
+  "order_revision": 1,
+  "reviewed_revision": "32037b8420d5ebc646884d7f55285607dab285ca",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "C2 두 세계 테스트와 C3 두 번째 두 세계 테스트가 두 세계 사이에 실제로 숨은 상태 차이가 만들어졌는지를 명시적 expect로 단언하지 않는다.",
+      "proof": "src/engine/decisions.test.ts:214-216(C3 첫째 테스트)은 fled/held의 u2.idx 차이를 명시 단언하지만, decisions.test.ts:222-250(C3 둘째 테스트)은 worlds[0..2] 간 u2.idx(y=552 vs 640)·u2.alive(true vs false) 차이를, decisions.test.ts:252-264(C2 테스트)는 inf/art 간 u5.t.t('inf' vs 'art') 차이를 명시 단언하지 않는다. 다만 /tmp 독립 프로브(C2_PROBE: infType='inf', artType='art', aiOrdersCount=2)와 빨강 기록(red-C2.txt 464↔467, red-C3.txt 508↔552·delay 3↔6·경로 우회) 및 /tmp 공범 변이 실험 M2·M3에서 실제로 숨은 차이가 만들어지고 결함 시 테스트가 실패함을 확인했으므로 비차단이다.",
+      "file_line": "src/engine/decisions.test.ts:222-264"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "ai.ts의 goTo()가 관측 장부(g.mem[u.side]) 대신 g.units의 e.alive·e.idx와 g.seen[u.side]를 조합해 읽는다.",
+      "proof": "src/engine/ai.ts:38은 `for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === tgt && g.seen[u.side].has(e.n))`을 사용한다. 현재 battle.ts:74-75(minuteTick)에서 aiThink는 updateVision(g) 직후 combatTick(g) 이전에만 호출되고 aiThink 내부는 부대 위치·생사를 바꾸지 않으므로 호출 시점에 e.alive && e.idx === g.mem[u.side].get(e.n).idx가 항상 성립해 실제 누설은 없다. 다만 knownEnemies·pathTo·hexObserved·pickTarget과 마찬가지로 g.mem[u.side]를 직접 읽으면 호출 순서 가정에 의존하지 않아 더 안전하다.",
+      "file_line": "src/engine/ai.ts:38"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "구현 보고서 ai_hidden_attribute_reads.kept_with_reason에 대전차(at) 분기의 attack_armor가 estimate()를 호출한다는 표기가 빠졌다.",
+      "proof": "src/engine/ai.ts:71은 `const ar = adj.find((e) => e.t.arm); if (ar && estimate(g, u, ar).r >= 1.1) note(g, u, 'attack_armor', ...)`로 인접 적(adj, 항상 lv2)의 e.t.arm과 estimate()를 읽는다. .routing/evidence/WO-wf24-impl-r2.json:363-365는 estimate() 호출처로 break_off·attack_adjacent만 적고 대전차 배치는 아군·지도만 읽는다고 요약했다. adj는 인접 적이라 병과(e.t.arm)는 lv2 허용 범위이고 combat.ts estimate() 자체는 이미 O1로 ③에 이관되어 있어 숨은 속성 누설은 없으나, 감사 목록의 호출처 표기 보완 대상이다.",
+      "file_line": "src/engine/ai.ts:71"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 런타임 진입점인 src/api/index.ts, src/api/fake/seed.ts, src/api/fake/battle.ts, src/api/fake/fog.ts 및 app/**·src/components/** 전체는 지시서 ② 구간에서 전혀 수정되지 않았고 여전히 ScriptedSim만 사용하며 src/engine/**를 어디에서도 import하지 않는다. 또한 새 Battle.aim(id, toward|null)·Unit.lost·State.ghosts 모양은 diff 밖 src/api/fake/battle.ts:34-45의 sim.aim(unitId, known?.hex ?? null) 및 src/api/fake/fog.ts:68-69,105-111의 잔상·분별 손실 귀속 구조와 정확히 정합하므로, 현재 앱 동작은 불변이며 ③ 연결 시 계약 충돌 위험도 없다.",
+    "level": "ran",
+    "ref": "git diff --stat 31b4d11^2..32037b8(app·src/api·src/components·Demo·package.json 변경 0건); grep -rn \"engine\" app/ src/api/ src/components/(코드 import 0건); src/api/index.ts:1-15, src/api/fake/seed.ts:9,34, src/api/fake/battle.ts:34-45, src/api/fake/fog.ts:68-69,105-111; npm run typecheck && npm run lint && npm run test && npm run engines 통과 및 E2E_PORT=3158 e2e 47개 전부 통과 확인(초회 45/47 통과 + 고부하 실패 2건 단독 재실행 통과)"
+  },
+  "cleared": [
+    "공범 변이 실험 4건(/tmp/wf24-rev-r2-exp 복사본에서 오라클 결정 패치 testkit/decisions.ts와 이식 엔진 src/engine/*.ts 양쪽에 동일한 결함을 동시 주입): ① M1(D1 재포착 시 옛 잔상 삭제) → parity.test.ts(dabu 12345) PASS, decisions.test.ts:70 FAIL(expected [] to deeply equal [{ idx: 508, t: 1 }]); ② M2(C3 pickTarget이 관측 칸 c.idx 대신 실제 e.idx 사용 — 후퇴 도착지 노출) → parity.test.ts(dabu 12345) PASS, decisions.test.ts C3 두 세계 FAIL(idx 552 vs 508, delay 6 vs 3); ③ M3(C2 미식별 접촉 pickTarget에서 병과·진지·이동 읽기 복원) → parity.test.ts(baek 12345) PASS, decisions.test.ts C2 두 세계 FAIL; ④ M4(D2b 후퇴 방향 점수에 보이지 않는 적 포함) → parity.test.ts(dabu 12345) PASS, decisions.test.ts D2b·U3 FAIL(expected 509 to be 552). 오라클 대조가 공범 결함에 속더라도 독립 기대값 테스트가 모든 핵심 결정을 잡아냄을 직접 입증했다.",
+    "두 세계 테스트(C2, C3) 및 빨강 기록 진위: red-C2.txt(대상 464↔467)·red-C3.txt(508↔552, delay 3↔6, obs true↔false, 경로 우회)·red-D1-U1.txt·red-D2.txt·red-D2b.txt·red-D3.txt·red-F2-boundary.txt를 전수 확인했고 /tmp 변이 결과와 정확히 일치했다. C2 두 세계에서 u5 병과가 실제 inf/art로 다르고(C2_PROBE), 8분간 takeAiOrders()에 실제 내장 AI 명령 2건(reason: 'go_to_objective')이 포함되어 명령·사유·자동 사격 대상까지 동일함을 확인했다.",
+    "내장 AI 및 엔진 전체 숨은 속성 읽기 전수 감사: src/engine/{ai,support,combat,move,orders,vision,battle,units,deploy}.ts 전 줄을 직접 검토한 결과, O1(estimate의 정밀 값, pickTarget의 lv2 floor(ent))·O2(lv2 ent/moving 현재 값 읽기)·O3(데모 재포착 규칙)·O4(하네스 attack toward 대체)로 ③에 넘긴 항목 외에 관측 장부(seen/mem/ghosts) 없이 적의 실제 str·org·ent·병과·위치·생사를 읽는 미등록 누설이 0건임을 확인했다.",
+    "결정별 첫 차이 표(decision_first_diff) 검증: 10개 각본 × 전체 결정(D3, D1, U1, D2, D2b, C3, C2, D5)의 원본 ↔ 단독 패치 ↔ 이식 첫 차이를 testkit/decisions.ts·Demo/사단지휘소.html과 대조했다. (전부) 행 오른쪽 칸 10/10 '같음', D3는 모두 lost, D1은 모두 mem 항목 제거, U1은 재포착 시 seen lv 2→1, D2는 명령 A 1분 path.0(원본 combatTick이 미관측 공격 취소 vs D2는 toward로 유지)·나머지는 order.toward, C3는 mission.idx/path.0, C2는 mission.idx, D5는 수동 방어측 0분 aiTgt.defender에서 갈라졌다. 야간 dabu 12345 D2b의 '923분.sides.attacker.lost'도 /tmp 독립 프로브(D2B_923_PROBE)로 923분 부대 n=4가 원본에서는 후퇴 실패(포위 피해로 lost 증가)하고 D2b에서는 729로 후퇴한 결과임을 직접 확인했다.",
+    "결정론·경계·앞 검토 F-2·F-3·F-4 수리: src/engine 비테스트 파일에 Math.random·Date·performance·window·document 0건, GLOSSARY.md 금지 용어 0건, 300줄 초과 파일 0건(최대 decisions.test.ts 291줄). F-2(eslint.config.mjs:47,50)는 boundary.test.ts 38/38 통과에 더해 /tmp 복사본에서 실제 eslint CLI가 bare 'fs'(no-restricted-imports), '../components/Nav' 및 '../../messages/ko'(import/no-restricted-paths), Math.random()(no-restricted-properties), Date.now()(no-restricted-globals) 5건 모두 error와 비정상 종료를 냄을 직접 확인. F-3(hex.ts:1·weather.ts:1·deploy.ts:1·rng.ts:1 포함 규칙 모듈 12개 전부 [Demo:N] 머리 주석), F-4(battle.ts:140 hashState replacer v !== null 가드) 모두 수리 확인.",
+    "앱 동작 불변 및 커밋 범위: git log --first-parent --no-merges 4a07e97..32037b8와 병합 커밋 4건(a2ab17d·17bf6e1·f3b56af·31b4d11)의 parent 2 대비 diff를 확인한 결과, 이 지시서 구간의 변경은 eslint.config.mjs·src/engine/**·.routing/evidence/WO-wf24-impl-r2*뿐이며 app/**·src/api/**·src/components/**·Demo/**·package.json 변경은 0건이다.",
+    "다섯 검사 독립 실행: ① npm run typecheck PASS(exit 0); ② npm run lint PASS(exit 0); ③ npm run engines PASS(exit 0, native==wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7); ④ npm run test PASS(load 2.71, 31 passed | 1 skipped, 304 passed | 10 skipped, 24.72s; parity.test.ts 단독 실행 12/12 18.43s로 30초 이내); ⑤ E2E_PORT=3158 npm run e2e 초회 실행(load 20.09)은 45/47 통과·2건 실패(e2e/battle-map.spec.ts:32 30초 timeout 및 e2e/key-leak.spec.ts:26 고부하 CDP Network.getResponseBody 경쟁 — 둘 다 #29·m1/integration 코드로 wf-24 미수정), 해당 2개 스펙 단독 재실행(E2E_PORT=3158, battle-map 4/4·key-leak --workers=1 2/2)에서 모두 통과함을 확인."
+  ],
+  "not_reviewed": [
+    "PARITY_LONG=1 전 구간 대조(2,160분 × 9판) 및 결정별 첫 차이 표 전체 재생성은 선택 항목으로 재실행하지 않고, 구현자 로그(.routing/evidence/WO-wf24-impl-r2/parity-long.txt, decision-first-diff.txt)와 핵심 행(야간 dabu 923분 D2b 등)을 독립 프로브로 교차 검증했다.",
+    "지시서 ③ 범위(EngineSim 어댑터, BattleSim 연결, O1/O2/O4 해소, F-1 와해 부대 명령 거부, 리플레이 재생기, 가짜 외부 AI).",
+    "m1/integration 병합 커밋(a2ab17d·17bf6e1·f3b56af·31b4d11)으로 유입된 타 작업(#25·#29·#30·#33·89f86aa)의 제품 코드 내용."
+  ]
+}

@@ -16,8 +16,8 @@ export function setIdx(g: Game, u: Unit, i: number) { u.idx = i; u.q = i % g.map
 
 export function capture(g: Game, u: Unit) { const k = g.map.objIdx.indexOf(u.idx); if (k >= 0 && g.objOwner[k] !== u.side && MANEUVER.includes(u.t.t)) g.objOwner[k] = u.side; }
 
-export function hurt(g: Game, u: Unit, loss: number, orgLoss: number) { loss = Math.min(loss, u.str); u.str -= loss; u.org = clamp(u.org - orgLoss, 0, 100); u.hitAt = g.t; g.sides[u.side].lost += u.t.men * loss / 100; return u.t.men * loss / 100; }
+export function hurt(g: Game, u: Unit, loss: number, orgLoss: number) { loss = Math.min(loss, u.str); u.str -= loss; u.org = clamp(u.org - orgLoss, 0, 100); u.hitAt = g.t; g.sides[u.side].lost += u.t.men * loss / 100; u.lost += u.t.men * loss / 100; return u.t.men * loss / 100; }
 
-export function kill(g: Game, u: Unit) { if (!u.alive) return; u.alive = false; u.path = []; u.order = null; u.mission = null; g.sides[u.side].lost += u.t.men * Math.max(0, u.str) / 100 * 0.5; g.sides[foe(u.side)].kills++; }
+export function kill(g: Game, u: Unit) { if (!u.alive) return; u.alive = false; u.path = []; u.order = null; u.mission = null; const x = u.t.men * Math.max(0, u.str) / 100 * 0.5; g.sides[u.side].lost += x; u.lost += x; g.sides[foe(u.side)].kills++; }
 
 export const foesAdj = (g: Game, u: Unit) => g.units.filter((e) => e.alive && e.side !== u.side && e.idx >= 0 && dist(g.map, u.idx, e.idx) === 1);

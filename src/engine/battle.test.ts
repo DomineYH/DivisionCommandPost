@@ -10,8 +10,8 @@ test("거부 사유: 없는 부대, 남의 부대, 같은 편 공격, 정찰 거
   const b = battle();
   expect(b.check("attacker", "u99", { kind: "stop" })).toBe("unknown_unit");
   expect(b.check("defender", "u2", { kind: "stop" })).toBe("not_own");
-  expect(b.check("attacker", "u2", { kind: "attack", target: "u3" })).toBe("cannot_attack");
-  expect(b.check("attacker", "u11", { kind: "attack", target: "u31" })).toBe("cannot_attack"); // 포병은 돌격하지 않는다
+  expect(b.check("attacker", "u2", { kind: "attack", target: "u3", toward: at(21, 9) })).toBe("cannot_attack");
+  expect(b.check("attacker", "u11", { kind: "attack", target: "u31", toward: at(21, 9) })).toBe("cannot_attack"); // 포병은 돌격하지 않는다
   expect(b.check("attacker", "u9", { kind: "patrol", to: at(6, 12) })).toBe("patrol_unavailable");
   expect(b.check("attacker", "u2", { kind: "fire", to: at(21, 9) })).toBe("not_artillery");
   expect(b.check("attacker", "u15", { kind: "fire", to: at(12, 20) })).toBe("out_of_range");

@@ -1,0 +1,98 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/decisions.test.ts -t C3
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/decisions.test.ts (12 tests | 2 failed | 10 skipped) 65ms
+   × C3 두 세계: 같은 분에 후퇴해 보이지 않는 칸으로 간 적과 버틴 적에게, 자동 사격은 둘 다 마지막으로 본 칸을 고른다 31ms
+   × C3 두 세계: 후퇴한 적이 간 보이지 않는 칸이나 생사만 다른 판에서, 같은 명령의 접수·경로·사격 지연이 재접촉 전까지 같다 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/decisions.test.ts > C3 두 세계: 같은 분에 후퇴해 보이지 않는 칸으로 간 적과 버틴 적에게, 자동 사격은 둘 다 마지막으로 본 칸을 고른다
+AssertionError: expected { idx: 552, delay: 3, left: 5, …(2) } to deeply equal { idx: 508, delay: 3, left: 5, …(2) }
+
+- Expected
++ Received
+
+  {
+    "delay": 3,
+-   "idx": 508,
++   "idx": 552,
+    "left": 5,
+    "obs": true,
+    "started": false,
+  }
+
+ ❯ src/engine/decisions.test.ts:217:19
+    215|   expect(held.save().units[1].idx).toBe(hex(24, 11));
+    216|   const m = (b: Battle) => attackerView(b).units.find((u) => u.n === 4…
+    217|   expect(m(fled)).toEqual(m(held));
+       |                   ^
+    218|   expect(m(fled)?.idx).toBe(hex(24, 11));
+    219| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/engine/decisions.test.ts > C3 두 세계: 후퇴한 적이 간 보이지 않는 칸이나 생사만 다른 판에서, 같은 명령의 접수·경로·사격 지연이 재접촉 전까지 같다
+AssertionError: expected [ null, null, null, null, { …(5) } ] to deeply equal [ null, null, null, null, { …(5) } ]
+
+- Expected
++ Received
+
+@@ -58,14 +58,14 @@
+          "path": [],
+        },
+        {
+          "idx": 162,
+          "mission": {
+-           "delay": 3,
++           "delay": 6,
+            "idx": 552,
+            "left": 5,
+-           "obs": true,
++           "obs": false,
+            "started": false,
+          },
+          "n": 5,
+          "nextIdx": -1,
+          "order": null,
+@@ -80,15 +80,13 @@
+            "dest": 555,
+            "k": "move",
+          },
+          "path": [
+            550,
+-           506,
+-           463,
+-           464,
+-           465,
+-           509,
++           551,
++           552,
++           553,
+            554,
+            555,
+          ],
+        },
+        {
+
+ ❯ src/engine/decisions.test.ts:237:20
+    235|   ];
+    236|   const first = worlds.map(probe);
+    237|   expect(first[1]).toEqual(first[0]);
+       |                    ^
+    238|   expect(first[2]).toEqual(first[0]);
+    239|   let compared = 0;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+   Start at  14:34:22
+   Duration  507ms (transform 43%, import 28%, tests 25%, worker 3%)
+

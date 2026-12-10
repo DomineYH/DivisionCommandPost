@@ -38,10 +38,12 @@ export type EngineMap = RawMap & {
   los: Map<number, boolean>; // 순수 메모. 상태·해시에 넣지 않는다
 };
 
-export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean };
+// 공격의 toward는 명령한 진영이 아는 대상의 칸이다(D2). 사람·외부 AI의 명령은 바깥이 aim으로, 내장 AI의 명령(ai)은 엔진이 분마다 seen으로 고친다.
+export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean; toward: number; ai: boolean };
 export type Mission = { idx: number; delay: number; left: number; started: boolean; fpf: boolean; men: number; obs: boolean; hit: Record<number, number> };
 export type Patrol = { idx: number; from: number; t0: number; eta: number };
 export type Mem = { idx: number; t: number; lv: number };
+export type Ghost = { idx: number; t: number };
 
 export type Unit = {
   n: number; // 1부터, 투입 순서. 데모의 u.id: 순회 순서와 내장 AI 주기 (minute + n) % 10
@@ -52,6 +54,7 @@ export type Unit = {
   emplaced: boolean; setupLeft: number; mission: Mission | null; cool: number; patrol: Patrol | null;
   auto: boolean; manual: boolean; alive: boolean; wait: number; post: number;
   firedAt: number; hitAt: number; fightAt: number; retreatAt: number; idUntil: number; revealUntil: number; fpfAt: number;
+  lost: number; // 잃은 인원 누계(와해 가산 포함). 진영 손실과 같은 순간에 더한다
 };
 
 export type SideState = { nation: NationId; commander: Commander; lost: number; kills: number };
@@ -61,7 +64,9 @@ export type State = {
   t: number; minute: number; rng: number; phase: "run" | "end";
   units: Unit[]; objOwner: Side[]; weather: Wx[]; wx: Wx; hour: number; night: boolean;
   sides: Record<Side, SideState>;
-  seen: Record<Side, Map<number, number>>; mem: Record<Side, Map<number, Mem>>;
+  // seen: 지금 포착 중인 적과 수준. mem: 그 접촉을 마지막으로 본 칸·시각·수준(연속 포착 동안만).
+  // ghosts: 포착이 끊긴 자리. 90분이 지나거나 그 칸이 다시 시야에 들어올 때만 지운다(D1).
+  seen: Record<Side, Map<number, number>>; mem: Record<Side, Map<number, Mem>>; ghosts: Record<Side, Ghost[]>;
   vis: Record<Side, Uint8Array>; aiTgt: Record<Side, Record<number, number>>;
 };
 
