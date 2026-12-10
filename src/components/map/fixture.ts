@@ -74,7 +74,8 @@ export function fixtureSync(n = 200, o: { night?: boolean } = {}): BattleSync {
   const rnd = rng(19500803);
   const pick = (from: Hex[]) => from.splice(Math.floor(rnd() * from.length), 1)[0];
   const west = all.filter((h) => h.q < 24), east = all.filter((h) => h.q >= 20);
-  const nOwn = Math.round(n * 0.6), nId = Math.round(n * 0.25), nUn = Math.round(n * 0.1), nGhost = n - nOwn - nId - nUn;
+  const nOwn = Math.max(1, Math.round(n * 0.6)), nId = Math.min(n - nOwn, Math.round(n * 0.25));
+  const nUn = Math.min(n - nOwn - nId, Math.round(n * 0.1)), nGhost = n - nOwn - nId - nUn;
   const myUnits: OwnUnit[] = Array.from({ length: nOwn }, (_, i) => {
     const [branch, , men] = SPECS[i % SPECS.length];
     const hex = pick(west), moving = i % 4 === 0, attack = i % 12 === 0;
@@ -105,16 +106,16 @@ export function fixtureSync(n = 200, o: { night?: boolean } = {}): BattleSync {
     night: !!o.night, sunsetAt: 780, myUnits, mapWidth: W, visibleHexes: [...visible].sort((a, b) => a - b),
     contacts, ghosts, enemy: { asOf: 60, ageMs: 0, refreshMs: 2000 },
     events: [
-      { seq: 1, at: 59, kind: "shelling", hex: contacts[0].hex, by: "mine" },
-      { seq: 2, at: 58, kind: "shelling", hex: myUnits[1].hex, by: "enemy" },
+      { seq: 1, at: 59, kind: "shelling", hex: (contacts[0] ?? myUnits[0]).hex, by: "mine" },
+      { seq: 2, at: 58, kind: "shelling", hex: myUnits[0].hex, by: "enemy" },
     ],
     cursor: "2" as EventCursor,
     score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 5, enemyLosses: 0 } },
     objectives: [{ id: "o1", owner: "defender" }, { id: "o2", owner: "attacker" }],
     command: { setup: { mode: "manual" }, usage: null },
     pending: [
-      { command: { id: "p1" as CommandId, unitId: myUnits[2].id, type: "move", to: { q: myUnits[2].hex.q, r: myUnits[2].hex.r + 2 } }, appliesInMs: 5_000 },
-      { command: { id: "p2" as CommandId, unitId: myUnits[1].id, type: "fire", at: contacts[1].hex }, appliesInMs: 5_000 },
+      { command: { id: "p1" as CommandId, unitId: myUnits[0].id, type: "move", to: { q: myUnits[0].hex.q, r: Math.min(H - 1, myUnits[0].hex.r + 2) } }, appliesInMs: 5_000 },
+      ...contacts.slice(0, 1).map((c) => ({ command: { id: "p2" as CommandId, unitId: myUnits[0].id, type: "fire" as const, at: c.hex }, appliesInMs: 5_000 })),
     ],
   };
 }
