@@ -13,7 +13,9 @@ import type {
 } from "@/api/types";
 
 // 가짜 서버 안쪽의 전투 엔진 자리. #24(데모 엔진)와 M2(WASM 코어)가 이 인터페이스의 구현을 바꾼다.
-export type SimOrder = ReplayOrder | { type: "hold" };
+// 공격 명령의 목표 칸(toward)은 엔진이 아니라 명령한 진영의 접촉 장부가 정한다(aim).
+export type SimCommand = Exclude<ReplayOrder, { type: "attack" }> | { type: "attack"; target: UnitId; toward: Hex };
+export type SimOrder = SimCommand | { type: "hold" };
 export type SimUnit = {
   id: UnitId;
   side: Side;
@@ -56,8 +58,10 @@ export type Truth = {
 export interface BattleSim {
   readonly time: GameMinute;
   step(): RawEvent[];
-  check(side: Side, unitId: UnitId, order: ReplayOrder): CommandRejectReason | null;
-  apply(side: Side, unitId: UnitId, order: ReplayOrder): CommandRejectReason | null;
+  check(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null;
+  apply(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null;
+  aim(unitId: UnitId, toward: Hex | null): void; // 공격 목표 칸을 새 장부로. null이면 마지막 목표 칸으로 가는 이동이 된다
+
   truth(): Truth;
   ended(): EndReason | null;
 }
@@ -144,7 +148,7 @@ export class ScriptedSim implements BattleSim {
       const from = u.hex;
       const way = this.paths[u.id];
       if (way) u.hex = [...way].reverse().find(([m]) => m <= t)?.[1] ?? u.hex;
-      if (u.order.type === "attack") this.chase(u, u.order.target, out);
+      if (u.order.type === "attack") this.chase(u, u.order, out);
       if (u.path.length && u.nextHexAt !== null && u.nextHexAt <= t) {
         u.hex = u.path.shift()!;
         u.nextHexAt = u.path.length ? t + MIN_PER_HEX : null;
@@ -182,20 +186,31 @@ export class ScriptedSim implements BattleSim {
     return out;
   }
 
-  private chase(u: SimUnit, target: UnitId, out: RawEvent[]) {
-    const e = this.unit(target);
-    if (!e || e.status === "destroyed") {
-      Object.assign(u, { order: { type: "hold" }, path: [], nextHexAt: null });
-    } else if (dist(u.hex, e.hex) <= 1) {
-      Object.assign(u, { path: [], nextHexAt: null });
-      if (this.time % 5 === 0) out.push({ at: this.time, kind: "engagement", hex: e.hex, units: [u.id, e.id] });
-    } else {
-      u.path = line(u.hex, e.hex).slice(0, -1);
+  // 목표 칸 옆까지 간다. 교전은 대상이 실제로 붙어 있을 때만(붙은 적은 늘 보인다).
+  private chase(u: SimUnit, o: { target: UnitId; toward: Hex }, out: RawEvent[]) {
+    if (dist(u.hex, o.toward) <= 1) Object.assign(u, { path: [], nextHexAt: null });
+    else {
+      u.path = line(u.hex, o.toward).slice(0, -1);
       u.nextHexAt ??= this.time + MIN_PER_HEX;
+    }
+    const e = this.unit(o.target);
+    if (e && e.status !== "destroyed" && dist(u.hex, e.hex) <= 1 && this.time % 5 === 0)
+      out.push({ at: this.time, kind: "engagement", hex: e.hex, units: [u.id, e.id] });
+  }
+
+  aim(unitId: UnitId, toward: Hex | null) {
+    const u = this.unit(unitId);
+    if (!u || u.status === "destroyed" || u.order.type !== "attack") return;
+    if (toward) u.order = { ...u.order, toward };
+    else {
+      u.order = { type: "move", to: u.order.toward };
+      u.path = line(u.hex, u.order.to);
+      u.nextHexAt = u.path.length ? (u.nextHexAt ?? this.time + MIN_PER_HEX) : null;
+      if (!u.path.length) u.order = { type: "hold" };
     }
   }
 
-  check(side: Side, unitId: UnitId, order: ReplayOrder): CommandRejectReason | null {
+  check(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null {
     const u = this.unit(unitId);
     if (!u || u.side !== side) return "not_your_unit";
     if (u.status === "destroyed" || this.end) return "unit_gone";
@@ -205,11 +220,8 @@ export class ScriptedSim implements BattleSim {
         return inMap(order.to) ? null : "bad_hex";
       case "stop":
         return null;
-      case "attack": {
-        if (!canAssault(u.branch)) return "wrong_branch";
-        const e = this.unit(order.target);
-        return e && e.side !== side && e.status !== "destroyed" ? null : "target_not_visible";
-      }
+      case "attack":
+        return canAssault(u.branch) ? null : "wrong_branch";
       case "fire": {
         if (!inMap(order.at)) return "bad_hex";
         if (!fireRange(u.branch)) return "wrong_branch";
@@ -226,7 +238,7 @@ export class ScriptedSim implements BattleSim {
     }
   }
 
-  apply(side: Side, unitId: UnitId, order: ReplayOrder): CommandRejectReason | null {
+  apply(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null {
     const reason = this.check(side, unitId, order);
     if (reason) return reason;
     const u = this.unit(unitId)!;

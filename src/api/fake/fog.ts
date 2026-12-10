@@ -67,8 +67,9 @@ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   fog.refreshedAt = now;
 }
 
-export function resolveContact(fog: FogState, contactId: ContactId): UnitId | null {
-  for (const [id, c] of fog.ledger) if (c.contactId === contactId) return id;
+// 접촉 번호를 마지막 갱신 경계의 장부로만 푼다. 그 뒤 대상이 어디로 갔는지, 살아 있는지는 보지 않는다.
+export function resolveContact(fog: FogState, contactId: ContactId): { unitId: UnitId; hex: Hex } | null {
+  for (const [unitId, c] of fog.ledger) if (c.contactId === contactId) return { unitId, hex: { ...c.hex } };
   return null;
 }
 

@@ -3,7 +3,6 @@ import type {
   CommandAck,
   ControlRequest,
   EventCursor,
-  ReplayOrder,
   Side,
   SideCommandSetup,
   SyncResponse,
@@ -13,7 +12,7 @@ import { ApiError } from "@/api/errors";
 import { deployZone } from "@/api/fake/data";
 import { battleView, commandFailed, deployUnits, matchResult, recordEvents, refresh, resolveContact, type FogState } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
-import type { BattleSim } from "@/api/fake/sim";
+import type { BattleSim, SimCommand } from "@/api/fake/sim";
 
 // 전투 경로: 요청이 올 때 따라잡기, 명령 접수와 반영, 진영별 응답 조립(전투 정보는 fog.ts를 거친다).
 export const SIDES: readonly Side[] = ["attacker", "defender"];
@@ -31,9 +30,18 @@ export function notifyBoth(ctx: Ctx, m: Match, delayMs = 0) {
   for (const side of SIDES) ctx.notifier.notify(matchKey(m, side), delayMs);
 }
 
-function refreshAll(m: Match, at: number) {
-  const t = m.sim!.truth();
-  for (const side of SIDES) refresh(m.sides[side].fog, t, side, at);
+// 갱신 경계마다 공격 중인 부대의 목표 칸을 새 장부로 바꾼다. 장부에서 사라진 대상은 마지막 칸까지만 쫓는다.
+export function refreshAll(m: Match, at: number) {
+  const sim = m.sim!, t = sim.truth();
+  for (const side of SIDES) {
+    const s = m.sides[side];
+    refresh(s.fog, t, side, at);
+    for (const [unitId, contactId] of s.attackContacts) {
+      const known = resolveContact(s.fog, contactId);
+      sim.aim(unitId, known?.hex ?? null);
+      if (!known) s.attackContacts.delete(unitId);
+    }
+  }
   m.fogAt = at;
 }
 
@@ -89,11 +97,11 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
   }
 }
 
-function toOrder(fog: FogState, c: Command): ReplayOrder | null {
+function toOrder(fog: FogState, c: Command): SimCommand | null {
   switch (c.type) {
     case "attack": {
-      const target = resolveContact(fog, c.target);
-      return target && { type: "attack", target };
+      const known = resolveContact(fog, c.target);
+      return known && { type: "attack", target: known.unitId, toward: known.hex };
     }
     case "move":
       return { type: "move", to: c.to };
@@ -121,7 +129,8 @@ function applyQueued(m: Match, q: Queued) {
   else if (c.type !== "patrol") s.attackContacts.delete(c.unitId);
   if (s.setup.mode !== "manual") s.manual.add(c.unitId); // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
   const nth = m.replay.filter((x) => x.at === sim.time).length;
-  m.replay.push({ at: sim.time, order: nth, side: q.side, unitId: c.unitId, issuer: "human", command: order! });
+  const command = order!.type === "attack" ? { type: "attack" as const, target: order!.target } : order!;
+  m.replay.push({ at: sim.time, order: nth, side: q.side, unitId: c.unitId, issuer: "human", command });
 }
 
 const isHex = (h: unknown) =>

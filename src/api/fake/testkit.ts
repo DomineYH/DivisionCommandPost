@@ -1,14 +1,14 @@
 // 테스트 전용 도구. 가짜 서버에 들여다보는 구멍을 내지 않고, 테스트가 넣은 엔진을 쥐고 전체 상태를 읽는다.
-import type { MapId, MatchId, MatchKind, ReplayOrder, Side, UnitId, UnitTypeId, UserId } from "@/api/types";
+import type { Hex, MapId, MatchId, MatchKind, Side, UnitId, UnitTypeId, UserId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
 import { demoScenario } from "@/api/fake/script";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import { ScriptedSim, type BattleSim, type Truth } from "@/api/fake/sim";
+import { ScriptedSim, type BattleSim, type SimCommand, type Truth } from "@/api/fake/sim";
 
 export class RecordingSim implements BattleSim {
   history: Truth[] = [];
-  applied: { side: Side; unitId: UnitId; order: ReplayOrder }[] = [];
+  applied: { side: Side; unitId: UnitId; order: SimCommand }[] = [];
 
   constructor(private inner: BattleSim) {
     this.history[inner.time] = inner.truth();
@@ -21,14 +21,18 @@ export class RecordingSim implements BattleSim {
     this.history[this.inner.time] = this.inner.truth();
     return out;
   }
-  check(side: Side, unitId: UnitId, order: ReplayOrder) {
+  check(side: Side, unitId: UnitId, order: SimCommand) {
     return this.inner.check(side, unitId, order);
   }
-  apply(side: Side, unitId: UnitId, order: ReplayOrder) {
+  apply(side: Side, unitId: UnitId, order: SimCommand) {
     const r = this.inner.apply(side, unitId, order);
     if (!r) this.applied.push({ side, unitId, order });
     this.history[this.inner.time] = this.inner.truth();
     return r;
+  }
+  aim(unitId: UnitId, toward: Hex | null) {
+    this.inner.aim(unitId, toward);
+    this.history[this.inner.time] = this.inner.truth();
   }
   truth() {
     return this.inner.truth();
