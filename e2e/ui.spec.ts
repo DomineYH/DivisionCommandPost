@@ -68,6 +68,23 @@ test("modal keeps focus inside and closes with Escape", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
+test("modal keeps focus inside after clicking its text, and the close button closes it", async ({ page }) => {
+  const opener = page.getByRole("button", { name: t.openModal });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: t.modalTitle });
+  for (const [key, name] of [
+    ["Shift+Tab", t.danger],
+    ["Tab", ko.ui.close],
+  ] as const) {
+    await dialog.getByText(t.modalText).click();
+    await page.keyboard.press(key);
+    await expect(dialog.getByRole("button", { name })).toBeFocused();
+  }
+  await dialog.getByRole("button", { name: ko.ui.close }).click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test("toast announces as a status", async ({ page }) => {
   await page.getByRole("button", { name: t.showToast }).click();
   await expect(page.getByRole("status")).toHaveText(t.toastText);
