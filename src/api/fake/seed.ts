@@ -3,7 +3,7 @@ import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
 import { autoBattle } from "@/api/fake/engineSim";
-import { createMatch, createRoom, enterQueue, joinRoom, setReady } from "@/api/fake/rooms";
+import { createMatch, createRoom, enterQueue, joinRoom, setReady, submitLoadout } from "@/api/fake/rooms";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
 import type { BattleSim } from "@/api/fake/sim";
@@ -93,6 +93,22 @@ export function seed(srv: FakeServer) {
   srv.user(DEV_USER);
   seedDemoMatch(srv, { id: "demo" as MatchId, kind: "solo", attacker: DEV_USER, defender: null });
   seedPastMatch(srv);
+  seedDeployMatch(srv, "deploy-atk" as MatchId, "attacker");
+  seedDeployMatch(srv, "deploy-def" as MatchId, "defender");
+}
+
+// 배치 단계의 친선전(deploy-atk·deploy-def): 개발 사용자가 공격측·방어측, 상대는 배치하지 않는 사람(다부동). 연 순간부터 방어측 5분
+function seedDeployMatch(srv: FakeServer, id: MatchId, side: "attacker" | "defender") {
+  const rival = "user-seed-2" as UserId;
+  const players = side === "attacker" ? { attacker: DEV_USER, defender: rival } : { attacker: rival, defender: DEV_USER };
+  const m = createMatch(srv, { id, kind: "friendly", mapId: DEFAULT_MAP, season: "summer", credits: 100, speed: 1, players });
+  const army = (faction: "rok" | "kpa") => ({
+    faction,
+    units: [{ typeId: `${faction}-reg` as UnitTypeId, count: 1 }, { typeId: (faction === "rok" ? "rok-m3" : "kpa-a76") as UnitTypeId, count: 1 }], // 본부·대대 셋·포병
+    command: { mode: "manual" as const },
+  });
+  submitLoadout(srv, m, "defender", players.defender, army("kpa"));
+  submitLoadout(srv, m, "attacker", players.attacker, army("rok"));
 }
 
 // 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(북한군)에게 이긴 순위전. 양측 내장 AI의 180분 전투를 전투 길이만큼 전에 시작해 둔다.
