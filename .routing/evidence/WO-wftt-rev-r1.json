@@ -1,0 +1,24 @@
+{
+  "task_id": "wf-tt",
+  "order_id": "WO-wftt-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "5402900bef291aa3f3212f4d12cd7ac0fe44ca2f",
+  "verdict": "PASS",
+  "findings": [],
+  "safety_fact": {
+    "statement": "diff 밖의 Vitest 5.1.2 워커 실행 루프(node_modules/vitest/dist/chunks/base.DCg6Jh4N.js:88-107, node_modules/vitest/dist/workers/runVmTests.js:89-106)는 매 테스트 파일 실행(startTests([file], testRunner)) 직후 무조건 vi.resetConfig()를 호출해 최초 vi.setConfig() 시점의 스냅샷으로 state().config를 복원한다(node_modules/vitest/dist/chunks/index.D5jWOaqm.js:7295-7301). 전역 vitest.config.ts:1-5는 testTimeout을 재정의하지 않아 기본값 5000ms(node_modules/vitest/dist/chunks/index.6pLw0FLK.js:9315)가 유지되며, 파일 최상단의 vi.setConfig({ testTimeout: 30_000 })은 같은 파일에서 이어서 등록되는 test/test.each의 runner.config.testTimeout(node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2710, node_modules/vitest/dist/chunks/index.BSqmIH9v.js:114-122)에만 반영되고 기본 격리 모드뿐 아니라 --no-isolate --maxWorkers=1 단일 워커 순차 실행에서도 다음 테스트 파일로 새지 않는다.",
+    "level": "ran",
+    "ref": "vitest.config.ts:1-5, node_modules/vitest/dist/chunks/base.DCg6Jh4N.js:88-107, node_modules/vitest/dist/workers/runVmTests.js:89-106, node_modules/vitest/dist/chunks/index.D5jWOaqm.js:7295-7301, node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2710; /tmp 복사본 실험 2종(기본 격리에서 boundary.test.ts 5757ms·fog.e2e.test.ts 통과와 동시에 6초 대기 프로브 5041ms TestTimeoutError 5000ms 실패; --no-isolate --maxWorkers=1 --fileParallelism=false 동일 워커 pid=130899 thread=1에서 vi.setConfig 파일 선행 후 6초 프로브 5052ms TestTimeoutError 5000ms 실패)"
+  },
+  "cleared": [
+    "AC1 (최소 diff·단언·테스트 수·대상 불변): git diff 83a5e25..5402900 -- src/ 및 git diff 6a4d550..9688ac6 확인 결과 src/api/boundary.test.ts(2,4-5행)와 src/api/fake/fog.e2e.test.ts(2,7-8행) 두 파일에만 vi import 추가, 한 줄 이유 주석, vi.setConfig({ testTimeout: 30_000 })만 들어갔으며(30초 이하), vitest.config.ts·단언·테스트 수(boundary 10건 + fog.e2e 3건 = 13건, 전체 13파일 77건)·테스트 대상·포맷 모두 불변임을 확인",
+    "AC2 (파일 단위 적용 및 타 파일 비누출): Vitest 5.1.2 소스(base.DCg6Jh4N.js:103, runVmTests.js:100, index.D5jWOaqm.js:7295-7301, run.zBhXlcZQ.js:2710) 확인 및 /tmp 복사본 직접 실험 2종 수행. 기본 격리 모드에서 수정된 두 파일(boundary 첫 테스트 5757ms 통과)과 함께 돌린 6초 대기 테스트 파일이 'TestTimeoutError: Test timed out in 5000ms.'로 실패했고, --no-isolate --maxWorkers=1 --fileParallelism=false 단일 워커(pid=130899, thread=1)에서 vi.setConfig({ testTimeout: 30_000 }) 파일이 먼저 실행된 직후 실행된 6초 대기 파일도 여전히 5000ms에 실패함을 확인",
+    "AC3 (대상 테스트 및 전체 단위 테스트 독립 재실행): load average ~11.5~11.7 환경에서 npx vitest run src/api/boundary.test.ts src/api/fake/fog.e2e.test.ts 통과(2 files, 13 passed, exit 0; boundary 첫 테스트 7832ms로 5초를 넘겼으나 통과), 전체 npm run test 통과(13 files, 77 passed, exit 0; boundary 첫 테스트 6515ms, fog.e2e L=0 4735ms 통과)",
+    "추가 정적 검사 및 구현 보고서 정합성: npm run typecheck(exit 0), npm run lint(exit 0) 독립 재실행 통과; .routing/evidence/WO-wftt-impl-r1.json과 before.txt/after.txt/checks.txt 검토 결과 변경 전 5000ms 타임아웃 재현·변경 후 3회 연속 통과 기록이 일관되고 vi.setConfig 비누출 주장을 과장 없이 inferred로 표기함; 주석 2줄에 GLOSSARY.md 금지 용어 없음; 작업 대상 worktree 무수정 유지(git status -s 출력 없음)"
+  ],
+  "not_reviewed": [
+    "npm run e2e(Playwright) — 지시서 명시대로 Vitest 테스트 파일 2개 시간 제한 변경과 무관하여 독립 재실행 생략(구현자 checks.txt 기록만 확인)",
+    "npm run engines(Rust/WASM 결정성 검사) — 지시서 명시대로 테스트 파일 변경과 무관하여 독립 재실행 생략(구현자 checks.txt 기록만 확인)",
+    "boundary.test.ts의 첫 ESLint lintText 호출 자체를 빠르게 만드는 근본 최적화(지시서 범위 밖, 구현자 out_of_scope_findings에 별도 과제로 기록됨)"
+  ]
+}

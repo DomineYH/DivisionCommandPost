@@ -1,5 +1,8 @@
 import { ESLint } from "eslint";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+
+// 부하가 큰 기계에서 ESLint 첫 lintText가 5초를 넘긴다(CI는 통과).
+vi.setConfig({ testTimeout: 30_000 });
 
 const eslint = new ESLint();
 
