@@ -271,6 +271,7 @@ export type ReplayInput = { at: GameMinute; order: number } & (
 
 // 재생 화면. 끝난 전투는 양측 공개라 부대는 모두 내부 id와 진영을 싣는다.
 // 진영 시야(view: Side)는 지연 0 규칙으로 다시 만든 것이다: 실제 전투 때 화면과 갱신 시점·접촉 번호가 다를 수 있다.
+// view가 진영이면 units는 그 진영 부대만, 상대는 contacts·ghosts로만 나온다. view가 "all"이면 units에 양측 전부.
 export type ReplayView = Side | "all";
 export type ReplayUnit = OwnUnit & { side: Side };
 export type ReplayFrame = {
