@@ -1,12 +1,12 @@
-import type { GameApi, MatchId, MatchKind, UnitId, UnitTypeId, UserId } from "@/api/types";
-import { finish, startBattle } from "@/api/fake/battle";
+import type { FactionId, GameApi, MatchId, MatchKind, Side, SideCommandSetup, UnitTypeId, UserId } from "@/api/types";
+import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
-import { demoMap } from "@/api/fake/data";
+import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
+import { autoBattle } from "@/api/fake/engineSim";
 import { createMatch, createRoom, enterQueue, joinRoom, setReady, submitLoadout } from "@/api/fake/rooms";
-import { demoScenario } from "@/api/fake/script";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
-import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
+import type { BattleSim } from "@/api/fake/sim";
 
 // 처음 열었을 때의 가짜 서버 상태. 새로 고치면 다시 이 상태로 돌아간다.
 export const DEV_USER = GOOGLE_USER; // 자동 로그인하면 가짜 구글 로그인 사용자로 시작한다
@@ -14,30 +14,51 @@ const DEV_NAME = "칠곡의밤";
 // 두 명이 이미 찬 공개 방의 코드. 생성 코드(4자)와 겹치지 않게 6자로 둔다
 const SEED_FULL_ROOM_CODE = "CHEOLW";
 
-// 각본 전투 하나를 지금 시작한다. 편성·배치를 건너뛴다.
+// 전투 하나를 지금 시작한다(다부동, 180분). 편성·배치를 건너뛴다: 진영마다 데모 내장 AI의 편성(aiPick)과 엔진 자동 배치.
+// sim을 넘기면(테스트 대역) 그 전투를 쓰고, 편성은 그 부대들로 적는다.
 export function seedDemoMatch(
   srv: FakeServer,
-  o: { id: MatchId; kind: MatchKind; attacker: UserId; defender: UserId | null; sim?: BattleSim },
+  o: {
+    id: MatchId;
+    kind: MatchKind;
+    attacker: UserId;
+    defender: UserId | null;
+    sim?: BattleSim;
+    factions?: Record<Side, FactionId>;
+    commanders?: Record<Side, SideCommandSetup>;
+    seed?: number;
+    startedAt?: number;
+  },
 ): MatchId {
   const m = createMatch(srv, {
     id: o.id,
     kind: o.kind,
-    mapId: demoMap.id,
+    mapId: DEFAULT_MAP,
     season: "summer",
     credits: 100,
     speed: 1,
     players: { attacker: o.attacker, defender: o.defender },
   });
   m.duration = 180;
-  m.sides.attacker.faction = "rok";
-  m.sides.defender.faction = "kpa";
-  const sim = o.sim ?? new ScriptedSim(demoScenario());
-  for (const side of ["attacker", "defender"] as const) {
-    const counts = new Map<string, number>();
-    for (const u of sim.truth().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
-    m.sides[side].loadout = [...counts].map(([typeId, count]) => ({ typeId: typeId as UnitTypeId, count }));
+  if (o.seed !== undefined) m.seed = o.seed;
+  const factions = o.factions ?? { attacker: "rok", defender: "kpa" };
+  for (const side of SIDES) {
+    m.sides[side].faction = factions[side];
+    if (o.commanders) m.sides[side].setup = o.commanders[side];
   }
-  startBattle(srv, m, sim, srv.clock.now());
+  let sim = o.sim;
+  if (sim) {
+    for (const side of SIDES) {
+      const counts = new Map<string, number>();
+      for (const u of sim.truth().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
+      m.sides[side].loadout = [...counts].map(([typeId, count]) => ({ typeId: typeId as UnitTypeId, count }));
+    }
+  } else {
+    for (const side of SIDES) m.sides[side].loadout = aiLoadout(factions[side], creditsFor(m, side));
+    const sides = Object.fromEntries(SIDES.map((s) => [s, { faction: factions[s], loadout: m.sides[s].loadout! }])) as Record<Side, { faction: FactionId; loadout: NonNullable<typeof m.sides.attacker.loadout> }>;
+    sim = autoBattle({ mapId: m.mapId, seed: m.seed, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode }, sides });
+  }
+  startBattle(srv, m, sim, o.startedAt ?? srv.clock.now());
   return m.id;
 }
 
@@ -46,7 +67,7 @@ export function seed(srv: FakeServer) {
     ["user-seed-1", "백마고지"],
     ["user-seed-2", "다부동"],
   ] as const;
-  const settings = { kind: "friendly", mapId: demoMap.id, season: "autumn", speed: 2, credits: 100, sides: "random", public: true } as const;
+  const settings = { kind: "friendly", mapId: DEFAULT_MAP, season: "autumn", speed: 2, credits: 100, sides: "random", public: true } as const;
   const rooms = hosts.map(([id, name]) => {
     srv.user(id as UserId).displayName = name;
     return createRoom(srv, id as UserId, settings);
@@ -80,35 +101,32 @@ export function seed(srv: FakeServer) {
 function seedDeployMatch(srv: FakeServer, id: MatchId, side: "attacker" | "defender") {
   const rival = "user-seed-2" as UserId;
   const players = side === "attacker" ? { attacker: DEV_USER, defender: rival } : { attacker: rival, defender: DEV_USER };
-  const m = createMatch(srv, { id, kind: "friendly", mapId: demoMap.id, season: "summer", credits: 100, speed: 1, players });
+  const m = createMatch(srv, { id, kind: "friendly", mapId: DEFAULT_MAP, season: "summer", credits: 100, speed: 1, players });
   const army = (faction: "rok" | "kpa") => ({
     faction,
-    units: [{ typeId: `${faction}-inf` as UnitTypeId, count: 3 }, { typeId: `${faction}-art` as UnitTypeId, count: 1 }],
+    units: [{ typeId: `${faction}-reg` as UnitTypeId, count: 1 }, { typeId: (faction === "rok" ? "rok-m3" : "kpa-a76") as UnitTypeId, count: 1 }], // 본부·대대 셋·포병
     command: { mode: "manual" as const },
   });
   submitLoadout(srv, m, "defender", players.defender, army("kpa"));
   submitLoadout(srv, m, "attacker", players.attacker, army("rok"));
 }
 
-// 내 전적의 지난 전투(past-1): 개발 사용자가 방어측으로 다부동에게 이긴 순위전. 각본을 끝까지 돌려 끝낸다.
+// 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(북한군)에게 이긴 순위전. 양측 내장 AI의 180분 전투를 전투 길이만큼 전에 시작해 둔다.
+// seed 때 돌리지 않는다(화면을 열 때마다 seed한다): 처음 읽을 때 끝까지 따라잡는다.
+// 시드는 개발 사용자가 "승"(결정적 승이 아닌)이 되는 것으로 골랐다: 내 전적(data.ts)의 판정과 맞아야 한다.
+export const PAST_SEED = 0;
 function seedPastMatch(srv: FakeServer) {
-  const s = demoScenario();
-  const atk1 = "atk-1" as UnitId;
-  const sim = new ScriptedSim({
-    ...s,
-    paths: { ...s.paths, [atk1]: s.paths[atk1]!.slice(0, 3) }, // 갈림길에 닿지 않는다
-    events: [
-      { at: 50, unitId: atk1, kind: "strength", value: 1600 },
-      { at: 55, unitId: "def-2" as UnitId, kind: "strength", value: 1600 },
-      { at: 60, unitId: "atk-3" as UnitId, kind: "destroy" },
-    ],
+  const builtin = { mode: "builtin" } as const;
+  seedDemoMatch(srv, {
+    id: "past-1" as MatchId,
+    kind: "ranked",
+    attacker: "user-seed-2" as UserId,
+    defender: DEV_USER,
+    factions: { attacker: "kpa", defender: "rok" },
+    commanders: { attacker: builtin, defender: builtin },
+    seed: PAST_SEED,
+    startedAt: srv.clock.now() - 180 * 1000,
   });
-  const id = seedDemoMatch(srv, { id: "past-1" as MatchId, kind: "ranked", attacker: "user-seed-2" as UserId, defender: DEV_USER, sim });
-  const m = srv.matches.get(id)!;
-  m.sides.attacker.faction = "kpa";
-  m.sides.defender.faction = "rok";
-  while (!sim.ended()) sim.step();
-  finish(srv, m, sim.ended()!, null);
 }
 
 let dev: FakeServer | null = null;

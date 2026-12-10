@@ -1,0 +1,18 @@
+   × src/api/fake/rooms.ts may not import @/api/fake/scripted 34ms
+   × src/api/fake/rooms.ts may not import ./scripted 17ms
+   × src/api/fake/rooms.ts may not import @/api/fake/script 14ms
+   × src/api/fake/rooms.ts may not import ./script 13ms
+   × src/api/fake/seed.ts may not import @/api/fake/scripted 12ms
+   × src/api/fake/seed.ts may not import ./scripted 12ms
+   × src/api/fake/seed.ts may not import @/api/fake/script 11ms
+   × src/api/fake/seed.ts may not import ./script 15ms
+   × src/api/fake/battle.ts may not import @/api/fake/scripted 19ms
+   × src/api/fake/battle.ts may not import ./scripted 13ms
+   × src/api/fake/battle.ts may not import @/api/fake/script 11ms
+   × src/api/fake/battle.ts may not import ./script 11ms
+   × src/api/index.ts may not import @/api/fake/scripted 10ms
+   × src/api/index.ts may not import ./scripted 11ms
+   × src/api/index.ts may not import @/api/fake/script 27ms
+   × src/api/index.ts may not import ./script 10ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  16 failed | 13 passed (29)

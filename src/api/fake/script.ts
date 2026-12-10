@@ -1,12 +1,11 @@
-import type { GameMinute, Hex, Side, UnitId, UnitTypeId } from "@/api/types";
-import { demoMap, typeOf } from "@/api/fake/data";
-import { makeUnit, type Scenario } from "@/api/fake/sim";
+import type { GameMinute, Hex, Side, UnitId } from "@/api/types";
+import { makeUnit, scriptType, type Scenario } from "@/api/fake/scripted";
 
-// 각본 전투(계획 2장). 시각마다 누가 무엇을 보는지는 sim.test.ts가 점검한다.
+// 각본 전투(테스트 대역, 계획 2장). 시각마다 누가 무엇을 보는지는 sim.test.ts가 점검한다.
 const h = (q: number, r: number): Hex => ({ q, r });
 const id = (s: string) => s as UnitId;
 const unit = (key: string, side: Side, type: string, name: string, group: string, hex: Hex) =>
-  makeUnit(id(key), side, typeOf(type as UnitTypeId)!, name, group, hex);
+  makeUnit(id(key), side, scriptType(type), name, group, hex);
 
 const paths: Record<string, [GameMinute, Hex][]> = {
   "atk-1": [[0, h(10, 15)], [30, h(6, 15)], [45, h(12, 15)], [70, h(16, 15)]],
@@ -19,8 +18,8 @@ const paths: Record<string, [GameMinute, Hex][]> = {
 
 export function demoScenario(): Scenario {
   return {
-    width: demoMap.width,
-    height: demoMap.height,
+    width: 44,
+    height: 30,
     duration: 180,
     units: [
       unit("atk-1", "attacker", "rok-inf", "공격 1대대", "1연대", h(10, 15)),
@@ -32,7 +31,7 @@ export function demoScenario(): Scenario {
       unit("def-3", "defender", "kpa-art", "방어 포병대대", "방어 포병", h(42, 2)),
       unit("def-4", "defender", "kpa-inf", "방어 4대대", "방어 연대", h(30, 28)),
     ],
-    objectives: demoMap.objectives.map((o) => ({ id: o.id, hex: o.hex })),
+    objectives: [{ id: "obj1", hex: h(16, 15) }, { id: "obj2", hex: h(35, 5) }], // 대역 전장(평지 44×30): 갈림길, 북쪽 고개
     objectiveOwner: "defender",
     paths: Object.fromEntries(Object.entries(paths).map(([k, v]) => [id(k), v])),
     events: [

@@ -70,7 +70,7 @@ export function loadDemo(patches: Patch[] = []): Demo {
 
 export type Cmd = { at: number; side: Side; n: number } & (
   | { kind: "move" | "fire" | "patrol"; to: number }
-  | { kind: "attack"; target: number; toward?: number } // toward가 없으면 명령 시점 진영 지식의 칸(못 보면 실제 칸)
+  | { kind: "attack"; target: number; toward?: number } // toward가 없으면 명령 시점 진영 장부의 칸. 장부에 없으면 내지 않는다("unseen", O4)
   | { kind: "aim"; toward?: number | null } // 장부 갱신 흉내. toward가 없으면 지금 진영 지식의 칸, 못 보면 null
   | { kind: "stop" }
   | { kind: "manual"; on: boolean }
@@ -107,7 +107,7 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
     objOwner: g.objOwner.map(side),
     sides: per((k) => ({ lost: g.sides[k].lost, kills: g.sides[k].kills })),
     seen: per((k) => [...g.seen[k].entries()]),
-    mem: per((k) => [...g.mem[k].entries()].map(([id, x]) => [id, x.idx, x.t, x.lv])),
+    mem: per((k) => [...g.mem[k].entries()].map(([id, x]) => [id, x.idx, x.t, x.lv, x.br ?? null, x.ap ?? null, x.en ?? null, x.mv ?? null])),
     ghosts: per((k) => (g.ghosts?.[k] ?? []).map((x: { idx: number; t: number }) => [x.idx, x.t])),
     vis: per((k) => Array.from(g.vis[k] as Uint8Array).join("")),
     aiTgt: per((k) => Object.entries(g.aiTgt[k])),
@@ -140,7 +140,7 @@ export function runDemo(script: Script, demo: Demo = loadDemo(), defenderHuman =
       const u = g.byId[c.n];
       switch (c.kind) {
         case "move": return WG.orderMove(g, u, c.to) ? "ok" : "no";
-        case "attack": return WG.orderAttack(g, u, g.byId[c.target], c.toward ?? knownAt(g, key(c.side), c.target, g.byId[c.target].idx)) ? "ok" : "no";
+        case "attack": { const at = c.toward ?? knownAt(g, key(c.side), c.target, null); return at === null ? "unseen" : WG.orderAttack(g, u, g.byId[c.target], at) ? "ok" : "no"; }
         case "aim": WG.aim?.(g, u, c.toward !== undefined ? c.toward : u.order?.k === "attack" ? knownAt(g, key(c.side), u.order.tid, null) : null); return "ok";
         case "fire": return WG.orderFire(g, u, c.to) ? "ok" : "no";
         case "patrol": return WG.orderPatrol(g, u, c.to) ? "ok" : "no";
@@ -179,7 +179,7 @@ export function runPort(script: Script): Trace[] {
         case "move": return b.apply(c.side, id, { kind: "move", to: c.to }) ?? "ok";
         case "fire": return b.apply(c.side, id, { kind: "fire", to: c.to }) ?? "ok";
         case "patrol": return b.apply(c.side, id, { kind: "patrol", to: c.to }) ?? "ok";
-        case "attack": return b.apply(c.side, id, { kind: "attack", target: `u${c.target}`, toward: c.toward ?? knownAt(s, c.side, c.target, s.units[c.target - 1].idx) }) ?? "ok";
+        case "attack": { const at = c.toward ?? knownAt(s, c.side, c.target, null); return at === null ? "unseen" : (b.apply(c.side, id, { kind: "attack", target: `u${c.target}`, toward: at }) ?? "ok"); }
         case "aim": b.aim(id, c.toward !== undefined ? c.toward : o?.k === "attack" ? knownAt(s, c.side, o.tid, null) : null); return "ok";
         case "stop": return b.apply(c.side, id, { kind: "stop" }) ?? "ok";
         case "manual": b.setManual(id, c.on); return "ok";
@@ -187,7 +187,7 @@ export function runPort(script: Script): Trace[] {
       }
     });
     b.step();
-    out.push(trace(cmd.map((x) => (x === "ok" ? "ok" : "no"))));
+    out.push(trace(cmd.map((x) => (x === "ok" || x === "unseen" ? x : "no"))));
   }
   return out;
 }

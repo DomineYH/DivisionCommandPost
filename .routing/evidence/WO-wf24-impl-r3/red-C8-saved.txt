@@ -1,0 +1,4 @@
+   × C8: catalog ids from before the engine are refused, never swapped for a new one 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected null to deeply equal [ 'invalid_loadout', 'unknown_unit' ]
+      Tests  1 failed | 2 passed (3)

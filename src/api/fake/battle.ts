@@ -9,7 +9,8 @@ import type {
   UserId,
 } from "@/api/types";
 import { ApiError } from "@/api/errors";
-import { deployZone } from "@/api/fake/data";
+import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
+import { deployZone, mapOf } from "@/api/fake/data";
 import { battleView, commandFailed, deployUnits, matchResult, recordEvents, recordLosses, refresh, resolveContact, type FogState } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
 import type { BattleSim, SimCommand } from "@/api/fake/sim";
@@ -20,7 +21,6 @@ export const other = (s: Side): Side => (s === "attacker" ? "defender" : "attack
 export const matchKey = (m: Match, side: Side) => `match:${m.id}:${side}`;
 export const DEPLOY_MS = 5 * 60_000;
 const SPEEDS = [1, 2, 5, 10];
-const SUNSET = 13 * 60; // 19:00
 
 const gameUnits = (p: Pace, now: number) => p.anchorGame + (p.paused ? 0 : (now - p.anchorReal) * p.speed);
 const realAtMinute = (p: Pace, minute: number) =>
@@ -46,13 +46,14 @@ export function refreshAll(m: Match, at: number) {
 }
 
 export function startBattle(ctx: Ctx, m: Match, sim: BattleSim, at: number) {
-  Object.assign(m, { phase: "battle", sim, deploy: null });
+  Object.assign(m, { phase: "battle", sim, deploy: null, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode } });
   m.pace.anchorReal = at;
   m.pace.anchorGame = 0;
   refreshAll(m, at);
   const units = sim.truth().units;
   for (const side of SIDES)
-    m.deployment[side] = units.filter((u) => u.side === side).map((u) => ({ unitId: u.id, typeId: u.typeId, hex: { ...u.hex } }));
+    // 놓이지 못해 시작과 함께 빠진 부대는 배치에 넣지 않는다(리플레이가 같은 판을 다시 만든다)
+    m.deployment[side] = units.filter((u) => u.side === side && u.status !== "destroyed").map((u) => ({ unitId: u.id, typeId: u.typeId, hex: { ...u.hex } }));
   notifyBoth(ctx, m);
   // 1초 알림: 실제 서비스에서 상대의 sync가 상태를 진행시키는 것을 흉내 낸다. 상태는 바꾸지 않는다.
   const tick = () => {
@@ -82,15 +83,17 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
     const t = Math.min(tStep, tCmd, tFog);
     if (t > now) return;
     if (t === tStep) {
+      commandTick(ctx, m, t, (q) => (q.applyAt <= t ? applyQueued(m, q) : m.queue.push(q)));
       const before = sim.truth();
       const raw = sim.step();
+      collectAi(m);
       const truth = sim.truth();
       for (const side of SIDES) {
         recordEvents(m.sides[side].fog, raw, truth, side);
         recordLosses(m.sides[side].fog, before, truth, side);
       }
       if (ctx.delaySec === 0) refreshAll(m, t);
-      const end = sim.ended();
+      const end = sim.ended() ?? (sim.time >= m.duration ? "time" : null); // 전투 시간(m.duration)이 엔진의 36시간보다 짧을 수 있다
       if (end) finish(ctx, m, end, null);
     } else if (t === tCmd) {
       m.queue = m.queue.filter((q) => q !== next);
@@ -122,19 +125,24 @@ function applyQueued(m: Match, q: Queued) {
   const s = m.sides[q.side];
   if (q.kind === "control") {
     const r = q.req;
-    if (r.kind === "setup") s.setup = r.setup;
-    if (r.kind === "manual") for (const id of r.unitIds) if (r.manual) s.manual.add(id); else s.manual.delete(id);
+    if (r.kind === "setup") {
+      s.setup = r.setup;
+      s.ai.fallback = false; // 대체 구간은 새 설정으로 끝난다
+    }
+    if (r.kind === "setup" && m.sim) m.sim.setCommander(q.side, r.setup.mode);
+    if (r.kind === "manual") for (const id of r.unitIds) m.sim!.setManual(id, r.manual);
     return;
   }
-  const sim = m.sim!, c = q.command, order = toOrder(s.fog, c);
+  const sim = m.sim!, c = q.command, order = toOrder(s.fog, c), external = q.by === "external";
+  // 가짜 외부 AI는 그 사이 수동 지정된 부대를 건너뛴다 [Demo:858]. 거부된 AI 명령은 사건으로 알리지 않는다
+  if (external && sim.truth().units.find((u) => u.id === c.unitId)?.manual) return;
   const reason = order ? sim.apply(q.side, c.unitId, order) : "target_not_visible";
-  if (reason) return commandFailed(s.fog, sim.time, c.id, reason);
+  if (reason) return external ? undefined : commandFailed(s.fog, sim.time, c.id, reason);
   if (c.type === "attack") s.attackContacts.set(c.unitId, c.target);
   else if (c.type !== "patrol") s.attackContacts.delete(c.unitId);
-  if (s.setup.mode !== "manual") s.manual.add(c.unitId); // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
-  const nth = m.replay.filter((x) => x.at === sim.time).length;
-  const command = order!.type === "attack" ? { type: "attack" as const, target: order!.target } : order!;
-  m.replay.push({ at: sim.time, order: nth, side: q.side, unitId: c.unitId, issuer: "human", command });
+  // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
+  if (!external && s.setup.mode !== "manual" && !sim.truth().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
+  showCommand(m, q.side, c.unitId, external ? "external_ai" : "human", order!.type === "attack" ? { type: "attack", target: order!.target } : order!);
 }
 
 const isHex = (h: unknown) =>
@@ -231,25 +239,25 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
   if (m.phase === "loadout")
     return { ...base, phase: "loadout", credits: creditsFor(m, side), submitted: s.loadout !== null, opponentSubmitted: o.loadout !== null };
   if (m.phase === "deploy") {
-    const d = m.deploy!;
+    const d = m.deploy!, w = mapOf(m.mapId)!.width;
     return {
       ...base,
       phase: "deploy",
       turn: d.turn,
       remainingMs: Math.max(0, d.turnStart + DEPLOY_MS - now),
-      zone: deployZone[side].map((i) => ({ q: i % 44, r: Math.floor(i / 44) })),
+      zone: deployZone(m.mapId, side).map((i) => ({ q: i % w, r: Math.floor(i / w) })),
       myUnits: deployUnits(d.roster, side, d.placed),
     };
   }
   const sim = m.sim!;
   if (m.phase === "ended")
     return { ...base, phase: "ended", result: matchResult(sim.truth(), side, m.end!.reason, m.kind, m.points, m.end!.resigned) };
-  const view = battleView(s.fog, sim.truth(), side, {
+  const truth = sim.truth();
+  const view = battleView(s.fog, truth, side, {
     since,
     now,
     delaySec,
     points: m.points,
-    manual: s.manual,
     attackContacts: s.attackContacts,
   });
   return {
@@ -258,10 +266,10 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
     ...view,
     remainingMin: m.duration - sim.time,
     pace: { speed: m.pace.speed, paused: m.pace.paused, fixed: m.pace.fixed },
-    weather: { kind: "clear", tempC: 24 },
-    night: sim.time >= SUNSET,
-    sunsetAt: SUNSET,
-    command: { setup: s.setup, usage: s.setup.mode === "external" ? { calls: 0, tokens: 0, fallbacks: 0 } : null },
+    weather: { ...truth.env.weather },
+    night: truth.env.night,
+    sunsetAt: truth.env.sunsetAt,
+    command: { setup: s.setup, usage: usageOf(m, side) },
     pending: m.queue.flatMap((q) => (q.side === side && q.kind === "command" ? [{ command: q.command, appliesInMs: q.applyAt - now }] : [])),
   };
 }

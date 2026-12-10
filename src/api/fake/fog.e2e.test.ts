@@ -136,15 +136,15 @@ test.each([0, 1])("every sync response of both sides shows only what that side m
 
 test("9. during deployment the attacker's responses carry nothing of the defender's units", async () => {
   const { atk, def, matchId } = await roomMatch();
-  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 3), line("kpa-art", 1)], command: { mode: "manual" } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 2)], command: { mode: "manual" } });
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1), line("kpa-a76", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "manual" } });
   const mine = (await def.sync(matchId)) as DeploySync;
   const deployed = await def.submitDeploy(matchId, { placements: [{ unitId: mine.myUnits[0].id, hex: { q: 41, r: 12 } }] });
   const texts = [JSON.stringify(await atk.sync(matchId)), JSON.stringify(await atk.submitDeploy(matchId, { placements: [] }) ?? null)];
   expect(deployed).toBeUndefined();
   for (const text of texts) {
     for (const u of mine.myUnits) expect(text).not.toContain(`"${u.id}"`);
-    expect(text).not.toMatch(/kpa-(inf|art)/);
-    expect(text).not.toMatch(/"q":(39|4[0-3])\b/); // 방어측 배치 구역(q ≥ 39)의 칸
+    expect(text).not.toMatch(/kpa-(hq|reg|a76)/);
+    expect(text).not.toMatch(/"r":([7-9]|[12]\d)\b/); // 방어측 배치 구역(r ≥ 7)의 칸
   }
 });

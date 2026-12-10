@@ -8,9 +8,11 @@ import type { Game, Unit } from "./types";
 import { byN, hurt, kill, MANEUVER, nationOf, own, setIdx } from "./units";
 import { spotNow } from "./vision";
 
-const eff = (u: Unit) => (u.str / 100) * (0.45 + 0.55 * u.org / 100);
+const eff = (u: Pick<Unit, "str" | "org">) => (u.str / 100) * (0.45 + 0.55 * u.org / 100);
 
-export function estimate(g: Game, a: Unit, d: Unit) {
+// d는 실제 부대이거나, 내장 AI의 판단이면 장부로 그린 사본(ai.ts seenAs)이다.
+export type Defender = Pick<Unit, "t" | "idx" | "str" | "org" | "ent">;
+export function estimate(g: Game, a: Unit, d: Defender) {
   const m = g.map, Na = nationOf(g, a.side); let A = (d.t.arm ? a.t.ha * (d.t.arm === 2 ? 0.75 : 1) : a.t.sa) * eff(a);
   if (g.night) A *= Na.night; if (g.wx.k === "storm" || g.wx.k === "snow") A *= 0.9;
   const td = m.terA[d.idx]; if (a.t.arm && td >= 1) A *= 0.8;
@@ -33,13 +35,13 @@ function retreat(g: Game, d: Unit) {
     const s = md * 3 - adj * 2 + rand(g) + (d.side === "defender" ? ((j / m.cols) | 0) - d.r : d.r - ((j / m.cols) | 0)) * 0.5; if (s > bs) { bs = s; best = j; }
   }
   if (best < 0 || bs < 3) return false;
-  setIdx(g, d, best); d.nextIdx = -1; d.prog = 0; d.path = []; d.order = null; d.mission = null; d.ent = 0; d.retreatAt = g.t; d.emplaced = !d.t.emp; d.setupLeft = 0; return true;
+  setIdx(g, d, best); d.nextIdx = -1; d.prog = 0; d.path = []; d.order = null; d.mission = null; d.ent = 0; d.retreatAt = g.t; d.emplaced = !d.t.emp; d.setupLeft = 0; g.log.push({ k: "retreat", n: d.n, idx: best }); return true;
 }
 function seize(g: Game, a: Unit, idx: number) { if (!a.alive || !MANEUVER.includes(a.t.t)) { a.order = null; return; } if (hexMinutes(g, a, a.idx, idx) === Infinity) { a.order = null; a.path = []; return; } a.path = [idx]; a.order = { k: "move", dest: idx }; }
 
 function assault(g: Game, a: Unit, d: Unit) {
   const e = estimate(g, a, d), r = e.r, k = (0.8 + rand(g) * 0.4) / 60, from = d.idx;
-  if (a.order?.k === "attack" && !a.order.on) a.order.on = true;
+  if (a.order?.k === "attack" && !a.order.on) { a.order.on = true; g.log.push({ k: "assault", n: a.n, tid: d.n, idx: from }); }
   // 최후방어사격: 방어 측 포병이 돌격 대형을 때린다(포병마다 20분에 한 번)
   for (const p of own(g, d.side)) if (p.t.rng && !p.mission && g.t - p.fpfAt >= 20 && !fireCheck(g, p, a.idx)) { p.fpfAt = g.t; orderFire(g, p, a.idx, true); break; }
   hurt(g, d, clamp(7 * pow(r, 0.9), 1, 35) * k * 0.6, (10 + 12 * Math.min(3, r)) * k); // 병력 손실보다 사기 붕괴가 먼저 승패를 가른다

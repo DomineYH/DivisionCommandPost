@@ -1,0 +1,9 @@
+# src/api/fake/commander.test.ts 변이 점검 (각 변이 뒤 원복). 명령: npx vitest run src/api/fake/commander.test.ts
+never fails (call % 4 실패 무늬 삭제)                       → × external AI: ... every fourth call fails ...
+fallback not labelled (대체 구간도 commander "builtin")       → × external AI: ... every fourth call fails ...
+no cap (callCap·tokenCap 무시)                               → × external AI: past the call cap every interval is a fallback
+fallback never undone (다음 경계에서 external로 안 돌림)      → × external AI: ... every fourth call fails ...
+apply skip removed (applyQueued의 수동 지정 건너뛰기 삭제)     → × external AI: units under manual command are left alone
+AI view skip removed (fakeExternalAi의 u.manual 건너뛰기 삭제) → 4 passed: applyQueued가 같은 것을 막는 이중 장치라 단독으로는 드러나지 않음
+처음 판 "manual" 테스트는 두 장치를 모두 지워도 통과(헛돎) → 0분 응답이 수동 지정 뒤 도착하도록 단언을 고침
+원본: Tests 4 passed (4)

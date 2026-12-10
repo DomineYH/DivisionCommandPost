@@ -2,7 +2,8 @@
 import { expect, test } from "vitest";
 import type { Hex, Side, UnitId } from "@/api/types";
 import { demoScenario } from "@/api/fake/script";
-import { ScriptedSim, type Truth } from "@/api/fake/sim";
+import { ScriptedSim } from "@/api/fake/scripted";
+import type { Truth } from "@/api/fake/sim";
 
 const id = (s: string) => s as UnitId;
 const A1 = id("atk-1"), A2 = id("atk-2"), A4 = id("atk-4");

@@ -32,6 +32,17 @@ export default defineConfig([
     },
   },
   {
+    // 각본 대역(ScriptedSim과 그 각본)은 테스트 전용이다. 운영 경로는 EngineSim만 만든다 (#24 계획 7장 K2).
+    files: ["src/api/**"],
+    ignores: ["src/api/**/*.test.ts", "src/api/fake/testkit.ts", "src/api/fake/scripted.ts", "src/api/fake/script.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["@/api/fake/scripted", "@/api/fake/script", "**/scripted", "**/script"], message: "각본 대역은 테스트에서만 쓴다." }] },
+      ],
+    },
+  },
+  {
     // 규칙 엔진: DOM·현재 시각·무작위·앱 코드 없이 상대 경로로만 (#24). 초월함수는 num.ts 한 곳.
     files: ["src/engine/**"],
     rules: {

@@ -5,28 +5,8 @@ import { createBattle, type Battle, type EngineOrder } from "./battle";
 import { MAPS } from "./data/maps";
 import { dist } from "./hex";
 import { portSetup } from "./testkit/demo";
+import { edit, hex, KEEP, mini, put, steps, type Put } from "./testkit/mini";
 import type { AiOrder, Commander, Side, State } from "./types";
-
-const COLS = 44;
-const hex = (q: number, r: number) => r * COLS + q;
-type Put = [side: Side, item: string, q: number, r: number];
-
-// 백마고지(44×30)의 작은 판. 날씨는 늘 맑음, 진지는 0으로 고쳐 관측 거리를 고정한다:
-// 24열에서 보병은 2칸까지 식별, 3칸은 미식별, 4칸부터 못 본다. 수색대는 6칸까지 식별.
-function mini(units: Put[], commanders: Record<Side, Commander> = { attacker: "manual", defender: "manual" }): Battle {
-  const b = createBattle({
-    map: "baek", seed: 1,
-    sides: { attacker: { nation: "rok", commander: commanders.attacker }, defender: { nation: "kpa", commander: commanders.defender } },
-    units: units.map(([side, item, q, r], i) => ({ id: `u${i + 1}`, side, item, name: `u${i + 1}`, grp: "", idx: hex(q, r) })),
-  });
-  edit(b, (s) => { s.weather = s.weather.map((w) => ({ ...w, k: "clear" })); s.wx = s.weather[0]; for (const u of s.units) u.ent = 0; });
-  return b;
-}
-function edit(b: Battle, f: (s: State) => void) { const s = b.save(); f(s); b.restore(s); }
-function put(s: State, n: number, q: number, r: number) { const u = s.units[n - 1]; Object.assign(u, { idx: hex(q, r), q, r }); }
-const steps = (b: Battle, n: number) => { for (let i = 0; i < n; i++) b.step(); };
-// 양쪽 모두 판이 끝나지 않게 먼 구석에 보병 하나씩 둔다.
-const KEEP: Put[] = [["attacker", "reg", 2, 2], ["defender", "reg", 40, 28]];
 
 test("D3: 부대별 lost는 깎인 병력만큼, 와해되면 남은 인원의 절반을 더한다. 진영 손실과 합이 같고 분마다 늘어난 만큼이 그 분의 손실이다", () => {
   const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 12], ...KEEP]); // u1·u2가 붙어 있어 분마다 접촉 교전
@@ -234,6 +214,10 @@ test("C3 두 세계: 후퇴한 적이 간 보이지 않는 칸이나 생사만 �
     b.check("attacker", "u6", { kind: "move", to: hex(27, 12) }), b.apply("attacker", "u6", { kind: "move", to: hex(27, 12) }),
     attackerView(b),
   ];
+  // 세 세계는 실제로 다르다: 후퇴한 적의 칸(y / (24,14))과 생사(R2-F1)
+  const d = worlds.map((b) => b.save().units[1]);
+  expect(d.map((x) => [x.idx, x.alive])).toEqual([[y, true], [hex(24, 14), true], [y, false]]);
+  expect(y).not.toBe(hex(24, 14));
   const first = worlds.map(probe);
   expect(first[1]).toEqual(first[0]);
   expect(first[2]).toEqual(first[0]);
@@ -258,6 +242,7 @@ test("C2 두 세계: 미식별 접촉 둘 가운데 하나의 병과만 다른 �
     return { b, log };
   };
   const inf = world("reg"), art = world("a76");
+  expect([inf, art].map(({ b }) => b.save().units[4].t.t)).toEqual(["inf", "art"]); // 두 판은 숨은 병과가 실제로 다르다(R2-F1)
   for (const { b } of [inf, art]) expect([...b.save().seen.attacker]).toEqual([[4, 1], [5, 1]]);
   expect(art.log).toEqual(inf.log);
   expect(attackerView(inf.b).units.find((u) => u.n === 3)?.mission?.idx).toBe(hex(24, 10)); // 같은 점수면 편성 순서가 앞선 접촉

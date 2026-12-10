@@ -44,25 +44,17 @@ const GHOST_MIN = 90;
 // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
 export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   const next = new Map<UnitId, EnemyContact>();
-  const seen = [...t.seen[side]].map(([id, level]) => ({ u: t.units.find((x) => x.id === id)!, level }));
-  seen.sort((a, b) => byPlace(a.u, b.u)); // 한 경계에서 새로 생긴 번호가 적의 편성 순서를 드러내지 않게
-  for (const { u, level } of seen) {
-    const id = u.id;
+  // 접촉은 진영 장부(관측 순간의 사본)로만 만든다: 그 뒤 옮겨 간 칸·교전 뒤 병력·진지를 읽지 않는다(C3·O2)
+  const seen = [...t.ledger[side]].map(([id, c]) => ({ id, c, hex: c.hex }));
+  seen.sort(byPlace); // 한 경계에서 새로 생긴 번호가 적의 편성 순서를 드러내지 않게
+  for (const { id, c } of seen) {
     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
-    const hex = { ...u.hex };
+    const hex = { ...c.hex };
     next.set(
       id,
-      level === 1
+      c.branch === undefined
         ? { level: "unidentified", contactId, hex }
-        : {
-            level: "identified",
-            contactId,
-            hex,
-            branch: u.branch,
-            strengthApprox: Math.max(50, Math.round(u.strength / 100) * 100),
-            entrenched: u.entrench >= 2,
-            moving: u.moving,
-          },
+        : { level: "identified", contactId, hex, branch: c.branch, strengthApprox: c.strengthApprox!, entrenched: c.entrenched!, moving: c.moving! },
     );
   }
   for (const [id, c] of fog.ledger) if (!next.has(id)) fog.ghosts.push({ hex: c.hex, lastSeenAt: fog.asOf });
@@ -101,12 +93,13 @@ export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Sid
   }
 }
 
-// 게임 1분 동안의 적 손실 중 그 분 앞이나 뒤에 내가 포착하고 있던 부대의 것만 센다.
+// 게임 1분 동안의 적 손실(엔진의 부대별 lost 증가분, 와해 가산 포함) 중 그 분에 내가 관측하던 부대의 것만 센다(C4).
+// 그 분에 와해된 부대도 그 분의 관측에 든다(접촉에서는 빠진다).
 export function recordLosses(fog: FogState, before: Truth, after: Truth, side: Side) {
   for (const u of after.units) {
     if (u.side === side) continue;
-    const drop = (before.units.find((x) => x.id === u.id)?.strength ?? u.strength) - u.strength;
-    if (drop > 0 && (before.seen[side].has(u.id) || after.seen[side].has(u.id))) fog.seenLoss += drop;
+    const drop = u.lost - (before.units.find((x) => x.id === u.id)?.lost ?? u.lost);
+    if (drop > 0 && after.observed[side].has(u.id)) fog.seenLoss += drop;
   }
 }
 
@@ -114,7 +107,7 @@ export function commandFailed(fog: FogState, at: GameMinute, commandId: CommandI
   push(fog, { at, kind: "command_failed", commandId, reason });
 }
 
-export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | undefined): OwnUnit {
+export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
   const o = u.order;
   const order: OwnUnit["order"] =
     o.type === "attack"
@@ -143,7 +136,7 @@ export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | 
     order,
     path: u.path.map((h) => ({ ...h })),
     nextHexAt: u.nextHexAt,
-    manual,
+    manual: u.manual,
     emplaced: u.emplaced,
     patrol: u.patrol && { to: { ...u.patrol.to }, returnsAt: u.patrol.returnsAt },
   };
@@ -152,7 +145,7 @@ export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | 
 export function deployUnits(roster: SimUnit[], side: Side, placed: Map<UnitId, Hex>): DeployUnit[] {
   return roster
     .filter((u) => u.side === side)
-    .map((u) => ({ ...ownUnit(u, false, undefined), hex: placed.get(u.id) ?? null }));
+    .map((u) => ({ ...ownUnit(u, undefined), hex: placed.get(u.id) ?? null }));
 }
 
 export type ViewOptions = {
@@ -160,15 +153,14 @@ export type ViewOptions = {
   now: number;
   delaySec: number;
   points: Record<string, number>;
-  manual: Set<UnitId>;
   attackContacts: Map<UnitId, ContactId>;
 };
 
 const LOSS_UNIT = 800;
 const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =>
   t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0);
-// 끝난 전투의 정확한 점수.
-const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
+// 끝난 전투의 정확한 점수(결과·리플레이).
+export const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
   objectives: objectivePoints(t, side, points),
   enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
 });
@@ -182,7 +174,7 @@ export function battleView(fog: FogState, t: Truth, side: Side, o: ViewOptions):
   const since = Number(o.since ?? 0);
   return {
     gameTime: t.time,
-    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, o.manual.has(u.id), o.attackContacts.get(u.id))),
+    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, o.attackContacts.get(u.id))),
     mapWidth: t.width,
     visibleHexes: [...t.visible[side]].sort((a, b) => a - b),
     contacts: [...fog.ledger.values()].sort(byPlace),
@@ -210,7 +202,7 @@ export function matchResult(t: Truth, side: Side, reason: EndReason, kind: Match
     ? resigned === side ? "loss" : "win"
     : diff >= 7 ? "decisive_win" : diff >= 2 ? "win" : diff > -2 ? "draw" : diff > -7 ? "loss" : "decisive_loss";
   const losses = (s: Side) => ({
-    strengthLost: t.lost[s],
+    strengthLost: Math.round(t.lost[s]),
     unitsDestroyed: t.units.filter((u) => u.side === s && u.status === "destroyed").length,
   });
   const board = BOARD[kind];

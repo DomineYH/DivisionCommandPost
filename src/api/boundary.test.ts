@@ -29,3 +29,13 @@ test("src/api/index.ts may import the fake server", async () => {
 test.each([...outside, "src/api/index.ts"])("%s may import @/api", async (file) => {
   expect(await restrictedImports(file, "@/api")).toHaveLength(0);
 });
+
+// 각본 대역(ScriptedSim과 그 각본)은 테스트 전용이다. 운영 경로(방·시드·서버)는 EngineSim만 만든다 (#24 계획 7장 K2).
+const production = ["src/api/fake/rooms.ts", "src/api/fake/seed.ts", "src/api/fake/battle.ts", "src/api/index.ts"];
+const scriptedImports = ["@/api/fake/scripted", "./scripted", "@/api/fake/script", "./script"];
+test.each(production.flatMap((file) => scriptedImports.map((source) => [file, source])))("%s may not import %s", async (file, source) => {
+  expect(await restrictedImports(file, source)).toHaveLength(1);
+});
+test.each(["src/api/fake/testkit.ts", "src/api/fake/leaks.test.ts", "src/api/fake/script.ts"])("%s may import the scripted double", async (file) => {
+  expect(await restrictedImports(file, "@/api/fake/scripted")).toHaveLength(0);
+});

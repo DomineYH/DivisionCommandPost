@@ -39,6 +39,7 @@ export const fixtureUnitTypes: UnitType[] = SPECS.map(([branch, size, men, range
   description: "",
   cost: 0,
   cap: 0,
+  units: 1,
   stats: {
     strength: stat(men), softAttack: stat(1), hardAttack: stat(1), defense: stat(1),
     mobility: { value: "", estimated: false, sources: [] }, detection: stat(spot), range: stat(range), ammo: null,

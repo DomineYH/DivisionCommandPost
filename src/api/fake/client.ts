@@ -1,7 +1,9 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
+import { aiLog } from "@/api/fake/commander";
+import { DATA_VERSION, EngineSim, RULE_VERSION } from "@/api/fake/engineSim";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
-import { aiModels, catalog, demoMap, leaderboard, myRecord } from "@/api/fake/data";
+import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
 import type { FakeServer } from "@/api/fake/server";
 
@@ -152,32 +154,34 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         loadout: m.sides[s].loadout ?? [],
         deployment: m.deployment[s],
       });
+      // 엔진 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
+      const engine = m.sim instanceof EngineSim;
       return {
         matchId: m.id,
-        ruleVersion: "fake-script-1",
-        dataVersion: "fake-data-1",
-        seed: 0,
+        ruleVersion: engine ? RULE_VERSION : "fake-script-1",
+        dataVersion: engine ? DATA_VERSION : "fake-data-1",
+        seed: m.seed,
         mapId: m.mapId,
         season: m.season,
         sides: { attacker: side("attacker"), defender: side("defender") },
-        commands: m.replay,
+        commands: m.replay.map((c) => structuredClone(c)),
+        duration: m.sim?.time ?? 0,
+        end: { reason: m.end!.reason, by: m.end!.resigned },
+        commanders: m.commanders ?? { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode },
+        inputs: m.sim?.inputs() ?? [],
+        endHash: m.sim?.hash() ?? "",
       };
     },
     aiLog(matchId) {
       const { m, side } = matchFor(matchId);
-      const first = m.deployment[side][0];
-      return {
-        entries: first
-          ? [{ at: 0, commander: "builtin", unitId: first.unitId, command: "move", hex: first.hex, reason: "가짜 기록: 목표 지점 방향으로 전진" }]
-          : [],
-        summary: { calls: 0, avgResponseMs: null, fallbacks: 0, tokens: 0 },
-      };
+      return aiLog(m, side);
     },
 
-    maps: () => [{ id: demoMap.id, name: demoMap.name, subtitle: demoMap.subtitle }],
+    maps: () => maps.map((m) => ({ id: m.id, name: m.name, subtitle: m.subtitle })),
     map(mapId) {
-      if (mapId !== demoMap.id) throw new ApiError("invalid_request");
-      return demoMap;
+      const m = mapOf(mapId);
+      if (!m) throw new ApiError("invalid_request");
+      return m;
     },
     catalog: () => catalog,
     aiModels: () => aiModels,
@@ -192,6 +196,8 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
       const name = String(req?.name ?? "").trim();
       if (!name || name.length > 30 || !catalog.factions.some((f) => f.id === req.faction) || !Array.isArray(req.units))
         throw new ApiError("invalid_request");
+      // 카탈로그에 없는 typeId(엔진 이전의 rok-inf 등)는 사용 불가 판정이다. 새 id로 몰래 바꾸지 않는다(C8)
+      if (req.units.some((l) => typeOf(l?.typeId)?.faction !== req.faction)) throw new ApiError("invalid_loadout", "unknown_unit");
       const saved = { id: srv.nextId("loadout") as LoadoutId, name, faction: req.faction, units: req.units };
       u.loadouts.push(saved);
       return saved;

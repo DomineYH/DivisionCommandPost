@@ -1,0 +1,5 @@
+npm notice run typecheck
+npm notice run next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+typecheck exit 0 @ c19c576

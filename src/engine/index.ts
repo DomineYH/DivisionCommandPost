@@ -4,4 +4,6 @@ export { MAPS } from "./data/maps";
 export { NATIONS } from "./data/nations";
 export { SCENARIOS } from "./data/scenarios";
 export { aiPick, autoDeploy, buildRoster, canPlace, zone, type Picks, type RosterEntry } from "./deploy";
-export type { AiOrder, AiReason, Commander, MapId, NationId, Side, State, UnitItem } from "./types";
+export { dist } from "./hex";
+export { patrolRange } from "./orders";
+export type { AiOrder, AiReason, Commander, EngineEvent, EngineMap, MapId, NationId, Side, State, UnitItem } from "./types";

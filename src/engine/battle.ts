@@ -34,6 +34,7 @@ export interface Battle {
   setCommander(side: Side, mode: Commander): void;
   setManual(unitId: string, on: boolean): void;
   takeAiOrders(): Game["aiLog"];
+  takeEvents(): Game["log"]; // 지난번 뒤로 일어난 사건
   ended(): "time" | "annihilation" | null;
   score(): Record<Side, number>;
   hash(): string;
@@ -56,7 +57,7 @@ function newGame(setup: BattleSetup): Game {
   });
   const side = (k: Side) => ({ nation: setup.sides[k].nation, commander: setup.sides[k].commander, lost: 0, kills: 0 });
   return {
-    map, scn, aiLog: [], t: 0, minute: 0, rng: s.rng, phase: "run", units, objOwner: map.objs.map(() => "defender"),
+    map, scn, aiLog: [], log: [], t: 0, minute: 0, rng: s.rng, phase: "run", units, objOwner: map.objs.map(() => "defender"),
     weather, wx: weather[0], hour: 6, night: false, sides: { attacker: side("attacker"), defender: side("defender") },
     seen: { attacker: new Map(), defender: new Map() }, mem: { attacker: new Map(), defender: new Map() }, ghosts: { attacker: [], defender: [] },
     vis: { attacker: new Uint8Array(map.n), defender: new Uint8Array(map.n) }, aiTgt: { attacker: {}, defender: {} },
@@ -133,7 +134,7 @@ function aim(g: Game, u: Unit, toward: number | null) {
   if (o.toward === toward) return false; o.toward = toward; return true;
 }
 
-function stateOf(g: Game): State { const s: Partial<Game> = { ...g }; delete s.map; delete s.scn; delete s.aiLog; return s as State; }
+function stateOf(g: Game): State { const s: Partial<Game> = { ...g }; delete s.map; delete s.scn; delete s.aiLog; delete s.log; return s as State; }
 
 // 비암호 64비트 문자열 해시(cyrb53 계열). 정준 문자열은 상태 전부이고 편제 항목은 id로 적는다.
 function hashState(s: State): string {
@@ -157,10 +158,11 @@ export function createBattle(setup: BattleSetup): Battle {
     setCommander: (side, mode) => setControl(g, side, mode),
     setManual: (id, on) => { const u = unitOf(g, id); if (u) setManual(g, u, on); },
     takeAiOrders: () => g.aiLog.splice(0),
+    takeEvents: () => g.log.splice(0),
     ended: () => (g.phase === "run" ? null : g.t >= DUR ? "time" : "annihilation"),
     score: () => score(g),
     hash: () => hashState(stateOf(g)),
     save: () => structuredClone(stateOf(g)),
-    restore: (s) => { Object.assign(g, structuredClone(s)); g.aiLog = []; },
+    restore: (s) => { Object.assign(g, structuredClone(s)); g.aiLog = []; g.log = []; },
   };
 }

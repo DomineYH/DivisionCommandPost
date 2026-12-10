@@ -1,0 +1,10 @@
+   × built-in AI: orders land in that side's log only, as builtin with a sentence, and in the replay commands 119ms
+   × external AI: called at each interval boundary, every fourth call fails and that interval falls back to the built-in AI 58ms
+   × external AI: past the call cap every interval is a fallback 56ms
+   × external AI: units under manual command are left alone 31ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected false to be true // Object.is equality
+AssertionError: expected { Object (calls, tokens, ...) } to deeply equal { calls: 5, tokens: Any<Number>, …(1) }
+AssertionError: expected { Object (calls, tokens, ...) } to match object { calls: 2, fallbacks: 3 }
+AssertionError: expected false to be true // Object.is equality
+      Tests  4 failed (4)

@@ -106,9 +106,9 @@ test("수정 5: event numbers are per side; an event only the enemy saw does not
 
 test("수정 10: sample responses of every phase survive a JSON round trip unchanged", async () => {
   const { clock, atk, def, matchId } = await roomMatch();
-  const samples: unknown[] = [await atk.sync(matchId), await atk.catalog(), await atk.map("drill" as never), await atk.keyStatus()];
-  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 2)], command: { mode: "manual" } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 2)], command: { mode: "builtin" } });
+  const samples: unknown[] = [await atk.sync(matchId), await atk.catalog(), await atk.map("dabu" as never), await atk.keyStatus()];
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "builtin" } });
   samples.push(await def.sync(matchId));
   await def.submitDeploy(matchId, { placements: [] });
   await atk.submitDeploy(matchId, { placements: [] });

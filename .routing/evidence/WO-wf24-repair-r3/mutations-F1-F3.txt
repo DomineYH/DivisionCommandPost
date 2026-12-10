@@ -1,0 +1,23 @@
+# 변이 검사(고친 뒤 42d263c+작업 트리). 변이마다 원복.
+## M2(검토자): 잔상 칸을 마지막 관측 칸 대신 적의 지금 실제 칸으로
+   × invariants: a 300-minute engine battle (built-in vs built-in) shows each side only what it may see (L=0) 153ms
+   × invariants: a 300-minute engine battle (built-in vs built-in) shows each side only what it may see (L=1) 105ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 2 skipped (4)
+## tokenCap 검사를 뺌
+   × external AI: past the token cap every interval is a fallback 110ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
+## C4 귀속을 옛 before.seen || after.seen으로
+   × F-2 (C4): a hit on an enemy that left my sight this minute does not reach my score 12ms
+   × F-2 (C4): an enemy first spotted and broken in the same minute counts toward my score 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)
+## 교전 사건 칸을 step 뒤 대상의 실제 칸으로
+   × F-1: an enemy that retreats out of sight in the minute of the assault is shown, aimed at and reported where it was observed 34ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 skipped (3)
+## 설정 변경 때 대체 표시를 내리지 않음
+   × external AI: changing the setup inside a fallback interval ends that fallback 141ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed | 3 skipped (6)

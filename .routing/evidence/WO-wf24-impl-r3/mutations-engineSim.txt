@@ -1,0 +1,6 @@
+# src/api/fake/engineSim.test.ts 변이 점검 (각 변이 뒤 원복). 명령: npx vitest run src/api/fake/engineSim.test.ts
+memo not cleared on input (feed의 this.memo = null 삭제)          → × truth: ... memoised until the next step or input
+shelling every minute (임무 중인 포병마다 매분 shelling)          → × events: a fire mission is one shelling ...
+order counter dropped (입력의 order를 늘 0)                        → × inputs: ... feeding them again gives the same hash
+no dead check (check의 !u.alive → unit_gone 삭제)                  → × F-1: orders to a unit that is gone are refused (엔진은 죽은 부대 정지를 받는다)
+원본: Tests 5 passed (5)

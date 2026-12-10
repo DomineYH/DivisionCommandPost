@@ -18,7 +18,7 @@ const render = (result: MatchResult) =>
         matchId: "m-1" as MatchId,
         kind: "ranked",
         mySide: "attacker",
-        mapId: "drill" as MapId,
+        mapId: "dabu" as MapId,
         rev: 1,
         opponent: { displayName: "다부동", connected: true, faction: "kpa" },
         acks: [],

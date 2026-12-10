@@ -1,0 +1,19 @@
+# 숨은 값을 드러내는 변이로 옮긴 안개 테스트가 헛돌지 않음을 보인다 (각 변이 뒤 원복)
+# 대상: src/api/fake/fog.test.ts src/api/fake/fog.e2e.test.ts src/api/fake/leaks.test.ts src/api/fake/fog.engine.test.ts src/api/boundary.test.ts
+== 식별 접촉에 상대 부대 id(unitId)를 싣는다
+      1       Tests  5 failed | 22 passed (27)
+      2  FAIL  src/api/fake/fog.e2e.test.ts
+      2  FAIL  src/api/fake/fog.engine.test.ts
+      1  FAIL  src/api/fake/fog.test.ts
+      1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+== 포착 안 된 적도 미식별 접촉으로 싣는다
+      1       Tests  11 failed | 16 passed (27)
+      2  FAIL  src/api/fake/fog.e2e.test.ts
+      4  FAIL  src/api/fake/fog.engine.test.ts
+      2  FAIL  src/api/fake/fog.test.ts
+      3  FAIL  src/api/fake/leaks.test.ts
+      1 ⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+== 식별 접촉의 병력을 어림하지 않고 정확히 준다
+      1       Tests  1 failed | 26 passed (27)
+      1  FAIL  src/api/fake/fog.test.ts
+      1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

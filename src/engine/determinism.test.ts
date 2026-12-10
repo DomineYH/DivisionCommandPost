@@ -42,10 +42,11 @@ function feed(b: Battle, c: Cmd) {
   const id = `u${c.n}`;
   if (c.kind === "commander") b.setCommander(c.side, c.mode);
   else if (c.kind === "manual") b.setManual(id, c.on);
-  else b.apply(c.side, id, orderOf(b, c));
+  else { const o = orderOf(b, c); if (o) b.apply(c.side, id, o); }
 }
-const orderOf = (b: Battle, c: Cmd): EngineOrder => {
-  if (c.kind === "attack") { const s = b.save(); return { kind: "attack", target: `u${c.target}`, toward: knownAt(s, c.side, c.target, s.units[c.target - 1].idx) }; }
+// 공격의 toward는 명령 시점 진영 장부의 칸. 장부에 없는 대상에게는 내지 않는다(O4).
+const orderOf = (b: Battle, c: Cmd): EngineOrder | null => {
+  if (c.kind === "attack") { const at = knownAt(b.save(), c.side, c.target, null); return at === null ? null : { kind: "attack", target: `u${c.target}`, toward: at }; }
   return c.kind === "move" || c.kind === "fire" || c.kind === "patrol" ? { kind: c.kind, to: c.to } : { kind: "stop" };
 };
 

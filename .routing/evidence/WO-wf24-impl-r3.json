@@ -1,0 +1,293 @@
+{
+ "task_id": "wf-24",
+ "order_id": "WO-wf24-impl-r3",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "c19c576 (코드 마지막 커밋; 이 보고서·증거는 그 다음 커밋 하나에 더한다)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」: 규칙 엔진을 M1 가짜 서버 뒤에 붙여 이슈 #24 수용 기준 전부를 닫는다",
+ "playbook_id": "feature",
+ "changes": [
+  {
+   "path": "src/api/types.ts",
+   "what": "A1(dcddbc3·8afc254): 리플레이 재생 계약(Replay.inputs·endHash·ruleVersion·dataVersion·seed·commanders, ReplayFrame — view가 진영이면 units는 그 진영만), UnitType.units(필수). 추가만"
+  },
+  {
+   "path": "src/engine/{types,battle,combat,move,support,units,index}.ts",
+   "what": "엔진 사건 기록 takeEvents(돌격·매복·효력사 첫 분·후퇴·점령; 상태·해시 밖), index에서 EngineEvent·EngineMap·dist·patrolRange 내보냄"
+  },
+  {
+   "path": "src/engine/{ai,vision}.ts, testkit/{decisions,demo,mini}.ts",
+   "what": "07fd7ca·dd443a4·f680fab: O1·O2(장부 사본, 내장 AI는 식별 수준이 허락한 값만) + R2-F3, R2-F2(goTo 장부), O4(하네스 장부 칸), R2-F1(두 세계 단언), 결정 패치·첫 차이 표 행"
+  },
+  {
+   "path": "src/api/fake/data.ts",
+   "what": "A2: 카탈로그·전장을 엔진 편제표(NATIONS)·지도(MAPS)·시나리오에서 만든다. typeId `${진영}-${항목}`, 표준 편성 = 데모 내장 AI 편성(aiPick 100), rok-reg 병력은 #35 가짜 출처 유지(H2)"
+  },
+  {
+   "path": "src/api/fake/sim.ts, scripted.ts, script.ts",
+   "what": "sim.ts는 BattleSim 인터페이스만. 각본 대역 ScriptedSim은 scripted.ts로(H3, 테스트 대역)"
+  },
+  {
+   "path": "src/api/fake/engineSim.ts",
+   "what": "A3: EngineSim 어댑터(칸↔좌표, Truth, 사건 변환, 거부 사유, 입력 기록·해시·저장점), rosterOf·setupOf·autoBattle. F-1: 죽은 부대·끝난 전투 명령 unit_gone"
+  },
+  {
+   "path": "src/api/fake/{rooms,battle,fog,model,client}.ts",
+   "what": "A4·A5: 방 경로(편성 no_infantry, 배치 canPlace, 외부 AI 진영 자동 배치 H8, 시작은 엔진), 지휘 방식·수동 전환을 엔진에, 날씨·야간·일몰을 엔진에서, 손실은 lost 증가분, C8 저장 편성 검증"
+  },
+  {
+   "path": "src/api/fake/commander.ts",
+   "what": "A6: 내장 AI 기록, 가짜 외부 AI(구간 호출, 네 번째마다 실패 H9, 대체 구간, 호출·토큰 상한), aiLog·usage"
+  },
+  {
+   "path": "src/api/replayPlayer.ts, src/api/index.ts, src/api/fixtures/replay-dabu-v1.json",
+   "what": "A7: 리플레이 재생기(60분 저장점, 진영 시야 = 실전과 같은 안개 규칙, 버전·지도·배치 검사), openReplay 예외 접근자, 고정 기록"
+  },
+  {
+   "path": "src/api/fake/seed.ts",
+   "what": "H11(f50f5c1): demo·past-1을 엔진 전투로, 각본 import 없음. 6db763d: past-1은 seed 때 돌리지 않고 전투 길이만큼 전에 시작해 처음 읽을 때 따라잡는다(화면마다 seed하는 비용 0.35~2.2초 → 26~114ms)"
+  },
+  {
+   "path": "eslint.config.mjs",
+   "what": "src/api 운영 경로에서 scripted·script import 금지(테스트·testkit·대역 자신은 제외)"
+  },
+  {
+   "path": "기존 테스트 기대값",
+   "what": "server·fog.e2e·leaks·fog·sim·decisions·index 테스트, ResultView.test(mapId), e2e/units.spec(#35 typeId·문구·사단 본부 편제), e2e/results.spec(#33 past-1 값 8:3·555/723), e2e/army.spec(#31 병합 뒤: 부대 이름·비용·상한·표준 편성), src/components/map/fixture.ts(units: 1 자료 필드). 화면 코드 변경 없음"
+  },
+  {
+   "path": "src/api/fake/seed.ts (병합 6f11700), src/api/fake/deploy.test.ts, e2e/deploy.spec.ts (c19c576)",
+   "what": "#32 배치 화면 병합: seed deploy-atk·deploy-def는 DEFAULT_MAP과 보병연대 1·포병대대 1(가짜 자료), 배치 숨김 테스트는 kpa-reg·rok-reg 편성, e2e는 엔진 구역(공격측 r ≤ 3, 방어측 r ≥ 7)의 칸·부대 이름(제1보병사단 본부·제11연대 2대대)·남은 수(4·5, leftAuto 3)만. 화면 코드 변경 없음"
+  }
+ ],
+ "units": [
+  {
+   "id": "A1",
+   "commit": "dcddbc3,8afc254",
+   "check": "typecheck, host 점검 B 승인",
+   "result": "pass"
+  },
+  {
+   "id": "O1·O2·O4·R2-F1·R2-F2·R2-F3",
+   "commit": "dd443a4,07fd7ca,f680fab",
+   "check": "knowledge.test 빨강→초록, 대조 묶음",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/red-O1-O2.txt",
+    ".routing/evidence/WO-wf24-impl-r3/green-O1-O2.txt",
+    ".routing/evidence/WO-wf24-impl-r3/green-O4-engine.txt",
+    ".routing/evidence/WO-wf24-impl-r3/red-R2F2.txt"
+   ]
+  },
+  {
+   "id": "A2~A5",
+   "commit": "303985e",
+   "check": "engineSim.test 5, rooms.test 3, 기존 API 테스트 기대값만 수정; 빨강은 07fd7ca에서",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/red-A2-A5.txt",
+    ".routing/evidence/WO-wf24-impl-r3/red-C8-saved.txt",
+    ".routing/evidence/WO-wf24-impl-r3/mutations-engineSim.txt"
+   ]
+  },
+  {
+   "id": "A6",
+   "commit": "1d0ed77",
+   "check": "commander.test 4(빨강 4/4 at 303985e)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/red-A6-commander.txt",
+    ".routing/evidence/WO-wf24-impl-r3/mutations-commander.txt"
+   ]
+  },
+  {
+   "id": "A7",
+   "commit": "05bcf50",
+   "check": "replay.test 8(빨강 7/7 at 1d0ed77)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/red-A7-replay.txt",
+    ".routing/evidence/WO-wf24-impl-r3/mutations-replay.txt"
+   ]
+  },
+  {
+   "id": "A8",
+   "commit": "3ee820f,65a20b8",
+   "check": "fog.engine.test(불변식 지연 0·1, 두 세계, 추격), boundary.test 16 금지+3 허용, perf.long(PERF_OUT일 때만)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/mutations-fog.txt",
+    ".routing/evidence/WO-wf24-impl-r3/red-boundary-scripted.txt",
+    ".routing/evidence/WO-wf24-impl-r3/perf.txt"
+   ]
+  },
+  {
+   "id": "H11",
+   "commit": "f50f5c1,6db763d",
+   "check": "e2e battle-map·results 통과, seed.test(빨강 at 81fec35)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/red-seed-lazy.txt",
+    ".routing/evidence/WO-wf24-impl-r3/seed-timing.txt",
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
+   ]
+  },
+  {
+   "id": "통합 병합",
+   "commit": "81fec35,04ac9fd",
+   "check": "#31 병합 충돌 없음, e2e/army.spec·units.spec 기대값만",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
+   ]
+  },
+  {
+   "id": "통합 병합 2(#32)",
+   "commit": "6f11700,c19c576",
+   "check": "seed.ts 충돌 해소, deploy.test·e2e/deploy.spec 기대값·가짜 자료만; e2e deploy 4 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e-deploy.txt",
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
+   ]
+  }
+ ],
+ "verification": [
+  {
+   "id": "V-typecheck",
+   "command": "npm run typecheck",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-typecheck.txt",
+   "note": "c19c576(#32 병합 뒤)"
+  },
+  {
+   "id": "V-lint",
+   "command": "npm run lint",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-lint.txt",
+   "note": "c19c576(#32 병합 뒤)"
+  },
+  {
+   "id": "V-test",
+   "command": "npm run test",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-test.txt",
+   "note": "c19c576: 파일 42 통과·2 건너뜀, 테스트 362 통과·12 건너뜀"
+  },
+  {
+   "id": "V-engines",
+   "command": "npm run engines (PATH·CARGO 링커 환경 변수)",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-engines.txt",
+   "note": "c19c576(#32 병합 뒤)"
+  },
+  {
+   "id": "V-e2e",
+   "command": "E2E_PORT=3145 npm run e2e",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt",
+   "note": "c19c576: 58 통과(1.5분, load average 5~9). 6db763d에서도 54 통과. 그 전 81fec35+기대값 수정 중 두 번 전체 실행은 5·9개 실패(첫 화면 heading 시간 초과 위주, 그 로그는 덮어써 남지 않음). 단독 재실행: check-e2e-rerun.txt(5 중 4 통과, 남은 1은 실제 기대값 OR-5 → 04ac9fd), check-e2e-rerun2.txt(units·army 12 통과). 원인은 화면마다 seed에서 past-1 180분을 돌리던 비용 → 6db763d로 해소"
+  },
+  {
+   "id": "V-parity-long",
+   "command": "PARITY_LONG=1 npx vitest run src/engine/parity.test.ts src/engine/parity.long.test.ts --silent=false",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/parity-long.txt",
+   "note": "65a20b8, 22 통과 268초, 2160분 × 9판 불일치 없음"
+  }
+ ],
+ "acceptance": [
+  {
+   "criterion": "같은 시드와 명령 기록이면 같은 최종 상태 해시가 나온다(테스트)",
+   "check": "src/engine/determinism.test.ts; src/api/fake/engineSim.test.ts 'inputs re-feed same hash'; src/api/replay.test.ts C5/C9(지연 0·1 실전 ↔ 재생 끝 해시), C7 고정 기록 해시 3814a6d11947efa7",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-test.txt"
+  },
+  {
+   "criterion": "데모와 같은 시드·명령의 짧은 전투에서 점수·주요 수치가 일치하거나 다른 점이 결정으로 설명된다(비교 기록)",
+   "check": "parity-record.md(4.3 양식): 결정 패치한 데모와 18판 전부 일치, 원본과의 차이는 결정별 첫 차이 표로. dabu 12345 240분: 원본 4:8·손실 350.5/889.1, 패치·이식 4:8·402.6/956.9",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/parity-record.md"
+  },
+  {
+   "criterion": "엔진 모듈은 DOM, Math.random, 현재 시각에 의존하지 않는다",
+   "check": "eslint.config.mjs 엔진 경계(전역 window·document·Date·performance·setTimeout… 금지, 엔진 밖 import 금지; 지시서 ①②), npm run lint 통과; grep으로 src/engine 비테스트 코드의 Math.random·Date.now·document·window 0건",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-lint.txt"
+  },
+  {
+   "criterion": "FakeServer의 전투가 이 엔진으로 움직이고 안개 테스트가 계속 통과한다",
+   "check": "rooms.passTurn·seed가 EngineSim으로 시작(운영 경로의 각본 import는 lint로 금지, boundary.test 16 사례); fog.test·fog.e2e.test·leaks.test·boundary.test·e2e fog 통과, fog.engine.test 신설. 헛돌지 않음: 접촉에 unitId를 싣는 변이 5 실패, 보이지 않는 적 포함 11 실패, 정확한 병력 노출 1 실패",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/mutations-fog.txt"
+  },
+  {
+   "criterion": "다섯 검사",
+   "check": "typecheck·lint·test·engines·e2e(3145) 전부 c19c576(#31·#32 병합 뒤)에서 통과",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": "git diff m1/integration HEAD 전체(53파일) 재독. console.log·debugger·TODO·.only 없음(PERF_OUT·PARITY_LONG 출력만). 범위 밖 경로는 기대값·자료 필드만(e2e 3, ResultView.test mapId, map/fixture units:1). 새 의존성 없음. 임시 worktree(wt-red) 제거. engineSim.ts 312줄 — 어댑터 한 책임(변환·기록)이라 나누지 않음 #32 병합 뒤 추가 diff(seed.ts 배치 seed, deploy.test, e2e/deploy.spec) 재독: 기대값·가짜 자료만."
+ },
+ "claims": [
+  {
+   "claim": "이식 엔진 = 결정 패치 데모, 2160분 × 9판과 짧은 각본 9개 매 분 일치",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/parity-long.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "R2-F2는 다른 결정 패치와 함께면 값이 같아 이식 엔진에서 되돌려도 대조가 통과한다(빨강 불가); 원본에만 걸면 dabu 106분·baek 75분에 갈라진다",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/red-R2F2.txt; .routing/evidence/WO-wf24-impl-r3/parity-record.md",
+   "label": "measured"
+  },
+  {
+   "claim": "seed 비용 0.35~2.2초 → 26~114ms(node, 부하 있음)",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/seed-timing.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "e2e 부하 실패의 주원인은 화면마다 돈 past-1 seed였다",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt(1.1분, 54 통과) 대 앞선 3.1~3.4분 실행",
+   "label": "inferred"
+  },
+  {
+   "claim": "엔진 step 평균 dabu 3.92/6.78ms, baek 2.44/1.67, hoeng 1.12/1.77; 2160분 따라잡기 sync 한 번 2.8~7.6초",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/perf.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "O1의 판단 차이가 원본과 몇 분에 갈라지는지는 모른다(firstDiff가 장부 형식 차이에서 멈춤)",
+   "evidence": ".routing/evidence/WO-wf24-impl-r3/parity-record.md",
+   "label": "guess"
+  }
+ ],
+ "choices": [
+  "A2~A7은 구현 직후 테스트를 썼고, 빨강은 직전 커밋에서 테스트만 돌려 기록했다(red-A2-A5·A6·A7). 헛돌지 않음은 변이로 확인(mutations-*.txt)",
+  "외부 AI 진영 자동 배치(H8)는 엔진 autoDeploy + 가장 가까운 canPlace 칸",
+  "past-1 시드 0: 개발 사용자 '승'(결정적 승 아님) 8:3, 내 전적(data.ts)과 맞음",
+  "past-1 지연 따라잡기(6db763d)는 지시서 단계에 없던 변경: e2e 부하 실패의 원인을 줄이려고 seed.ts 안에서만(범위 src/api) 했다. 결과 값은 같다(seed.test·e2e results)"
+ ],
+ "out_of_scope_findings": [
+  "O3: PRD(93행 '전장의 안개')·GLOSSARY·데모 도움말 어디에도 '사격하면 노출된다'가 없다. 규칙은 코드에만 있다: 효력사 시작 때 6% 확률로 15분 노출[Demo:630], 접촉·매복은 spotNow[Demo:475,680]. 규칙 문서에 한 줄 더하기를 권한다",
+  "2160분 전투를 오래 떠나 있다 돌아오면 첫 sync가 2.8~7.6초 브라우저를 막는다(perf.txt). H6에 따라 측정만",
+  "past-1을 처음 여는 결과·리플레이 화면은 0.4~2초 따라잡기를 한다(그 화면에서만)",
+  "부하에서 5초 기본 한도를 넘는 단위 테스트: 기존 decisions.test '수정 5'(재실행 통과), replay·commander는 60초 한도로(65a20b8)",
+  "#32 배치 화면의 'external' 안내(리그전·연습전 내 차례에 다 놓이지 않음)는 H8로 외부 AI 진영을 서버가 즉시 놓아 도달하지 않는다. 공격측 외부 AI는 auto 안내 없이 대기 → 전투로 넘어간다. 화면 문구·흐름 결정은 #32 담당(h8-deploy-notice.txt)"
+ ],
+ "open_decisions": [
+  "O3 규칙 문서 문구(위) — host/문서 담당 결정",
+  "startBattle의 '놓이지 못한 부대는 배치에서 뺀다' 필터는 이번 전투들에서 놓이지 못한 부대가 없어 변이가 잡히지 않는다(테스트 없음)",
+  "AI 시야의 수동 부대 건너뛰기는 두 겹(commander·엔진)이라 한 겹 변이는 잡히지 않는다(mutations-commander.txt)",
+  "O4: 하네스의 사람 공격이 장부에 없는 대상이면 'unseen'으로 빠져 각본 A·B의 공격 몇 개가 실행되지 않는다(대조 범위 축소, parity-record 4번)"
+ ],
+ "h8_deploy_notice": {
+  "question": "외부 AI 진영 autoDeploy(H8)가 들어간 뒤 #32 배치 화면의 '자동 배치됨' 안내가 맞게 뜨는가",
+  "method": "친선전(상대 수동)에서 외부 AI 진영을 방어측·공격측으로 바꿔 가짜 서버의 실제 DeploySync를 화면의 notice()(src/components/deploy/deploy.ts)에 넣음. 임시 vitest(커밋 안 함)",
+  "result": "방어측이 외부 AI: 편성 직후 그 진영 sync는 turn attacker·부대 5/5 놓임 → notice = auto('내 부대는 자동 배치됐다.'), 맞음. 공격측이 외부 AI: 방어측 차례에는 0/5·notice null(대기 안내), 방어측이 확정하면 서버가 공격측을 바로 놓고 곧장 battle 단계 → 배치 화면의 auto 안내는 뜰 틈이 없다(틀린 안내는 없음). 리그전·연습전 'external' 안내(내 차례·다 놓이지 않음)는 H8로 서버가 즉시 놓아 실제로는 뜨지 않는다",
+  "evidence": ".routing/evidence/WO-wf24-impl-r3/h8-deploy-notice.txt",
+  "label": "measured"
+ }
+}

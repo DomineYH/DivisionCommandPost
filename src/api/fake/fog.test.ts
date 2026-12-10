@@ -1,17 +1,17 @@
 // 걸러내기 단위 테스트: 접촉 번호 발급·유지·폐기, 잔상 생성과 두 가지 삭제 규칙(Q2), 사건 선별.
 import { expect, test } from "vitest";
-import type { Hex, Side, UnitId, UnitTypeId } from "@/api/types";
+import type { Hex, Side, UnitId } from "@/api/types";
 import { createFog, recordEvents, refresh } from "@/api/fake/fog";
-import { typeOf } from "@/api/fake/data";
-import { makeUnit, type Level, type SimUnit, type Truth } from "@/api/fake/sim";
+import { ledgerOf, makeUnit, scriptType } from "@/api/fake/scripted";
+import type { Level, SimUnit, Truth } from "@/api/fake/sim";
 
 const W = 44;
 const idx = (h: Hex) => h.r * W + h.q;
 const enemy = (hex: Hex, extra: Partial<SimUnit> = {}): SimUnit => ({
-  ...makeUnit("def-9" as UnitId, "defender", typeOf("kpa-inf" as UnitTypeId)!, "방어 9대대", "방어 연대", hex),
+  ...makeUnit("def-9" as UnitId, "defender", scriptType("kpa-inf"), "방어 9대대", "방어 연대", hex),
   ...extra,
 });
-const mine = makeUnit("atk-9" as UnitId, "attacker", typeOf("rok-inf" as UnitTypeId)!, "공격 9대대", "1연대", { q: 1, r: 1 });
+const mine = makeUnit("atk-9" as UnitId, "attacker", scriptType("rok-inf"), "공격 9대대", "1연대", { q: 1, r: 1 });
 
 function truth(time: number, e: SimUnit, level: Level | 0, visible: Hex[] = []): Truth {
   const seen = { attacker: new Map<UnitId, Level>(), defender: new Map<UnitId, Level>() };
@@ -21,9 +21,12 @@ function truth(time: number, e: SimUnit, level: Level | 0, visible: Hex[] = []):
     width: W,
     units: [mine, e],
     seen,
+    ledger: { attacker: ledgerOf([mine, e], seen.attacker), defender: new Map() },
+    observed: { attacker: new Set(seen.attacker.keys()), defender: new Set() },
     visible: { attacker: new Set(visible.map(idx)), defender: new Set() },
     objectives: [],
     lost: { attacker: 0, defender: 0 },
+    env: { weather: { kind: "clear", tempC: 24 }, night: false, sunsetAt: 780 },
   };
 }
 

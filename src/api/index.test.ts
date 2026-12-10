@@ -62,7 +62,7 @@ test("the dev delay setting is stored and changes the live server; bad stored va
   const api = getGameApi();
   vi.advanceTimersByTime(5_250);
   const ack = async (id: string) =>
-    (await api.sync("demo" as never, { commands: [{ id: id as never, unitId: "atk-1" as never, type: "stop" }] })).acks[0];
+    (await api.sync("demo" as never, { commands: [{ id: id as never, unitId: "attacker-1" as never, type: "stop" }] })).acks[0];
   expect(await ack("a")).toMatchObject({ appliesInMs: 1000 });
   dev.setDelay(3);
   expect(storage.data.get("dcp.dev.delaySec")).toBe("3");

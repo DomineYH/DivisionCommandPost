@@ -15,7 +15,7 @@ const code = async (p: Promise<unknown>) => {
   }
   return "resolved";
 };
-const settings = { kind: "friendly", mapId: "drill" as MapId, season: "summer", speed: 2, credits: 100, sides: "host_attacker", public: true } as const;
+const settings = { kind: "friendly", mapId: "dabu" as MapId, season: "summer", speed: 2, credits: 100, sides: "host_attacker", public: true } as const;
 const fresh = () => {
   const srv = new FakeServer({ clock: new ManualClock(START), delaySec: 1 });
   return { srv, as: (id: string) => srv.clientFor(id as UserId) };
@@ -41,27 +41,28 @@ test("rooms: create, join by code, refuse a third player and unknown codes", asy
 
 test("loadout: attacker credits are 1.3×, caps hold, ranked forbids external AI, missing key blocks it", async () => {
   const { atk, def, matchId } = await roomMatch();
-  const over100 = [line("kpa-inf", 6), line("kpa-art", 3), line("kpa-rec", 1)]; // 102
+  const over100 = [line("kpa-reg", 3), line("kpa-a76", 2), line("kpa-a122", 1), line("kpa-t34", 1)]; // 108
   expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: over100, command: { mode: "manual" } }))).toEqual(["invalid_loadout", "credit_exceeded"]);
-  expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 7)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "cap_exceeded"]);
-  expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("rok-inf", 1)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "unknown_unit"]);
+  expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 4)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "cap_exceeded"]);
+  expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("rok-reg", 1)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "unknown_unit"]);
+  expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-a76", 1)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "no_infantry"]);
   const external = { mode: "external", provider: "anthropic", model: "claude-opus-5-5", effort: "high", intervalMin: 30, callCap: 80, tokenCap: 400000 } as const;
-  expect(await code(atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 1)], command: external }))).toEqual(["key_missing", undefined]);
+  expect(await code(atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: external }))).toEqual(["key_missing", undefined]);
   await atk.putKey("anthropic", "sk-test-0123456789");
   const sync = (await atk.sync(matchId)) as SyncResponse & { credits: number };
   expect(sync).toMatchObject({ phase: "loadout", credits: 130, submitted: false, opponent: { faction: null } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 6), line("rok-art", 3), line("rok-rec", 1)], command: external });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 3), line("rok-m2", 3), line("rok-h155", 1), line("rok-rec", 2)], command: external });
   expect(await atk.sync(matchId)).toMatchObject({ phase: "loadout", submitted: true, opponentSubmitted: false });
 
   const ranked = await roomMatch("ranked");
   await ranked.atk.putKey("google", "g-test-0123456789");
-  expect(await code(ranked.atk.submitLoadout(ranked.matchId, { faction: "rok", units: [line("rok-inf", 1)], command: { ...external, provider: "google" } }))).toEqual(["external_ai_not_allowed", undefined]);
+  expect(await code(ranked.atk.submitLoadout(ranked.matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { ...external, provider: "google" } }))).toEqual(["external_ai_not_allowed", undefined]);
 });
 
 test("deploy: defender first, zones and occupancy checked, missing units placed, then battle", async () => {
   const { clock, atk, def, matchId } = await roomMatch();
-  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 2)], command: { mode: "manual" } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 2), line("rok-art", 1)], command: { mode: "manual" } });
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1), line("rok-m3", 1)], command: { mode: "manual" } });
   const a0 = (await atk.sync(matchId)) as DeploySync;
   expect(a0).toMatchObject({ phase: "deploy", turn: "defender", remainingMs: 300_000, opponent: { faction: "kpa" } });
   expect(a0.myUnits.every((u) => u.hex === null)).toBe(true);
@@ -73,21 +74,21 @@ test("deploy: defender first, zones and occupancy checked, missing units placed,
   expect(d1.myUnits.every((u) => u.hex !== null)).toBe(true);
 
   const [u1, u2] = a0.myUnits;
-  expect(await code(atk.submitDeploy(matchId, { placements: [{ unitId: u1.id, hex: { q: 20, r: 3 } }] }))).toEqual(["invalid_deploy", "out_of_zone"]);
+  expect(await code(atk.submitDeploy(matchId, { placements: [{ unitId: u1.id, hex: { q: 20, r: 5 } }] }))).toEqual(["invalid_deploy", "out_of_zone"]);
   expect(await code(atk.submitDeploy(matchId, { placements: [{ unitId: u1.id, hex: { q: 1, r: 3 } }, { unitId: u2.id, hex: { q: 1, r: 3 } }] }))).toEqual(["invalid_deploy", "occupied"]);
   expect(await code(atk.submitDeploy(matchId, { placements: [{ unitId: d0.myUnits[1].id, hex: { q: 1, r: 3 } }] }))).toEqual(["invalid_deploy", "unknown_unit"]);
-  await atk.submitDeploy(matchId, { placements: [{ unitId: u1.id, hex: { q: 2, r: 4 } }] });
+  await atk.submitDeploy(matchId, { placements: [{ unitId: u1.id, hex: { q: 2, r: 3 } }] });
   clock.advance(1000);
   const b = (await atk.sync(matchId)) as BattleSync;
   expect(b).toMatchObject({ phase: "battle", gameTime: 1 });
-  expect(b.myUnits.find((u) => u.id === u1.id)!.hex).toEqual({ q: 2, r: 4 });
+  expect(b.myUnits.find((u) => u.id === u1.id)!.hex).toEqual({ q: 2, r: 3 });
   expect(await code(atk.submitLoadout(matchId, { faction: "rok", units: [], command: { mode: "manual" } }))).toEqual(["wrong_phase", undefined]);
 });
 
 test("deploy: a side that runs out its five minutes is placed automatically", async () => {
   const { clock, atk, def, matchId } = await roomMatch();
-  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 1)], command: { mode: "manual" } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 1)], command: { mode: "manual" } });
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "manual" } });
   clock.advance(300_000);
   expect(await atk.sync(matchId)).toMatchObject({ phase: "deploy", turn: "attacker", remainingMs: 300_000 });
   clock.advance(301_000);
