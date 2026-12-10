@@ -1,0 +1,152 @@
+{
+  "task_id": "wf-30",
+  "order_id": "WO-wf30-repair-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "d4aa6a0",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 로비와 방 화면 수리 — 검토 WO-wf30-rev-r1(FAIL) F-1~F-5 (#30)",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "finding": "F-1",
+      "commit": "fcd0cb7",
+      "what": "ko.lobby.errors.room_full = '이 방은 이미 가득 찼다.'(정원 수를 말하지 않음). MM-5 e2e는 ko 키로 새 문구를 단언, rules.test는 문자열 그대로 단언"
+    },
+    {
+      "finding": "F-2·F-3(대기실)",
+      "commit": "c954273",
+      "what": "WaitingRoom: 준비·방 나가기 묶음을 mine일 때만 그림(F-2); capacity(kind) === 1이면 초대 링크·방 코드 패널을 그리지 않음(F-3). 같은 파일이라 한 커밋"
+    },
+    {
+      "finding": "F-3(방 만들기)+e2e",
+      "commit": "497a4a6",
+      "what": "CreateRoom: 1인 유형(혼자 연습·연습전)이면 '공개 대기실에 올린다'를 숨기고 요청에 public: false. e2e 2건(F-3 혼자 연습 방, F-2 비참가자)"
+    },
+    {
+      "finding": "F-4",
+      "commit": "8f4a440",
+      "what": "rules.thenIfStillHere(요청 시작과 끝의 location.pathname이 같을 때만 이동 — #29 SignInPanel 방식)를 useJoin·CreateRoom·WaitingRoom 나가기에 적용; JoinLink·WaitingRoom·AutoMatch·OpenRooms·CreateRoom effect에 live 플래그(정리 함수에서 false); WaitingRoom.load 성공 시 setError(null)"
+    },
+    {
+      "finding": "F-5",
+      "commit": "01de4e1",
+      "what": "MM-1 e2e가 고른 전장 이름(선택된 option 글자)을 방 설정에서 단언; copy()는 Promise.resolve().then(() => navigator.clipboard.writeText(...))로 clipboard 부재·동기 예외도 '복사하지 못했다' 안내로. e2e 1건(clipboard undefined)"
+    },
+    {
+      "finding": "merge",
+      "commit": "(병합 커밋, HEAD 직전)",
+      "what": "git merge m1/integration(#33 결과·순위표 포함) — 충돌 없음"
+    }
+  ],
+  "units": [
+    {
+      "id": "R1",
+      "finding": "F-1",
+      "red": ".routing/evidence/WO-wf30-repair-r1/f1-red.log (rules.test: expected '방이 다 찼다. 한 방에는 두 명까지만 들어간다.' to be '이 방은 이미 가득 찼다.')",
+      "green": ".routing/evidence/WO-wf30-repair-r1/f1-green.log (4 passed)",
+      "check": "npx vitest run src/components/lobby"
+    },
+    {
+      "id": "R2",
+      "finding": "F-2·F-3",
+      "red": ".routing/evidence/WO-wf30-repair-r1/f2-f3-red.log (F-3: 체크박스 count 1≠0 at :170; F-2: 방 나가기 count 1≠0 at :189)",
+      "green": ".routing/evidence/WO-wf30-repair-r1/f2-f3-green.log (lobby.spec 9 passed)",
+      "check": "E2E_PORT=3148 npx playwright test e2e/lobby.spec.ts"
+    },
+    {
+      "id": "R3",
+      "finding": "F-4",
+      "red": ".routing/evidence/WO-wf30-repair-r1/f4-red.log (thenIfStillHere is not a function)",
+      "green": ".routing/evidence/WO-wf30-repair-r1/f4-green.log (5 passed)",
+      "check": "npx vitest run src/components/lobby; npm run typecheck; npm run lint"
+    },
+    {
+      "id": "R4",
+      "finding": "F-5",
+      "red": ".routing/evidence/WO-wf30-repair-r1/f5-red.log (clipboard 없을 때 실패 안내가 안 보임 at :198; MM-1 전장 단언은 통과 — UI는 원래 맞았음)",
+      "green": ".routing/evidence/WO-wf30-repair-r1/f5-green.log (2 passed)",
+      "check": "E2E_PORT=3148 npx playwright test e2e/lobby.spec.ts -g 'F-5|MM-1'"
+    },
+    {
+      "id": "R5",
+      "finding": "merge + 전체",
+      "check": "다섯 검사",
+      "result": "pass"
+    }
+  ],
+  "verification": [
+    {
+      "id": "five-checks",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf30-repair-r1/check-typecheck.txt",
+        ".routing/evidence/WO-wf30-repair-r1/check-lint.txt",
+        ".routing/evidence/WO-wf30-repair-r1/check-test.txt (25 files passed, 1 skipped; 260 tests passed, 9 skipped)",
+        ".routing/evidence/WO-wf30-repair-r1/check-engines.txt (native = wasm 924e7efa…)",
+        ".routing/evidence/WO-wf30-repair-r1/check-e2e.txt (33 passed, E2E_PORT=3148; lobby.spec 10건)"
+      ]
+    },
+    {
+      "id": "F-1",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf30-repair-r1/f1-green.log, .routing/evidence/WO-wf30-repair-r1/check-e2e.txt (MM-5 세 경로가 새 문구), .routing/evidence/WO-wf30-repair-r1/03-full-room-refused-new-text.png"
+    },
+    {
+      "id": "F-2",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf30-repair-r1/check-e2e.txt (F-2 비참가자 테스트), .routing/evidence/WO-wf30-repair-r1/04-non-member-no-actions.png"
+    },
+    {
+      "id": "F-3",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf30-repair-r1/check-e2e.txt (F-3 혼자 연습 테스트: 체크박스 없음, 초대 패널·방 코드 복사 없음, 공개 목록에 없음), .routing/evidence/WO-wf30-repair-r1/01-create-solo-no-public.png, .routing/evidence/WO-wf30-repair-r1/02-solo-room-no-invite.png"
+    },
+    {
+      "id": "F-4",
+      "result": "pass (부분)",
+      "ref": ".routing/evidence/WO-wf30-repair-r1/f4-green.log — 이동 가드는 Vitest로 지연 주입(요청 중 경로 변경 → 이동 안 함, 그대로 → 이동). effect의 live 플래그는 React 렌더러 테스트 도구(@testing-library 등)가 없고 새 의존성이 금지라 단위 테스트하지 않음; 기존 e2e 회귀만 확인(inferred)"
+    },
+    {
+      "id": "F-5",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf30-repair-r1/f5-green.log, .routing/evidence/WO-wf30-repair-r1/check-e2e.txt"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "수리 diff(m1/integration 병합 제외) 다시 읽음: 잔여·설명조 주석 없음(새 주석은 이유 한 줄씩), console·TODO 없음, 관계없는 수정 없음, 새 helper는 세 곳이 씀. WaitingRoom의 초대 패널 들여쓰기는 조건부 감싸기 때문"
+  },
+  "claims": [
+    {
+      "claim": "1인 방은 공개 요청을 보내지 않는다(public: false)",
+      "evidence": ".routing/evidence/WO-wf30-repair-r1/check-e2e.txt (F-3: 공개 목록에 혼자 연습 행 없음)",
+      "label": "measured"
+    },
+    {
+      "claim": "비참가자는 공개 방을 볼 수 있으나 준비·나가기 버튼이 없다",
+      "evidence": ".routing/evidence/WO-wf30-repair-r1/check-e2e.txt (F-2)",
+      "label": "measured"
+    },
+    {
+      "claim": "늦은 응답은 다른 화면으로 옮긴 뒤 이동시키지 않는다",
+      "evidence": ".routing/evidence/WO-wf30-repair-r1/f4-green.log",
+      "label": "measured"
+    },
+    {
+      "claim": "언마운트 뒤 상태를 쓰지 않는다(live 플래그)",
+      "evidence": "src/components/lobby/*.tsx effect 정리 함수",
+      "label": "inferred"
+    }
+  ],
+  "choices": [
+    "F-2: 비참가자에게 들어가기 버튼은 추가하지 않음(최소안) — 들어간 뒤 같은 주소로 이동해도 방을 다시 읽어야 해 변경이 커짐. 공개 방이라 초대 패널(방 코드)은 그대로 보이므로 코드 입력으로 들어갈 수 있다",
+    "F-3: 1인 유형에서 체크박스를 숨기되 form.public 값은 보존(다시 2인 유형을 고르면 이전 선택 복원), 요청에서만 public: false",
+    "F-4: 이동 가드는 #29 SignInPanel처럼 window.location.pathname 비교, 상태 쓰기는 effect 지역 live 플래그"
+  ],
+  "out_of_scope_findings": [
+    "용어 불일치: #33(병합됨)의 ko.result.kinds는 ranked='사람 대 사람 순위전', solo='사람 대 내장 AI'이고 로비는 이슈 #30의 방 유형 이름(순위전·혼자 연습)을 쓴다. 순위표 이름(boards)은 두 곳이 같다. 한쪽으로 맞출지 host 판단 필요"
+  ],
+  "open_decisions": [
+    "직전 보고서의 not_run(두 사용자 실시간 흐름)은 그대로 — #29 ② 병합 뒤 후속"
+  ]
+}

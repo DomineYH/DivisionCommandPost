@@ -1,0 +1,13 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/lobby.spec.ts -g F-5|MM-1
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3148 -H 127.0.0.1
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room (4.0s)
+  ✓  2 [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) (1.6s)
+
+  2 passed (26.3s)
