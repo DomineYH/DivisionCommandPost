@@ -61,6 +61,25 @@ test("external AI: past the call cap every interval is a fallback", async () => 
   expect(b.command.usage).toMatchObject({ calls: 2, fallbacks: 3 });
 });
 
+test("external AI: past the token cap every interval is a fallback", async () => {
+  const { atk, matchId, clock } = await battle(external({ tokenCap: 1 }));
+  const b = await until(atk, matchId, clock, 61);
+  expect(b.command.usage).toMatchObject({ calls: 1, fallbacks: 4 });
+  expect(b.command.usage!.tokens).toBeGreaterThanOrEqual(1);
+});
+
+test("external AI: changing the setup inside a fallback interval ends that fallback", async () => {
+  const { atk, matchId, clock, sim } = await battle(external());
+  await until(atk, matchId, clock, 46); // 45분 네 번째 호출 실패 → 그 구간은 대체
+  for (const mode of ["manual", "external"] as const) {
+    await atk.control(matchId, { id: `s-${mode}` as CommandId, kind: "setup", setup: mode === "manual" ? { mode } : external() });
+    clock.advance(1000);
+  }
+  await until(atk, matchId, clock, 61);
+  const modes = sim().inputs().flatMap((x) => (x.kind === "commander" && x.at >= 45 ? [x.mode] : []));
+  expect(modes).toEqual(["builtin", "manual", "external"]); // 60분 경계에 대체를 거두는 지휘 방식 입력이 또 생기지 않는다
+});
+
 test("external AI: units under manual command are left alone", async () => {
   const { atk, matchId, clock, sim } = await battle(external());
   const b0 = (await atk.sync(matchId)) as BattleSync;

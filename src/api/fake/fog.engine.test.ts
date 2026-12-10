@@ -24,6 +24,8 @@ test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs 
   const api: Record<Side, GameApi> = { attacker: atk, defender: def };
   const units = sim.truth().units;
   const seenAny: Record<Side, boolean> = { attacker: false, defender: false };
+  const contactsAt: Record<Side, Map<number, string[]>> = { attacker: new Map(), defender: new Map() }; // 갱신 경계(asOf)별 접촉 칸
+  let ghostsChecked = 0;
   const check = (side: Side, res: SyncResponse) => {
     const text = JSON.stringify(res);
     const ownNames = new Set(units.filter((u) => u.side === side).map((u) => u.name));
@@ -49,7 +51,15 @@ test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs 
       );
       seenAny[side] = true;
     }
-    for (const g of res.ghosts) expect(Object.keys(g).sort()).toEqual(["hex", "lastSeenAt"]);
+    contactsAt[side].set(res.enemy.asOf, res.contacts.map((c) => JSON.stringify(c.hex)));
+    for (const g of res.ghosts) {
+      expect(Object.keys(g).sort()).toEqual(["hex", "lastSeenAt"]);
+      const then = contactsAt[side].get(g.lastSeenAt); // 잔상 칸은 그 접촉을 마지막으로 본 경계의 칸이다
+      if (then) {
+        expect(then).toContain(JSON.stringify(g.hex));
+        ghostsChecked++;
+      }
+    }
     expect(res.visibleHexes).toEqual([...now.visible[side]].sort((a, b) => a - b));
     for (const e of res.events) {
       if (e.kind === "engagement" || (e.kind === "retreat" && e.who === "mine")) expect(units.find((u) => u.id === e.unitId)!.side).toBe(side);
@@ -65,6 +75,7 @@ test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs 
     }
   }
   expect(seenAny).toEqual({ attacker: true, defender: true }); // 헛돌지 않음: 양쪽 모두 접촉을 봤다
+  expect(ghostsChecked).toBeGreaterThan(0);
 });
 
 // 백마고지(44×30) 위의 작은 판을 가짜 서버 전투로. 마지막 부대(u7)는 상대가 끝까지 보지 못하는 먼 구석에 둔다.

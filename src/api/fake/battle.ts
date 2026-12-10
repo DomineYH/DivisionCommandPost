@@ -125,7 +125,10 @@ function applyQueued(m: Match, q: Queued) {
   const s = m.sides[q.side];
   if (q.kind === "control") {
     const r = q.req;
-    if (r.kind === "setup") s.setup = r.setup;
+    if (r.kind === "setup") {
+      s.setup = r.setup;
+      s.ai.fallback = false; // 대체 구간은 새 설정으로 끝난다
+    }
     if (r.kind === "setup" && m.sim) m.sim.setCommander(q.side, r.setup.mode);
     if (r.kind === "manual") for (const id of r.unitIds) m.sim!.setManual(id, r.manual);
     return;
