@@ -69,6 +69,7 @@ export type AiReason =
   | "evade_artillery" | "advance_artillery" | "fire_on_ghost" | "evade_hq" | "evade_recon" | "advance_recon" | "patrol"
   | "break_off" | "withdraw" | "return_to_post" | "follow_infantry" | "attack_armor" | "attack_adjacent"
   | "retake_objective" | "go_to_objective";
-export type AiOrder = { minute: number; n: number; reason: AiReason; order: Order | null };
+// 내장 AI가 낸 명령. to는 이동·사격·정찰의 칸, 공격의 대상 n, 정지는 -1. 상태·난수에 영향이 없다.
+export type AiOrder = { minute: number; n: number; reason: AiReason; kind: "move" | "attack" | "fire" | "patrol" | "stop"; to: number };
 
 export type Game = State & { map: EngineMap; scn: Scenario; aiLog: AiOrder[] };
