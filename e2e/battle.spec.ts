@@ -17,6 +17,9 @@ const group = (page: Page, name: string) => panel(page).getByRole("group", { nam
 const only = (page: Page, name: RegExp) => panel(page).getByRole("button", { name });
 const toast = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
 
+// 각본 전투는 매 프레임 그린다: 다른 스펙과 함께 도는 CI의 소프트웨어 GL에서는 느리다
+test.beforeEach(() => test.slow());
+
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.getByRole("img", { name: ko.map.label }).locator("canvas")).toBeVisible({ timeout: 15_000 });
@@ -52,17 +55,23 @@ test("BT-8: a solo battle has pace buttons, and Space and number keys pause and 
   await expect(pace.getByRole("button", { name: t.speed(5), exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(pace.getByRole("button", { name: t.pause })).toHaveAttribute("aria-pressed", "false");
   // 버튼을 누른 뒤에도 Space는 일시정지 한 번만이다(초점 둔 버튼을 다시 누르지 않는다)
-  await pace.getByRole("button", { name: t.speed(10), exact: true }).click();
-  await expect(pace.getByRole("button", { name: t.speed(10), exact: true })).toHaveAttribute("aria-pressed", "true");
+  // ×10이면 데모 180분이 현실 18초에 끝난다
+  await pace.getByRole("button", { name: t.speed(2), exact: true }).click();
+  await expect(pace.getByRole("button", { name: t.speed(2), exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Space");
   await expect(pace.getByRole("button", { name: t.pause })).toHaveAttribute("aria-pressed", "true");
-  await expect(pace.getByRole("button", { name: t.speed(10), exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(pace.getByRole("button", { name: t.speed(2), exact: true })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("BT-1, BT-2, BT-4: pick units, see blocked orders explained, and the five orders land after the 1 s delay", async ({ page }) => {
+// 멈춰 둔다: 부대가 제자리에 있다
+async function openPaused(page: Page) {
   await open(page, "/battle");
-  await page.keyboard.press("Space"); // 멈춰 둔다: 부대가 제자리에 있다
+  await page.keyboard.press("Space");
   await expect(page.getByRole("group", { name: t.pace }).getByRole("button", { name: t.pause })).toHaveAttribute("aria-pressed", "true");
+}
+
+test("BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it", async ({ page }) => {
+  await openPaused(page);
   await expect(selection(page).getByRole("heading", { name: t.noneTitle })).toBeVisible();
 
   // BT-2: 그룹 선택, Shift로 그룹 더하기. 병과에 맞지 않으면 이유를, 일부만 되면 "N개 중 M개만"
@@ -78,8 +87,10 @@ test("BT-1, BT-2, BT-4: pick units, see blocked orders explained, and the five o
   await expect(panel(page).getByText(t.aim.fire)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel(page).getByText(t.aim.fire)).toHaveCount(0);
+});
 
-  // BT-1 이동: 세 대대가 목표 주변에 나눠 선다
+test("BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay", async ({ page }) => {
+  await openPaused(page);
   await group(page, INF).click();
   await panel(page).getByRole("button", { name: new RegExp(`^${ko.map.command.move}`) }).click();
   await expect(panel(page).getByText(t.aim.move)).toBeVisible();
@@ -93,6 +104,10 @@ test("BT-1, BT-2, BT-4: pick units, see blocked orders explained, and the five o
     dests.add((await selection(page).getByText(new RegExp(`^${t.current}`)).innerText()).replace(/^.*\(/, ""));
   }
   expect(dests.size).toBe(3);
+});
+
+test("BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders", async ({ page }) => {
+  await openPaused(page);
 
   // BT-4: 한 부대의 병과·병력·사기, 표지 라벨 단계
   const pos = await pick(page, INF, /대대만 고르기$/);
@@ -160,19 +175,24 @@ test("score shows the total, and hovering splits it into objectives and enemy lo
 });
 
 // 수용 기준 2·4: 지연 3초에서 보낸 명령은 3초 동안 명령 대기에 막대로 남고, 한 번만 반영된다.
+// 가짜 서버는 페이지 안에서 Date.now로 돈다: 시계를 멈추고 직접 넘겨 부하와 무관하게 잰다.
 test("with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dcp.dev.delaySec", "3"));
-  await open(page, "/battle");
-  await page.keyboard.press("Space");
+  await page.clock.install();
+  await openPaused(page);
   await group(page, INF).click();
   await page.keyboard.press("m");
+  await expect(panel(page).getByText(t.aim.move)).toBeVisible();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
   await clickHex(page, { q: 21, r: 12 });
   const bars = pending(page).getByRole("progressbar");
   await expect(bars).toHaveCount(3);
   await expect(page.getByText(t.queued(3))).toBeVisible();
-  await page.waitForTimeout(1500);
-  await expect(bars).toHaveCount(3); // 1초 지연이었다면 이미 반영됐다
-  await expect(pending(page).getByText(t.noPending)).toBeVisible({ timeout: 6_000 });
+  await page.clock.runFor(2_000);
+  await expect(bars).toHaveCount(3);
+  await expect(pending(page).getByText(/^[01]\.\d초$/)).toHaveCount(3);
+  await page.clock.runFor(1_500);
+  await expect(pending(page).getByText(t.noPending)).toBeVisible();
   await expect(page.getByText(t.queued(0))).toBeVisible();
   for (const name of await only(page, /만 고르기$/).allTextContents()) {
     await group(page, INF).click();

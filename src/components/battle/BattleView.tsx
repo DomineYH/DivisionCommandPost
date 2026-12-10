@@ -192,6 +192,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
       if (k === "escape") return mode !== "select" ? setMode("select") : clear();
       if (k === " ") {
         e.preventDefault();
+        if (e.target instanceof HTMLButtonElement) e.target.blur(); // 초점 둔 버튼이 keyup에서 다시 눌리지 않게
         return pace({ paused: !sync.pace.paused });
       }
       if (k in KEY_SPEEDS) return pace({ speed: KEY_SPEEDS[k], paused: false });
