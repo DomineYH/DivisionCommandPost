@@ -1,12 +1,13 @@
 import type { GameApi, MatchId, MatchKind, UnitId, UnitTypeId, UserId } from "@/api/types";
 import { finish, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
-import { demoMap } from "@/api/fake/data";
+import { DEFAULT_MAP } from "@/api/fake/data";
 import { createMatch, createRoom, enterQueue, joinRoom, setReady } from "@/api/fake/rooms";
 import { demoScenario } from "@/api/fake/script";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
-import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
+import { ScriptedSim } from "@/api/fake/scripted";
+import type { BattleSim } from "@/api/fake/sim";
 
 // 처음 열었을 때의 가짜 서버 상태. 새로 고치면 다시 이 상태로 돌아간다.
 export const DEV_USER = GOOGLE_USER; // 자동 로그인하면 가짜 구글 로그인 사용자로 시작한다
@@ -22,7 +23,7 @@ export function seedDemoMatch(
   const m = createMatch(srv, {
     id: o.id,
     kind: o.kind,
-    mapId: demoMap.id,
+    mapId: DEFAULT_MAP,
     season: "summer",
     credits: 100,
     speed: 1,
@@ -46,7 +47,7 @@ export function seed(srv: FakeServer) {
     ["user-seed-1", "백마고지"],
     ["user-seed-2", "다부동"],
   ] as const;
-  const settings = { kind: "friendly", mapId: demoMap.id, season: "autumn", speed: 2, credits: 100, sides: "random", public: true } as const;
+  const settings = { kind: "friendly", mapId: DEFAULT_MAP, season: "autumn", speed: 2, credits: 100, sides: "random", public: true } as const;
   const rooms = hosts.map(([id, name]) => {
     srv.user(id as UserId).displayName = name;
     return createRoom(srv, id as UserId, settings);

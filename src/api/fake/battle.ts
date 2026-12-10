@@ -9,7 +9,7 @@ import type {
   UserId,
 } from "@/api/types";
 import { ApiError } from "@/api/errors";
-import { deployZone } from "@/api/fake/data";
+import { deployZone, mapOf } from "@/api/fake/data";
 import { battleView, commandFailed, deployUnits, matchResult, recordEvents, recordLosses, refresh, resolveContact, type FogState } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
 import type { BattleSim, SimCommand } from "@/api/fake/sim";
@@ -20,7 +20,6 @@ export const other = (s: Side): Side => (s === "attacker" ? "defender" : "attack
 export const matchKey = (m: Match, side: Side) => `match:${m.id}:${side}`;
 export const DEPLOY_MS = 5 * 60_000;
 const SPEEDS = [1, 2, 5, 10];
-const SUNSET = 13 * 60; // 19:00
 
 const gameUnits = (p: Pace, now: number) => p.anchorGame + (p.paused ? 0 : (now - p.anchorReal) * p.speed);
 const realAtMinute = (p: Pace, minute: number) =>
@@ -46,7 +45,7 @@ export function refreshAll(m: Match, at: number) {
 }
 
 export function startBattle(ctx: Ctx, m: Match, sim: BattleSim, at: number) {
-  Object.assign(m, { phase: "battle", sim, deploy: null });
+  Object.assign(m, { phase: "battle", sim, deploy: null, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode } });
   m.pace.anchorReal = at;
   m.pace.anchorGame = 0;
   refreshAll(m, at);
@@ -123,7 +122,8 @@ function applyQueued(m: Match, q: Queued) {
   if (q.kind === "control") {
     const r = q.req;
     if (r.kind === "setup") s.setup = r.setup;
-    if (r.kind === "manual") for (const id of r.unitIds) if (r.manual) s.manual.add(id); else s.manual.delete(id);
+    if (r.kind === "setup" && m.sim) m.sim.setCommander(q.side, r.setup.mode);
+    if (r.kind === "manual") for (const id of r.unitIds) m.sim!.setManual(id, r.manual);
     return;
   }
   const sim = m.sim!, c = q.command, order = toOrder(s.fog, c);
@@ -131,7 +131,8 @@ function applyQueued(m: Match, q: Queued) {
   if (reason) return commandFailed(s.fog, sim.time, c.id, reason);
   if (c.type === "attack") s.attackContacts.set(c.unitId, c.target);
   else if (c.type !== "patrol") s.attackContacts.delete(c.unitId);
-  if (s.setup.mode !== "manual") s.manual.add(c.unitId); // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
+  // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
+  if (s.setup.mode !== "manual" && !sim.truth().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
   const nth = m.replay.filter((x) => x.at === sim.time).length;
   const command = order!.type === "attack" ? { type: "attack" as const, target: order!.target } : order!;
   m.replay.push({ at: sim.time, order: nth, side: q.side, unitId: c.unitId, issuer: "human", command });
@@ -231,25 +232,25 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
   if (m.phase === "loadout")
     return { ...base, phase: "loadout", credits: creditsFor(m, side), submitted: s.loadout !== null, opponentSubmitted: o.loadout !== null };
   if (m.phase === "deploy") {
-    const d = m.deploy!;
+    const d = m.deploy!, w = mapOf(m.mapId)!.width;
     return {
       ...base,
       phase: "deploy",
       turn: d.turn,
       remainingMs: Math.max(0, d.turnStart + DEPLOY_MS - now),
-      zone: deployZone[side].map((i) => ({ q: i % 44, r: Math.floor(i / 44) })),
+      zone: deployZone(m.mapId, side).map((i) => ({ q: i % w, r: Math.floor(i / w) })),
       myUnits: deployUnits(d.roster, side, d.placed),
     };
   }
   const sim = m.sim!;
   if (m.phase === "ended")
     return { ...base, phase: "ended", result: matchResult(sim.truth(), side, m.end!.reason, m.kind, m.points, m.end!.resigned) };
-  const view = battleView(s.fog, sim.truth(), side, {
+  const truth = sim.truth();
+  const view = battleView(s.fog, truth, side, {
     since,
     now,
     delaySec,
     points: m.points,
-    manual: s.manual,
     attackContacts: s.attackContacts,
   });
   return {
@@ -258,9 +259,9 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
     ...view,
     remainingMin: m.duration - sim.time,
     pace: { speed: m.pace.speed, paused: m.pace.paused, fixed: m.pace.fixed },
-    weather: { kind: "clear", tempC: 24 },
-    night: sim.time >= SUNSET,
-    sunsetAt: SUNSET,
+    weather: { ...truth.env.weather },
+    night: truth.env.night,
+    sunsetAt: truth.env.sunsetAt,
     command: { setup: s.setup, usage: s.setup.mode === "external" ? { calls: 0, tokens: 0, fallbacks: 0 } : null },
     pending: m.queue.flatMap((q) => (q.side === side && q.kind === "command" ? [{ command: q.command, appliesInMs: q.applyAt - now }] : [])),
   };

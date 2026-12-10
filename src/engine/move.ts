@@ -57,7 +57,7 @@ export function moveUnits(g: Game, d: number) {
       for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === nx) { blockedBy = e; break; }
       if (blockedBy) {
         if (!g.seen[u.side].has(blockedBy.n)) { // 보이지 않던 적과 조우(매복)
-          hurt(g, u, 3 + rand(g) * 4, 18); blockedBy.idUntil = g.t + 30; spotNow(g, u.side, blockedBy); spotNow(g, blockedBy.side, u);
+          g.log.push({ k: "ambush", n: u.n, tid: blockedBy.n, idx: nx }); hurt(g, u, 3 + rand(g) * 4, 18); blockedBy.idUntil = g.t + 30; spotNow(g, u.side, blockedBy); spotNow(g, blockedBy.side, u);
         }
         u.path = []; if (u.order && u.order.k === "move") u.order = null; continue;
       }

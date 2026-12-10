@@ -1,16 +1,16 @@
 // 독립 검토 WO-wf23-rev-r1의 누설 재현(PROBE 1~4, 7~9). 같은 관측 상태의 두 세계에서 한 진영의 응답이 같아야 한다.
 import { expect, test } from "vitest";
-import type { BattleSync, Command, CommandId, ContactId, GameMinute, Hex, MatchId, Side, SyncResponse, UnitId, UnitTypeId } from "@/api/types";
+import type { BattleSync, Command, CommandId, ContactId, GameMinute, Hex, MatchId, Side, SyncResponse, UnitId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
-import { typeOf } from "@/api/fake/data";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import { makeUnit, ScriptedSim, type ScriptEvent, type SimUnit } from "@/api/fake/sim";
+import { makeUnit, ScriptedSim, scriptType, type ScriptEvent } from "@/api/fake/scripted";
+import type { SimUnit } from "@/api/fake/sim";
 import { ATTACKER, DEFENDER, line, roomMatch } from "@/api/fake/testkit";
 
 const h = (q: number, r: number): Hex => ({ q, r });
 const unit = (id: string, side: Side, type: string, hex: Hex) =>
-  makeUnit(id as UnitId, side, typeOf(type as UnitTypeId)!, id, "g", hex);
+  makeUnit(id as UnitId, side, scriptType(type), id, "g", hex);
 const attack = (id: string, unitId: string, target: ContactId): Command =>
   ({ id: id as CommandId, unitId: unitId as UnitId, type: "attack", target });
 
@@ -94,9 +94,9 @@ test("F-4 (PROBE 4): contacts first seen together are numbered by place, not by 
 test("F-5 (PROBE 7): the defender's unit ids do not depend on the size of the attacker's loadout", async () => {
   async function defenderDeploy(attackerUnits: number): Promise<SyncResponse> {
     const { atk, def, matchId } = await roomMatch();
-    await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 2)], command: { mode: "manual" } });
-    await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", attackerUnits)], command: { mode: "manual" } });
+    await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1)], command: { mode: "manual" } });
+    await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", attackerUnits)], command: { mode: "manual" } });
     return def.sync(matchId);
   }
-  expect(await defenderDeploy(6)).toEqual(await defenderDeploy(2));
+  expect(await defenderDeploy(3)).toEqual(await defenderDeploy(1));
 });

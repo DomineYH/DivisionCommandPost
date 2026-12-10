@@ -1,7 +1,7 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
-import { aiModels, catalog, demoMap, leaderboard, myRecord } from "@/api/fake/data";
+import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
 import type { FakeServer } from "@/api/fake/server";
 
@@ -180,10 +180,11 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
       };
     },
 
-    maps: () => [{ id: demoMap.id, name: demoMap.name, subtitle: demoMap.subtitle }],
+    maps: () => maps.map((m) => ({ id: m.id, name: m.name, subtitle: m.subtitle })),
     map(mapId) {
-      if (mapId !== demoMap.id) throw new ApiError("invalid_request");
-      return demoMap;
+      const m = mapOf(mapId);
+      if (!m) throw new ApiError("invalid_request");
+      return m;
     },
     catalog: () => catalog,
     aiModels: () => aiModels,
@@ -198,6 +199,8 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
       const name = String(req?.name ?? "").trim();
       if (!name || name.length > 30 || !catalog.factions.some((f) => f.id === req.faction) || !Array.isArray(req.units))
         throw new ApiError("invalid_request");
+      // 카탈로그에 없는 typeId(엔진 이전의 rok-inf 등)는 사용 불가 판정이다. 새 id로 몰래 바꾸지 않는다(C8)
+      if (req.units.some((l) => typeOf(l?.typeId)?.faction !== req.faction)) throw new ApiError("invalid_loadout", "unknown_unit");
       const saved = { id: srv.nextId("loadout") as LoadoutId, name, faction: req.faction, units: req.units };
       u.loadouts.push(saved);
       return saved;

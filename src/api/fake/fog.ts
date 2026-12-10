@@ -101,11 +101,11 @@ export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Sid
   }
 }
 
-// 게임 1분 동안의 적 손실 중 그 분 앞이나 뒤에 내가 포착하고 있던 부대의 것만 센다.
+// 게임 1분 동안의 적 손실(엔진의 부대별 lost 증가분, 와해 가산 포함) 중 그 분 앞이나 뒤에 내가 포착하고 있던 부대의 것만 센다.
 export function recordLosses(fog: FogState, before: Truth, after: Truth, side: Side) {
   for (const u of after.units) {
     if (u.side === side) continue;
-    const drop = (before.units.find((x) => x.id === u.id)?.strength ?? u.strength) - u.strength;
+    const drop = u.lost - (before.units.find((x) => x.id === u.id)?.lost ?? u.lost);
     if (drop > 0 && (before.seen[side].has(u.id) || after.seen[side].has(u.id))) fog.seenLoss += drop;
   }
 }
@@ -114,7 +114,7 @@ export function commandFailed(fog: FogState, at: GameMinute, commandId: CommandI
   push(fog, { at, kind: "command_failed", commandId, reason });
 }
 
-export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | undefined): OwnUnit {
+export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
   const o = u.order;
   const order: OwnUnit["order"] =
     o.type === "attack"
@@ -143,7 +143,7 @@ export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | 
     order,
     path: u.path.map((h) => ({ ...h })),
     nextHexAt: u.nextHexAt,
-    manual,
+    manual: u.manual,
     emplaced: u.emplaced,
     patrol: u.patrol && { to: { ...u.patrol.to }, returnsAt: u.patrol.returnsAt },
   };
@@ -152,7 +152,7 @@ export function ownUnit(u: SimUnit, manual: boolean, attackContact: ContactId | 
 export function deployUnits(roster: SimUnit[], side: Side, placed: Map<UnitId, Hex>): DeployUnit[] {
   return roster
     .filter((u) => u.side === side)
-    .map((u) => ({ ...ownUnit(u, false, undefined), hex: placed.get(u.id) ?? null }));
+    .map((u) => ({ ...ownUnit(u, undefined), hex: placed.get(u.id) ?? null }));
 }
 
 export type ViewOptions = {
@@ -160,7 +160,6 @@ export type ViewOptions = {
   now: number;
   delaySec: number;
   points: Record<string, number>;
-  manual: Set<UnitId>;
   attackContacts: Map<UnitId, ContactId>;
 };
 
@@ -182,7 +181,7 @@ export function battleView(fog: FogState, t: Truth, side: Side, o: ViewOptions):
   const since = Number(o.since ?? 0);
   return {
     gameTime: t.time,
-    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, o.manual.has(u.id), o.attackContacts.get(u.id))),
+    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, o.attackContacts.get(u.id))),
     mapWidth: t.width,
     visibleHexes: [...t.visible[side]].sort((a, b) => a - b),
     contacts: [...fog.ledger.values()].sort(byPlace),
@@ -210,7 +209,7 @@ export function matchResult(t: Truth, side: Side, reason: EndReason, kind: Match
     ? resigned === side ? "loss" : "win"
     : diff >= 7 ? "decisive_win" : diff >= 2 ? "win" : diff > -2 ? "draw" : diff > -7 ? "loss" : "decisive_loss";
   const losses = (s: Side) => ({
-    strengthLost: t.lost[s],
+    strengthLost: Math.round(t.lost[s]),
     unitsDestroyed: t.units.filter((u) => u.side === s && u.status === "destroyed").length,
   });
   const board = BOARD[kind];

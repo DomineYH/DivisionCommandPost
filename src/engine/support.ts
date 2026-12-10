@@ -30,7 +30,7 @@ export function artyTick(g: Game) {
     if (ms) {
       if (moving(u) || !u.emplaced) { u.mission = null; continue; }
       if (ms.delay > 0) { ms.delay--; continue; }
-      if (!ms.started) { if (u.ammo < 1) { u.mission = null; continue; } ms.started = true; u.ammo -= 1; }
+      if (!ms.started) { if (u.ammo < 1) { u.mission = null; continue; } ms.started = true; u.ammo -= 1; g.log.push({ k: "fire", n: u.n, idx: ms.idx }); }
       const obs = hexObserved(g, u.side, ms.idx); if (obs) ms.obs = true; u.firedAt = g.t; if (rand(g) < 0.06) u.revealUntil = g.t + 15;
       for (const e of g.units) {
         if (!e.alive || e.side === u.side || e.idx !== ms.idx) continue; const m = g.map;

@@ -14,7 +14,7 @@ export const MANEUVER = ["inf", "arm", "rec", "eng"];
 
 export function setIdx(g: Game, u: Unit, i: number) { u.idx = i; u.q = i % g.map.cols; u.r = (i / g.map.cols) | 0; }
 
-export function capture(g: Game, u: Unit) { const k = g.map.objIdx.indexOf(u.idx); if (k >= 0 && g.objOwner[k] !== u.side && MANEUVER.includes(u.t.t)) g.objOwner[k] = u.side; }
+export function capture(g: Game, u: Unit) { const k = g.map.objIdx.indexOf(u.idx); if (k >= 0 && g.objOwner[k] !== u.side && MANEUVER.includes(u.t.t)) { g.objOwner[k] = u.side; g.log.push({ k: "capture", obj: k, side: u.side }); } }
 
 export function hurt(g: Game, u: Unit, loss: number, orgLoss: number) { loss = Math.min(loss, u.str); u.str -= loss; u.org = clamp(u.org - orgLoss, 0, 100); u.hitAt = g.t; g.sides[u.side].lost += u.t.men * loss / 100; u.lost += u.t.men * loss / 100; return u.t.men * loss / 100; }
 

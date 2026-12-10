@@ -20,11 +20,13 @@ import type {
 } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } from "@/api/fake/battle";
-import { catalog, demoMap, deployZone, typeOf } from "@/api/fake/data";
+import { aiLoadout, catalog, DEFAULT_MAP, deployZone, engineMap, itemKey, mapOf, typeOf } from "@/api/fake/data";
+import { EngineSim } from "@/api/fake/engineSim";
 import { createFog } from "@/api/fake/fog";
 import type { Match, RoomState } from "@/api/fake/model";
 import type { FakeServer } from "@/api/fake/server";
-import { ScriptedSim, makeUnit } from "@/api/fake/sim";
+import type { SimUnit } from "@/api/fake/sim";
+import { autoDeploy, buildRoster, canPlace, dist, NATIONS, type UnitItem } from "@/engine";
 
 // 전투 전 경로: 방, 자동 매칭, 편성, 배치.
 const KINDS: MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
@@ -39,9 +41,8 @@ export function createMatch(
     userId,
     displayName: userId ? (srv.user(userId).displayName ?? "지휘관") : "내장 AI",
     faction: userId ? null : AI_FACTION,
-    loadout: userId ? null : catalog.standardLoadouts.find((l) => l.faction === AI_FACTION)!.units,
+    loadout: null,
     setup: userId ? { mode: "manual" as const } : { mode: "builtin" as const },
-    manual: new Set<UnitId>(),
     attackContacts: new Map(),
     fog: createFog(),
     rev: 0,
@@ -57,6 +58,8 @@ export function createMatch(
     deploy: null,
     sim: null,
     duration: 2160,
+    seed: srv.nextSeq(),
+    commanders: null,
     pace: { anchorReal: 0, anchorGame: 0, speed: spec.speed, paused: false, fixed: spec.kind !== "solo" },
     fogAt: 0,
     queue: [],
@@ -65,8 +68,10 @@ export function createMatch(
     end: null,
     replay: [],
     deployment: { attacker: [], defender: [] },
-    points: Object.fromEntries(demoMap.objectives.map((o) => [o.id, o.points])),
+    points: Object.fromEntries(mapOf(spec.mapId)!.objectives.map((o) => [o.id, o.points])),
   };
+  // 내장 AI 상대의 편성은 데모 내장 AI의 편성 규칙(aiPick)으로 그 진영 크레딧만큼 [Demo:1080]
+  for (const side of SIDES) if (!m.sides[side].userId) m.sides[side].loadout = aiLoadout(AI_FACTION, creditsFor(m, side));
   srv.matches.set(m.id, m);
   return m;
 }
@@ -75,7 +80,7 @@ export function createMatch(
 const validSettings = (s: RoomSettings) =>
   KINDS.includes(s?.kind) && [1, 2, 5, 10].includes(s.speed) && (s.speed !== 10 || s.kind === "solo") &&
   [80, 100, 130].includes(s.credits) && ["host_attacker", "host_defender", "random"].includes(s.sides) &&
-  ["spring", "summer", "autumn", "winter"].includes(s.season) && s.mapId === demoMap.id && typeof s.public === "boolean";
+  ["spring", "summer", "autumn", "winter"].includes(s.season) && !!mapOf(s.mapId) && typeof s.public === "boolean";
 
 export function roomView(srv: FakeServer, r: RoomState): Room {
   return {
@@ -183,7 +188,7 @@ export function enterQueue(srv: FakeServer, userId: UserId): QueueStatus {
       srv.waiting = srv.waiting.filter((w) => w !== partner);
       const first = srv.flip();
       const players = first ? { attacker: partner.userId, defender: userId } : { attacker: userId, defender: partner.userId };
-      const m = createMatch(srv, { kind: "ranked", mapId: demoMap.id, season: "summer", credits: 100, speed: 2, players });
+      const m = createMatch(srv, { kind: "ranked", mapId: DEFAULT_MAP, season: "summer", credits: 100, speed: 2, players });
       srv.matched.set(userId, m.id);
       srv.matched.set(partner.userId, m.id);
     } else srv.waiting.push({ userId, since: now });
@@ -217,6 +222,7 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
     if (!t || t.faction !== req.faction) throw new ApiError("invalid_loadout", "unknown_unit");
     counts.set(t.id, (counts.get(t.id) ?? 0) + line.count);
   }
+  if (!counts.get(`${req.faction}-reg`)) throw new ApiError("invalid_loadout", "no_infantry"); // 보병연대 하나 이상
   const standard = catalog.standardLoadouts.find((l) => l.faction === req.faction)!.units;
   if (m.kind === "league" && (standard.length !== counts.size || standard.some((l) => counts.get(l.typeId) !== l.count)))
     throw new ApiError("invalid_loadout", "league_fixed");
@@ -233,31 +239,49 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
   notifyBoth(srv, m);
 }
 
-// ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 자동 배치 ──
+// ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 엔진의 자동 배치로 놓는다 ──
+// 편성 → 부대: 엔진 buildRoster(연대 = 대대 셋, 본부 자동, 이름·소속은 데모 규칙). 순서가 엔진의 부대 번호다(공격측 먼저).
+function rosterUnit(id: UnitId, side: Side, faction: FactionId, item: UnitItem, name: string, group: string): SimUnit {
+  return {
+    id, side, typeId: `${faction}-${item.id}` as UnitTypeId, name, branch: item.t, group, hex: { q: 0, r: 0 },
+    strength: item.men, strengthMax: item.men, morale: 100, ammo: item.ammo > 0 ? item.ammo : null, ammoMax: item.ammo > 0 ? item.ammo : null,
+    entrench: 0, status: "ok", order: { type: "hold" }, path: [], nextHexAt: null, emplaced: item.rng > 0 ? true : null, patrol: null,
+    moving: false, manual: false, lost: 0,
+  };
+}
+const itemOfUnit = (m: Match, u: SimUnit) => NATIONS[m.sides[u.side].faction!].items.find((it) => it.id === itemKey(m.sides[u.side].faction!, u.typeId))!;
+// 외부 AI 진영은 배치도 서버가 한다(H8)
+const autoSide = (m: Match, side: Side) => !m.sides[side].userId || m.sides[side].setup.mode === "external";
+
 function toDeploy(srv: FakeServer, m: Match, now: number) {
   // 부대 id는 진영마다 따로 센다: 상대 편성의 크기·순서가 내 id에 드러나지 않게
   const roster = SIDES.flatMap((side) => {
-    let n = 0;
-    return m.sides[side].loadout!.flatMap((line) => {
-      const t = typeOf(line.typeId)!;
-      return Array.from({ length: line.count }, (_, k) =>
-        makeUnit(`${side}-${++n}` as UnitId, side, t, `${t.name} ${k + 1}`, t.name, { q: 0, r: 0 }),
-      );
-    });
+    const faction = m.sides[side].faction!, picks: Record<string, number> = {};
+    for (const l of m.sides[side].loadout!) picks[itemKey(faction, l.typeId)!] = (picks[itemKey(faction, l.typeId)!] ?? 0) + l.count;
+    return buildRoster(faction, picks).map((e, k) => rosterUnit(`${side}-${k + 1}` as UnitId, side, faction, e.item, e.name, e.grp));
   });
   m.phase = "deploy";
   m.deploy = { turn: "defender", turnStart: now, roster, placed: new Map() };
-  if (!m.sides.defender.userId) passTurn(srv, m, now);
+  if (autoSide(m, "defender")) passTurn(srv, m, now);
 }
 
+// 빠진 부대: 엔진 autoDeploy가 진영 전체에 고른 칸을 쓰고, 이미 찬 칸이면 가장 가까운 빈 배치 가능 칸.
 function autoPlace(m: Match, side: Side) {
-  const d = m.deploy!;
-  const used = new Set([...d.placed.values()].map((h) => h.r * 44 + h.q));
-  const free = deployZone[side].filter((i) => !used.has(i));
-  for (const u of d.roster.filter((x) => x.side === side && !d.placed.has(x.id))) {
-    const i = free.shift()!;
-    d.placed.set(u.id, { q: i % 44, r: Math.floor(i / 44) });
-  }
+  const d = m.deploy!, em = engineMap(m.mapId), occ = new Uint8Array(em.n);
+  for (const h of d.placed.values()) occ[h.r * em.cols + h.q] = 1;
+  const mine = d.roster.filter((x) => x.side === side), items = mine.map((u) => itemOfUnit(m, u)), plan = autoDeploy(em, side, items);
+  mine.forEach((u, k) => {
+    if (d.placed.has(u.id)) return;
+    const it = items[k], want = plan[k] >= 0 ? plan[k] : (deployZone(m.mapId, side)[0] ?? 0);
+    let best = canPlace(em, side, it, want, occ) ? want : -1;
+    if (best < 0) {
+      let bd = Infinity;
+      for (let j = 0; j < em.n; j++) if (canPlace(em, side, it, j, occ) && dist(em, want, j) < bd) { bd = dist(em, want, j); best = j; }
+    }
+    if (best < 0) return; // 자리가 없으면 배치되지 못한 채 시작과 함께 빠진다(데모 규칙)
+    occ[best] = 1;
+    d.placed.set(u.id, { q: best % em.cols, r: Math.floor(best / em.cols) });
+  });
 }
 
 function passTurn(srv: FakeServer, m: Match, at: number) {
@@ -265,19 +289,18 @@ function passTurn(srv: FakeServer, m: Match, at: number) {
   autoPlace(m, d.turn);
   if (d.turn === "defender") {
     Object.assign(d, { turn: "attacker", turnStart: at });
-    if (!m.sides.attacker.userId) passTurn(srv, m, at);
+    if (autoSide(m, "attacker")) passTurn(srv, m, at);
     return;
   }
-  const units = d.roster.map((u) => ({ ...u, hex: d.placed.get(u.id)! }));
-  const sim = new ScriptedSim({
-    width: demoMap.width,
-    height: demoMap.height,
-    duration: m.duration,
-    units,
-    objectives: demoMap.objectives.map((o) => ({ id: o.id, hex: o.hex })),
-    objectiveOwner: "defender",
-    paths: {},
-    events: [],
+  const cols = engineMap(m.mapId).cols;
+  const sim = new EngineSim({
+    map: m.mapId as never,
+    seed: m.seed,
+    sides: Object.fromEntries(SIDES.map((s) => [s, { nation: m.sides[s].faction!, commander: m.sides[s].setup.mode }])) as never,
+    units: d.roster.map((u) => {
+      const h = d.placed.get(u.id);
+      return { id: u.id, side: u.side, item: itemOfUnit(m, u).id, name: u.name, grp: u.group, idx: h ? h.r * cols + h.q : -1 };
+    }),
   });
   startBattle(srv, m, sim, at);
 }
@@ -292,17 +315,17 @@ export function submitDeploy(srv: FakeServer, m: Match, side: Side, req: DeployR
   const d = m.deploy!;
   if (d.turn !== side) throw new ApiError("not_your_turn");
   if (!Array.isArray(req?.placements)) throw new ApiError("invalid_request");
-  const zone = new Set(deployZone[side]);
-  const taken = new Set<number>();
+  const em = engineMap(m.mapId), occ = new Uint8Array(em.n);
   const placed = new Map<UnitId, Hex>();
   for (const p of req.placements) {
     if (!Number.isInteger(p?.hex?.q) || !Number.isInteger(p.hex.r)) throw new ApiError("invalid_request");
-    if (!d.roster.some((u) => u.id === p.unitId && u.side === side) || placed.has(p.unitId))
-      throw new ApiError("invalid_deploy", "unknown_unit");
-    const i = p.hex.r * 44 + p.hex.q;
-    if (p.hex.q < 0 || p.hex.q >= 44 || !zone.has(i)) throw new ApiError("invalid_deploy", "out_of_zone");
-    if (taken.has(i)) throw new ApiError("invalid_deploy", "occupied");
-    taken.add(i);
+    const u = d.roster.find((x) => x.id === p.unitId && x.side === side);
+    if (!u || placed.has(p.unitId)) throw new ApiError("invalid_deploy", "unknown_unit");
+    const i = p.hex.r * em.cols + p.hex.q;
+    if (p.hex.q < 0 || p.hex.q >= em.cols || p.hex.r < 0 || p.hex.r >= em.rows) throw new ApiError("invalid_deploy", "out_of_zone");
+    if (occ[i]) throw new ApiError("invalid_deploy", "occupied");
+    if (!canPlace(em, side, itemOfUnit(m, u), i, occ)) throw new ApiError("invalid_deploy", "out_of_zone");
+    occ[i] = 1;
     placed.set(p.unitId, { q: p.hex.q, r: p.hex.r });
   }
   for (const [id, h] of placed) d.placed.set(id, h);

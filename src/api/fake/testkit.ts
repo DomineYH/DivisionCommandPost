@@ -4,7 +4,8 @@ import { ManualClock } from "@/api/fake/clock";
 import { demoScenario } from "@/api/fake/script";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import { ScriptedSim, type BattleSim, type SimCommand, type Truth } from "@/api/fake/sim";
+import { ScriptedSim } from "@/api/fake/scripted";
+import type { BattleSim, CommanderMode, SimCommand, Truth } from "@/api/fake/sim";
 
 export class RecordingSim implements BattleSim {
   history: Truth[] = [];
@@ -33,6 +34,22 @@ export class RecordingSim implements BattleSim {
   aim(unitId: UnitId, toward: Hex | null) {
     this.inner.aim(unitId, toward);
     this.history[this.inner.time] = this.inner.truth();
+  }
+  setCommander(side: Side, mode: CommanderMode) {
+    this.inner.setCommander(side, mode);
+  }
+  setManual(unitId: UnitId, manual: boolean) {
+    this.inner.setManual(unitId, manual);
+    this.history[this.inner.time] = this.inner.truth();
+  }
+  takeAiOrders() {
+    return this.inner.takeAiOrders();
+  }
+  inputs() {
+    return this.inner.inputs();
+  }
+  hash() {
+    return this.inner.hash();
   }
   truth() {
     return this.inner.truth();
@@ -72,7 +89,7 @@ export async function roomMatch(kind: MatchKind = "friendly", delaySec = 1) {
   await atk.setDisplayName("공격 지휘관");
   await def.setDisplayName("방어 지휘관");
   const room = await atk.createRoom({
-    kind, mapId: "drill" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_attacker", public: true,
+    kind, mapId: "dabu" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_attacker", public: true,
   });
   await def.joinRoom({ code: room.code });
   await atk.setReady(room.id, true);

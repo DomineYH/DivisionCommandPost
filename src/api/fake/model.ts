@@ -53,7 +53,6 @@ export type SideState = {
   faction: FactionId | null;
   loadout: LoadoutLine[] | null;
   setup: SideCommandSetup;
-  manual: Set<UnitId>;
   attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시용)
   fog: FogState;
   rev: number;
@@ -78,6 +77,8 @@ export type Match = {
   deploy: { turn: Side; turnStart: number; roster: SimUnit[]; placed: Map<UnitId, Hex> } | null;
   sim: BattleSim | null;
   duration: GameMinute;
+  seed: number; // 엔진 난수 시드(리플레이)
+  commanders: Record<Side, SideCommandSetup["mode"]> | null; // 전투 시작 때의 지휘 방식(리플레이)
   pace: Pace;
   fogAt: number; // 마지막 갱신 경계(현실 ms)
   queue: Queued[];

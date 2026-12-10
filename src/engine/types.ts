@@ -78,4 +78,11 @@ export type AiReason =
 // 내장 AI가 낸 명령. to는 이동·사격·정찰의 칸, 공격의 대상 n, 정지는 -1. 상태·난수에 영향이 없다.
 export type AiOrder = { minute: number; n: number; reason: AiReason; kind: "move" | "attack" | "fire" | "patrol" | "stop"; to: number };
 
-export type Game = State & { map: EngineMap; scn: Scenario; aiLog: AiOrder[] };
+// 바깥에 알릴 사건(가짜 서버의 전투 사건). aiLog처럼 상태·해시·난수에 들지 않는다.
+export type EngineEvent =
+  | { k: "assault"; n: number; tid: number } // 돌격 시작
+  | { k: "ambush"; n: number; tid: number; idx: number } // 보이지 않던 적과 조우
+  | { k: "fire"; n: number; idx: number } // 효력사 첫 분
+  | { k: "retreat"; n: number; idx: number } // 물러나 도착한 칸
+  | { k: "capture"; obj: number; side: Side };
+export type Game = State & { map: EngineMap; scn: Scenario; aiLog: AiOrder[]; log: EngineEvent[] };

@@ -2,7 +2,6 @@ import type {
   AiModelOption,
   BattleMap,
   Board,
-  Branch,
   Catalog,
   Citation,
   Faction,
@@ -11,106 +10,101 @@ import type {
   MapId,
   MatchId,
   MyRecord,
+  Side,
   Stat,
+  Terrain,
   UnitType,
   UnitTypeId,
 } from "@/api/types";
+import { aiPick, MAPS, NATIONS, SCENARIOS, zone, type EngineMap, type MapId as EngineMapId, type UnitItem } from "@/engine";
 
-// 가짜 카탈로그와 전장. 값은 화면 개발용 자리 채움이다. 실제 수치와 출처는 #35·M2에서 들어온다.
+// 카탈로그와 전장: 규칙 엔진의 자료(데모 편제표 4진영, 전장 3곳)에서 만든다. typeId는 `${진영}-${항목}`(예: rok-reg).
+// 출처는 아직 없다(#35·M2). 도감 화면이 기대는 출처 표시 예시만 국군 보병연대 병력에 가짜로 둔다(H2).
 const stat = <T = number>(value: T, sources: Citation[] = [], estimated = false): Stat<T> => ({ value, estimated, sources });
 
-const factions: Faction[] = [
-  { id: "rok", name: "국군", era: "1950년 6월", description: "6·25전쟁 초기의 대한민국 육군 보병사단." },
-  { id: "kpa", name: "북한군", era: "1950년 6월", description: "개전 당시의 조선인민군 보병사단." },
-  { id: "pva", name: "중국군", era: "1950년 11월", description: "참전 초기의 중국인민지원군 보병사단." },
-  { id: "ija", name: "일본군", era: "1942년", description: "1940년대 일본 육군 보병사단." },
-];
+const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
+const FIDS: FactionId[] = ["rok", "kpa", "pva", "ija"];
+const factions: Faction[] = FIDS.map((id) => ({ id, name: NAMES[id], era: NATIONS[id].era, description: NATIONS[id].blurb }));
 
-type Spec = { key: string; name: string; branch: Branch; size: string; men: number; sa: number; ha: number; df: number; mv: string; spot: number; rng: number; ammo: number | null; cost: number; cap: number };
-const specs: Spec[] = [
-  { key: "hq", name: "사단 본부", branch: "hq", size: "XX", men: 600, sa: 1, ha: 0, df: 2, mv: "도보", spot: 4, rng: 0, ammo: null, cost: 0, cap: 1 },
-  { key: "inf", name: "보병대대", branch: "inf", size: "II", men: 2400, sa: 6, ha: 1, df: 6, mv: "도보", spot: 4, rng: 0, ammo: null, cost: 10, cap: 6 },
-  { key: "rec", name: "수색중대", branch: "rec", size: "I", men: 600, sa: 3, ha: 0, df: 2, mv: "도보", spot: 6, rng: 0, ammo: null, cost: 6, cap: 2 },
-  { key: "art", name: "포병대대", branch: "art", size: "II", men: 1200, sa: 2, ha: 1, df: 2, mv: "견인", spot: 4, rng: 10, ammo: 12, cost: 12, cap: 3 },
-];
-
+const MOBILITY: Record<UnitItem["mv"], string> = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
 const sample: Citation[] = [
   { grade: "A", cite: "가짜 1차 문서(화면 개발용)", page: "12" },
   { grade: "C", cite: "가짜 백과 항목(화면 개발용)", page: null },
 ];
 
-function unitType(faction: FactionId, s: Spec): UnitType {
-  const cited = faction === "rok" && s.key === "inf";
+function unitType(faction: FactionId, it: UnitItem): UnitType {
+  const cited = faction === "rok" && it.id === "reg";
   return {
-    id: `${faction}-${s.key}` as UnitTypeId,
+    id: `${faction}-${it.id}` as UnitTypeId,
     faction,
-    name: s.name,
-    branch: s.branch,
-    size: s.size,
-    organization: `${s.size} 규모`,
-    description: `${s.name} (가짜 자료)`,
-    cost: s.cost,
-    cap: s.cap,
-    units: 1,
+    name: it.n,
+    branch: it.t,
+    size: it.sz,
+    organization: it.cnt > 1 ? `${it.un} ${it.cnt}개` : it.un,
+    description: it.d,
+    cost: it.cost,
+    cap: it.max,
+    units: it.cnt,
     stats: {
-      strength: cited ? stat(s.men, sample, true) : stat(s.men),
-      softAttack: stat(s.sa),
-      hardAttack: stat(s.ha),
-      defense: stat(s.df),
-      mobility: stat(s.mv),
-      detection: stat(s.spot),
-      range: stat(s.rng),
-      ammo: s.ammo === null ? null : stat(s.ammo),
+      strength: cited ? stat(it.men, sample, true) : stat(it.men),
+      softAttack: stat(it.sa),
+      hardAttack: stat(it.ha),
+      defense: stat(it.df),
+      mobility: stat(MOBILITY[it.mv]),
+      detection: stat(it.spot),
+      range: stat(it.rng),
+      ammo: it.ammo > 0 ? stat(it.ammo) : null,
     },
   };
 }
 
+// 편성 한 줄 → 엔진 편제표 항목. 리그전 표준 편성은 데모 내장 AI의 편성(크레딧 100)이다.
+const lines = (faction: FactionId, picks: Record<string, number>) =>
+  NATIONS[faction].items.filter((it) => picks[it.id]).map((it) => ({ typeId: `${faction}-${it.id}` as UnitTypeId, count: picks[it.id] }));
 export const catalog: Catalog = {
   factions,
-  unitTypes: factions.flatMap((f) => specs.map((s) => unitType(f.id, s))),
-  standardLoadouts: factions.map((f) => ({
-    faction: f.id,
-    units: [
-      { typeId: `${f.id}-hq` as UnitTypeId, count: 1 },
-      { typeId: `${f.id}-inf` as UnitTypeId, count: 4 },
-      { typeId: `${f.id}-rec` as UnitTypeId, count: 1 },
-      { typeId: `${f.id}-art` as UnitTypeId, count: 2 },
-    ],
-  })),
+  unitTypes: FIDS.flatMap((f) => NATIONS[f].items.map((it) => unitType(f, it))),
+  standardLoadouts: FIDS.map((f) => ({ faction: f, units: lines(f, aiPick(f, 100)) })),
 };
+export const aiLoadout = (faction: FactionId, credits: number) => lines(faction, aiPick(faction, credits));
 
 export function typeOf(id: UnitTypeId): UnitType | undefined {
   return catalog.unitTypes.find((t) => t.id === id);
 }
+// typeId → 엔진 편제표 항목 id. 진영이 다르면 null.
+export function itemKey(faction: FactionId, id: UnitTypeId): string | null {
+  const t = typeOf(id);
+  return t && t.faction === faction ? id.slice(faction.length + 1) : null;
+}
 
-const W = 44;
-const H = 30;
-const indices = (pred: (q: number, r: number) => boolean) =>
-  Array.from({ length: W * H }, (_, i) => i).filter((i) => pred(i % W, Math.floor(i / W)));
+const TERRAIN: Terrain[] = ["plain", "hill", "mountain", "river", "sea"];
+const indices = (m: EngineMap, pred: (i: number) => boolean) => Array.from({ length: m.n }, (_, i) => i).filter(pred);
+function battleMap(m: EngineMap): BattleMap {
+  return {
+    id: m.id as MapId,
+    name: m.name,
+    subtitle: m.sub,
+    width: m.cols,
+    height: m.rows,
+    terrain: Array.from(m.terA, (c) => TERRAIN[c]),
+    elevation: Array.from(m.elA),
+    roads: indices(m, (i) => m.rdA[i] > 0),
+    towns: indices(m, (i) => m.townA[i] > 0),
+    streams: indices(m, (i) => m.stA[i] > 0),
+    objectives: m.objs.map((o, i) => ({ id: `obj${i + 1}`, name: o.n, hex: { q: o.q, r: o.r }, points: o.vp })),
+    history: SCENARIOS[m.id].hist,
+  };
+}
+export const maps: BattleMap[] = Object.values(MAPS).map(battleMap);
+export const mapOf = (id: MapId) => maps.find((m) => m.id === id);
+export const DEFAULT_MAP = "dabu" as MapId;
+export const engineMap = (id: MapId) => MAPS[id as EngineMapId];
 
-export const demoMap: BattleMap = {
-  id: "drill" as MapId,
-  name: "훈련장",
-  subtitle: "가짜 평지 전장",
-  width: W,
-  height: H,
-  terrain: Array(W * H).fill("plain"),
-  elevation: Array(W * H).fill(100),
-  roads: indices((_, r) => r === 15),
-  towns: indices((q, r) => q === 16 && r === 15),
-  streams: [],
-  objectives: [
-    { id: "obj1", name: "갈림길", hex: { q: 16, r: 15 }, points: 3 },
-    { id: "obj2", name: "북쪽 고개", hex: { q: 35, r: 5 }, points: 2 },
-  ],
-  history: "화면 개발용 가짜 전장이다.",
-};
-
-// 배치 구역: 방어측은 동쪽, 공격측은 서쪽 끝 다섯 줄.
-export const deployZone = {
-  attacker: indices((q) => q <= 4),
-  defender: indices((q) => q >= 39),
-};
+// 배치 구역(진영 공통으로 놓을 수 있는 칸): 공격측 0~3행, 방어측 7행~끝, 강·바다 제외. 병과별 통행은 rooms.ts가 엔진 canPlace로 본다.
+export function deployZone(mapId: MapId, side: Side): number[] {
+  const m = engineMap(mapId), [r0, r1] = zone(m, side);
+  return indices(m, (i) => { const r = Math.floor(i / m.cols); return r >= r0 && r <= r1 && m.terA[i] < 3; });
+}
 
 export const CURRENT_SEASON = "2026-4";
 
