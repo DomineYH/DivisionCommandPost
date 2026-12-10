@@ -1,4 +1,4 @@
-// 개발용 지연 설정(0·1·3초). 실제 API를 붙이는 M3·M4에서 지운다.
+// 개발용 설정: 지연(0·1·3초)과 자동 로그인. 실제 API를 붙이는 M3·M4에서 지운다.
 import { devServer } from "@/api/fake/seed";
 import type { Delay } from "@/api/fake/server";
 
@@ -15,4 +15,16 @@ export function setDelay(sec: Delay) {
   if (!DELAYS.includes(sec)) throw new Error(`지연은 ${DELAYS.join("·")}초 중 하나다`);
   localStorage.setItem(KEY, String(sec));
   devServer(sec).setDelay(sec);
+}
+
+const SIGN_IN = "dcp.dev.signIn";
+
+// 켜져 있으면 표시 이름이 있는 개발 사용자로 시작한다(e2e 기본값). 다음에 페이지를 열 때부터 적용된다.
+// 손으로 켜려면 브라우저 콘솔에서 localStorage.setItem("dcp.dev.signIn", "1")
+export function getAutoSignIn(): boolean {
+  return localStorage.getItem(SIGN_IN) === "1";
+}
+
+export function setAutoSignIn(on: boolean) {
+  localStorage.setItem(SIGN_IN, on ? "1" : "0");
 }

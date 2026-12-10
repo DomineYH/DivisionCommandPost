@@ -1,0 +1,27 @@
+npm notice run npx
+npm notice run 'playwright' test --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+
+Running 13 tests using 3 workers
+
+[1/13] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[2/13] [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby
+[3/13] [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources
+[4/13] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[5/13] [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards
+[6/13] [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark
+[7/13] [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed
+[8/13] [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in
+[9/13] [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark
+[10/13] [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works
+[11/13] [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step
+[12/13] [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name
+[13/13] [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too
+  13 passed (30.3s)

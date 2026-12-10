@@ -1,4 +1,4 @@
-import type { MatchId, MatchKind, UnitTypeId, UserId } from "@/api/types";
+import type { GameApi, MatchId, MatchKind, UnitTypeId, UserId } from "@/api/types";
 import { startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { demoMap } from "@/api/fake/data";
@@ -9,7 +9,8 @@ import { FakeServer, type Delay } from "@/api/fake/server";
 import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
 
 // 처음 열었을 때의 가짜 서버 상태. 새로 고치면 다시 이 상태로 돌아간다.
-export const DEV_USER = GOOGLE_USER; // 접근자는 가짜 구글 로그인 사용자로 시작한다
+export const DEV_USER = GOOGLE_USER; // 자동 로그인하면 가짜 구글 로그인 사용자로 시작한다
+const DEV_NAME = "칠곡의밤";
 
 // 각본 전투 하나를 지금 시작한다. 편성·배치를 건너뛴다.
 export function seedDemoMatch(
@@ -68,4 +69,12 @@ export function devServer(delaySec: Delay): FakeServer {
     seed(dev);
   }
   return dev;
+}
+
+// 접근자의 시작 클라이언트. 자동 로그인이면 표시 이름이 있는 개발 사용자, 아니면 로그아웃(구글 사용자는 이름 없이 첫 로그인)
+export function devClient(delaySec: Delay, signedIn: boolean): GameApi {
+  const srv = devServer(delaySec);
+  if (!signedIn) return srv.clientFor(null);
+  srv.user(DEV_USER).displayName = DEV_NAME;
+  return srv.clientFor(DEV_USER);
 }

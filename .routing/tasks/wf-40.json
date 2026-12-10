@@ -246,6 +246,18 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "ND-1 dev-ui gate",
+   "decision": "e2e runs on production build; /dev/ui notFound() unless DEV_UI=1, set only in playwright webServer env (one-line write to playwright.config.ts authorized). Pre-existing src/api/boundary.test.ts flake under load: record, do not fix."
+  },
+  {
+   "id": "e2e-port",
+   "decision": "parallel worktrees collided on e2e port 3100; implementer added E2E_PORT env (41c0a62) under the same order. boundary.test.ts timeout under load is pre-existing (also at 289be64); queued for the final fix order."
+  },
+  {
+   "id": "post-pass",
+   "decision": "host merge hit conflict in src/routes.ts (product code) -> aborted; host does not resolve product conflicts. Issued r2 to the same implementer incl. nb findings F-1..F-4; delta review follows."
   }
  ],
  "inherited_risk_floor": null,
@@ -271,6 +283,23 @@
    "workspace": "~/wt/DivisionCommandPost/wf40 (m1/40-style)",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pK"
+  },
+  {
+   "order_id": "WO-wf40-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pR",
+   "target": "246d3c8",
+   "result": "PASS @246d3c8 (4 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf40-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pK",
+   "note": "order revision (not a repair cycle): merge conflict with #29 in src/routes.ts + 4 non-blocking findings (F-3 placeholder contrast below AA)"
   }
  ]
 }
