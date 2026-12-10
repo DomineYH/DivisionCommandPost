@@ -1,0 +1,60 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, test } from "vitest";
+import type { EndedSync, MatchId, MatchResult } from "@/api";
+import { ResultView } from "@/components/result/ResultView";
+
+const base: MatchResult = {
+  verdict: "draw",
+  endReason: "time",
+  score: { mine: { objectives: 3, enemyLosses: 2 }, enemy: { objectives: 2, enemyLosses: 2 } },
+  losses: { mine: { strengthLost: 1940, unitsDestroyed: 2 }, enemy: { strengthLost: 2610, unitsDestroyed: 4 } },
+  standing: { board: "pvp", pointsGained: 1, rankBefore: 14, rankAfter: 11, counted: true },
+};
+const render = (result: MatchResult) =>
+  renderToStaticMarkup(
+    createElement(ResultView, {
+      ended: {
+        matchId: "m-1" as MatchId,
+        kind: "ranked",
+        mySide: "attacker",
+        mapId: "drill",
+        rev: 1,
+        opponent: { displayName: "다부동", connected: true, faction: "kpa" },
+        acks: [],
+        phase: "ended",
+        result,
+      } as EndedSync,
+    }),
+  );
+const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+describe("결과 화면", () => {
+  test("점수 합계와 내역, 서버가 준 판정과 순위 변동을 보여 준다", () => {
+    const s = text(render(base));
+    expect(s).toContain("나 5 : 상대 4");
+    expect(s).toContain("점유 목표 vp 합 3 2");
+    expect(s).toContain("상대 손실 ÷ 800 2 2");
+    expect(s).toContain("합계 5 4");
+    expect(render(base)).toMatch(/aria-current="true">무승부<small>−1~\+1<\/small>/);
+    expect(s).toContain("나 1,940 2");
+    expect(s).toContain("14위 → 11위");
+    expect(s).not.toContain("반영되지 않은 판");
+  });
+
+  test("같은 상대 하루 3판을 넘어 반영되지 않은 판이면 그렇게 표시한다", () => {
+    const s = text(render({ ...base, standing: { ...base.standing!, pointsGained: 0, rankBefore: null, rankAfter: null, counted: false } }));
+    expect(s).toContain("반영되지 않은 판");
+    expect(s).toContain("순위 밖 → 순위 밖");
+  });
+
+  test("순위표에 들지 않는 전투면 포인트 변동 대신 그 사실을 적는다", () => {
+    const s = text(render({ ...base, standing: null }));
+    expect(s).toContain("순위표에 반영되지 않는 전투다.");
+    expect(s).not.toContain("순위 밖");
+  });
+
+  test("리플레이 보기는 이 전투의 리플레이로 간다", () => {
+    expect(render(base)).toContain('href="/replay?match=m-1"');
+  });
+});

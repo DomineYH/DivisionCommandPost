@@ -67,7 +67,7 @@ function seedPastMatch(srv: FakeServer) {
   const atk1 = "atk-1" as UnitId;
   const sim = new ScriptedSim({
     ...s,
-    paths: { ...s.paths, [atk1]: s.paths[atk1].slice(0, 3) }, // 갈림길에 닿지 않는다
+    paths: { ...s.paths, [atk1]: s.paths[atk1]!.slice(0, 3) }, // 갈림길에 닿지 않는다
     events: [
       { at: 50, unitId: atk1, kind: "strength", value: 1600 },
       { at: 55, unitId: "def-2" as UnitId, kind: "strength", value: 1600 },
