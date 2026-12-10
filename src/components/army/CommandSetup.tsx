@@ -19,11 +19,16 @@ export type CommandForm = {
 
 const fit = (option: AiModelOption | undefined, effort: Effort) => (!option || option.efforts.includes(effort) ? effort : option.efforts[0]);
 
+// 순위전은 외부 AI 불가(AI-8). 리그전·연습전은 AI 대 AI라 외부 AI만(AA-1·AA-2)
+const AI_ONLY: MatchKind[] = ["league", "practice"];
+const allowed = (kind: MatchKind, mode: CommandForm["mode"]) =>
+  kind === "ranked" ? mode !== "external" : !AI_ONLY.includes(kind) || mode === "external";
+
 // 호출 상한 72회는 리그전 구간 30분으로 한 판(게임 36시간)을 채우는 횟수다 (#16)
-export function defaultCommand(models: AiModelOption[]): CommandForm {
+export function defaultCommand(models: AiModelOption[], kind?: MatchKind): CommandForm {
   const first = models[0];
   return {
-    mode: "manual",
+    mode: kind && AI_ONLY.includes(kind) ? "external" : "manual",
     provider: first?.provider ?? "anthropic",
     model: first?.model ?? "",
     effort: fit(first, "medium"),
@@ -37,7 +42,7 @@ export function toSetup({ mode, ...ai }: CommandForm): SideCommandSetup {
   return mode === "external" ? { mode, ...ai } : { mode };
 }
 
-// 순위전은 외부 AI를 고를 수 없다(AI-8). 리그전은 구간 30분 고정 (#16)
+// 리그전은 구간 30분 고정 (#16)
 export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKind; models: AiModelOption[]; value: CommandForm; onChange: (v: CommandForm) => void }) {
   const providers = [...new Set(models.map((m) => m.provider))];
   const ofProvider = models.filter((m) => m.provider === value.provider);
@@ -55,7 +60,7 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
               type="radio"
               name="command-mode"
               checked={value.mode === mode}
-              disabled={mode === "external" && kind === "ranked"}
+              disabled={!allowed(kind, mode)}
               onChange={() => onChange({ ...value, mode })}
             />
             {t.modes[mode]}
@@ -63,6 +68,7 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
         ))}
       </fieldset>
       {kind === "ranked" && <p className={styles.note}>{t.rankedNoExternal}</p>}
+      {AI_ONLY.includes(kind) && <p className={styles.note}>{t.aiOnly}</p>}
       {value.mode === "external" && (
         <div className={styles.fields}>
           <Select label={t.provider} value={value.provider} onChange={(e) => pick(models.find((m) => m.provider === e.target.value))}>
@@ -89,6 +95,7 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
           <Select
             label={kind === "league" ? `${t.interval} · ${t.leagueInterval}` : t.interval}
             value={value.intervalMin}
+            disabled={kind === "league"}
             onChange={(e) => onChange({ ...value, intervalMin: Number(e.target.value) as CommandForm["intervalMin"] })}
           >
             {(kind === "league" ? [30] : [15, 30, 60]).map((min) => (

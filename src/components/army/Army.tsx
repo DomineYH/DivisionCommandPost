@@ -59,7 +59,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
       ([catalog, models, s]) => {
         if (!live) return;
         setLoaded({ catalog, models });
-        setCommand(defaultCommand(models));
+        setCommand(defaultCommand(models, s?.kind));
         setSlot(s);
       },
       (e) => live && setError(armyError(e)),

@@ -16,6 +16,22 @@ const radio = (page: Page, name: string) => page.getByRole("radio", { name: new 
 const submit = (page: Page) => page.getByRole("button", { name: t.submit });
 const toBattle = (page: Page) => expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
 
+async function registerAnthropicKey(page: Page) {
+  await expect(h1(page)).toHaveText(ko.settings.title);
+  const row = page.getByRole("table", { name: k.caption }).getByRole("row").filter({ has: page.getByRole("rowheader", { name: k.providers.anthropic, exact: true }) });
+  await row.getByRole("button", { name: k.register }).click();
+  await page.getByLabel(`${k.providers.anthropic} ${k.inputLabel}`).fill("sk-ant-e2e-army-0123456789");
+  await row.getByRole("button", { name: k.save }).click();
+  await expect(row).toContainText(k.registered);
+}
+
+async function expectExternalOnly(page: Page) {
+  await expect(radio(page, t.command.modes.external)).toBeChecked();
+  await expect(radio(page, t.command.modes.manual)).toBeDisabled();
+  await expect(radio(page, t.command.modes.builtin)).toBeDisabled();
+  await expect(page.getByText(t.command.aiOnly)).toBeVisible();
+}
+
 async function buy(page: Page, unit: string, n: number) {
   for (let i = 0; i < n; i++) await more(page, unit).click();
 }
@@ -39,8 +55,8 @@ async function oneSeatMatch(page: Page, o: { kind?: "solo" | "practice"; sides: 
 }
 
 // 공개 대기실의 준비된 seed 방에 들어가 준비한다
-async function joinSeedRoom(page: Page, host: string) {
-  await toLobby(page, true);
+async function joinSeedRoom(page: Page, host: string, fresh = true) {
+  await toLobby(page, fresh);
   await page.getByRole("tab", { name: l.tabs.open }).click();
   await page.getByRole("button", { name: `${host} ${l.join}` }).click();
   await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
@@ -123,12 +139,7 @@ test("AI-1: each side picks manual, built-in or external AI; external without a 
   await expect(page).toHaveURL(/\/army\?/);
 
   await alert(page).getByRole("link", { name: t.toSettings }).click();
-  await expect(h1(page)).toHaveText(ko.settings.title);
-  const row = page.getByRole("table", { name: k.caption }).getByRole("row").filter({ has: page.getByRole("rowheader", { name: k.providers.anthropic, exact: true }) });
-  await row.getByRole("button", { name: k.register }).click();
-  await page.getByLabel(`${k.providers.anthropic} ${k.inputLabel}`).fill("sk-ant-e2e-army-0123456789");
-  await row.getByRole("button", { name: k.save }).click();
-  await expect(row).toContainText(k.registered);
+  await registerAnthropicKey(page);
 
   await page.goBack();
   await expect(h1(page)).toHaveText(t.title);
@@ -147,8 +158,10 @@ test("AI-8: a ranked match offers no external AI and says why", async ({ page })
   await expect(radio(page, t.command.modes.builtin)).toBeEnabled();
 });
 
-test("league: the standard loadout is shown read-only for the chosen faction and submitted as is", async ({ page }) => {
-  await joinSeedRoom(page, "장진호");
+test("league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval", async ({ page }) => {
+  await page.goto("/settings");
+  await registerAnthropicKey(page);
+  await joinSeedRoom(page, "장진호", false);
   const standard = page.getByRole("region", { name: t.standardTitle });
   await expect(standard).toContainText(t.standardNote);
   await expect(standard.getByRole("button")).toHaveCount(0);
@@ -156,21 +169,39 @@ test("league: the standard loadout is shown read-only for the chosen faction and
   await radio(page, "일본군").check();
   await expect(standard.getByRole("row").filter({ hasText: "보병대대" }).getByRole("cell").last()).toHaveText("4");
   await expect(standard.getByRole("link", { name: "보병대대" })).toHaveAttribute("href", "/units?unit=ija-inf");
-  await radio(page, t.command.modes.builtin).check();
+  await expectExternalOnly(page);
+  await expect(page.getByLabel(t.command.interval, { exact: false })).toBeDisabled();
+  await expect(page.getByLabel(t.command.interval, { exact: false })).toHaveValue("30");
   await submit(page).click();
   await toBattle(page);
 });
 
-test("practice: one user loads out both sides in turn, attacker first", async ({ page }) => {
-  await oneSeatMatch(page, { kind: "practice", sides: "host_attacker" });
+test("practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped", async ({ page }) => {
+  await page.goto("/settings");
+  await registerAnthropicKey(page);
+  await oneSeatMatch(page, { kind: "practice", sides: "host_attacker", fresh: false });
   await expect(page.getByText(t.sideTitle(t.sides.attacker, l.kinds.practice))).toBeVisible();
+  await expectExternalOnly(page);
+  await expect(page.getByLabel(t.command.interval).locator("option")).toHaveText(["15분", "30분", "60분"]);
+  await page.getByLabel(t.command.interval).selectOption("60");
   await buy(page, "보병대대", 1);
   await submit(page).click();
+
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
   await expect(remaining(page)).toHaveText("100");
+  await expectExternalOnly(page);
+  await page.getByLabel(t.command.provider).selectOption({ label: k.providers.google });
   await buy(page, "보병대대", 1);
   await submit(page).click();
+  await expect(alert(page)).toContainText(t.keyMissing(k.providers.google));
+  await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
+
+  await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+  await submit(page).click();
   await toBattle(page);
+  // 두 진영 모두 냈다: 편성 화면으로 돌아오면 더 낼 진영이 없다
+  await page.goBack();
+  await expect(page.getByText(t.done)).toBeVisible();
 });
 
 test("a unit's name opens its codex entry in a new tab, keeping the loadout in progress", async ({ page, context }) => {

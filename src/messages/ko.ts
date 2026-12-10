@@ -121,6 +121,7 @@ export const ko = {
       mode: "내 진영 지휘 방식",
       modes: { manual: "수동", builtin: "내장 AI", external: "외부 AI" },
       rankedNoExternal: "순위전에서는 외부 AI를 쓸 수 없다.",
+      aiOnly: "리그전·연습전은 AI 대 AI라 외부 AI만 고를 수 있다.",
       provider: "제공사",
       model: "모델",
       effort: "effort",
