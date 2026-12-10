@@ -51,6 +51,7 @@ function unitType(faction: FactionId, s: Spec): UnitType {
     description: `${s.name} (가짜 자료)`,
     cost: s.cost,
     cap: s.cap,
+    units: 1,
     stats: {
       strength: cited ? stat(s.men, sample, true) : stat(s.men),
       softAttack: stat(s.sa),

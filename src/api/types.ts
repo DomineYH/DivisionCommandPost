@@ -251,8 +251,45 @@ export type Replay = {
     loadout: LoadoutLine[];
     deployment: { unitId: UnitId; typeId: UnitTypeId; hex: Hex }[];
   }>;
-  commands: ReplayCommand[];
+  commands: ReplayCommand[]; // 표시용. 재생은 inputs로 한다
+  duration: GameMinute; // 끝난 게임 분
+  end: { reason: EndReason; by: Side | null }; // by: 기권·몰수패를 낸 진영. 그 밖에는 null
+  commanders: Record<Side, SideCommandSetup["mode"]>; // 전투 시작 때의 지휘 방식
+  inputs: ReplayInput[];
+  endHash: string; // 실제 전투가 끝 상태에서 낸 해시. 재생기는 이 값과 맞춰 본다(재생 두 번의 자기 일치로 검증하지 않는다)
 };
+
+// 재생기가 다시 먹이는 엔진 입력: 바깥에서 엔진으로 들어간 것 전부. 화면은 풀어 보지 않고 openReplay에 넘긴다.
+// 적용 순서는 (at, order) 오름차순. at분 입력은 at분까지 진행한 상태에 넣고, 그다음에 at+1분으로 진행한다.
+// 내장 AI가 낸 명령은 적지 않는다(재생 때 내장 AI가 같은 난수열로 다시 낸다).
+export type ReplayInput = { at: GameMinute; order: number } & (
+  | { kind: "order"; side: Side; unitId: UnitId; command: ReplayOrder; toward?: Hex } // toward: 공격 때 명령한 진영이 아는 목표 칸
+  | { kind: "aim"; unitId: UnitId; toward: Hex | null } // 공격 목표 칸을 장부로 고침. null이면 놓쳐서 마지막 칸까지 이동
+  | { kind: "commander"; side: Side; mode: SideCommandSetup["mode"] }
+  | { kind: "manual"; unitIds: UnitId[]; manual: boolean }
+);
+
+// 재생 화면. 끝난 전투는 양측 공개라 부대는 모두 내부 id와 진영을 싣는다.
+// 진영 시야(view: Side)는 지연 0 규칙으로 다시 만든 것이다: 실제 전투 때 화면과 갱신 시점·접촉 번호가 다를 수 있다.
+export type ReplayView = Side | "all";
+export type ReplayUnit = OwnUnit & { side: Side };
+export type ReplayFrame = {
+  at: GameMinute;
+  ended: EndReason | null;
+  weather: Weather;
+  night: boolean;
+  objectives: ObjectiveState[];
+  score: Record<Side, ScoreParts>;
+} & (
+  | { view: "all"; units: ReplayUnit[] }
+  | { view: Side; units: ReplayUnit[]; visibleHexes: number[]; contacts: EnemyContact[]; ghosts: Ghost[] }
+);
+// @/api의 openReplay(replay)가 돌려준다(getGameApi와 같은 예외 접근자: 재생은 서버가 아니라 브라우저의 결정론 코어가 한다).
+export interface ReplayPlayer {
+  readonly duration: GameMinute;
+  frame(at: GameMinute, view: ReplayView): ReplayFrame; // 동기. 뒤로 가면 가까운 저장점에서 다시 돈다
+  hash(): string; // 끝 상태 해시. Replay.endHash와 같아야 한다
+}
 
 // ── 외부 AI 기록 (본인 진영) ──
 export type AiLog = {
@@ -337,6 +374,7 @@ export type UnitType = {
   description: string;
   cost: number;
   cap: number;
+  units: number; // 한 번 사면 생기는 부대 수(데모: 연대 1개 = 대대 3개)
   stats: {
     strength: Stat;
     softAttack: Stat;

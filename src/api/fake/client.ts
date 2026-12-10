@@ -161,6 +161,12 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         season: m.season,
         sides: { attacker: side("attacker"), defender: side("defender") },
         commands: m.replay,
+        // 가짜 스크립트 전투는 아직 재생 입력·해시를 기록하지 않는다. 엔진을 붙이는 단계(A5)에서 채운다
+        duration: m.sim?.time ?? 0,
+        end: { reason: m.end!.reason, by: m.end!.resigned },
+        commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode },
+        inputs: [],
+        endHash: "",
       };
     },
     aiLog(matchId) {
