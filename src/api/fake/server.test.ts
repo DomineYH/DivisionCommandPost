@@ -185,3 +185,72 @@ test("sign-in: Google signs in at once; email waits, then session() settles it",
   expect(await api.session()).toBeNull();
   expect((await other.leaderboard("pvp")).rows.length).toBeGreaterThan(0);
 });
+
+// 서버 객체 그래프의 문자열 전부(Map·Set을 펼친다). 함수와 클로저 안은 보지 못한다
+function stateStrings(root: unknown): string {
+  const out: string[] = [];
+  const seen = new Set<unknown>();
+  const walk = (v: unknown): void => {
+    if (typeof v === "string") return void out.push(v);
+    if (v === null || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    if (v instanceof Map) for (const [k, e] of v) (walk(k), walk(e));
+    else if (v instanceof Set) for (const e of v) walk(e);
+    else for (const k of Object.keys(v)) (out.push(k), walk((v as Record<string, unknown>)[k]));
+  };
+  walk(root);
+  return out.join("\n");
+}
+
+const windows = (s: string) => Array.from({ length: s.length - 7 }, (_, i) => s.slice(i, i + 8));
+
+test("key handling: success returns nothing, status rows are exact, and no response, error or server state holds the key", async () => {
+  const clock = new ManualClock(START);
+  const srv = new FakeServer({ clock, delaySec: 1 });
+  const api = srv.clientFor("u-key" as UserId);
+  const secret = "Zq7Wm2Kp9Rt4Vx8Yb3Nc6Hd1Jf5Lg0S";
+  const marker = `sk-ant-LEAKTEST-${secret}`;
+  const short = "Qz8Wk3P";
+  const seen: unknown[] = [];
+  const failure = async (p: Promise<unknown>) => {
+    const e = await p.then(() => null, (x: unknown) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    const { code: c, message, detail } = e as ApiError;
+    seen.push(c, message, detail, String(e), JSON.stringify(e));
+    return c;
+  };
+
+  expect(await api.putKey("anthropic", marker)).toBeUndefined();
+  const at = new Date(START).toISOString();
+  expect(await api.keyStatus()).toEqual([
+    { provider: "anthropic", registered: true, registeredAt: at },
+    { provider: "google", registered: false, registeredAt: null },
+  ]);
+  expect(await failure(api.putKey("google", short))).toBe("invalid_request");
+  expect(await failure(api.putKey("openai" as never, marker))).toBe("invalid_request");
+  seen.push(await api.keyStatus(), await api.session());
+
+  const hay = [JSON.stringify(seen), stateStrings(srv)].join("\n");
+  [marker, short, ...windows(secret)].forEach((needle, i) => expect(hay.includes(needle), `needle ${i}`).toBe(false));
+
+  await api.deleteKey("anthropic");
+  expect(await api.keyStatus()).toEqual([
+    { provider: "anthropic", registered: false, registeredAt: null },
+    { provider: "google", registered: false, registeredAt: null },
+  ]);
+  expect(stateStrings(srv)).not.toContain(secret.slice(0, 8));
+});
+
+test("replacing a key moves its registration time; a failed replacement keeps the old time", async () => {
+  const clock = new ManualClock(START);
+  const srv = new FakeServer({ clock, delaySec: 1 });
+  const api = srv.clientFor("u-key" as UserId);
+  const anthropicAt = async () => (await api.keyStatus()).find((k) => k.provider === "anthropic")?.registeredAt;
+  await api.putKey("anthropic", "first-key-12345678");
+  clock.advance(86_400_000);
+  await api.putKey("anthropic", "second-key-12345678");
+  expect(await anthropicAt()).toBe(new Date(START + 86_400_000).toISOString());
+  clock.advance(86_400_000);
+  await expect(api.putKey("anthropic", "short")).rejects.toMatchObject({ code: "invalid_request" });
+  expect(await anthropicAt()).toBe(new Date(START + 86_400_000).toISOString());
+});
