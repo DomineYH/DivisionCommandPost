@@ -1,0 +1,5 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+TestTimeoutError: Test timed out in 5000ms.
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+TestTimeoutError: Test timed out in 5000ms.

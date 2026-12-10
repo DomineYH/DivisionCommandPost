@@ -1,0 +1,35 @@
+npm notice run test
+npm notice run vitest run src --no-file-parallelism
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/api/boundary.test.ts (10 tests | 1 failed) 7619ms
+   × app/battle/page.tsx may not import @/api/fake/server 7210ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/boundary.test.ts:14:82
+     12| const fakeImports = ["@/api/fake/server", "../../src/api/fake/server",…
+     13|
+     14| test.each(outside.flatMap((file) => fakeImports.map((source) => [file,…
+       |                                                                                  ^
+     15|   "%s may not import %s",
+     16|   async (file, source) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  1 failed | 92 passed (93)
+   Start at  13:23:11
+   Duration  28.50s (tests 84%, import 13%, worker 2%, transform 1%)
+
+    Isolate  15 workers spawned · ~514ms startup each (spawn + environment, per file)
+             at least ~7.20s faster with isolate: false — reuses workers across files instead of one per file
+
