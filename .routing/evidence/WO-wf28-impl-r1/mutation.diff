@@ -1,0 +1,14 @@
+diff -r /home/dominelinux/wt/DivisionCommandPost/wf28/src/api/fake/client.ts /tmp/claude-1000/s/809802529490/scratchpad/mut/src/api/fake/client.ts
+96c96
+<       return PROVIDERS.map((provider) => ({ provider, registered: u.keys.has(provider), registeredAt: u.keys.get(provider) ?? null }));
+---
+>       return PROVIDERS.map((provider) => ({ provider, registered: u.keys.has(provider), registeredAt: u.keys.get(provider) ?? null, raw: (u as unknown as { raw?: string }).raw ?? null })); // 변이: 응답에 싣는다
+102c102
+<       u.keys.set(provider, new Date(srv.clock.now()).toISOString());
+---
+>       u.keys.set(provider, new Date(srv.clock.now()).toISOString()); (u as unknown as { raw: string }).raw = key; // 변이: 키 원문을 남긴다
+diff -r /home/dominelinux/wt/DivisionCommandPost/wf28/src/components/battle/command/SetupTab.tsx /tmp/claude-1000/s/809802529490/scratchpad/mut/src/components/battle/command/SetupTab.tsx
+113c113
+<             <p>
+---
+>             <p title={(key as unknown as { raw?: string }).raw ?? ""}>

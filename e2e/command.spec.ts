@@ -241,9 +241,13 @@ test("key leak: a registered key appears nowhere in the DOM, the fake server's r
   await mode(mine, "external").check();
   await expect(mine.getByText(new RegExp(`^${w.key("Anthropic")}: 등록됨 · \\d{4}-\\d{2}-\\d{2} 등록$`))).toBeVisible();
   await apply(mine);
+  // 탭은 하나씩만 그려진다: 탭마다 DOM(글자·속성)을 찍어 둔다
+  const dom = async () => `${await page.content()}\n${await page.evaluate(() => document.body.innerText)}`;
+  const setupDom = await dom();
   await dialog(page).getByRole("tab", { name: t.aiLog }).click();
   await expect(dialog(page).getByRole("table", { name: t.aiLog })).toBeVisible();
   await expect(dialog(page).locator("dl dd").last()).toHaveText(w.external("Claude Opus 5.5", "보통", 30));
+  const logDom = await dom();
 
   const fake = await page.evaluate(() => {
     const s = (window as unknown as { __scan: { hits: number[]; cover: Record<string, boolean> } }).__scan;
@@ -251,6 +255,6 @@ test("key leak: a registered key appears nowhere in the DOM, the fake server's r
   });
   expect(fake.cover, "the fake server responses were scanned").toEqual({ '"registered":true': true, '"mode":"external"': true, '"entries":': true });
   expect(fake.hits, "fake server requests and responses holding the key (needle numbers)").toEqual([]);
-  const text = await page.evaluate(() => document.body.innerText);
-  expect(scan({ ...(await rec.snapshot(page, context)), "dom.text": text }, ns), "surfaces holding the key").toEqual([]);
+  const surfaces = { ...(await rec.snapshot(page, context)), "dom.setupTab": setupDom, "dom.aiLogTab": logDom };
+  expect(scan(surfaces, ns), "surfaces holding the key").toEqual([]);
 });
