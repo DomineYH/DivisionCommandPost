@@ -1,0 +1,21 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.control {
+  padding: 5px var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-bar);
+}
+
+.control:disabled {
+  opacity: 0.4;
+}
