@@ -124,6 +124,7 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
   }, [expired, refresh, at]);
 
   const mapSync = useMemo(() => mapInput(s, mine ? placed : serverPlaced(s), map.width), [s, mine, placed, map.width]);
+  const selection = useMemo(() => (picked ? [picked] : []), [picked]); // 초 단위 다시 그리기가 지도 장면까지 가지 않게
   const unplaced = s.myUnits.filter((u) => !placed[u.id]);
   const onBoard = s.myUnits.filter((u) => placed[u.id]);
   const name = (id: UnitId) => s.myUnits.find((u) => u.id === id)?.name ?? "";
@@ -168,7 +169,7 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
             map={map}
             sync={mapSync}
             unitTypes={unitTypes}
-            selection={picked ? [picked] : []}
+            selection={selection}
             mode="select"
             labels="summary"
             onHexClick={put}
