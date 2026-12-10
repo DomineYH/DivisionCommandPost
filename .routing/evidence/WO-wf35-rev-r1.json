@@ -1,0 +1,50 @@
+{
+  "task_id": "wf-35",
+  "order_id": "WO-wf35-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "1980c95a3d6dd20eff51356a945bdcc19f09e36b",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "e2e 테스트가 능력치 수치 값 자체(예: rok-inf 병력 '2400')를 명시적으로 단언하지 않는다.",
+      "proof": "e2e/units.spec.ts:35-39는 cell의 not.toBeEmpty()만 확인하고, 43-55는 estimated·출처 목록·등급·쪽수·unsourced 부재만 확인한다. StatValue가 stat.value 출력을 빠뜨려도 출처 문구/(출처 미확인) 때문에 e2e가 통과할 수 있다. 현재 구현(StatValue.tsx:9)은 빌드된 앱 Chromium 프로브에서 rok-inf 병력 셀 텍스트 '2400 추정\\nA 가짜 1차 문서(화면 개발용), 12쪽\\nC 가짜 백과 항목(화면 개발용)'으로 정상 출력됨을 확인했다.",
+      "file_line": "e2e/units.spec.ts:43-55"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "selectEntry가 빈 카탈로그나 부대가 없는 진영에 대한 방어 없이 factions[0]과 non-null assertion(!)을 사용한다.",
+      "proof": "src/components/units/selection.ts:7-8에서 catalog.factions[0].id와 catalog.unitTypes.find((u) => u.faction === f)!을 바로 역참조한다. 현재 가짜 카탈로그(4개 진영 × 4개 부대)에서는 안전하지만, 향후 실제 데이터 소스에서 빈 진영이 내려오면 런타임 오류가 날 수 있다.",
+      "file_line": "src/components/units/selection.ts:7-8"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "컴포넌트·헬퍼 간 계약 타입 import 경로가 '@/api'와 '@/api/types'로 섞여 있다.",
+      "proof": "src/components/units/UnitCodex.tsx:6은 '@/api'에서 타입을 import하는 반면, src/components/units/StatValue.tsx:1과 src/components/units/selection.ts:1은 '@/api/types'에서 import type을 사용한다. 타입 전용 계약 import이고 가짜 서버 의존은 전혀 없으므로 기능·경계 위반은 아니다.",
+      "file_line": "src/components/units/StatValue.tsx:1"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 src/api/fake/client.ts:182,222에서 catalog()는 auth()를 요구하지 않는 공개 읽기이며 jsonCopy를 거쳐 복제본을 반환하고, src/api/fake/data.ts:22-79의 가짜 카탈로그는 4개 진영(rok·kpa·pva·ija) 모두에 4개씩 부대를 포함해 selectEntry의 기본 폴백(factions[0] 및 해당 진영 첫 부대)이 항상 유효한 항목을 찾는다. 또한 src/api/index.ts:11-15의 브라우저 전용 가드(typeof window === 'undefined')는 UnitCodex.tsx:19-21이 useEffect 내부에서만 getGameApi().catalog()를 호출하고 app/units/page.tsx:11이 Suspense로 useSearchParams를 감싸 프로덕션 next build 정적 프리렌더와 브라우저 실행 모두에서 안전하게 지켜진다.",
+    "level": "ran",
+    "ref": "src/api/index.ts:11-15, src/api/fake/client.ts:182,222, src/api/fake/data.ts:22-79, npm run e2e(next build + next start), 빌드된 앱 1440×900 Chromium 프로브(console.error·pageerror 0건)"
+  },
+  "cleared": [
+    "AC1 (OR-5, PRD 6장): PRD/DivisionCommandPost_PRD.md:229('부대 도감에서 각 부대의 능력치, 설명, 출처를 본다') 및 이슈 #35에 대응하여 진영 목록, 부대 목록, 부대 상세(설명·편제·비용·보유 상한·능력치 8종 및 각 값의 출처)가 렌더링됨을 코드·e2e·라이브 브라우저 프로브로 확인",
+    "AC2 (다중 출처·등급 A/B/C·추정 및 PRD 5.5 정의): src/api/fake/data.ts:37-55(rok-inf 병력: A+C 두 출처, 12쪽, estimated=true)가 StatValue.tsx:9-21에서 값·<mark>추정</mark>·<abbr title=...> 등급 배지·인용·쪽수로 출력되고, ko.ts:37-39와 UnitCodex.tsx:81-92에 PRD 5.5 정의(A 공간사·1차 문서, B 학술 연구, C 2차 정리·백과)와 등급 분리 추정 안내가 상시 표시됨을 e2e와 프로브로 확인",
+    "AC3 (출처 미확인): 출처 배열이 빈 능력치는 StatValue.tsx:11-12에서 '(출처 미확인)'으로 표시되고 목록 항목이 없음을 e2e 및 프로브(kpa-art 탄약 '12 (출처 미확인)')로 확인. 탄약 null 부대(rok-inf)는 '해당 없음'으로 표시됨",
+    "AC4 (/units?unit=<UnitTypeId> 바로 열기 및 URL 상태 소유): /units?unit=kpa-art 직접 진입, unit·faction 충돌 시 unit 우선(?unit=kpa-art&faction=rok → 북한군/포병대대), 미존재 쿼리 폴백(→ 국군/사단 본부), 목록·진영 클릭 URL 동기화, 새로 고침 및 브라우저 뒤로 가기 복원을 단위 테스트(selection.test.ts 4건)·e2e·라이브 프로브로 확인",
+    "AC5 (API 경계·문구·용어·가짜 인용): 런타임 API 호출은 UnitCodex.tsx:6의 '@/api'(getGameApi)뿐이며 가짜 서버 직접 import 없음(eslint no-restricted-imports 통과). 화면 문구는 모두 src/messages/ko.ts의 units 키 아래에 분리돼 ScreenKey Exclude 변경 불필요. GLOSSARY.md 금지어 미사용 및 '진영' 용어 준수. 가짜 인용은 '가짜 1차 문서(화면 개발용)'/'가짜 백과 항목(화면 개발용)'으로 가짜임이 명확",
+    "AC6 (다섯 검사 독립 재실행, 커밋 1980c95): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(13 files, 77 passed — 참고: 기존 boundary.test.ts의 첫 ESLint 호출이 ~4.6초로 병렬 CPU 경합 시 5초 타임아웃 민감하나 단독·정상 실행 통과), npm run engines(exit 0, native = wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), npm run e2e(exit 0, 7 passed, 1440×900 Chromium + 프로덕션 빌드) 모두 통과",
+    "설계 노트·최소 diff·접근성 구조: 호스트 설계 노트(app/units/page.tsx + src/components/units/**, StatValue 단일 컴포넌트, URL 쿼리 상태 소유, types.ts·data.ts·routes.ts 무수정)와 일치하며 불필요한 코드·추상화 없음. 제목 계층(H1 부대 도감 → H2 부대명 / H2 신뢰 등급), 구분된 nav 랜드마크 3개(화면 이동·진영·부대 목록), 표 caption('능력치') 및 8행 <th scope=\"row\">, 등급 안내 region 랜드마크, 오류 role=\"alert\" 확인. 빨강→초록 커밋(2ef06de→ac3f0fc→f160615)과 증거 스크린숏 2장 검토 완료"
+  ],
+  "not_reviewed": [
+    "시각 스타일·레이아웃 CSS(지시서 명시대로 별도 이슈 #40 범위)",
+    "getGameApi().catalog() 거부 시 오류 UI(<p role=\"alert\">)의 실행 중 장애 주입 확인(정적 코드 경로 UnitCodex.tsx:20,23만 읽음)",
+    "B 등급 출처 배지의 실제 브라우저 렌더링(현재 가짜 카탈로그에 A·C만 있어 범례와 ko.ts 매핑 코드로만 확인)",
+    "편성 화면(#31)에서의 /units?unit=<UnitTypeId> 실제 링크 연동 및 M2 실제 카탈로그 데이터 교체 후 동작"
+  ]
+}
