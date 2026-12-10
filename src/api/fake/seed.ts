@@ -96,8 +96,19 @@ export function seed(srv: FakeServer) {
   const builtin = { mode: "builtin" } as const;
   seedDemoMatch(srv, { id: "versus" as MatchId, kind: "friendly", attacker: DEV_USER, defender: "user-seed-2" as UserId, commanders: { attacker: builtin, defender: builtin } });
   seedPastMatch(srv);
+  seedAiMatches(srv);
   seedDeployMatch(srv, "deploy-atk" as MatchId, "attacker");
   seedDeployMatch(srv, "deploy-def" as MatchId, "defender");
+}
+
+// 지휘 방식 창(#28)의 경기 종류별 전투. ranked: 순위전(외부 AI 불가). practice: 연습전, 개발 사용자가 양 진영(외부 AI).
+// league: 리그전, 양측 외부 AI 구간 30분. 100분 전에 시작해 두어 외부 AI 호출 넷째(실패 → 내장 AI 대체)까지 기록이 있다
+function seedAiMatches(srv: FakeServer) {
+  const ai = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
+  const rival = "user-seed-3" as UserId;
+  seedDemoMatch(srv, { id: "ranked" as MatchId, kind: "ranked", attacker: DEV_USER, defender: rival });
+  seedDemoMatch(srv, { id: "practice" as MatchId, kind: "practice", attacker: DEV_USER, defender: DEV_USER, commanders: { attacker: ai, defender: { ...ai, provider: "google", model: "gemini-pro" } } });
+  seedDemoMatch(srv, { id: "league" as MatchId, kind: "league", attacker: DEV_USER, defender: rival, commanders: { attacker: ai, defender: ai }, startedAt: srv.clock.now() - 100 * 1000 });
 }
 
 // 배치 단계의 친선전(deploy-atk·deploy-def): 개발 사용자가 공격측·방어측, 상대는 배치하지 않는 사람(다부동). 연 순간부터 방어측 5분
