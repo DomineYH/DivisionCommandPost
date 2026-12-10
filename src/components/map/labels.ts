@@ -17,20 +17,32 @@ function candidates({ w, h, r }: LabelRequest): [number, number][] {
 }
 
 // 앞의 요청부터 자리를 잡는다(우선순위는 부르는 쪽이 순서로 정한다). 겹침이 가장 적은 후보, 같으면 앞 후보.
-// 잡은 라벨은 다음 라벨의 장애물이 된다.
+// 잡은 라벨은 다음 라벨의 장애물이 된다. 상자는 CELL 격자에 넣어 가까운 것만 비교한다.
+const CELL = 64;
+
 export function placeLabels(reqs: LabelRequest[], obstacles: Box[]): Placement[] {
-  const taken = [...obstacles];
+  const grid = new Map<number, Box[]>();
+  const cells = (b: Box, f: (key: number) => void) => {
+    for (let gx = Math.floor(b.x / CELL); gx <= Math.floor((b.x + b.w) / CELL); gx++)
+      for (let gy = Math.floor(b.y / CELL); gy <= Math.floor((b.y + b.h) / CELL); gy++) f(gx * 65536 + gy);
+  };
+  const add = (b: Box) => cells(b, (k) => (grid.get(k) ?? grid.set(k, []).get(k)!).push(b));
+  const hitsOf = (b: Box) => {
+    const seen = new Set<Box>();
+    cells(b, (k) => grid.get(k)?.forEach((t) => overlaps(b, t) && seen.add(t)));
+    return seen.size;
+  };
+  obstacles.forEach(add);
   return reqs.map((req) => {
     const cand = candidates(req);
     let best = 0, bestBox: Box | null = null, bestHits = Infinity;
     for (let k = 0; k < cand.length; k++) {
       const box = { x: req.x + cand[k][0], y: req.y + cand[k][1], w: req.w, h: req.h };
-      let hits = 0;
-      for (const t of taken) if (overlaps(box, t)) hits++;
+      const hits = hitsOf(box);
       if (hits < bestHits) [best, bestBox, bestHits] = [k, box, hits];
       if (!hits) break;
     }
-    taken.push(bestBox!);
+    add(bestBox!);
     return { dx: cand[best][0], dy: cand[best][1], leader: best >= NEAR };
   });
 }
