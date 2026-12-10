@@ -12,6 +12,9 @@ import { colors, forbiddenPairs } from "@/styles/tokens";
 import { Overlays } from "./Overlays";
 import styles from "./page.module.css";
 
+// DEV_UI는 빌드 때가 아니라 요청 때 읽는다: 한 빌드 산출물을 어느 환경에서 띄우든 같은 판단
+export const dynamic = "force-dynamic";
+
 const t = ko.devUi;
 const kebab = (name: string) => name.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`);
 const textSizes = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
