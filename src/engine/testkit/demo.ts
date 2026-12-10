@@ -100,6 +100,7 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
   });
   return {
     minute: g.minute, t: g.t, rng, phase: g.phase, hour: g.hour, night: g.night, wx: { ...g.wx }, cmd, score,
+    weather: g.weather.map((w: object) => ({ ...w })),
     commander: per((k) => g.sides[k].commander ?? COMMANDER[g.sides[k].ctl]),
     objOwner: g.objOwner.map(side),
     sides: per((k) => ({ lost: g.sides[k].lost, kills: g.sides[k].kills })),

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { MAPS, RAW_MAPS } from "./data/maps";
 import { NATIONS } from "./data/nations";
 import { SCENARIOS, WX } from "./data/scenarios";
-import { loadDemo } from "./testkit/demo";
+import { applyPatches, DEMO_SHA256, loadDemo, RNG_PROBE } from "./testkit/demo";
 
 const demo = loadDemo();
 const plain = (v: unknown) => JSON.parse(JSON.stringify(v));
@@ -41,4 +41,20 @@ test("준비한 전장은 데모 prepMap과 같다", () => {
 
 test("전장 JSON은 칸 자료만이라 작다(번들에 픽셀 고도가 들어가지 않는다)", () => {
   for (const id of ["dabu", "baek", "hoeng"]) expect(statSync(new URL(`./data/maps/${id}.json`, import.meta.url)).size).toBeLessThan(16_000);
+});
+
+test("오라클 패치는 find가 정확히 한 번 나와야 적용된다", () => {
+  const patch = (find: string) => [{ id: "T", decision: "test", find, replace: "x" }];
+  expect(applyPatches("a b c", patch("b"))).toBe("a x c");
+  expect(() => applyPatches("a b c", patch("z"))).toThrow(/0번/);
+  expect(() => applyPatches("b b", patch("b"))).toThrow(/2번/);
+});
+
+test("오라클은 고정한 HTML에 관측 패치만 걸고, 난수 상태를 읽을 수 있다", () => {
+  expect(DEMO_SHA256).toMatch(/^[0-9a-f]{64}$/);
+  expect(RNG_PROBE.every((p) => p.decision === "harness")).toBe(true);
+  const r = demo.WG.newGame(demo.WG.prepMap(demo.maps[0]), { player: "rok", enemy: "kpa", role: "atk", credits: 100, seed: 5 }).rng;
+  const before = r.state();
+  r();
+  expect(r.state()).toBe((before + 0x6d2b79f5) | 0);
 });
