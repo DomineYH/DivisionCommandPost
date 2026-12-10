@@ -16,7 +16,8 @@ const tone = (v: string) => (v.endsWith("win") ? "success" : v === "draw" ? "neu
 // 내 전적과 지난 전투. 로그인한 사용자에게만 보이고, 사용자가 바뀌면 새로 읽는다.
 export function MyRecord() {
   const { state } = useSession();
-  if (state.status === "loading") return null;
+  // error: "다시 확인" 안내는 RouteGate가 화면 위에 띄운다
+  if (state.status === "loading" || state.status === "error") return null;
   if (state.status === "signedOut")
     return (
       <Panel title={t.mine}>

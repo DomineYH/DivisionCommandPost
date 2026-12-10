@@ -105,3 +105,27 @@ test("AC-4: my record shows each board's standing and past battles that open the
   await expect(page).toHaveURL("/result?match=past-1");
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);
 });
+
+test("a failed start-up session read keeps the leaderboards and offers a retry instead of my record", async ({ page }) => {
+  // 가짜 API는 응답을 JSON으로 왕복한다. 첫 세션 응답({userId, displayName})의 직렬화를 한 번 실패시켜 세션 읽기 실패를 만든다
+  await page.addInitScript(() => {
+    const stringify = JSON.stringify;
+    let failed = false;
+    JSON.stringify = function (this: JSON, v: unknown, ...rest: never[]) {
+      const keys = v && typeof v === "object" ? Object.keys(v).sort().join() : "";
+      if (!failed && keys === "displayName,userId") {
+        failed = true;
+        throw new Error("e2e: session read failed");
+      }
+      return stringify.call(this, v, ...rest);
+    } as typeof JSON.stringify;
+  });
+  await page.goto("/leaderboard");
+  await expect(page.getByRole("alert").filter({ hasText: ko.account.sessionFailed })).toBeVisible();
+  await expect(page.getByRole("table", { name: l.boards.pvp })).toBeVisible();
+  await expect(page.getByRole("region", { name: l.mine })).toHaveCount(0);
+
+  await page.getByRole("button", { name: ko.account.retry }).click();
+  await expect(row(page, l.mine, l.boards.pvp).getByRole("cell")).toHaveText(["7", "2·1·1", l.notListed(4)]);
+  await expect(page.getByText(ko.account.sessionFailed)).toHaveCount(0);
+});
