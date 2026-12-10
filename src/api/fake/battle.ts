@@ -10,7 +10,7 @@ import type {
 } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { deployZone } from "@/api/fake/data";
-import { battleView, commandFailed, deployUnits, matchResult, recordEvents, refresh, resolveContact, type FogState } from "@/api/fake/fog";
+import { battleView, commandFailed, deployUnits, matchResult, recordEvents, recordLosses, refresh, resolveContact, type FogState } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
 import type { BattleSim, SimCommand } from "@/api/fake/sim";
 
@@ -82,9 +82,13 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
     const t = Math.min(tStep, tCmd, tFog);
     if (t > now) return;
     if (t === tStep) {
+      const before = sim.truth();
       const raw = sim.step();
       const truth = sim.truth();
-      for (const side of SIDES) recordEvents(m.sides[side].fog, raw, truth, side);
+      for (const side of SIDES) {
+        recordEvents(m.sides[side].fog, raw, truth, side);
+        recordLosses(m.sides[side].fog, before, truth, side);
+      }
       if (ctx.delaySec === 0) refreshAll(m, t);
       const end = sim.ended();
       if (end) finish(ctx, m, end, null);

@@ -30,9 +30,12 @@ export type FogState = {
   asOf: GameMinute;
   refreshedAt: number; // 현실 ms
   events: BattleEvent[];
+  seenLoss: number; // 내가 포착한 적 부대가 잃은 병력(명), 다음 갱신 경계에 반영
+  enemyLoss: number; // 마지막 갱신 경계까지 반영한 seenLoss
 };
 
-export const createFog = (): FogState => ({ ledger: new Map(), issued: 0, ghosts: [], asOf: 0, refreshedAt: 0, events: [] });
+export const createFog = (): FogState =>
+  ({ ledger: new Map(), issued: 0, ghosts: [], asOf: 0, refreshedAt: 0, events: [], seenLoss: 0, enemyLoss: 0 });
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 const byPlace = (a: { hex: Hex }, b: { hex: Hex }) => a.hex.r - b.hex.r || a.hex.q - b.hex.q;
@@ -65,6 +68,7 @@ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   for (const [id, c] of fog.ledger) if (!next.has(id)) fog.ghosts.push({ hex: c.hex, lastSeenAt: fog.asOf });
   fog.ghosts = fog.ghosts.filter((g) => t.time - g.lastSeenAt <= GHOST_MIN && !t.visible[side].has(g.hex.r * t.width + g.hex.q));
   fog.ledger = next;
+  fog.enemyLoss = fog.seenLoss;
   fog.asOf = t.time;
   fog.refreshedAt = now;
 }
@@ -94,6 +98,15 @@ export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Sid
     } else {
       push(fog, { at: e.at, kind: "objective", objectiveId: e.objectiveId, owner: e.owner });
     }
+  }
+}
+
+// 게임 1분 동안의 적 손실 중 그 분 앞이나 뒤에 내가 포착하고 있던 부대의 것만 센다.
+export function recordLosses(fog: FogState, before: Truth, after: Truth, side: Side) {
+  for (const u of after.units) {
+    if (u.side === side) continue;
+    const drop = (before.units.find((x) => x.id === u.id)?.strength ?? u.strength) - u.strength;
+    if (drop > 0 && (before.seen[side].has(u.id) || after.seen[side].has(u.id))) fog.seenLoss += drop;
   }
 }
 
@@ -151,12 +164,14 @@ export type ViewOptions = {
   attackContacts: Map<UnitId, ContactId>;
 };
 
-function score(t: Truth, side: Side, points: Record<string, number>): ScoreParts {
-  return {
-    objectives: t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0),
-    enemyLosses: Math.floor(t.lost[other(side)] / 800),
-  };
-}
+const LOSS_UNIT = 800;
+const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =>
+  t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0);
+// 끝난 전투의 정확한 점수.
+const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
+  objectives: objectivePoints(t, side, points),
+  enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
+});
 
 export type BattleView = Pick<
   BattleSync,
@@ -175,7 +190,12 @@ export function battleView(fog: FogState, t: Truth, side: Side, o: ViewOptions):
     enemy: { asOf: fog.asOf, ageMs: o.delaySec === 0 ? 0 : o.now - fog.refreshedAt, refreshMs: 2000 * o.delaySec },
     events: fog.events.filter((e) => e.seq > since),
     cursor: String(fog.events.length) as EventCursor,
-    score: { mine: score(t, side, o.points), enemy: score(t, other(side), o.points) },
+    // 전투 중 점수(host 결정 Q-2): 목표 지점은 공개. 내 몫의 적 손실은 내가 본 것만 갱신 경계에.
+    // 상대 몫의 적 손실은 상대가 무엇을 봤는지 알 수 없으므로 내 실제 손실(내 부대로 이미 아는 값)로 준다.
+    score: {
+      mine: { objectives: objectivePoints(t, side, o.points), enemyLosses: Math.floor(fog.enemyLoss / LOSS_UNIT) },
+      enemy: { objectives: objectivePoints(t, other(side), o.points), enemyLosses: Math.floor(t.lost[side] / LOSS_UNIT) },
+    },
     objectives: t.objectives.map((x) => ({ ...x })),
   };
 }

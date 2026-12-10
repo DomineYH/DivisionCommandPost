@@ -23,17 +23,25 @@ async function attackerView(w: World, delaySec: number, untilMs: number, command
   const sim = new ScriptedSim({ width: 44, height: 30, duration: 180, units: w.units, objectives: [], objectiveOwner: "defender", paths: w.paths ?? {}, events: w.events ?? [] });
   const atk = srv.clientFor(ATTACKER);
   const matchId = seedDemoMatch(srv, { id: "w" as MatchId, kind: "friendly", attacker: ATTACKER, defender: DEFENDER, sim });
-  const seen: (Omit<BattleSync, "score"> & { score: null })[] = [];
+  const seen: BattleSync[] = [];
   let last = (await atk.sync(matchId)) as BattleSync;
   for (let ms = 500; ms <= untilMs; ms += 500) {
     clock.advance(500);
     const r = (await atk.sync(matchId, { commands: commands[ms]?.(last) })) as BattleSync;
-    // ponytail: score는 비교에서 뺀다 — score.mine.enemyLosses는 진실의 손실로 계산되어 보지 못한 와해를 드러낸다(host 결정 대기)
-    seen.push({ ...r, score: null });
+    seen.push(r);
     last = r;
   }
   return seen;
 }
+
+// host 결정 Q-2: 전투 중 점수의 적 손실은 내가 포착한 부대의 손실만, 마지막 갱신 경계에 반영한다.
+test("Q-2: a loss counts toward my score only if I saw it, and only from the next refresh boundary", async () => {
+  const w = { units: [unit("a1", "attacker", "rok-inf", h(10, 15)), unit("d1", "defender", "kpa-inf", h(13, 15)), unit("d2", "defender", "kpa-inf", h(40, 2))], events: destroyD1(4) };
+  const view = await attackerView(w, 3, 7_000);
+  const lossesAt = (t: number) => view.find((r) => r.gameTime === t)!.score;
+  expect(lossesAt(5)).toEqual({ mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 0, enemyLosses: 0 } }); // 와해(4분) 뒤, 갱신(6초) 전
+  expect(lossesAt(6).mine.enemyLosses).toBe(3); // 2400명 ÷ 800
+});
 
 const d1Leaves = (to: Hex, at: GameMinute = 2) => ({ ["d1" as UnitId]: [[0, h(13, 15)], [at, to]] as [GameMinute, Hex][] });
 const destroyD1 = (at: GameMinute): ScriptEvent[] => [{ at, unitId: "d1" as UnitId, kind: "destroy" }];
