@@ -129,7 +129,7 @@ function stateOf(g: Game): State { const s: Partial<Game> = { ...g }; delete s.m
 
 // 비암호 64비트 문자열 해시(cyrb53 계열). 정준 문자열은 상태 전부이고 편제 항목은 id로 적는다.
 function hashState(s: State): string {
-  const text = JSON.stringify(s, (k, v) => (v instanceof Map ? [...v] : v instanceof Uint8Array ? Array.from(v).join("") : k === "t" && typeof v === "object" ? v.id : v));
+  const text = JSON.stringify(s, (k, v) => (v instanceof Map ? [...v] : v instanceof Uint8Array ? Array.from(v).join("") : k === "t" && v !== null && typeof v === "object" ? v.id : v));
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) { const ch = text.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);

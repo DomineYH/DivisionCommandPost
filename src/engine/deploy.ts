@@ -1,4 +1,4 @@
-// 전투 밖 도우미: 편성(aiPick, buildRoster), 배치 구역, 자동 배치. 적·시야·난수를 읽지 않는다.
+// 전투 밖 도우미: 편성(aiPick, buildRoster), 배치 구역, 자동 배치. 적·시야·난수를 읽지 않는다. 데모 [Demo:359–444].
 import { NATIONS } from "./data/nations";
 import { dist, ix } from "./hex";
 import { clamp } from "./num";

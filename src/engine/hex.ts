@@ -1,3 +1,4 @@
+// 전장 준비, 거리, 시야선, 좌표. 데모 [Demo:306–335, 397].
 import type { EngineMap, RawMap } from "./types";
 import { clamp } from "./num";
 
