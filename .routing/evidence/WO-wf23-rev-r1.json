@@ -1,0 +1,85 @@
+{
+  "task_id": "wf-23",
+  "order_id": "WO-wf23-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "5cc118145aeffee08c1acbedf14aadb71f52b905",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": true,
+      "summary": "attack 명령 이후 ScriptedSim.chase()가 포착이 끊긴 적의 실시간 좌표를 아군 myUnits[].path에 매 분 그대로 채우고, 시야 밖 와해 시 myUnits[].order를 즉시 hold로 바꿔 보지 못한 적 위치와 와해가 누설된다.",
+      "proof": "/tmp/wf23-probe.test.ts PROBE 1 (demoScenario, L=0): t=10에 포착된 def-1(c1)에 atk-2 공격 명령을 내린 뒤, def-1이 시야 밖 (30,15)로 이동한 t=31 sync 응답에서 contacts: [], visibleHexes.includes(15*44+30) === false인데도 atk-2.order={type:'attack',target:'c1'}, atk-2.path 끝이 [{q:28,r:15},{q:29,r:15}]로 실제 def-1 위치 {q:30,r:15}를 그대로 가리킴. 또한 /tmp/wf23-probe2.test.ts PROBE 8: d1이 t=2에 시야 밖 (35,15)로 이탈한 뒤 t=5 sync 응답이 d1 생존 시 order={type:'attack',target:'c1'}, pathTail=[{q:33,r:15},{q:34,r:15}]인 반면, t=4 시야 밖 와해 시 order={type:'hold'}, pathTail=[]로 달라져 시야 밖 와해가 즉시 노출됨. L>0에서도 myUnits는 즉시 갱신되므로 2L 지연도 우회함.",
+      "file_line": "src/api/fake/sim.ts:185-196, src/api/fake/fog.ts:101-134, src/api/fake/battle.ts:120-121"
+    },
+    {
+      "id": "F-2",
+      "blocking": true,
+      "summary": "acceptCommands와 applyQueued가 2L 갱신 경계 전 시점에 sim.check()로 실시간 적 생존 여부(e.status !== 'destroyed')를 확인해, 동일 관측 상태에서 시야 밖 적의 와해 여부가 acks 및 command_failed 사건으로 누설된다.",
+      "proof": "/tmp/wf23-probe.test.ts PROBE 2 (L=3, 갱신 경계 6s): t=0에 보인 적 d1(c1)이 t=1에 시야 밖 (35,15)로 이동. t=3s(갱신 전)에 공격측 contacts=[{level:'unidentified',contactId:'c1',hex:{q:13,r:15}}], visibleHasD1=false로 두 경우가 완전히 동일한 상태에서 attack c1을 보내면, d1 생존 시 ack={id:'atk',accepted:true,appliesInMs:3000}, d1이 t=2에 시야 밖에서 와해 시 ack={id:'atk',accepted:false,reason:'target_not_visible'}를 반환함. 또한 /tmp/wf23-probe2.test.ts PROBE 9 (L=3): t=1s에 접수된 attack c1이 t=4s(갱신 경계 t=6s 전)에 반영될 때 d1 생존 시 events=[]·order={type:'attack',target:'c1'}인 반면, d1이 t=3에 시야 밖에서 와해 시 events=[{seq:1,at:4,kind:'command_failed',commandId:'a1',reason:'target_not_visible'}]·order={type:'hold'}를 즉시 반환함.",
+      "file_line": "src/api/fake/battle.ts:118,151-152, src/api/fake/sim.ts:208-212"
+    },
+    {
+      "id": "F-3",
+      "blocking": true,
+      "summary": "fog.ts의 seenHex()가 t.units에서 와해된(status==='destroyed') 아군 부대를 제외하지 않아, 아군이 와해된 칸이 시야 밖이 된 뒤에도 그 칸에서 일어난 적의 후퇴·포격 사건이 누설된다.",
+      "proof": "src/api/fake/fog.ts:81은 t.units.some((u) => u.side === side && u.hex.q === h.q && u.hex.r === h.r)로 u.status를 검사하지 않는다. /tmp/wf23-probe.test.ts PROBE 3: 아군 a2가 t=1에 (20,15)에서 와해되고 살아 있는 아군 a1은 (2,2)에 있어 t=5 시점 visibleHexes.includes(15*44+20) === false인데도, t=5에 (20,15)에서 일어난 적 d1의 후퇴 사건이 공격측 sync.events=[{seq:1,at:5,kind:'retreat',hex:{q:20,r:15},who:'enemy'}]로 전달됨.",
+      "file_line": "src/api/fake/fog.ts:80-81"
+    },
+    {
+      "id": "F-4",
+      "blocking": true,
+      "summary": "refresh()가 신규 접촉 번호(ContactId)를 좌표 순이 아니라 t.seen[side] Map 삽입 순서(적 내부 부대 배열·편제 순서)대로 발급해, 동시 포착된 미식별 적의 내부 편제 순서가 누설된다.",
+      "proof": "src/api/fake/fog.ts:44-46은 t.seen[side]를 그대로 순회하며 c${++fog.issued}를 붙이고, sim.ts:253-264는 alive(this.units) 순서대로 t.seen에 삽입한다(rooms.ts:238-245에서는 편성 제출/표준 편성 순 hq→inf→rec→art). /tmp/wf23-probe.test.ts PROBE 4: d-hq(14,16)가 d-art(14,14)보다 로스터 앞일 때 동시 포착된 contacts(좌표 순 정렬)가 [{level:'unidentified',contactId:'c2',hex:{q:14,r:14}},{level:'unidentified',contactId:'c1',hex:{q:14,r:16}}]로 반환되어 c1/c2 번호 역전으로 적 내부 편제 순서가 노출됨.",
+      "file_line": "src/api/fake/fog.ts:44-46"
+    },
+    {
+      "id": "F-5",
+      "blocking": true,
+      "summary": "toDeploy()가 공격측과 방어측 부대 ID에 서버 전역 일련번호(srv.nextId('unit'))를 공유해, 배치 단계에서 방어측이 공격측의 정확한 총 부대 수를 계산할 수 있다(Q9 편성 내용 비공개 위반).",
+      "proof": "src/api/fake/rooms.ts:238-245는 SIDES(['attacker','defender']) 순서로 srv.nextId('unit')을 호출한다. /tmp/wf23-probe2.test.ts PROBE 7: 동일 roomMatch(matchId='match-2')에서 공격측이 2개 부대 편성 시 방어측 DeploySync.myUnits[].id=['unit-5','unit-6'], 공격측이 6개 부대 편성 시 방어측 DeploySync.myUnits[].id=['unit-9','unit-10']로 정확히 공격측 부대 수만큼 밀려 노출됨.",
+      "file_line": "src/api/fake/rooms.ts:238-245"
+    },
+    {
+      "id": "F-6",
+      "blocking": false,
+      "summary": "빨강 증거 중 s6-fog9-red.txt는 배치 안개 문자열 훑기 단언(142~146줄)이 아니라 def.submitDeploy(139줄)의 invalid_deploy에서 먼저 실패했고, s5-delay-red-mutation.diff는 0바이트로 비어 있다.",
+      "proof": ".routing/evidence/wf23/s6-fog9-red.txt:15-25에서 deployUnits 변이로 방어측 mine.myUnits[0]에 공격측 부대가 들어가면서 fog.e2e.test.ts:139(def.submitDeploy)가 ApiError: invalid_deploy로 실패해 142~146줄 단언에 도달하지 못함(단, 142~146줄 단언 자체는 코드상 공격측 응답의 방어측 ID·병과·좌표 누설을 잡도록 작성됨). .routing/evidence/wf23/s5-delay-red-mutation.diff는 0바이트(s5-delay-red.txt에는 appliesInMs: 0, enemy.asOf: 1 등 6건의 실제 단언 실패가 기록됨).",
+      "file_line": ".routing/evidence/wf23/s6-fog9-red.txt:15-25, .routing/evidence/wf23/s5-delay-red-mutation.diff:1"
+    },
+    {
+      "id": "F-7",
+      "blocking": false,
+      "summary": "src/api/dev.ts가 지연 설정 외에 fakeServer() 인스턴스 접근자까지 공개 export하며, ESLint 규칙은 @/api/dev를 막지 않는다.",
+      "proof": "src/api/dev.ts:22는 export function fakeServer(): FakeServer를 내보내고, /tmp/wf23-probe.test.ts PROBE 5에서 app/page.tsx가 '@/api/dev'를 import할 때 no-restricted-imports 오류 0건(현재 화면 코드는 import하지 않으므로 non-blocking; 싱글턴을 src/api/fake/ 내부로 옮기면 dev.ts는 DELAYS·getDelay·setDelay만 노출 가능).",
+      "file_line": "src/api/dev.ts:22, eslint.config.mjs:17"
+    },
+    {
+      "id": "F-8",
+      "blocking": false,
+      "summary": "전투 중 setDelay(0)으로 지연을 낮추면 다음 게임 분 전까지 enemy.ageMs는 0인데 enemy.asOf는 이전 갱신 경계 값으로 남는다.",
+      "proof": "/tmp/wf23-probe.test.ts PROBE 6: L=3에서 11초(gameTime=11, 마지막 경계 6초 asOf=6)에 srv.setDelay(0) 후 sync()를 부르면 gameTime=11, enemy={asOf:6,ageMs:0,refreshMs:0}을 반환함(server.ts:60-64가 delaySec=0 변경 시 즉시 refreshAll을 호출하지 않기 때문).",
+      "file_line": "src/api/fake/server.ts:60-64, src/api/fake/fog.ts:172"
+    }
+  ],
+  "safety_fact": {
+    "statement": "기존 화면 코드(app/**/page.tsx, src/components/Nav.tsx)와 src/messages/ko.ts·src/routes.ts는 이번 diff에서 변경되지 않았고 아직 @/api를 import하지 않으며, src/api/index.ts의 getGameApi()는 typeof window==='undefined'에서 즉시 던지므로 SSR/프로덕션 빌드(next build)와 기존 10개 화면 라우트 동작에 영향을 주지 않는다. 또한 package.json의 test 스크립트(vitest run src)와 tsconfig.json의 @/*→./src/* 별칭이 새 테스트와 import 경계 규칙을 그대로 포괄한다.",
+    "level": "ran",
+    "ref": "git diff --name-only a2c7ec6..5cc1181, app/battle/page.tsx, src/routes.ts, src/messages/ko.ts, package.json, tsconfig.json, npm run e2e (next build + 2 passed)"
+  },
+  "cleared": [
+    "수용 기준 8 (다섯 검사): 깨끗한 워크트리 5cc1181에서 npm ci 후 npm run typecheck, lint, test(11 files, 65 passed), engines(native/wasm SHA-256 일치), e2e(2 passed) 모두 exit 0 통과",
+    "수용 기준 1: src/api/types.test.ts(@ts-expect-error 9건 + 응답 전체 DeepKeys 키 필드 부재 검사)와 notifier/sim/fog/server/index 단위 테스트 존재 및 통과",
+    "수용 기준 3: L ∈ {0, 1, 3}에서 계획 5장 지연 검사 1~7(명령 L초 반영, 동일 CommandId 중복 방지, 고정 2L초 갱신 경계, control setup L초·pace 즉시, L 1→3 변경 시 대기 명령 보존) 코드·테스트(delay.test.ts 13건) 확인",
+    "수용 기준 4: eslint.config.mjs no-restricted-imports 규칙이 app/**·src/components/**·src/foo.ts의 @/api/fake, @/api/fake/**, ./api/fake/**, ../src/api/fake/**, ../api/fake/**를 모두 차단하고 src/api/index.ts와 @/api는 허용함을 boundary.test.ts(10건) 및 PROBE 5로 확인",
+    "수용 기준 5 (host 결정 수정 1·2·3·4·6·7·8·9·10 및 host 계약 검토 추가): 이메일 signIn pending→session() 확정, SyncBase.acks(match_ended/wrong_phase), 진영별 단조 rev 및 재전송 시 appliesInMs 재계산, 폴링 빈도 무관 고정 갱신 경계, {q,r}/mapWidth/visibleHexes/DeployUnit hex:null, ControlRequest kind 유니온, Replay 내부 UnitId·반영 시각·순서(전투 전 replay_not_ready), 어댑터 오류 변환 주석, 경계 jsonCopy·JSON 왕복 검사, 적 후퇴 사건 unitId 금지(@ts-expect-error 및 런타임) 확인",
+    "수용 기준 6 (사용자 결정 Q1·Q2·Q3·Q9 부분): 미식별 적 3키(level·contactId·hex) 및 진영별 독립 접촉 계수기, 잔상 90분 경과·해당 칸 재관측 외 미삭제(보지 못한 와해·재포착 시 유지), control pace 대전 forbidden·1인 대전 허용, opponent.faction 편성 단계 null·배치 단계부터 공개 확인(단, Q1 동시 발급 순서 F-4 및 Q9 배치 부대 수 F-5는 차단 지적)",
+    "수용 기준 7: src/api/fake/**(clock.ts·테스트 제외)에서 Date.now·전역 setTimeout·setInterval·Math.random 직접 호출 0건 확인; server.ts·client.ts는 truth() 미호출, battle.ts는 fog.ts 전달·초기 deployment 기록·자군 manual 검증에만 사용",
+    "오류 detail·키 보호·비참가자 보호: ApiError detail에 적 정보 없음, 남의 전투/비공개 방은 match_not_found/room_not_found로 존재 숨김, API 키 원문은 서버 상태·응답·오류 어디에도 저장/노출되지 않음, GLOSSARY.md 금지 용어 없음, 빨강 증거(s0/s1/s2a/s5-fog-red-{ids,all,hidden,keys}/s5-decisions-red-*/s6-server-red-*)의 실제 실패 확인"
+  ],
+  "not_reviewed": [
+    "실제 브라우저(1440×900)에서 getGameApi()를 호출하는 화면 통합 동작(#23은 화면을 수정하지 않아 기존 라우트 e2e만 실행됨)",
+    "연습전(kind='practice')에서 한 사용자가 as 파라미터로 양 진영 편성→배치→전투→종료 전 과정을 끝까지 완주하는 런타임 경로(코드상 rooms.ts·client.ts·battle.ts의 as 처리는 읽었으나 별도 프로브 미실행)",
+    "M3·M4 실제 HTTP/Supabase 어댑터 구현 및 오류 매핑(이번 범위 밖)"
+  ]
+}
