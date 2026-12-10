@@ -6,7 +6,9 @@ const l = ko.lobby;
 const k = ko.account.keys;
 
 // 한 문서 안에서만 가짜 서버가 이어진다: 두 번째 전투부터는 내비게이션으로 로비에 간다.
-// 가짜 카탈로그: 진영마다 사단 본부(0, 상한 1)·보병대대(10, 6)·수색중대(6, 2)·포병대대(12, 3).
+// 카탈로그(엔진 편제표, 비용·보유 상한): 국군 보병연대 18·3, 105mm 포병대대 (M3) 7·1. 북한군 보병연대 21·3, 76mm 포병대대 (ZiS-3) 8·2,
+// 전차대대 (T-34/85) 18·1, 정찰중대 4·2. 사단 본부는 0·1. 리그전 표준 편성은 데모 내장 AI의 편성(일본군: 보병연대 3·야포병대대 2·수색연대 1·속사포중대 1).
+const REG = "보병연대 (3개 대대)";
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const alert = (page: Page) => page.getByRole("main").getByRole("alert");
 const remaining = (page: Page) => page.getByLabel(t.remaining);
@@ -71,20 +73,21 @@ test("OR-1: pick a faction and buy within credits and caps; the + button locks a
   await expect(submit(page)).toBeDisabled();
 
   await radio(page, "북한군").check();
-  await expect(page.getByRole("link", { name: "보병대대" })).toHaveAttribute("href", "/units?unit=kpa-inf");
-  await buy(page, "보병대대", 6);
-  await expect(more(page, "보병대대")).toBeDisabled(); // 보유 상한 6
-  await buy(page, "포병대대", 3);
-  await expect(remaining(page)).toHaveText("4");
-  await expect(more(page, "수색중대")).toBeDisabled(); // 6 > 4
+  await expect(page.getByRole("link", { name: REG })).toHaveAttribute("href", "/units?unit=kpa-reg");
+  await buy(page, REG, 3);
+  await expect(more(page, REG)).toBeDisabled(); // 보유 상한 3
+  await buy(page, "전차대대 (T-34/85)", 1);
+  await buy(page, "76mm 포병대대 (ZiS-3)", 2);
+  await expect(remaining(page)).toHaveText("3"); // 100 − 63 − 18 − 16
+  await expect(more(page, "정찰중대")).toBeDisabled(); // 4 > 3
   await expect(more(page, "사단 본부")).toBeEnabled(); // 비용 0
-  await less(page, "보병대대").click();
-  await expect(more(page, "수색중대")).toBeEnabled();
+  await less(page, REG).click();
+  await expect(more(page, "정찰중대")).toBeEnabled();
 
   // 진영을 바꾸면 그 진영의 부대로 처음부터 산다
   await radio(page, "중국군").check();
   await expect(remaining(page)).toHaveText("100");
-  await buy(page, "보병대대", 2);
+  await buy(page, REG, 2);
   await radio(page, t.command.modes.builtin).check();
   await submit(page).click();
   await toBattle(page);
@@ -99,10 +102,11 @@ test("OR-1: pick a faction and buy within credits and caps; the + button locks a
 test("OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed", async ({ page }) => {
   await oneSeatMatch(page, { sides: "host_attacker" });
   await radio(page, "북한군").check();
-  await buy(page, "보병대대", 6);
-  await buy(page, "포병대대", 3);
-  await buy(page, "수색중대", 2);
-  await expect(remaining(page)).toHaveText("22"); // 130 − 108
+  await buy(page, REG, 3);
+  await buy(page, "76mm 포병대대 (ZiS-3)", 2);
+  await buy(page, "전차대대 (T-34/85)", 1);
+  await buy(page, "정찰중대", 2);
+  await expect(remaining(page)).toHaveText("25"); // 130 − 105
   await page.getByLabel(t.saved.name).fill("전면 공세");
   await page.getByRole("button", { name: t.saved.save }).click();
   await expect(page.getByRole("status").filter({ hasText: t.saved.savedToast })).toBeVisible();
@@ -111,17 +115,17 @@ test("OR-2: a saved loadout loads back with its faction; one over this match's c
   await expect(remaining(page)).toHaveText("130");
   await page.getByRole("button", { name: t.saved.load }).click();
   await expect(radio(page, "북한군")).toBeChecked();
-  await expect(remaining(page)).toHaveText("22");
+  await expect(remaining(page)).toHaveText("25");
 
   // 방어측 100 크레딧 전투에서 같은 편성을 불러오면 화면이 막는다
   await oneSeatMatch(page, { sides: "host_defender", fresh: false });
   await expect(page.getByLabel(t.saved.pick)).toHaveValue(/.+/);
   await page.getByRole("button", { name: t.saved.load }).click();
-  await expect(remaining(page)).toHaveText("-8");
+  await expect(remaining(page)).toHaveText("-5");
   await expect(alert(page)).toHaveText(t.problems.credit_exceeded);
   await expect(submit(page)).toBeDisabled();
-  await less(page, "수색중대").click();
-  await less(page, "수색중대").click();
+  await less(page, "정찰중대").click();
+  await less(page, "정찰중대").click();
   await expect(alert(page)).toHaveCount(0);
   await submit(page).click();
   await toBattle(page);
@@ -130,7 +134,7 @@ test("OR-2: a saved loadout loads back with its faction; one over this match's c
 test("AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings", async ({ page }) => {
   await joinSeedRoom(page, "백마고지");
   for (const mode of Object.values(t.command.modes)) await expect(radio(page, mode)).toBeEnabled();
-  await buy(page, "보병대대", 2);
+  await buy(page, REG, 1);
   await radio(page, t.command.modes.external).check();
   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
   await page.getByLabel(t.command.model).selectOption({ label: "Claude Sonnet 5.5" });
@@ -143,7 +147,7 @@ test("AI-1: each side picks manual, built-in or external AI; external without a 
 
   await page.goBack();
   await expect(h1(page)).toHaveText(t.title);
-  await buy(page, "보병대대", 2);
+  await buy(page, REG, 1);
   await radio(page, t.command.modes.external).check();
   await submit(page).click();
   await toBattle(page);
@@ -167,8 +171,8 @@ test("league: the standard loadout is shown read-only, command is external AI on
   await expect(standard.getByRole("button")).toHaveCount(0);
   await expect(page.getByText(t.saved.title)).toHaveCount(0);
   await radio(page, "일본군").check();
-  await expect(standard.getByRole("row").filter({ hasText: "보병대대" }).getByRole("cell").last()).toHaveText("4");
-  await expect(standard.getByRole("link", { name: "보병대대" })).toHaveAttribute("href", "/units?unit=ija-inf");
+  await expect(standard.getByRole("row").filter({ hasText: REG }).getByRole("cell").last()).toHaveText("3");
+  await expect(standard.getByRole("link", { name: REG })).toHaveAttribute("href", "/units?unit=ija-reg");
   await expectExternalOnly(page);
   await expect(page.getByLabel(t.command.interval, { exact: false })).toBeDisabled();
   await expect(page.getByLabel(t.command.interval, { exact: false })).toHaveValue("30");
@@ -184,14 +188,14 @@ test("practice (AA-1): one user sets external AI for both sides in turn; a side 
   await expectExternalOnly(page);
   await expect(page.getByLabel(t.command.interval).locator("option")).toHaveText(["15분", "30분", "60분"]);
   await page.getByLabel(t.command.interval).selectOption("60");
-  await buy(page, "보병대대", 1);
+  await buy(page, REG, 1);
   await submit(page).click();
 
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
   await expect(remaining(page)).toHaveText("100");
   await expectExternalOnly(page);
   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.google });
-  await buy(page, "보병대대", 1);
+  await buy(page, REG, 1);
   await submit(page).click();
   await expect(alert(page)).toContainText(t.keyMissing(k.providers.google));
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
@@ -206,9 +210,9 @@ test("practice (AA-1): one user sets external AI for both sides in turn; a side 
 
 test("a unit's name opens its codex entry in a new tab, keeping the loadout in progress", async ({ page, context }) => {
   await oneSeatMatch(page, { sides: "host_defender" });
-  await buy(page, "포병대대", 1);
-  const [codex] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "포병대대" }).click()]);
-  await expect(codex).toHaveURL(/\/units\?unit=rok-art$/);
-  await expect(codex.getByRole("heading", { level: 2, name: "포병대대" })).toBeVisible();
-  await expect(remaining(page)).toHaveText("88");
+  await buy(page, "105mm 포병대대 (M3)", 1);
+  const [codex] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "105mm 포병대대 (M3)" }).click()]);
+  await expect(codex).toHaveURL(/\/units\?unit=rok-m3$/);
+  await expect(codex.getByRole("heading", { level: 2, name: "105mm 포병대대 (M3)" })).toBeVisible();
+  await expect(remaining(page)).toHaveText("93");
 });

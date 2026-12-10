@@ -31,7 +31,7 @@ test("OR-5: a unit entry shows its stats, description and sources", async ({ pag
 
   await expect(page.getByRole("heading", { level: 2, name: "사단 본부" })).toBeVisible();
   await expect(page.getByText("사단장과 참모부. 10헥스(5km) 안의 부대는 사기를 더 빨리 회복한다.")).toBeVisible();
-  await expect(page.getByText("XX 규모")).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: /^사단 본부$/ })).toBeVisible(); // 편제
   for (const key of Object.keys(t.stats) as StatKey[]) {
     const row = statRow(page, key);
     await expect(row).toHaveCount(1);
