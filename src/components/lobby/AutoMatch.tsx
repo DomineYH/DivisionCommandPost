@@ -24,16 +24,27 @@ export function AutoMatch() {
 
   // 화면에 돌아오면 기다리던 대기열만 이어 받는다. 지난 성사로 다시 편성에 보내지 않는다
   useEffect(() => {
+    let live = true;
     getGameApi()
       .queueStatus()
-      .then((s) => s.state === "waiting" && setStatus(s), (e) => setError(lobbyError(e)));
+      .then((s) => live && s.state === "waiting" && setStatus(s), (e) => live && setError(lobbyError(e)));
+    return () => {
+      live = false;
+    };
   }, []);
   // 기다리는 동안은 로비 알림마다 다시 읽는다
   const waiting = status.state === "waiting";
   useEffect(() => {
     if (!waiting) return;
+    let live = true;
     const api = getGameApi();
-    return api.onNotify({ kind: "lobby" }, () => void api.queueStatus().then(setStatus, (e) => setError(lobbyError(e))));
+    const off = api.onNotify({ kind: "lobby" }, () =>
+      void api.queueStatus().then((s) => live && setStatus(s), (e) => live && setError(lobbyError(e))),
+    );
+    return () => {
+      live = false;
+      off();
+    };
   }, [waiting]);
 
   async function run(call: () => Promise<QueueStatus>) {

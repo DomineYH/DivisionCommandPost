@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getGameApi } from "@/api";
-import { lobbyError } from "@/components/lobby/rules";
+import { lobbyError, thenIfStillHere } from "@/components/lobby/rules";
 
 // 방 코드로 들어가 대기실로 옮긴다. 거부되면 이유 문구를 돌려준다
 export function useJoin() {
@@ -15,8 +15,7 @@ export function useJoin() {
     setBusy(true);
     setError(null);
     try {
-      const room = await getGameApi().joinRoom({ code });
-      router.push(`/lobby/room/${room.id}`);
+      await thenIfStillHere(getGameApi().joinRoom({ code }), (room) => router.push(`/lobby/room/${room.id}`));
     } catch (e) {
       setError(lobbyError(e));
       setBusy(false);

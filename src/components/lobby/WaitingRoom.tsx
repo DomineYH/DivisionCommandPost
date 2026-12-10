@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getGameApi, type MapSummary, type Room, type RoomId } from "@/api";
-import { boardText, capacity, lobbyError } from "@/components/lobby/rules";
+import { boardText, capacity, lobbyError, thenIfStillHere } from "@/components/lobby/rules";
 import { useSession } from "@/components/session/SessionProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -29,14 +29,19 @@ export function WaitingRoom({ roomId }: { roomId: RoomId }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let live = true;
     const api = getGameApi();
-    const load = () => api.room(roomId).then(setRoom, (e) => setError(lobbyError(e)));
+    const load = () => api.room(roomId).then((x) => live && (setRoom(x), setError(null)), (e) => live && setError(lobbyError(e)));
     void load();
-    void api.maps().then(setMaps, () => {});
+    void api.maps().then((m) => live && setMaps(m), () => {});
     const onVisible = () => document.visibilityState === "visible" && void load();
     document.addEventListener("visibilitychange", onVisible);
     const off = api.onNotify({ kind: "room", roomId }, () => void load());
-    return () => (off(), document.removeEventListener("visibilitychange", onVisible));
+    return () => {
+      live = false;
+      off();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [roomId]);
 
   useEffect(() => {
@@ -130,7 +135,7 @@ export function WaitingRoom({ roomId }: { roomId: RoomId }) {
               <Button variant="primary" disabled={busy} onClick={() => void act(() => getGameApi().setReady(room.id, !mine.ready).then(setRoom))}>
                 {mine.ready ? r.unsetReady : r.setReady}
               </Button>
-              <Button disabled={busy} onClick={() => void act(async () => (await getGameApi().leaveRoom(room.id), router.push("/lobby")))}>
+              <Button disabled={busy} onClick={() => void act(() => thenIfStillHere(getGameApi().leaveRoom(room.id), () => router.push("/lobby")))}>
                 {r.leave}
               </Button>
             </div>

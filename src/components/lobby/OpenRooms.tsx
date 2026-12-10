@@ -19,10 +19,16 @@ export function OpenRooms() {
   const { join, error, busy } = useJoin();
 
   useEffect(() => {
+    let live = true;
     const api = getGameApi();
-    const load = () => api.openRooms().then((r) => (setRooms(r), setLoadError(null)), (e) => setLoadError(lobbyError(e)));
+    const load = () =>
+      api.openRooms().then((r) => live && (setRooms(r), setLoadError(null)), (e) => live && setLoadError(lobbyError(e)));
     void load();
-    return api.onNotify({ kind: "lobby" }, () => void load());
+    const off = api.onNotify({ kind: "lobby" }, () => void load());
+    return () => {
+      live = false;
+      off();
+    };
   }, []);
 
   const alert = error ?? loadError;

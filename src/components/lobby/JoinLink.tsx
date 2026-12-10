@@ -16,9 +16,13 @@ export function JoinLink({ code }: { code: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let live = true;
     getGameApi()
       .joinRoom({ code })
-      .then((room) => router.replace(`/lobby/room/${room.id}`), (e) => setError(lobbyError(e)));
+      .then((room) => live && router.replace(`/lobby/room/${room.id}`), (e) => live && setError(lobbyError(e)));
+    return () => {
+      live = false;
+    };
   }, [code, router]);
 
   return (

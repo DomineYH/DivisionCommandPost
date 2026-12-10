@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { ApiError } from "@/api";
-import { boardText, lobbyError, speedsFor } from "@/components/lobby/rules";
+import { boardText, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
 import { ko } from "@/messages/ko";
 
 const t = ko.lobby;
@@ -27,4 +27,21 @@ test("errors map to fixed text by code, never the error's own message", () => {
 
 test("the full-room refusal does not state a head count: one-person rooms are full at one (F-1)", () => {
   expect(lobbyError(new ApiError("room_full"))).toBe("이 방은 이미 가득 찼다.");
+});
+
+test("a navigation after a slow request runs only if the page did not change meanwhile (F-4)", async () => {
+  const location = { pathname: "/lobby" };
+  vi.stubGlobal("window", { location });
+  const next = vi.fn();
+  let resolve!: (v: string) => void;
+  const moved = thenIfStillHere(new Promise<string>((r) => (resolve = r)), next);
+  location.pathname = "/units";
+  resolve("room-1");
+  await moved;
+  expect(next).not.toHaveBeenCalled();
+
+  location.pathname = "/lobby";
+  await thenIfStillHere(Promise.resolve("room-2"), next);
+  expect(next).toHaveBeenCalledWith("room-2");
+  vi.unstubAllGlobals();
 });

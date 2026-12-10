@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type MapSummary, type MatchKind, type RoomSettings } from "@/api";
-import { BOARD_OF, DEFAULT_SPEED, KINDS, boardText, capacity, lobbyError, speedsFor } from "@/components/lobby/rules";
+import { BOARD_OF, DEFAULT_SPEED, KINDS, boardText, capacity, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ko } from "@/messages/ko";
@@ -30,12 +30,17 @@ export function CreateRoom() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let live = true;
     getGameApi()
       .maps()
       .then((list) => {
+        if (!live) return;
         setMaps(list);
         setForm((f) => ({ ...f, mapId: f.mapId || list[0].id }));
-      }, (e) => setError(lobbyError(e)));
+      }, (e) => live && setError(lobbyError(e)));
+    return () => {
+      live = false;
+    };
   }, []);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -49,8 +54,8 @@ export function CreateRoom() {
     try {
       // 1인 방에는 남이 들어올 수 없으니 공개 대기실에 올리지 않는다
       const open = form.public && capacity(form.kind) > 1;
-      const room = await getGameApi().createRoom({ ...form, mapId: form.mapId as RoomSettings["mapId"], public: open });
-      router.push(`/lobby/room/${room.id}`);
+      const req = { ...form, mapId: form.mapId as RoomSettings["mapId"], public: open };
+      await thenIfStillHere(getGameApi().createRoom(req), (room) => router.push(`/lobby/room/${room.id}`));
     } catch (err) {
       setError(lobbyError(err));
       setBusy(false);

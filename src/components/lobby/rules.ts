@@ -31,3 +31,10 @@ export function lobbyError(e: unknown): string {
 
 // 한 방의 자리 수. 혼자 연습과 연습전은 한 사용자가 양 진영을 맡는다
 export const capacity = (kind: MatchKind) => (kind === "solo" || kind === "practice" ? 1 : 2);
+
+// 요청 중 다른 화면으로 옮겼으면 응답이 와도 옮기지 않는다(#29 SignInPanel과 같은 방식)
+export async function thenIfStillHere<T>(call: Promise<T>, next: (value: T) => void) {
+  const here = window.location.pathname;
+  const value = await call;
+  if (window.location.pathname === here) next(value);
+}
