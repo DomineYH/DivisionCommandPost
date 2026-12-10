@@ -1,11 +1,14 @@
 // 리플레이 재생(A7, 계획 5장, C5~C9): 실제 전투의 기록으로 같은 전투를 다시 만들고 라이브의 끝 해시와 맞춘다.
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { openReplay } from "@/api";
 import type { EngineSim } from "@/api/fake/engineSim";
 import { demoBattle, line, roomMatch } from "@/api/fake/testkit";
 import fixed from "@/api/fixtures/replay-dabu-v1.json";
+
+// 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
+vi.setConfig({ testTimeout: 60_000 });
 
 const external: SideCommandSetup = {
   mode: "external", provider: "anthropic", model: "claude-opus-5-5", effort: "high", intervalMin: 15, callCap: 80, tokenCap: 400000,

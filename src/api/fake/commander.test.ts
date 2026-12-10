@@ -1,8 +1,11 @@
 // 지휘 방식(A6, 계획 6장): 내장 AI 기록, 가짜 외부 AI의 구간 호출·실패(네 번째마다)·대체 구간·상한, 수동 지정 건너뛰기.
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, GameApi, MatchId, SideCommandSetup } from "@/api/types";
 import type { EngineSim } from "@/api/fake/engineSim";
 import { line, roomMatch } from "@/api/fake/testkit";
+
+// 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
+vi.setConfig({ testTimeout: 60_000 });
 
 const external = (o: Partial<Extract<SideCommandSetup, { mode: "external" }>> = {}): SideCommandSetup => ({
   mode: "external", provider: "anthropic", model: "claude-opus-5-5", effort: "high", intervalMin: 15, callCap: 80, tokenCap: 400000, ...o,
