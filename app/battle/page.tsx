@@ -1,3 +1,5 @@
+import type { MatchId } from "@/api";
+import { MatchScreen } from "@/components/deploy/DeployScreen";
 import { BattleScreen } from "@/components/map/BattleScreen";
 import { fixtureQuery } from "@/components/map/fixtureQuery";
 import shell from "@/styles/shell.module.css";
@@ -6,10 +8,11 @@ import shell from "@/styles/shell.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function BattlePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const fixture = fixtureQuery(await searchParams, process.env);
+  const q = await searchParams;
+  const fixture = fixtureQuery(q, process.env);
   return (
     <div className={shell.fullWidth}>
-      <BattleScreen fixture={fixture} />
+      {!fixture && typeof q.match === "string" ? <MatchScreen key={q.match} matchId={q.match as MatchId} /> : <BattleScreen fixture={fixture} />}
     </div>
   );
 }
