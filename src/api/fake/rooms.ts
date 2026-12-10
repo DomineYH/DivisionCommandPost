@@ -108,7 +108,7 @@ export function createRoom(srv: FakeServer, userId: UserId, settings: RoomSettin
     id: `room-${n}` as RoomId,
     code: ((n * 7919 + 100_000) % 900_000 + 100_000).toString(36).toUpperCase(),
     hostId: userId,
-    settings: { ...settings },
+    settings: (({ kind, mapId, season, speed, credits, sides, public: open }) => ({ kind, mapId, season, speed, credits, sides, public: open }))(settings),
     members: [{ userId, ready: false }],
     status: "waiting",
     matchId: null,
