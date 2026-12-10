@@ -1,0 +1,45 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 56ms
+   × resign: ends the battle at once, drops waiting commands, and opens the replay 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > resign: ends the battle at once, drops waiting commands, and opens the replay
+AssertionError: expected { matchId: 'demo', …(25) } to match object { phase: 'ended', result: { …(2) } }
+(40 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "phase": "ended",
+-   "result": {
+-     "endReason": "resign",
+-     "verdict": "loss",
+-   },
++   "phase": "battle",
+  }
+
+ ❯ src/api/fake/server.test.ts:122:16
+    120|   const mine = await atk.sync(matchId);
+    121|   const theirs = await def.sync(matchId);
+    122|   expect(mine).toMatchObject({ phase: "ended", result: { endReason: "r…
+       |                ^
+    123|   expect(theirs).toMatchObject({ phase: "ended", result: { endReason: …
+    124|   clock.advance(10_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:14
+   Duration  291ms (transform 48%, tests 33%, import 16%, worker 3%)
+

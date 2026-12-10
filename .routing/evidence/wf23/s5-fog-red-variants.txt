@@ -1,0 +1,70 @@
+=== 임시 구현: ids
+diff --git a/src/api/fake/fog.ts b/src/api/fake/fog.ts
+index 80f6601..06d22e1 100644
+--- a/src/api/fake/fog.ts
++++ b/src/api/fake/fog.ts
+@@ -41,8 +41,8 @@ const GHOST_MIN = 90;
+ // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
+ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+   const next = new Map<UnitId, EnemyContact>();
+-  for (const [id, level] of t.seen[side]) {
+-    const u = t.units.find((x) => x.id === id)!;
++  for (const u of t.units.filter((x) => x.side !== side && x.status !== "destroyed")) {
++    const id = u.id, level = 2;
+     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
+     const hex = { ...u.hex };
+     next.set(
+@@ -57,6 +57,7 @@ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+             strengthApprox: Math.max(50, Math.round(u.strength / 100) * 100),
+             entrenched: u.entrench >= 2,
+             moving: u.moving,
++            ...({ unitId: u.id, name: u.name, unitTypeId: u.typeId } as object),
+           },
+     );
+   }
+=== 임시 구현: all
+diff --git a/src/api/fake/fog.ts b/src/api/fake/fog.ts
+index 80f6601..bb45a73 100644
+--- a/src/api/fake/fog.ts
++++ b/src/api/fake/fog.ts
+@@ -41,8 +41,8 @@ const GHOST_MIN = 90;
+ // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
+ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+   const next = new Map<UnitId, EnemyContact>();
+-  for (const [id, level] of t.seen[side]) {
+-    const u = t.units.find((x) => x.id === id)!;
++  for (const u of t.units.filter((x) => x.side !== side && x.status !== "destroyed" && !t.units.some((h) => h.id === "def-3" || h.id === "atk-4") === false && x.id !== "def-3" && x.id !== "atk-4")) {
++    const id = u.id, level = (t.seen[side].get(u.id) ?? 1) as 1 | 2;
+     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
+     const hex = { ...u.hex };
+     next.set(
+=== 임시 구현: hidden
+diff --git a/src/api/fake/fog.ts b/src/api/fake/fog.ts
+index 80f6601..2cf3f5f 100644
+--- a/src/api/fake/fog.ts
++++ b/src/api/fake/fog.ts
+@@ -41,8 +41,8 @@ const GHOST_MIN = 90;
+ // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
+ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+   const next = new Map<UnitId, EnemyContact>();
+-  for (const [id, level] of t.seen[side]) {
+-    const u = t.units.find((x) => x.id === id)!;
++  for (const u of t.units.filter((x) => x.side !== side && (t.seen[side].has(x.id) || x.id === "def-3" || x.id === "atk-4"))) {
++    const id = u.id, level = (t.seen[side].get(u.id) ?? 1) as 1 | 2;
+     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
+     const hex = { ...u.hex };
+     next.set(
+=== 임시 구현: keys
+diff --git a/src/api/fake/fog.ts b/src/api/fake/fog.ts
+index 80f6601..054b29a 100644
+--- a/src/api/fake/fog.ts
++++ b/src/api/fake/fog.ts
+@@ -48,7 +48,7 @@ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+     next.set(
+       id,
+       level === 1
+-        ? { level: "unidentified", contactId, hex }
++        ? ({ level: "unidentified", contactId, hex, ...({ strength: u.strength } as object) } as EnemyContact)
+         : {
+             level: "identified",
+             contactId,

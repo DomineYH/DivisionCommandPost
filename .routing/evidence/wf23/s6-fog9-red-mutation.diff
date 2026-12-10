@@ -1,0 +1,12 @@
+# 변이: 배치 단계 공격측 응답의 myUnits에 방어측 부대를 덧붙인다(방어측 제출은 그대로 성공)
+--- a/src/api/fake/battle.ts
++++ b/src/api/fake/battle.ts
+@@ -234,7 +234,7 @@
+       turn: d.turn,
+       remainingMs: Math.max(0, d.turnStart + DEPLOY_MS - now),
+       zone: deployZone[side].map((i) => ({ q: i % 44, r: Math.floor(i / 44) })),
+-      myUnits: deployUnits(d.roster, side, d.placed),
++      myUnits: [...deployUnits(d.roster, side, d.placed), ...(side === "attacker" ? deployUnits(d.roster, "defender", d.placed) : [])],
+     };
+   }
+   const sim = m.sim!;

@@ -1,0 +1,14 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts src/api/fake/delay.test.ts src/api/fake/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  11:53:07
+   Duration  1.29s (tests 89%, transform 7%, import 4%, worker 1%)
+

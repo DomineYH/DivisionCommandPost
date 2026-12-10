@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 53ms
+   × sign-in: Google signs in at once; email waits, then session() settles it 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > sign-in: Google signs in at once; email waits, then session() settles it
+AssertionError: expected { status: 'signed_in', …(1) } to deeply equal { status: 'pending' }
+
+- Expected
++ Received
+
+  {
+-   "status": "pending",
++   "session": {
++     "displayName": null,
++     "userId": "a@example.com",
++   },
++   "status": "signed_in",
+  }
+
+ ❯ src/api/fake/server.test.ts:175:73
+    173|   expect(await api.session()).toBeNull();
+    174|   expect(await code(api.createRoom(settings))).toEqual(["unauthenticat…
+    175|   expect(await api.signIn({ method: "email", email: "a@example.com" })…
+       |                                                                         ^
+    176|   expect(await code(api.keyStatus())).toEqual(["unauthenticated", unde…
+    177|   const s = await api.session();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:12
+   Duration  277ms (transform 45%, tests 36%, import 17%, worker 3%)
+
