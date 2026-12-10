@@ -1,0 +1,28 @@
+## before run 1
+ 13:29:46 up  4:33,  1 user,  load average: 13.09, 12.16, 11.14
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+      Tests  1 failed | 12 passed (13)
+   Duration  21.54s (tests 89%, import 6%, transform 5%)
+## before run 2
+ 13:30:12 up  4:33,  1 user,  load average: 13.51, 12.34, 11.23
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+      Tests  2 failed | 11 passed (13)
+   Duration  17.50s (tests 93%, import 6%, transform 1%)
+## before run 3
+ 13:30:35 up  4:33,  1 user,  load average: 16.16, 12.99, 11.47
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+      Tests  1 failed | 12 passed (13)
+   Duration  11.17s (tests 93%, import 6%, transform 1%)
+## before run 4 (error text)
+ 13:30:55 up  4:34,  1 user,  load average: 14.29, 12.77, 11.43
+ ❯ src/api/boundary.test.ts (10 tests | 1 failed) 10366ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+TestTimeoutError: Test timed out in 5000ms.
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Duration  11.99s (tests 93%, import 6%, transform 1%)

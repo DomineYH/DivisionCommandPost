@@ -1,0 +1,15 @@
+## after run 1
+ 13:31:26 up  4:34,  1 user,  load average: 13.95, 12.86, 11.51
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Duration  21.69s (tests 91%, import 7%, transform 2%)
+## after run 2
+ 13:31:53 up  4:35,  1 user,  load average: 15.52, 13.32, 11.70
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Duration  15.91s (tests 94%, import 5%, transform 1%)
+## after run 3
+ 13:32:14 up  4:35,  1 user,  load average: 17.78, 13.98, 11.95
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Duration  18.26s (tests 92%, import 7%, transform 1%)

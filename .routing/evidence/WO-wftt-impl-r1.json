@@ -1,0 +1,43 @@
+{
+  "task_id": "wf-tt",
+  "order_id": "WO-wftt-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "9688ac696e8082bc6178b5407e6be37de96d4f17",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 테스트 안정화: 부하에서 5초 기본 제한을 넘는 Vitest 파일 둘(boundary.test.ts, fog.e2e.test.ts)의 시간 제한만 늘린다.",
+  "playbook_id": "feature",
+  "changes": [
+    {"file": "src/api/boundary.test.ts", "summary": "vitest에서 vi import, 파일 단위 vi.setConfig({ testTimeout: 30_000 })와 이유 한 줄 주석"},
+    {"file": "src/api/fake/fog.e2e.test.ts", "summary": "vitest에서 vi import, 파일 단위 vi.setConfig({ testTimeout: 30_000 })와 이유 한 줄 주석"}
+  ],
+  "units": [
+    {"unit": "변경 전 재현", "check": "npx vitest run src/api/boundary.test.ts src/api/fake/fog.e2e.test.ts ×4 (load 13~16)", "result": "4회 모두 실패: boundary 1건 매회, fog L=0 1회; 'TestTimeoutError: Test timed out in 5000ms.'", "ref": ".routing/evidence/WO-wftt-impl-r1/before.txt"},
+    {"unit": "두 파일에 시간 제한 30초 (커밋 9688ac6)", "check": "같은 명령 3회 연속 (load 13.95~17.78)", "result": "3/3 통과, 13 passed (13), 테스트 수 변경 전과 같음", "ref": ".routing/evidence/WO-wftt-impl-r1/after.txt"},
+    {"unit": "git merge m1/integration (Already up to date) 후 다섯 검사", "check": "npm run typecheck / lint / test / engines / e2e", "result": "모두 exit 0; test 13 files 77 passed; e2e 7 passed (이 worktree에서 build+start, 포트 3100 충돌 없음)", "ref": ".routing/evidence/WO-wftt-impl-r1/checks.txt"}
+  ],
+  "verification": [
+    {"criterion": "1. 두 파일에서 시간 제한만 바꾼다, 전역 설정 불변, 단언·테스트 수 불변, 30초 이하, 이유 주석", "check": "git diff 6a4d550..9688ac6 (두 파일, import에 vi 추가와 setConfig+주석만; vitest.config.ts 불변); 테스트 수 13→13", "result": "pass", "ref": ".routing/evidence/WO-wftt-impl-r1/after.txt"},
+    {"criterion": "2. 지금 부하에서 3회 연속 통과 + uptime, 변경 전 실패 출력", "check": "before.txt / after.txt", "result": "pass", "ref": ".routing/evidence/WO-wftt-impl-r1/after.txt"},
+    {"criterion": "3. 다섯 검사 통과", "check": "npm run typecheck, lint, test, engines (PATH·zig linker 지시서대로), e2e", "result": "pass", "ref": ".routing/evidence/WO-wftt-impl-r1/checks.txt"}
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "diff 전체를 다시 읽음: 설명조·잔여 주석 없음(이유 주석 한 줄씩만) / 디버그 출력·주석 처리 코드·TODO 없음 / 추상화·방어 코드 없음 / 관계없는 수정·포맷 변경 없음 / 단언·테스트 수·대상 불변."
+  },
+  "choices": [
+    "파일 단위 vi.setConfig를 골랐다: 테스트마다 세 번째 인수를 넣는 것보다 diff가 작고, 뒤에 추가되는 테스트에도 적용된다. vitest는 파일마다 설정을 되돌리므로 다른 파일에 새지 않는다.",
+    "값 30초(허용 상한): 관측된 최악이 boundary 파일 전체 10.4초·첫 lintText 약 6.7초라 상한까지 여유를 두었다.",
+    "fog 파일의 setConfig는 import 바로 뒤에 두었다."
+  ],
+  "claims": [
+    {"claim": "변경 전 부하에서 5초 시간 초과로 실패", "evidence": ".routing/evidence/WO-wftt-impl-r1/before.txt", "label": "measured"},
+    {"claim": "변경 후 3회 연속 통과", "evidence": ".routing/evidence/WO-wftt-impl-r1/after.txt", "label": "measured"},
+    {"claim": "다섯 검사 통과", "evidence": ".routing/evidence/WO-wftt-impl-r1/checks.txt", "label": "measured"},
+    {"claim": "vi.setConfig는 해당 테스트 파일에만 적용된다", "evidence": "vitest 문서상 동작; 다른 파일 영향은 직접 측정하지 않음", "label": "inferred"}
+  ],
+  "out_of_scope_findings": [
+    "worktree에 node_modules가 없어 npm ci를 먼저 돌렸다(package-lock 변경 없음).",
+    "boundary.test.ts는 경우마다 ESLint lintText를 불러 느리다; 근본적으로 빠르게 하려면 별도 작업."
+  ],
+  "open_decisions": []
+}
