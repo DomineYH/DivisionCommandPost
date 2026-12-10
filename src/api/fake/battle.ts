@@ -93,7 +93,7 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
         recordLosses(m.sides[side].fog, before, truth, side);
       }
       if (ctx.delaySec === 0) refreshAll(m, t);
-      const end = sim.ended();
+      const end = sim.ended() ?? (sim.time >= m.duration ? "time" : null); // 전투 시간(m.duration)이 엔진의 36시간보다 짧을 수 있다
       if (end) finish(ctx, m, end, null);
     } else if (t === tCmd) {
       m.queue = m.queue.filter((q) => q !== next);

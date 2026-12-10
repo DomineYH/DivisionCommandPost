@@ -1,6 +1,7 @@
 import type { CommandRejectReason, EndReason, FactionId, Hex, LoadoutLine, Replay, ReplayInput, ReplayOrder, Side, UnitId, UnitTypeId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import {
+  autoDeploy,
   buildRoster,
   createBattle,
   MAPS,
@@ -58,6 +59,19 @@ export function setupOf(r: Pick<Replay, "mapId" | "seed" | "sides" | "commanders
   };
 }
 type Input = ReplayInput extends infer I ? (I extends unknown ? Omit<I, "at" | "order"> : never) : never;
+
+// 편성만으로 양측을 엔진 자동 배치(데모 autoDeploy)해 전투를 만든다. 개발용 시드 전투와 측정이 쓴다.
+export function autoBattle(r: Pick<Replay, "mapId" | "seed" | "commanders"> & { sides: Record<Side, { faction: FactionId; loadout: LoadoutLine[] }> }) {
+  const m = MAPS[r.mapId as BattleSetup["map"]];
+  const side = (s: Side) => {
+    const { faction, loadout } = r.sides[s], roster = rosterOf(s, faction, loadout), at = autoDeploy(m, s, roster.map((u) => u.item));
+    const deployment = roster.flatMap((u, k) =>
+      at[k] < 0 ? [] : [{ unitId: u.id, typeId: `${faction}-${u.item.id}` as UnitTypeId, hex: { q: at[k] % m.cols, r: Math.floor(at[k] / m.cols) } }],
+    );
+    return { displayName: "", faction, loadout, deployment };
+  };
+  return new EngineSim(setupOf({ ...r, sides: { attacker: side("attacker"), defender: side("defender") } }));
+}
 
 export class EngineSim implements BattleSim {
   private b: Battle;
