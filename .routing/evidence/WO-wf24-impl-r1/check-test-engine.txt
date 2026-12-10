@@ -1,0 +1,126 @@
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 12345
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 2024
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 77
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 12345
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 2024
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 77
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 12345
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 2024
+ ↓ src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 77
+ ✓ src/engine/battle.test.ts > 거부 사유: 없는 부대, 남의 부대, 같은 편 공격, 정찰 거리, 사격 거리 119ms
+ ✓ src/engine/battle.test.ts > 이동 중인 포병은 쏠 수 없다 60ms
+ ✓ src/engine/battle.test.ts > 거부된 명령은 apply해도 상태를 바꾸지 않는다(공격의 경로 없음 제외는 데모 그대로) 60ms
+ ✓ src/engine/data.test.ts > 편제표는 데모의 WG.NATIONS와 같다(본부가 맨 앞) 19ms
+ ✓ src/engine/data.test.ts > 전장 날짜·기후와 날씨 계수는 데모의 WG.SCN·WG.WX와 같다 4ms
+ ✓ src/engine/data.test.ts > 전장 칸 자료는 데모의 WG_MAPS에서 화면용 픽셀 자료만 뺀 것이다 37ms
+ ✓ src/engine/data.test.ts > 준비한 전장은 데모 prepMap과 같다 165ms
+ ✓ src/engine/data.test.ts > 전장 JSON은 칸 자료만이라 작다(번들에 픽셀 고도가 들어가지 않는다) 2ms
+ ✓ src/engine/data.test.ts > 오라클 패치는 find가 정확히 한 번 나와야 적용된다 5ms
+ ✓ src/engine/data.test.ts > 오라클은 고정한 HTML에 관측 패치만 걸고, 난수 상태를 읽을 수 있다 7ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: dabu 시드 0 14ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: dabu 시드 1 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: dabu 시드 12345 1ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: dabu 시드 987654321 4ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: baek 시드 0 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: baek 시드 1 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: baek 시드 12345 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: baek 시드 987654321 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: hoeng 시드 0 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: hoeng 시드 1 4ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: hoeng 시드 12345 2ms
+ ✓ src/engine/rules.test.ts > 날씨 13구간: hoeng 시드 987654321 3ms
+ ✓ src/engine/rules.test.ts > 거리·시야선: dabu의 무작위 칸 쌍 3000개 197ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > dabu rok:kpa 233ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > baek rok:pva 107ms
+ ✓ src/engine/rules.test.ts > 거리·시야선: baek의 무작위 칸 쌍 3000개 186ms
+ ✓ src/engine/rules.test.ts > 거리·시야선: hoeng의 무작위 칸 쌍 3000개 158ms
+ ✓ src/engine/battle.test.ts > 내장 AI가 낸 명령은 사유 코드와 함께 한 번만 걷히고, 걷어도 해시가 같다 513ms
+ ✓ src/engine/rules.test.ts > aiPick: rok 크레딧 0 2ms
+ ✓ src/engine/rules.test.ts > aiPick: rok 크레딧 40 1ms
+ ✓ src/engine/rules.test.ts > aiPick: rok 크레딧 100 2ms
+ ✓ src/engine/rules.test.ts > aiPick: rok 크레딧 130 1ms
+ ✓ src/engine/rules.test.ts > aiPick: rok 크레딧 250 0ms
+ ✓ src/engine/rules.test.ts > aiPick: kpa 크레딧 0 0ms
+ ✓ src/engine/rules.test.ts > aiPick: kpa 크레딧 40 1ms
+ ✓ src/engine/rules.test.ts > aiPick: kpa 크레딧 100 1ms
+ ✓ src/engine/rules.test.ts > aiPick: kpa 크레딧 130 1ms
+ ✓ src/engine/rules.test.ts > aiPick: kpa 크레딧 250 1ms
+ ✓ src/engine/rules.test.ts > aiPick: pva 크레딧 0 1ms
+ ✓ src/engine/rules.test.ts > aiPick: pva 크레딧 40 0ms
+ ✓ src/engine/rules.test.ts > aiPick: pva 크레딧 100 1ms
+ ✓ src/engine/rules.test.ts > aiPick: pva 크레딧 130 1ms
+ ✓ src/engine/rules.test.ts > aiPick: pva 크레딧 250 1ms
+ ✓ src/engine/rules.test.ts > aiPick: ija 크레딧 0 0ms
+ ✓ src/engine/rules.test.ts > aiPick: ija 크레딧 40 1ms
+ ✓ src/engine/rules.test.ts > aiPick: ija 크레딧 100 1ms
+ ✓ src/engine/rules.test.ts > aiPick: ija 크레딧 130 1ms
+ ✓ src/engine/rules.test.ts > aiPick: ija 크레딧 250 0ms
+ ✓ src/engine/rules.test.ts > buildRoster는 데모 addForce와 같은 순서·이름·소속이다: rok 5ms
+ ✓ src/engine/rules.test.ts > buildRoster는 데모 addForce와 같은 순서·이름·소속이다: kpa 3ms
+ ✓ src/engine/rules.test.ts > buildRoster는 데모 addForce와 같은 순서·이름·소속이다: pva 2ms
+ ✓ src/engine/rules.test.ts > buildRoster는 데모 addForce와 같은 순서·이름·소속이다: ija 2ms
+ ✓ src/engine/rules.test.ts > autoDeploy: dabu에서 rok, 공격·방어 양쪽 147ms
+ ✓ src/engine/rules.test.ts > autoDeploy: dabu에서 kpa, 공격·방어 양쪽 82ms
+ ✓ src/engine/rules.test.ts > autoDeploy: dabu에서 pva, 공격·방어 양쪽 83ms
+ ✓ src/engine/rules.test.ts > autoDeploy: dabu에서 ija, 공격·방어 양쪽 53ms
+ ✓ src/engine/rules.test.ts > autoDeploy: baek에서 rok, 공격·방어 양쪽 54ms
+ ✓ src/engine/rules.test.ts > autoDeploy: baek에서 kpa, 공격·방어 양쪽 48ms
+ ✓ src/engine/rules.test.ts > autoDeploy: baek에서 pva, 공격·방어 양쪽 59ms
+ ✓ src/engine/rules.test.ts > autoDeploy: baek에서 ija, 공격·방어 양쪽 67ms
+ ✓ src/engine/rules.test.ts > autoDeploy: hoeng에서 rok, 공격·방어 양쪽 64ms
+ ✓ src/engine/rules.test.ts > autoDeploy: hoeng에서 kpa, 공격·방어 양쪽 111ms
+ ✓ src/engine/rules.test.ts > autoDeploy: hoeng에서 pva, 공격·방어 양쪽 151ms
+ ✓ src/engine/rules.test.ts > autoDeploy: hoeng에서 ija, 공격·방어 양쪽 177ms
+ ✓ src/engine/determinism.test.ts > 같은 시드·같은 입력이면 60분마다와 끝의 해시가 같다(두 번, 그리고 JSON 왕복한 입력으로 세 번째) 1583ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > hoeng pva:rok 83ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 백마고지, 국군:중국군, 이동·공격·사격·정찰대·정지 2563ms
+ ✓ src/engine/determinism.test.ts > 시드를 바꾸면 해시가 달라진다 474ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 다부동, 국군:북한군, 매복·도로·지휘 방식 전환·수동 지정 2013ms
+ ✓ src/engine/boundary.test.ts > app/battle/page.tsx may not import @/engine 92ms
+ ✓ src/engine/boundary.test.ts > app/battle/page.tsx may not import @/engine/battle 27ms
+ ✓ src/engine/boundary.test.ts > app/battle/page.tsx may not import ../../src/engine 27ms
+ ✓ src/engine/boundary.test.ts > app/battle/page.tsx may not import ../engine/battle 22ms
+ ✓ src/engine/boundary.test.ts > src/components/X.tsx may not import @/engine 20ms
+ ✓ src/engine/boundary.test.ts > src/components/X.tsx may not import @/engine/battle 21ms
+ ✓ src/engine/boundary.test.ts > src/components/X.tsx may not import ../../src/engine 20ms
+ ✓ src/engine/boundary.test.ts > src/components/X.tsx may not import ../engine/battle 24ms
+ ✓ src/engine/boundary.test.ts > src/routes.ts may not import @/engine 55ms
+ ✓ src/engine/boundary.test.ts > src/routes.ts may not import @/engine/battle 14ms
+ ✓ src/engine/boundary.test.ts > src/routes.ts may not import ../../src/engine 13ms
+ ✓ src/engine/boundary.test.ts > src/routes.ts may not import ../engine/battle 13ms
+ ✓ src/engine/boundary.test.ts > the fake server may import the engine 60ms
+ ✓ src/engine/boundary.test.ts > engine code may not import @/api 16ms
+ ✓ src/engine/boundary.test.ts > engine code may not import @/api/fake/sim 14ms
+ ✓ src/engine/boundary.test.ts > engine code may not import ../api/fake/sim 13ms
+ ✓ src/engine/boundary.test.ts > engine code may not import @/messages/ko 15ms
+ ✓ src/engine/boundary.test.ts > engine code may not import react 14ms
+ ✓ src/engine/boundary.test.ts > engine code may not import next/link 15ms
+ ✓ src/engine/boundary.test.ts > engine code may not import pixi.js 10ms
+ ✓ src/engine/boundary.test.ts > engine code may not import node:fs 12ms
+ ✓ src/engine/boundary.test.ts > engine code may import its own modules 52ms
+ ✓ src/engine/boundary.test.ts > src/engine/testkit/demo.ts may import node modules 72ms
+ ✓ src/engine/boundary.test.ts > src/engine/parity.test.ts may import node modules 14ms
+ ✓ src/engine/boundary.test.ts > engine code may not use Math.random() 34ms
+ ✓ src/engine/boundary.test.ts > engine code may not use Math.pow(2, 3) 19ms
+ ✓ src/engine/boundary.test.ts > engine code may not use Math.cos(1) 17ms
+ ✓ src/engine/boundary.test.ts > engine code may not use Date.now() 16ms
+ ✓ src/engine/boundary.test.ts > engine code may not use performance.now() 13ms
+ ✓ src/engine/boundary.test.ts > engine code may not use window.name 12ms
+ ✓ src/engine/boundary.test.ts > engine code may not use document.title 13ms
+ ✓ src/engine/boundary.test.ts > only num.ts may use transcendental functions 88ms
+ ✓ src/engine/determinism.test.ts > 시드 0은 데모처럼 12345로 돈다 24ms
+ ✓ src/engine/determinism.test.ts > 읽기 함수(check·save·score·ended·hash)를 분마다 불러도 해시가 같다 3833ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 12345 2342ms
+ ✓ src/engine/determinism.test.ts > save → 진행 → restore → 다시 진행한 해시가 곧장 진행한 해시와 같다 497ms
+ ✓ src/engine/determinism.test.ts > Math.random·Date·performance를 던지게 바꾼 채 한 판이 돌고 결과가 같다 645ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 2024 1935ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 12345 1272ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 2024 1287ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 12345 811ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 2024 719ms
+ ✓ src/engine/parity.test.ts > 야간 > 다부동 0→960분(일몰 20시를 지난다) 3818ms
+ Test Files  6 passed | 1 skipped (7)
+      Tests  112 passed | 9 skipped (121)
+   Start at  13:44:52
+   Duration  18.20s (tests 88%, import 9%, transform 3%)

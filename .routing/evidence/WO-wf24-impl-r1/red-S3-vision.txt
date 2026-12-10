@@ -1,0 +1,12 @@
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '0분.seen.defender.0: 데모 [2,2] / 이식 und…' to be null
+- Expected:
++ Received:
+AssertionError: expected '0분.vis.attacker: 데모 "0000000000011111…' to be null
+- Expected:
++ Received:
+AssertionError: expected '0분.vis.attacker: 데모 "0000000000000000…' to be null
+- Expected:
++ Received:
+      Tests  3 failed | 9 skipped (12)

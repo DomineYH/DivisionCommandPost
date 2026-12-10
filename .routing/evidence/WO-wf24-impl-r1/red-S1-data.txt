@@ -1,0 +1,30 @@
+npm notice run 'vitest' run src/engine/data.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/data.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/data.test.ts [ src/engine/data.test.ts ]
+Error: Cannot find module './maps/baek.json' imported from /home/dominelinux/wt/DivisionCommandPost/wf24/src/engine/data/maps.ts
+ ❯ src/engine/data/maps.ts:3:1
+      1| import { prepMap } from "../hex";
+      2| import type { EngineMap, MapId, RawMap } from "../types";
+      3| import baek from "./maps/baek.json";
+       | ^
+      4| import dabu from "./maps/dabu.json";
+      5| import hoeng from "./maps/hoeng.json";
+ ❯ src/engine/data.test.ts:3:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:12:47
+   Duration  919ms (worker 97%, environment 3%)
+

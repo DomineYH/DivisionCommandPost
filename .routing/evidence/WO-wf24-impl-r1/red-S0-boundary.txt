@@ -1,0 +1,40 @@
++ Received
+
+- 1
++ 0
+
+ ❯ src/engine/boundary.test.ts:52:87
+     50|   ["document.title", "no-restricted-globals"],
+     51| ])("engine code may not use %s", async (expr, rule) => {
+     52|   expect(await messages("src/engine/battle.ts", `export const v = ${ex…
+       |                                                                                       ^
+     53| });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/engine/boundary.test.ts > only num.ts may use transcendental functions
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/engine/boundary.test.ts:57:112
+     55| test("only num.ts may use transcendental functions", async () => {
+     56|   expect(await messages("src/engine/num.ts", "export const v = Math.po…
+     57|   expect(await messages("src/engine/num.ts", "export const v = Math.ra…
+       |                                                                                                                ^
+     58| });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  26 failed | 6 passed (32)
+   Start at  13:07:57
+   Duration  7.75s (tests 89%, import 9%, transform 2%)
+
