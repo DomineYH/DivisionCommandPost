@@ -297,6 +297,10 @@
   {
    "id": "rev1-nb",
    "decision": "F-2 (engine lint gaps: bare node builtins, ../ escape), F-3 ([Demo:N] headers), F-4 (hashState null guard) -> order ②; F-1 (fire/stop accepted for dead units) -> order ③ EngineSim must reject like demo applyOrders."
+  },
+  {
+   "id": "order2-open",
+   "decision": "O1 AI exact reads of identified contacts, O2 snapshot vs live, O4 harness real hex -> order ③ (ledger); O3 re-detection rules kept (game rules); O5 parity timing under load recorded. See orders/wf24-host-decisions.md"
   }
  ],
  "inherited_risk_floor": null,
@@ -321,6 +325,10 @@
   "before_order2": {
    "advisor_triggers": [],
    "note": "ADV-1..5 not triggered: review PASS, no repair, plan+advisor already cover order ②"
+  },
+  "after_order2": {
+   "advisor_triggers": [],
+   "skip_reason": "open items fall inside order ③ scope already advised (C5-C9 ledger); no conflicting evidence"
   }
  },
  "work_orders": [
@@ -364,7 +372,8 @@
    "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine-2)",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pZ",
-   "note": "order ② decisions; fresh implementer (previous at 86% context)"
+   "note": "order ② decisions; fresh implementer (previous at 86% context)",
+   "result": "RESULT_SUBMITTED @02ac194 (e2e blocked by integration MyRecord typecheck break)"
   }
  ]
 }
