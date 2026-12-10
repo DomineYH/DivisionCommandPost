@@ -102,13 +102,15 @@ export function seed(srv: FakeServer) {
 }
 
 // 지휘 방식 창(#28)의 경기 종류별 전투. ranked: 순위전(외부 AI 불가). practice: 연습전, 개발 사용자가 양 진영(외부 AI).
-// league: 리그전, 양측 외부 AI 구간 30분. 100분 전에 시작해 두어 외부 AI 호출 넷째(실패 → 내장 AI 대체)까지 기록이 있다
+// league: 리그전, 양측 외부 AI 구간 30분. 100분 전에 시작해 두어 외부 AI 호출 넷째(실패 → 내장 AI 대체)까지 기록이 있다.
+// 셋 다 엔진 길이(36시간)대로 둔다: 데모 180분이면 리그전은 연 뒤 80초 만에 끝난다
 function seedAiMatches(srv: FakeServer) {
   const ai = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
   const rival = "user-seed-3" as UserId;
   seedDemoMatch(srv, { id: "ranked" as MatchId, kind: "ranked", attacker: DEV_USER, defender: rival });
   seedDemoMatch(srv, { id: "practice" as MatchId, kind: "practice", attacker: DEV_USER, defender: DEV_USER, commanders: { attacker: ai, defender: { ...ai, provider: "google", model: "gemini-pro" } } });
   seedDemoMatch(srv, { id: "league" as MatchId, kind: "league", attacker: DEV_USER, defender: rival, commanders: { attacker: ai, defender: ai }, startedAt: srv.clock.now() - 100 * 1000 });
+  for (const id of ["ranked", "practice", "league"]) srv.matches.get(id as MatchId)!.duration = 2160;
 }
 
 // 배치 단계의 친선전(deploy-atk·deploy-def): 개발 사용자가 공격측·방어측, 상대는 배치하지 않는 사람(다부동). 연 순간부터 방어측 5분

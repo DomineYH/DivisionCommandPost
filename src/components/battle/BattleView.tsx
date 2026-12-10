@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getGameApi, type BattleMap, type BattleSync, type Command, type CommandId, type ContactId, type ControlRequest, type Hex, type MatchId, type Speed, type UnitId, type UnitType } from "@/api";
 import { ableFor, commandsFor, type OrderKind, type Target } from "@/components/battle/orders";
+import { CommandWindow } from "@/components/battle/command/CommandWindow";
 import { createOutbox, queueOf } from "@/components/battle/outbox";
 import { SidePanel, useNow } from "@/components/battle/SidePanel";
 import { StatusBar, type Dialog, type PaceChange } from "@/components/battle/StatusBar";
@@ -145,6 +146,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   const [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const queue = queueOf(outbox, sync.pending);
+  const paused = useRef(false); // 1인 대전: 지휘 방식 창이 일시정지시켰다(닫을 때 원래대로)
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
 
   const selected = sync.myUnits.filter((u) => selection.includes(u.id) && u.status !== "destroyed");
@@ -178,6 +180,20 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
     control({ id: newId(), kind: "pace", ...p });
   };
 
+  const openDialog = (d: Dialog) => {
+    if (!sync.pace.fixed && !sync.pace.paused) {
+      paused.current = true;
+      control({ id: newId(), kind: "pace", paused: true });
+    }
+    setDialog(d);
+  };
+
+  const closeDialog = () => {
+    if (paused.current) control({ id: newId(), kind: "pace", paused: false });
+    paused.current = false;
+    setDialog(null);
+  };
+
   const clear = () => {
     setSelection([]);
     setContactId(null);
@@ -209,7 +225,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
 
   return (
     <div className={styles.screen}>
-      <StatusBar sync={sync} mapName={map.name} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={setDialog} />
+      <StatusBar sync={sync} mapName={map.name} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={openDialog} />
       <div className={styles.body}>
         <div className={styles.mapCol}>
           <div className={styles.map}>
@@ -287,8 +303,8 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
           onFocus={(hex) => setFocus({ hex })}
         />
       </div>
-      <Modal open={dialog !== null} onClose={() => setDialog(null)} title={dialog === "aiLog" ? t.aiLog : t.commandSetup}>
-        <p>{t.later}</p>
+      <Modal open={dialog !== null} onClose={closeDialog} title={t.window.title}>
+        {dialog && <CommandWindow sync={sync} tab={dialog} onTab={setDialog} selection={selection} />}
       </Modal>
     </div>
   );

@@ -334,6 +334,7 @@ export const ko = {
         external_ai_not_allowed: "순위전에서는 외부 AI를 쓸 수 없다.",
       },
       loading: "불러오는 중",
+      loadError: "불러오지 못했다. 창을 닫았다가 다시 연다.",
       filter: "기록 필터",
       filters: { all: "전체", external: "외부 AI", fallback: "내장 AI 대체", selected: "선택 부대만" },
       cols: { at: "게임 시각", commander: "지휘자", unit: "부대", command: "명령", reason: "이유" },
