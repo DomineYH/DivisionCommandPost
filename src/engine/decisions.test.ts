@@ -180,3 +180,70 @@ test("D2b·U3: 후퇴 방향은 진영이 아는 적으로만 정한다. 보이�
   };
   expect(retreatTo([24, 13])).toBe(retreatTo([2, 4]));
 });
+
+// ── C3: 시야 계산 → 교전 → 후퇴 순서에서 진영 지식은 마지막으로 관측한 칸·수준(같은 순간 자료)이다 ──
+// 안개(관측 1칸)에서 공격측 u1이 u2를 친다. u4는 자동 사격 포병, u5는 수동 지정 포병, u6은 이동을 시험할 보병.
+const C3_UNITS: Put[] = [
+  ["attacker", "reg", 24, 10], ["defender", "reg", 24, 11], ["attacker", "reg", 2, 4], ["attacker", "m2", 24, 3], ["attacker", "m2", 30, 3], ["attacker", "reg", 21, 12], ...KEEP,
+];
+function c3World(org: number): Battle {
+  const b = mini(C3_UNITS, { attacker: "external", defender: "manual" });
+  b.setManual("u5", true);
+  edit(b, (s) => { s.weather = s.weather.map((w) => ({ ...w, k: "fog" })); s.wx = s.weather[0]; s.units[1].org = org; s.units[3].cool = 2; });
+  b.step();
+  expect(b.apply("attacker", "u1", attack("u2", hex(24, 11)))).toBeNull();
+  b.step(); // 2분: 돌격 → (사기가 낮으면) 후퇴 → 자동 사격 대상 선택
+  return b;
+}
+// 공격측이 내린 판단만: 부대의 명령·경로·사격 임무(대상 칸·지연·관측 여부)와 진영 지식. 실제 피해(임무의 men·hit, 병력)는 결과라 뺀다.
+function attackerView(b: Battle) {
+  const s = b.save();
+  return {
+    seen: [...s.seen.attacker], mem: [...s.mem.attacker], ghosts: s.ghosts.attacker, vis: s.vis.attacker,
+    units: s.units.filter((u) => u.side === "attacker").map((u) => ({
+      n: u.n, idx: u.idx, nextIdx: u.nextIdx, path: u.path, order: u.order,
+      mission: u.mission && { idx: u.mission.idx, delay: u.mission.delay, left: u.mission.left, started: u.mission.started, obs: u.mission.obs },
+    })),
+  };
+}
+
+test("C3 두 세계: 같은 분에 후퇴해 보이지 않는 칸으로 간 적과 버틴 적에게, 자동 사격은 둘 다 마지막으로 본 칸을 고른다", () => {
+  const fled = c3World(10), held = c3World(60);
+  const d = fled.save().units[1];
+  expect(d.retreatAt).toBe(2);
+  expect(d.idx).not.toBe(hex(24, 11));
+  expect(held.save().units[1].idx).toBe(hex(24, 11));
+  const m = (b: Battle) => attackerView(b).units.find((u) => u.n === 4)!.mission;
+  expect(m(fled)).toEqual(m(held));
+  expect(m(fled)?.idx).toBe(hex(24, 11));
+});
+
+test("C3 두 세계: 후퇴한 적이 간 보이지 않는 칸이나 생사만 다른 판에서, 같은 명령의 접수·경로·사격 지연이 재접촉 전까지 같다", () => {
+  const s = c3World(10).save(), y = s.units[1].idx;
+  expect(s.seen.attacker.get(2)).toBe(2); // 분 첫머리의 관측: (24,11)
+  // 규칙상 재관측(붙었던 적을 3분 더 쫓는 idUntil, 교전 직후 10분 노출 firedAt)을 끈 판끼리 비교한다: 그 규칙이 켜지면 재접촉이다
+  Object.assign(s.units[1], { idUntil: -1, firedAt: -99 });
+  const worlds = [() => {}, (x: State) => put(x, 2, 24, 14), (x: State) => { x.units[1].alive = false; }].map((f) => {
+    const b = mini(C3_UNITS, { attacker: "external", defender: "manual" });
+    const t = structuredClone(s); f(t); b.restore(t);
+    return b;
+  });
+  const probe = (b: Battle) => [
+    b.check("attacker", "u5", { kind: "fire", to: y }), b.apply("attacker", "u5", { kind: "fire", to: y }),
+    b.check("attacker", "u6", { kind: "move", to: hex(27, 12) }), b.apply("attacker", "u6", { kind: "move", to: hex(27, 12) }),
+    attackerView(b),
+  ];
+  const first = worlds.map(probe);
+  expect(first[1]).toEqual(first[0]);
+  expect(first[2]).toEqual(first[0]);
+  let compared = 0;
+  for (let m = 0; m < 30; m++) {
+    for (const b of worlds) b.step();
+    const v = worlds.map(attackerView);
+    if (v.some((x) => JSON.stringify(x.seen) !== JSON.stringify(v[0].seen))) break; // 재접촉: 여기부터는 실제로 본 것이 다르다
+    expect(v[1]).toEqual(v[0]);
+    expect(v[2]).toEqual(v[0]);
+    compared++;
+  }
+  expect(compared).toBeGreaterThan(3);
+});

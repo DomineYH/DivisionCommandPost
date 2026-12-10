@@ -6,11 +6,12 @@ import { passable, pathTo } from "./move";
 import { fireCheck, orderAttack, orderFire, orderMove, orderPatrol, orderStop } from "./orders";
 import { rand } from "./rng";
 import type { AiOrder, AiReason, Game, Side, Unit } from "./types";
-import { byN, foe, foesAdj, moving, nationOf, own } from "./units";
+import { byN, foesAdj, moving, nationOf, own } from "./units";
 
 function note(g: Game, u: Unit, reason: AiReason, kind: AiOrder["kind"], to: number, ok: boolean) { if (ok) g.aiLog.push({ minute: g.minute, n: u.n, reason, kind, to }); }
 
-function knownEnemies(g: Game, S: Side) { const out: Unit[] = []; for (const e of own(g, foe(S))) if (g.seen[S].has(e.n)) out.push(e); return out; }
+// 포착 중인 적과 관측한 칸(편성 순서).
+function knownEnemies(g: Game, S: Side) { const out: { n: number; idx: number }[] = []; for (const e of g.units) { const c = g.mem[S].get(e.n); if (c) out.push({ n: e.n, idx: c.idx }); } return out; }
 
 export function freeNear(g: Game, u: Unit, i: number) {
   const m = g.map; let best = -1, bd = 1e9;
@@ -41,7 +42,7 @@ function fallBack(g: Game, u: Unit, rows: number, reason: AiReason) { const m = 
 
 export function aiThink(g: Game, u: Unit) {
   const S = u.side, m = g.map, atk = S === "attacker", N = nationOf(g, S), t = u.t.t, ks = knownEnemies(g, S), mv = moving(u);
-  let ne: Unit | null = null, nd = 1e9; for (const e of ks) { const d = dist(m, u.idx, e.idx); if (d < nd) { nd = d; ne = e; } }
+  let ne: { idx: number } | null = null, nd = 1e9; for (const e of ks) { const d = dist(m, u.idx, e.idx); if (d < nd) { nd = d; ne = e; } }
   let thr = atk ? 0.85 : 1.25; if (g.night) thr *= N.night > 1.1 ? 0.75 : N.night < 0.85 ? 1.15 : 1; else if (N.night > 1.1) thr *= 1.15;
   thr = Math.max(0.5, thr - 0.1 * u.wait);
   if (t === "art" || t === "mor") {

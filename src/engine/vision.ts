@@ -38,4 +38,4 @@ export function updateVision(g: Game) {
 // 붙은 적은 늘 식별된다.
 export function spotNow(g: Game, S: Side, e: Unit) { if (!g.seen[S].has(e.n)) { g.seen[S].set(e.n, 2); g.mem[S].set(e.n, { idx: e.idx, t: g.t, lv: 2 }); } e.idUntil = Math.max(e.idUntil, g.t + 3); }
 
-export function hexObserved(g: Game, S: Side, idx: number) { if (g.vis[S][idx]) return true; for (const e of g.units) if (e.alive && e.side !== S && e.idx === idx && g.seen[S].has(e.n)) return true; return false; }
+export function hexObserved(g: Game, S: Side, idx: number) { if (g.vis[S][idx]) return true; for (const c of g.mem[S].values()) if (c.idx === idx) return true; return false; }

@@ -79,6 +79,41 @@ export const DECISIONS: Patch[] = [
     find: "for (const e of en) { const dd = dist(m, j, e.idx); if (dd === 0) { bad = true; break; } if (dd < md) md = dd; if (dd === 1) adj++; }",
     replace: "for (const e of en) if (e.idx === j) { bad = true; break; } for (const x of kn) { const dd = dist(m, j, x.idx); if (dd < md) md = dd; if (dd === 1) adj++; }",
   },
+  // C3: 진영 지식은 마지막으로 관측한 칸·수준이다(같은 순간 자료). 경로의 막힌 칸, 관측 사격 판정, 자동 사격 대상, 내장 AI의 적 목록은
+  // 접촉의 실제 칸·생사가 아니라 mem의 칸을 읽는다. 같은 분의 교전으로 옮겨 간(또는 와해된) 적의 실제 자리가 새지 않는다.
+  {
+    id: "C3-path",
+    decision: "C3",
+    find: "for (const e of g.units) if (e.alive && e.side !== S && e.idx >= 0 && g.seen[S].has(e.id)) { blocked.add(e.idx); for (const nb of m.nb[e.idx]) near.add(nb); }",
+    replace: "for (const [id, x] of g.mem[S]) if (g.seen[S].has(id)) { blocked.add(x.idx); for (const nb of m.nb[x.idx]) near.add(nb); }",
+  },
+  {
+    id: "C3-observed",
+    decision: "C3",
+    find: "for (const e of g.units) if (e.alive && e.side !== S && e.idx === idx && g.seen[S].has(e.id)) return true;",
+    replace: "for (const [id, x] of g.mem[S]) if (x.idx === idx && g.seen[S].has(id)) return true;",
+  },
+  {
+    id: "C3-target",
+    decision: "C3",
+    find: "if (!e.alive || e.side === S || e.idx < 0 || !g.seen[S].has(e.id) || WG.fireCheck(g, u, e.idx)) continue;",
+    replace: "if (e.side === S || !g.seen[S].has(e.id)) continue; const at = g.mem[S].get(e.id).idx; if (WG.fireCheck(g, u, at)) continue;",
+  },
+  { id: "C3-target-adj", decision: "C3", find: "o.idx >= 0 && dist(m, o.idx, e.idx) === 1) { adj = true; break; }", replace: "o.idx >= 0 && dist(m, o.idx, at) === 1) { adj = true; break; }" },
+  {
+    id: "C3-target-best",
+    decision: "C3",
+    find: "if (m.objIdx.includes(e.idx)) s *= 1.5; if (s > bs) { bs = s; best = e; }",
+    replace: "if (m.objIdx.includes(at)) s *= 1.5; if (s > bs) { bs = s; best = at; }",
+  },
+  { id: "C3-target-ret", decision: "C3", find: "return best && (u.ammo >= reserve || bs >= 1.5) ? best : null;", replace: "return best !== null && (u.ammo >= reserve || bs >= 1.5) ? best : null;" },
+  { id: "C3-target-fire", decision: "C3", find: "const e = pickTarget(g, u, 3); if (e) WG.orderFire(g, u, e.idx);", replace: "const at = pickTarget(g, u, 3); if (at !== null) WG.orderFire(g, u, at);" },
+  {
+    id: "C3-known",
+    decision: "C3",
+    find: "function knownEnemies(g, S) { const out = []; for (const e of own(g, foe(S))) if (g.seen[S].has(e.id)) out.push(e); return out; }",
+    replace: "function knownEnemies(g, S) { const out = []; for (const e of g.units) if (e.side !== S && g.seen[S].has(e.id)) out.push({ id: e.id, idx: g.mem[S].get(e.id).idx }); return out; }",
+  },
 ];
 
 // 결정 하나만 건 패치 묶음(결정별 첫 차이 표).

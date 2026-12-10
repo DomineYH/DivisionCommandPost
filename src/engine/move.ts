@@ -33,10 +33,10 @@ function hpush(H: HeapItem[], x: HeapItem) { let i = H.length; H.push(x); while 
 function hpop(H: HeapItem[]) { const top = H[0], last = H.pop()!; if (H.length) { H[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let s = i; if (l < H.length && H[l][0] < H[s][0]) s = l; if (r < H.length && H[r][0] < H[s][0]) s = r; if (s === i) break; const t = H[s]; H[s] = H[i]; H[i] = t; i = s; } } return top; }
 export const startOf = (u: Unit) => (u.nextIdx >= 0 ? u.nextIdx : u.idx);
 
-// 본 적이 있는 칸은 막히고 그 이웃은 두 배로 든다. toEnemy면 목표 칸 바로 앞까지.
+// 포착 중인 적을 관측한 칸은 막히고 그 이웃은 두 배로 든다. toEnemy면 목표 칸 바로 앞까지.
 export function pathTo(g: Game, u: Unit, dest: number, toEnemy: boolean): { path: number[]; min: number } | null {
-  const m = g.map, S = u.side, blocked = new Set<number>(), near = new Set<number>(), st = startOf(u);
-  for (const e of g.units) if (e.alive && e.side !== S && e.idx >= 0 && g.seen[S].has(e.n)) { blocked.add(e.idx); for (const nb of m.nb[e.idx]) near.add(nb); }
+  const m = g.map, blocked = new Set<number>(), near = new Set<number>(), st = startOf(u);
+  for (const c of g.mem[u.side].values()) { blocked.add(c.idx); for (const nb of m.nb[c.idx]) near.add(nb); }
   if (toEnemy) blocked.delete(dest); else if (blocked.has(dest)) return null;
   if (st === dest) return { path: [], min: 0 };
   const D = new Float64Array(m.n).fill(1e12), prev = new Int32Array(m.n).fill(-1), H: HeapItem[] = [[0, st]]; D[st] = 0;

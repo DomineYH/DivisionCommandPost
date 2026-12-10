@@ -8,15 +8,16 @@ import { SIDES, type Game, type Unit } from "./types";
 import { foe, hurt, kill, moving, nationOf, own } from "./units";
 import { hexObserved } from "./vision";
 
+// 포착 중인 접촉을 관측한 칸 가운데 쏠 칸. 없으면 -1.
 function pickTarget(g: Game, u: Unit, reserve: number) {
-  const m = g.map, S = u.side; let best: Unit | null = null, bs = 0;
+  const m = g.map, S = u.side; let best = -1, bs = 0;
   for (const e of g.units) {
-    if (!e.alive || e.side === S || e.idx < 0 || !g.seen[S].has(e.n) || fireCheck(g, u, e.idx)) continue;
-    let s = (e.t.t === "art" ? 1.3 : e.t.arm ? 0.5 : 1) * (g.seen[S].get(e.n) === 2 ? 1 : 0.7) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1), adj = false;
-    for (const o of g.units) if (o.alive && o.side === S && o.idx >= 0 && dist(m, o.idx, e.idx) === 1) { adj = true; break; }
-    if (adj) s *= 1.8; if (m.objIdx.includes(e.idx)) s *= 1.5; if (s > bs) { bs = s; best = e; }
+    const c = g.mem[S].get(e.n); if (!c || fireCheck(g, u, c.idx)) continue;
+    let s = (e.t.t === "art" ? 1.3 : e.t.arm ? 0.5 : 1) * (c.lv === 2 ? 1 : 0.7) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1), adj = false;
+    for (const o of g.units) if (o.alive && o.side === S && o.idx >= 0 && dist(m, o.idx, c.idx) === 1) { adj = true; break; }
+    if (adj) s *= 1.8; if (m.objIdx.includes(c.idx)) s *= 1.5; if (s > bs) { bs = s; best = c.idx; }
   }
-  return best && (u.ammo >= reserve || bs >= 1.5) ? best : null;
+  return best >= 0 && (u.ammo >= reserve || bs >= 1.5) ? best : -1;
 }
 
 export function artyTick(g: Game) {
@@ -39,7 +40,7 @@ export function artyTick(g: Game) {
       if (--ms.left <= 0) { u.mission = null; u.cool = 2; }
       continue;
     }
-    if (u.auto && u.cool <= 0 && u.emplaced && !moving(u) && u.ammo >= 1) { const e = pickTarget(g, u, 3); if (e) orderFire(g, u, e.idx); }
+    if (u.auto && u.cool <= 0 && u.emplaced && !moving(u) && u.ammo >= 1) { const at = pickTarget(g, u, 3); if (at >= 0) orderFire(g, u, at); }
   }
 }
 
