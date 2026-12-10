@@ -1,0 +1,48 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/boundary.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/boundary.test.ts (10 tests | 6 failed) 1782ms
+   × app/battle/page.tsx may not import @/api/fake/server 1641ms
+   × app/battle/page.tsx may not import ../../src/api/fake/server 20ms
+   × app/battle/page.tsx may not import @/api/fake 37ms
+   × src/components/X.tsx may not import @/api/fake/server 11ms
+   × src/components/X.tsx may not import ../../src/api/fake/server 10ms
+   × src/components/X.tsx may not import @/api/fake 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import ../../src/api/fake/server
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake
+ FAIL  src/api/boundary.test.ts > src/components/X.tsx may not import @/api/fake/server
+ FAIL  src/api/boundary.test.ts > src/components/X.tsx may not import ../../src/api/fake/server
+ FAIL  src/api/boundary.test.ts > src/components/X.tsx may not import @/api/fake
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/api/boundary.test.ts:17:51
+     15|   "%s may not import %s",
+     16|   async (file, source) => {
+     17|     expect(await restrictedImports(file, source)).toHaveLength(1);
+       |                                                   ^
+     18|   },
+     19| );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 4 passed (10)
+   Start at  11:25:36
+   Duration  2.14s (tests 90%, import 7%, transform 2%)
+
