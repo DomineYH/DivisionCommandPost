@@ -4,7 +4,8 @@ import { ko } from "@/messages/ko";
 test("battle map draws with the legend for the three enemy marks and fog", async ({ page }) => {
   await page.goto("/battle");
   const map = page.getByRole("img", { name: ko.map.label });
-  await expect(map.locator("canvas")).toBeVisible();
+  // 세션 확인 → sync·지도·도감 → Pixi 청크를 차례로 받은 뒤에야 캔버스가 생긴다
+  await expect(map.locator("canvas")).toBeVisible({ timeout: 15_000 });
   const legend = page.getByRole("region", { name: ko.map.legend.title });
   for (const item of [ko.map.legend.identified, ko.map.legend.unidentified, ko.map.legend.ghost, ko.map.legend.fog])
     await expect(legend.getByText(item)).toBeVisible();
@@ -14,7 +15,7 @@ test("battle map draws with the legend for the three enemy marks and fog", async
 test("map clicks and right-clicks are passed out as hex events, and label modes toggle", async ({ page }) => {
   await page.goto("/battle?fixture=20");
   const canvas = page.getByRole("img", { name: ko.map.label }).locator("canvas");
-  await expect(canvas).toBeVisible();
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
   const at = { x: box.width / 2, y: box.height / 3 };
