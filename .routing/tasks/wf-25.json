@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "merged",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "standard",
@@ -312,7 +312,7 @@
  "verification_results": [],
  "not_run_with_reasons": [],
  "unresolved_blockers": [
-  "60fps real-GPU measurement -> #36 checklist (user)"
+  "AC-2 60fps on real GPU -> #36 user measurement"
  ],
  "repair_cycles": 1,
  "rollout_status": "not_performed",
@@ -359,6 +359,10 @@
   {
    "id": "marker-colors",
    "decision": "map marker colours from prototype differ from #40 theme side colours -> design follow-up, not blocking (listed)"
+  },
+  {
+   "id": "accept",
+   "decision": "merged after repair cycle 1. nb F-1 (destroyed unit leaves attack arrow; overlays.ts skips status check) -> #26 order carry-in. Real-GPU 60fps measurement deferred to #36 (user)."
   }
  ],
  "inherited_risk_floor": null,
@@ -378,6 +382,10 @@
   "before_repair_1": {
    "advisor_triggers": [],
    "skip_reason": "ADV-1..5 not triggered: single blocking finding with executed proof and an obvious fix (guard before MapScene.create, destroy on init failure); no design ambiguity, first repair"
+  },
+  "after_review2": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, single nb with clear fix"
   }
  },
  "work_orders": [
@@ -412,7 +420,8 @@
    "role_id": "task-verifier",
    "at_stage": "independent_review_and_ci",
    "launch_channel": "herdr_pane",
-   "target": "3ec8784"
+   "target": "3ec8784",
+   "result": "PASS (1 nb) @3ec8784"
   }
  ]
 }

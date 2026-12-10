@@ -1,0 +1,34 @@
+{
+  "task_id": "wf-25",
+  "order_id": "WO-wf25-rev-r2",
+  "order_revision": 2,
+  "reviewed_revision": "3ec87845f541d72517ec375e901178ac63afaa6f",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "drawOverlays가 myUnits를 순회할 때 status === \"destroyed\"를 건너뛰지 않아, 가짜 서버(sim.ts)에서 공격 중 파괴된 부대의 대상 접촉이 시야에 남아 있으면 빈 칸에서 적에게 향하는 빨강 공격 화살표가 남는다.",
+      "proof": "src/components/map/scene.ts:180은 syncViews에서 if (u.status === \"destroyed\") continue;로 파괴 부대 표지를 생략하지만, src/components/map/overlays.ts:45-53은 status 검사 없이 routePoints를 호출한다. 수리 전에는 if (!u.path.length) continue; 덕분에 파괴 시 path를 비우는 src/api/fake/sim.ts:170(strength: 0, status: \"destroyed\", path: []만 설정하고 order는 유지)에서 화살표가 생략됐으나, F-5 수리로 빈 경로 공격 부대도 그리게 되면서 파괴 부대의 잔류 attack order가 scene.ts:278의 center(u.hex) 폴백으로 화살표를 그리게 된다. 실제 규칙 엔진(src/engine/units.ts:21)의 kill()은 u.order = null로 지우므로 가짜 서버 한정 미세 표시 결함이며 non-blocking이다.",
+      "file_line": "src/components/map/overlays.ts:45-53"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 app/layout.tsx:22-24와 src/components/session/RouteGate.tsx:30-31이 보호 화면을 추가 DOM 래퍼 없이 <Fragment key={key}>{children}</Fragment>로 반환하므로 app/battle/page.tsx:11의 <div className={shell.fullWidth}>가 <main className={shell.main}>의 직계 자식이 되어 src/styles/shell.module.css:39(.main:has(> .fullWidth))가 정확히 적용되고 사용자 전환 시 BattleScreen도 새로 마운트된다. 또한 eslint.config.mjs:11-31과 src/api/boundary.test.ts:14-22가 app/battle/page.tsx에서 분리된 src/components/map/BattleScreen.tsx 및 지도 모듈의 @/api/fake·@/engine 직접 import를 차단하고, src/api/fake/fog.ts:45-74,187이 연속 포착 동안만 contactId를 유지하고 visibleHexes를 정렬해 내려주며, 실제 엔진 src/engine/units.ts:21이 파괴 시 order=null·path=[]로 정리한다.",
+    "level": "ran",
+    "ref": "app/layout.tsx:22-24, src/components/session/RouteGate.tsx:30-31, src/styles/shell.module.css:39-48, eslint.config.mjs:11-31, src/api/boundary.test.ts:14-22, src/api/fake/fog.ts:45-74,187, src/engine/units.ts:21; 프로덕션 빌드 1440×900 라이브 프로브(/tmp/wf25-rev-r2/probe-all.mjs: mainRect 1440×852, padding 0px, maxWidth none), npm run lint(exit 0), npm run test(27 files / 267 passed, 9 skipped), E2E_PORT=3152 npm run e2e(22 passed, 1 skipped)"
+  },
+  "cleared": [
+    "F-1(차단 수리) 독립 재현 및 빨강→초록 확인: 프로덕션 빌드(next start -p 3154, DEV_UI=1)에서 앞 검토와 같은 청크 보류 재현(/tmp/wf25-rev-r2/probe-all.mjs Case A: MapScene 청크 응답을 보류한 채 /battle?fixture=20 마운트→'로비' SPA 이탈→청크 해제) 실행 결과 caught=1, pageerror 0, unhandledrejection 0, console.error 0, 생성 WebGL 컨텍스트 0(glTotal=0, glLive=0), canvas 0, 언마운트 후 500ms rAF 증가 0(ticker 정지)을 확인. 청크 로드 뒤 빠른 왕복(/battle↔/lobby 3회, Case B + /tmp/wf25-rev-r2/probe-gl-live.mjs)에서도 MapScene의 GlContextSystem.createContext로 만든 webgl2 컨텍스트 4건 모두 isContextLost()=true·inDom=false, pageerror 0, canvas 0, rafDelta 0을 확인(유일하게 남은 0×0 webgl 컨텍스트 1건은 Pixi v8 내부 1회성 기능 프로브로 마운트 반복 시 증가하지 않음). 수리 전 실패는 .routing/evidence/WO-wf25-repair-r1/f1-red.log(동일 e2e 테스트가 'Cannot read properties of null (reading appendChild)' 2건으로 실패)와 git diff 9a02bb6..3ec8784 -- e2e/battle-map.spec.ts(테스트 본문 무변경)로 확인",
+    "F-2(GraphicsContext 즉시 해제): scene.ts:54-59(DROP={children:true,context:true}, dropView), 110(app.destroy(true, DROP)), 208(dropView), 227(objLayer destroy(DROP)) 적용 및 Pixi v8 Graphics.mjs:148-150 확인. 독립 Node 실행으로 {children:true}일 때 context.destroyed=[false,false] 대비 {children:true,context:true}일 때 [true,true]를 검증했고, scene.test.ts 통과 및 f2-red.log(사전 실패) 확인",
+    "F-3(/battle?fixture=N 런타임 게이트·N 범위·작은 N 예외 없음): app/battle/page.tsx:6-9(force-dynamic 서버 컴포넌트, 요청 시점 searchParams·process.env 전달)와 fixtureQuery.ts:4-16이 app/dev/ui/page.tsx와 동일한 기준(production에서는 DEV_UI=1일 때만, N은 1~1000 정수, mode 화이트리스트)으로 판정. 동일 프로덕션 빌드(.next)를 DEV_UI 미설정으로 띄웠을 때 /battle?fixture=200·1·5&night=1&mode=patrol 모두 RSC fixture:null·브라우저 data-mode=select·오류 0건, DEV_UI=1로 다시 띄웠을 때 fixture=1·5&night=1&mode=patrol 정상 적용 및 fixture=0·1001·-3·abc·2.5는 fixture:null 폴백·오류 0건을 실측. Node로 fixtureSync(1..1000) 전수 검증해 모든 N에서 예외 없이 정확히 N개 표지·좌표 범위 내 생성을 확인(f3-red.log 사전 실패 확인)",
+    "F-5(인접 공격 화살표·pointercancel): overlays.ts:46,72-75(routePoints)가 빈 경로 인접 공격 부대에 [from, target] 화살표를 생성(overlays.test.ts 3/3 통과, f5-arrow-red.log 확인). scene.ts:390-392가 pointercancel·lostpointercapture를 add()로 등록해 드래그를 해제하고 destroy() 시 정리(e2e 'a cancelled pointer ends the drag' 통과, f5-cancel-red.log 확인). 라이브 브라우저에서 일반 좌클릭·우클릭('클릭 칸 (21, 15)' / '우클릭 칸 (21, 15)')이 lostpointercapture에 삼켜지지 않음도 확인",
+    "host 결정 반영(관측 범위 원·#40 통합·범례·1440×900): symbols.ts:8(observeRange)·overlays.ts:23,39-43·ko.ts:56-57(사거리·관측 범위)·MapLegend.tsx:44-45에 반영되고 잔여 '정찰 범위' 문구 0건. 138a25a 병합 충돌 해결(app/battle/page.tsx, src/messages/ko.ts, src/routes.ts) 정상. 라이브 1440×900에서 shell.fullWidth 적용(main 1440×852, padding 0px, maxWidth none), 공통 Button(라벨 토글 primary/secondary + aria-pressed, +/−/전체 보기) 및 공통 Panel(범례, 안개·밤 평지 위 덮개 견본)과 갱신 스크린숏(.routing/evidence/WO-wf25-repair-r1/01~07) 확인",
+    "새 회귀·안개 정직성·범위·문구: 087ec1f^2..3ec8784에서 src/api/**·package.json·package-lock.json 변경 0건. BattleScreen.tsx만 '@/api'의 getGameApi()를 호출하고 BattleMapView.tsx 이하 지도 모듈은 타입 import만 유지. 안개 정직성(terrain.ts·motion.ts·scene.ts) 변경 없음. 하드코딩 한국어 UI 문구·GLOSSARY.md 금지어 0건",
+    "다섯 검사 독립 재실행(커밋 3ec8784): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 27 passed / 1 skipped, 267 passed / 9 skipped), npm run engines(exit 0, native = wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), E2E_PORT=3152 npm run e2e(exit 0, 22 passed / 1 skipped)"
+  ],
+  "not_reviewed": [
+    "하드웨어 가속 GPU가 있는 데스크톱 크롬에서의 60fps 실측(#36에서 사용자 실측 예정, 지시서상 알려진 사항)",
+    "MapScene.create() 내부 app.init 완료 후 예외 발생 시 catch(scene.destroy(); throw e;) 분기의 강제 오류 주입 실행 테스트(코드 검토로만 확인; 실제 언마운트 경합 경로들은 앞 가드와 create 뒤 dead 검사로 라이브 검증)"
+  ]
+}
