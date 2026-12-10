@@ -1,0 +1,135 @@
+{
+  "task_id": "wf-31",
+  "order_id": "WO-wf31-impl-r2",
+  "order_revision": 2,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "b53e728",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 편성 화면(#31)에 PRD AI 대결 규칙(AA-1·AA-2) 반영: 리그전·연습전은 외부 AI만, 리그전 구간 30분 고정, 연습전은 한 사용자가 양쪽 외부 AI 설정, 키 확인 유지, 상한 기본값 72·400000",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/components/army/CommandSetup.tsx",
+      "what": "방 유형별 허용 지휘 방식(allowed): 순위전은 외부 AI 비활성, 리그전·연습전은 수동·내장 AI 비활성+이유 문구; 리그전·연습전 기본값은 외부 AI; 리그전 구간 선택은 30분 하나로 비활성(표시만)"
+    },
+    {
+      "path": "src/components/army/Army.tsx",
+      "what": "defaultCommand에 방 유형 전달(한 줄)"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "command.aiOnly 문구 추가; keyMissing 안내를 '다른 제공사나 지휘 방식'으로"
+    },
+    {
+      "path": "e2e/army.spec.ts",
+      "what": "리그전 테스트를 외부 AI만·구간 30 고정·키 등록 후 제출로; 연습전 테스트를 양쪽 외부 AI(공격측 Anthropic 60분 → 방어측 Google 키 없음 막힘 → Anthropic로 제출 → /battle → 돌아오면 '편성을 마쳤다')로; 키 등록·외부 AI만 확인 도우미"
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "commit": "1777aa4",
+      "what": "m1/integration(1febd4c) 병합",
+      "check": "충돌 없음",
+      "result": "merged"
+    },
+    {
+      "id": "U2",
+      "commit": "3b9e05b",
+      "what": "리그전·연습전 외부 AI만, 리그전 구간 고정 + e2e",
+      "check": "npx tsc --noEmit; npx eslint e2e/army.spec.ts src/components/army; E2E_PORT=3157 npx playwright test e2e/army.spec.ts",
+      "result": "pass (army e2e 7 passed)"
+    },
+    {
+      "id": "U3",
+      "commit": "b53e728",
+      "what": "키 없음 안내 문구 보정",
+      "check": "army.spec + 스크린숏 spec(8 passed), npm run typecheck/lint/test, npm run e2e",
+      "result": "pass (310 tests passed 10 skipped; e2e 최종 54 passed 2 skipped)"
+    }
+  ],
+  "verification": [
+    {
+      "id": "R2-1",
+      "criterion": "리그전: 외부 AI만, 구간 30 고정 표시",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r2/check-e2e.txt (army.spec 'league: … external AI only with a fixed 30-minute interval': 외부 AI checked, 수동·내장 AI disabled, 이유 문구, 구간 select disabled 값 30, 제출 → /battle) + .routing/evidence/WO-wf31-impl-r2/01-league-external-only.png"
+    },
+    {
+      "id": "R2-2",
+      "criterion": "연습전: 양쪽 외부 AI 설정 후 편성 완료, 두 진영 모두 제출 확인, 한쪽 제공사 키 없으면 막힘",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r2/check-e2e.txt (army.spec 'practice (AA-1): …': 공격측 외부 AI·구간 15/30/60 중 60 → 방어측 Google 키 없음 경고·방어측 그대로 → Anthropic로 제출 → /battle → 뒤로 가면 '이 전투의 편성을 마쳤다.'(두 진영 모두 제출, sync phase≠loadout)) + .routing/evidence/WO-wf31-impl-r2/02·03 png"
+    },
+    {
+      "id": "R2-3",
+      "criterion": "키 확인은 리그전·연습전에도 그대로, 연습전은 양쪽 제공사 모두",
+      "result": "pass",
+      "ref": "각 진영의 편성 완료에서 그 진영 제공사 키를 keyStatus()로 확인(Army.tsx submit) — 연습전은 공격측·방어측 각각 확인; e2e는 방어측 Google 미등록 막힘으로 확인"
+    },
+    {
+      "id": "R2-4",
+      "criterion": "상한 기본값 72·400000, 사용자가 바꿀 수 있음",
+      "result": "pass",
+      "ref": "CommandSetup.tsx defaultCommand + 입력 칸(r1부터); 스크린숏 03"
+    },
+    {
+      "id": "R2-5",
+      "criterion": "순위전 외부 AI 없음, 친선전·혼자 연습 세 방식 유지",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r2/check-e2e.txt (AI-8, AI-1, OR-1 그대로 통과)"
+    },
+    {
+      "id": "R2-6",
+      "criterion": "다섯 검사(E2E_PORT=3157)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r2/check-typecheck.txt, check-lint.txt, check-test.txt (310 passed 10 skipped), check-engines.txt (native=wasm), check-e2e.txt (54 passed 2 skipped). key-leak L2 실패 기록: .routing/evidence/WO-wf31-impl-r2/key-leak-L2-flake.txt"
+    }
+  ],
+  "not_run": [],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "r2 diff(3b9e05b, b53e728) 다시 읽음: 설명조·잔여 주석 없음 / 디버그·주석 처리 코드·TODO 없음 / 추측성 추상화 없음(allowed는 한 줄 판정) / 관계없는 수정 없음. 지침문 입력은 이 화면에 없어 숨길 것이 없다. 계약·가짜 서버 로직·session 변경 없음."
+  },
+  "claims": [
+    {
+      "claim": "가짜 서버는 연습전 as를 받는다(NEEDS_DECISION 불필요)",
+      "evidence": ".routing/evidence/WO-wf31-impl-r2/check-e2e.txt practice 테스트가 as로 두 진영 제출 후 /battle 진입",
+      "label": "measured"
+    },
+    {
+      "claim": "key-leak L2 불안정은 이 브랜치 이전부터 있다",
+      "evidence": "scratchpad 임시 worktree(m1/integration 1febd4c, 이 브랜치 변경 없음)에서 전체 e2e 2회 중 1회 L2 실패(같은 CDP 오류); 이 브랜치에서 L2 단독 --repeat-each 5는 5/5 통과. 임시 worktree는 지움",
+      "label": "measured"
+    },
+    {
+      "claim": "스크린숏은 1440×900 레이아웃을 deviceScaleFactor 1280/1440로 찍어 폭 1280",
+      "evidence": ".routing/evidence/WO-wf31-impl-r2/01..03 png",
+      "label": "measured"
+    }
+  ],
+  "choices": [
+    {
+      "choice": "연습전 양쪽 설정은 r1의 차례 편성(공격측 → 방어측, as)을 그대로 쓴다",
+      "why": "최소 변경. 각 진영이 자기 편성과 외부 AI(제공사·모델·effort·구간·상한)를 정하고, 첫 진영의 설정이 둘째 진영 기본값으로 이어진다"
+    },
+    {
+      "choice": "허용되지 않는 지휘 방식은 숨기지 않고 비활성+이유",
+      "why": "순위전과 같은 방식으로 일관되게 보인다"
+    },
+    {
+      "choice": "리그전 구간은 30분 하나만 든 select를 비활성으로 보인다",
+      "why": "값을 보여 주되 고를 수 없게 하는 가장 작은 변경"
+    },
+    {
+      "choice": "연습전 키 확인은 각 진영의 편성 완료 때 그 진영 제공사로",
+      "why": "차례 편성이라 두 진영의 완료 단계가 따로 있다. 공격측이 먼저 제출된 뒤 방어측이 막히면, 방어측 제공사를 바꾸거나 키를 등록해 이어 간다"
+    }
+  ],
+  "out_of_scope_findings": [
+    "e2e/key-leak.spec.ts L2: 전체 e2e에서 간헐 실패(이번 r2 전체 실행 4회 중 2회, m1/integration 단독 2회 중 1회). 오류: response.body Protocol error (Network.getResponseBody): No resource with given identifier found — 수집기가 이미 사라진 응답 본문을 읽는 경쟁으로 보인다. 로그: .routing/evidence/WO-wf31-impl-r2/key-leak-L2-flake.txt",
+    "deleteLoadout은 화면에 없다(r1과 같음)"
+  ],
+  "open_decisions": [
+    "연습전에서 공격측을 먼저 제출한 뒤 방어측이 키 없음으로 막히면 공격측 제출은 이미 확정이다(되돌릴 API 없음). 양쪽을 한 번에 확인하려면 한 화면에 두 진영 칸을 두어야 한다 — 지금은 차례 편성 유지"
+  ]
+}

@@ -1,0 +1,214 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ko } from "@/messages/ko";
+
+const t = ko.army;
+const l = ko.lobby;
+const k = ko.account.keys;
+
+// 한 문서 안에서만 가짜 서버가 이어진다: 두 번째 전투부터는 내비게이션으로 로비에 간다.
+// 가짜 카탈로그: 진영마다 사단 본부(0, 상한 1)·보병대대(10, 6)·수색중대(6, 2)·포병대대(12, 3).
+const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
+const alert = (page: Page) => page.getByRole("main").getByRole("alert");
+const remaining = (page: Page) => page.getByLabel(t.remaining);
+const more = (page: Page, unit: string) => page.getByRole("button", { name: t.more(unit) });
+const less = (page: Page, unit: string) => page.getByRole("button", { name: t.less(unit) });
+const radio = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
+const submit = (page: Page) => page.getByRole("button", { name: t.submit });
+const toBattle = (page: Page) => expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+
+async function registerAnthropicKey(page: Page) {
+  await expect(h1(page)).toHaveText(ko.settings.title);
+  const row = page.getByRole("table", { name: k.caption }).getByRole("row").filter({ has: page.getByRole("rowheader", { name: k.providers.anthropic, exact: true }) });
+  await row.getByRole("button", { name: k.register }).click();
+  await page.getByLabel(`${k.providers.anthropic} ${k.inputLabel}`).fill("sk-ant-e2e-army-0123456789");
+  await row.getByRole("button", { name: k.save }).click();
+  await expect(row).toContainText(k.registered);
+}
+
+async function expectExternalOnly(page: Page) {
+  await expect(radio(page, t.command.modes.external)).toBeChecked();
+  await expect(radio(page, t.command.modes.manual)).toBeDisabled();
+  await expect(radio(page, t.command.modes.builtin)).toBeDisabled();
+  await expect(page.getByText(t.command.aiOnly)).toBeVisible();
+}
+
+async function buy(page: Page, unit: string, n: number) {
+  for (let i = 0; i < n; i++) await more(page, unit).click();
+}
+
+async function toLobby(page: Page, fresh: boolean) {
+  if (fresh) await page.goto("/lobby");
+  else await page.getByRole("navigation", { name: ko.nav.label }).getByRole("link", { name: l.title, exact: true }).click();
+  await expect(h1(page)).toHaveText(l.title);
+}
+
+// 한 사람 방을 만들고 준비하면 바로 편성 화면이 열린다
+async function oneSeatMatch(page: Page, o: { kind?: "solo" | "practice"; sides: "host_attacker" | "host_defender"; fresh?: boolean }) {
+  await toLobby(page, o.fresh ?? true);
+  await page.getByRole("radio", { name: new RegExp(`^${l.kinds[o.kind ?? "solo"]}`) }).check();
+  await page.getByLabel(l.credits).selectOption("100");
+  await page.getByLabel(l.sides).selectOption({ label: l.sideOptions[o.sides] });
+  await page.getByRole("button", { name: l.create, exact: true }).click();
+  await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
+  await expect(page).toHaveURL(/\/army\?match=[^&]+$/);
+  await expect(h1(page)).toHaveText(t.title);
+}
+
+// 공개 대기실의 준비된 seed 방에 들어가 준비한다
+async function joinSeedRoom(page: Page, host: string, fresh = true) {
+  await toLobby(page, fresh);
+  await page.getByRole("tab", { name: l.tabs.open }).click();
+  await page.getByRole("button", { name: `${host} ${l.join}` }).click();
+  await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
+  await expect(page).toHaveURL(/\/army\?match=[^&]+$/);
+}
+
+test("OR-1: pick a faction and buy within credits and caps; the + button locks at either limit", async ({ page }) => {
+  await oneSeatMatch(page, { sides: "host_defender" });
+  await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.solo))).toBeVisible();
+  await expect(remaining(page)).toHaveText("100");
+  await expect(page.getByText(t.defenderNote)).toBeVisible();
+  await expect(submit(page)).toBeDisabled();
+
+  await radio(page, "북한군").check();
+  await expect(page.getByRole("link", { name: "보병대대" })).toHaveAttribute("href", "/units?unit=kpa-inf");
+  await buy(page, "보병대대", 6);
+  await expect(more(page, "보병대대")).toBeDisabled(); // 보유 상한 6
+  await buy(page, "포병대대", 3);
+  await expect(remaining(page)).toHaveText("4");
+  await expect(more(page, "수색중대")).toBeDisabled(); // 6 > 4
+  await expect(more(page, "사단 본부")).toBeEnabled(); // 비용 0
+  await less(page, "보병대대").click();
+  await expect(more(page, "수색중대")).toBeEnabled();
+
+  // 진영을 바꾸면 그 진영의 부대로 처음부터 산다
+  await radio(page, "중국군").check();
+  await expect(remaining(page)).toHaveText("100");
+  await buy(page, "보병대대", 2);
+  await radio(page, t.command.modes.builtin).check();
+  await submit(page).click();
+  await toBattle(page);
+
+  // 공격측은 1.3배를 서버가 곱해 준다
+  await oneSeatMatch(page, { sides: "host_attacker", fresh: false });
+  await expect(page.getByText(t.sideTitle(t.sides.attacker, l.kinds.solo))).toBeVisible();
+  await expect(remaining(page)).toHaveText("130");
+  await expect(page.getByText(t.attackerNote)).toBeVisible();
+});
+
+test("OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed", async ({ page }) => {
+  await oneSeatMatch(page, { sides: "host_attacker" });
+  await radio(page, "북한군").check();
+  await buy(page, "보병대대", 6);
+  await buy(page, "포병대대", 3);
+  await buy(page, "수색중대", 2);
+  await expect(remaining(page)).toHaveText("22"); // 130 − 108
+  await page.getByLabel(t.saved.name).fill("전면 공세");
+  await page.getByRole("button", { name: t.saved.save }).click();
+  await expect(page.getByRole("status").filter({ hasText: t.saved.savedToast })).toBeVisible();
+
+  await radio(page, "국군").check();
+  await expect(remaining(page)).toHaveText("130");
+  await page.getByRole("button", { name: t.saved.load }).click();
+  await expect(radio(page, "북한군")).toBeChecked();
+  await expect(remaining(page)).toHaveText("22");
+
+  // 방어측 100 크레딧 전투에서 같은 편성을 불러오면 화면이 막는다
+  await oneSeatMatch(page, { sides: "host_defender", fresh: false });
+  await expect(page.getByLabel(t.saved.pick)).toHaveValue(/.+/);
+  await page.getByRole("button", { name: t.saved.load }).click();
+  await expect(remaining(page)).toHaveText("-8");
+  await expect(alert(page)).toHaveText(t.problems.credit_exceeded);
+  await expect(submit(page)).toBeDisabled();
+  await less(page, "수색중대").click();
+  await less(page, "수색중대").click();
+  await expect(alert(page)).toHaveCount(0);
+  await submit(page).click();
+  await toBattle(page);
+});
+
+test("AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings", async ({ page }) => {
+  await joinSeedRoom(page, "백마고지");
+  for (const mode of Object.values(t.command.modes)) await expect(radio(page, mode)).toBeEnabled();
+  await buy(page, "보병대대", 2);
+  await radio(page, t.command.modes.external).check();
+  await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+  await page.getByLabel(t.command.model).selectOption({ label: "Claude Sonnet 5.5" });
+  await submit(page).click();
+  await expect(alert(page)).toContainText(t.keyMissing(k.providers.anthropic));
+  await expect(page).toHaveURL(/\/army\?/);
+
+  await alert(page).getByRole("link", { name: t.toSettings }).click();
+  await registerAnthropicKey(page);
+
+  await page.goBack();
+  await expect(h1(page)).toHaveText(t.title);
+  await buy(page, "보병대대", 2);
+  await radio(page, t.command.modes.external).check();
+  await submit(page).click();
+  await toBattle(page);
+});
+
+test("AI-8: a ranked match offers no external AI and says why", async ({ page }) => {
+  await toLobby(page, true);
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page).toHaveURL(/\/army\?match=[^&]+$/);
+  await expect(radio(page, t.command.modes.external)).toBeDisabled();
+  await expect(page.getByText(t.command.rankedNoExternal)).toBeVisible();
+  await expect(radio(page, t.command.modes.builtin)).toBeEnabled();
+});
+
+test("league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval", async ({ page }) => {
+  await page.goto("/settings");
+  await registerAnthropicKey(page);
+  await joinSeedRoom(page, "장진호", false);
+  const standard = page.getByRole("region", { name: t.standardTitle });
+  await expect(standard).toContainText(t.standardNote);
+  await expect(standard.getByRole("button")).toHaveCount(0);
+  await expect(page.getByText(t.saved.title)).toHaveCount(0);
+  await radio(page, "일본군").check();
+  await expect(standard.getByRole("row").filter({ hasText: "보병대대" }).getByRole("cell").last()).toHaveText("4");
+  await expect(standard.getByRole("link", { name: "보병대대" })).toHaveAttribute("href", "/units?unit=ija-inf");
+  await expectExternalOnly(page);
+  await expect(page.getByLabel(t.command.interval, { exact: false })).toBeDisabled();
+  await expect(page.getByLabel(t.command.interval, { exact: false })).toHaveValue("30");
+  await submit(page).click();
+  await toBattle(page);
+});
+
+test("practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped", async ({ page }) => {
+  await page.goto("/settings");
+  await registerAnthropicKey(page);
+  await oneSeatMatch(page, { kind: "practice", sides: "host_attacker", fresh: false });
+  await expect(page.getByText(t.sideTitle(t.sides.attacker, l.kinds.practice))).toBeVisible();
+  await expectExternalOnly(page);
+  await expect(page.getByLabel(t.command.interval).locator("option")).toHaveText(["15분", "30분", "60분"]);
+  await page.getByLabel(t.command.interval).selectOption("60");
+  await buy(page, "보병대대", 1);
+  await submit(page).click();
+
+  await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
+  await expect(remaining(page)).toHaveText("100");
+  await expectExternalOnly(page);
+  await page.getByLabel(t.command.provider).selectOption({ label: k.providers.google });
+  await buy(page, "보병대대", 1);
+  await submit(page).click();
+  await expect(alert(page)).toContainText(t.keyMissing(k.providers.google));
+  await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
+
+  await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+  await submit(page).click();
+  await toBattle(page);
+  // 두 진영 모두 냈다: 편성 화면으로 돌아오면 더 낼 진영이 없다
+  await page.goBack();
+  await expect(page.getByText(t.done)).toBeVisible();
+});
+
+test("a unit's name opens its codex entry in a new tab, keeping the loadout in progress", async ({ page, context }) => {
+  await oneSeatMatch(page, { sides: "host_defender" });
+  await buy(page, "포병대대", 1);
+  const [codex] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "포병대대" }).click()]);
+  await expect(codex).toHaveURL(/\/units\?unit=rok-art$/);
+  await expect(codex.getByRole("heading", { level: 2, name: "포병대대" })).toBeVisible();
+  await expect(remaining(page)).toHaveText("88");
+});
