@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { EndedSync, MatchId, MatchResult } from "@/api";
+import type { MapId, MatchId, MatchResult } from "@/api";
 import { ResultView } from "@/components/result/ResultView";
 
 const base: MatchResult = {
@@ -18,13 +18,13 @@ const render = (result: MatchResult) =>
         matchId: "m-1" as MatchId,
         kind: "ranked",
         mySide: "attacker",
-        mapId: "drill",
+        mapId: "drill" as MapId,
         rev: 1,
         opponent: { displayName: "다부동", connected: true, faction: "kpa" },
         acks: [],
         phase: "ended",
         result,
-      } as EndedSync,
+      },
     }),
   );
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");

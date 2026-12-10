@@ -24,7 +24,7 @@ export function ResultView({ ended }: { ended: EndedSync }) {
       <div className={styles.grid}>
         <div className={styles.column}>
           <Panel>
-            <p className={styles.score} aria-label={t.scoreLabel}>
+            <p className={styles.score}>
               <span>
                 {t.me} <strong>{total(r.score.mine)}</strong>
               </span>

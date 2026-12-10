@@ -1,0 +1,66 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-5);
+  align-items: start;
+  margin-bottom: var(--space-5);
+}
+
+.boards {
+  min-width: 0;
+}
+
+.season {
+  max-width: 220px;
+  margin-bottom: var(--space-3);
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.note {
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.rules div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: var(--space-3);
+}
+
+.rules dt {
+  color: var(--color-dim);
+}
+
+.rules dd {
+  margin: 0;
+}
+
+.narrow {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+    color: var(--color-dim);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+}
