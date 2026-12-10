@@ -52,6 +52,7 @@ export type Unit = {
   emplaced: boolean; setupLeft: number; mission: Mission | null; cool: number; patrol: Patrol | null;
   auto: boolean; manual: boolean; alive: boolean; wait: number; post: number;
   firedAt: number; hitAt: number; fightAt: number; retreatAt: number; idUntil: number; revealUntil: number; fpfAt: number;
+  lost: number; // 잃은 인원 누계(와해 가산 포함). 진영 손실과 같은 순간에 더한다
 };
 
 export type SideState = { nation: NationId; commander: Commander; lost: number; kills: number };

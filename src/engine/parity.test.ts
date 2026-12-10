@@ -1,11 +1,12 @@
-// 데모와의 대조(수용 기준 2): 같은 각본을 데모 HTML(오라클)과 이식 엔진에 돌려 매 분 추적을 값 그대로 비교한다.
+// 데모와의 대조(수용 기준 2): 같은 각본을 결정 패치한 데모 HTML(오라클)과 이식 엔진에 돌려 매 분 추적을 값 그대로 비교한다.
 import { describe, expect, test, vi } from "vitest";
+import { DECISIONS } from "./testkit/decisions";
 import { firstDiff, loadDemo, runDemo, runPort, type Cmd, type Script } from "./testkit/demo";
 import type { MapId, NationId } from "./types";
 
 // 오라클과 이식본을 차례로 돌리므로 묶음 하나가 기본 시간 제한(5초)을 넘는다.
 vi.setConfig({ testTimeout: 120_000 });
-const demo = loadDemo();
+const demo = loadDemo(DECISIONS);
 const parity = (s: Script) => expect(firstDiff(runDemo(s, demo), runPort(s))).toBeNull();
 const MATCHUPS: [MapId, NationId, NationId][] = [["dabu", "rok", "kpa"], ["baek", "rok", "pva"], ["hoeng", "pva", "rok"]];
 const both = (c: "manual" | "builtin") => ({ attacker: c, defender: c });

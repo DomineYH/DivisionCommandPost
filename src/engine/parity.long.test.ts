@@ -1,12 +1,13 @@
 // 전 구간 대조: 전장 3곳 × 시드 3개 × 2,160분, 내장 AI 대 내장 AI. PARITY_LONG=1일 때만 돈다(CI 밖).
 import { describe, expect, test } from "vitest";
+import { DECISIONS } from "./testkit/decisions";
 import { firstDiff, loadDemo, runDemo, runPort } from "./testkit/demo";
 import type { MapId, NationId } from "./types";
 
 const MATCHUPS: [MapId, NationId, NationId][] = [["dabu", "rok", "kpa"], ["baek", "rok", "pva"], ["hoeng", "pva", "rok"]];
 
 describe.skipIf(!process.env.PARITY_LONG)("전 구간 대조", () => {
-  const demo = loadDemo();
+  const demo = loadDemo(DECISIONS);
   test.each(MATCHUPS.flatMap(([map, a, d]) => [12345, 2024, 77].map((seed) => [map, a, d, seed] as const)))(
     "%s %s:%s 시드 %i",
     (map, attacker, defender, seed) => {

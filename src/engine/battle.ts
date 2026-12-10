@@ -49,7 +49,7 @@ function newGame(setup: BattleSetup): Game {
       q: x.idx >= 0 ? x.idx % map.cols : -1, r: x.idx >= 0 ? (x.idx / map.cols) | 0 : -1, idx: x.idx,
       str: 100, org: 100, ent: 0, ammo: t.ammo, nextIdx: -1, prog: 0, stepMin: 1, path: [], order: null, delay: 0,
       emplaced: true, setupLeft: 0, mission: null, cool: 0, patrol: null, auto: false, manual: false, alive: true, wait: 0, post: -1,
-      firedAt: -99, hitAt: -99, fightAt: -99, retreatAt: -99, idUntil: -1, revealUntil: -1, fpfAt: -99,
+      firedAt: -99, hitAt: -99, fightAt: -99, retreatAt: -99, idUntil: -1, revealUntil: -1, fpfAt: -99, lost: 0,
     };
   });
   const side = (k: Side) => ({ nation: setup.sides[k].nation, commander: setup.sides[k].commander, lost: 0, kills: 0 });

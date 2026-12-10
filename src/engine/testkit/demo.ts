@@ -97,6 +97,7 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
     mission: u.mission && { ...u.mission, hit: Object.entries(u.mission.hit) },
     cool: u.cool, patrol: u.patrol && { ...u.patrol }, auto: !!u.auto, manual: !!u.manual, alive: u.alive, wait: u.wait, post: u.post,
     firedAt: u.firedAt, hitAt: u.hitAt, fightAt: u.fightAt, retreatAt: u.retreatAt, idUntil: u.idUntil, revealUntil: u.revealUntil, fpfAt: u.fpfAt,
+    lost: u.lost ?? 0,
   });
   return {
     minute: g.minute, t: g.t, rng, phase: g.phase, hour: g.hour, night: g.night, wx: { ...g.wx }, cmd, score,
