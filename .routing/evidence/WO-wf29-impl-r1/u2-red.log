@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/session
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/components/session/session.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/session/session.test.ts [ src/components/session/session.test.ts ]
+Error: Cannot find package '@/components/session/session' imported from /home/dominelinux/wt/DivisionCommandPost/wf29/src/components/session/session.test.ts
+ ❯ src/components/session/session.test.ts:4:1
+      2| import type { GameApi, Session } from "@/api";
+      3| import { accessFor, routes } from "@/routes";
+      4| import { gate, sessionActions, type SessionState } from "@/components/…
+       | ^
+      5|
+      6| const named: Session = { userId: "u1" as never, displayName: "칠곡의밤" };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:11:17
+   Duration  835ms (worker 96%, environment 4%)
+

@@ -1,0 +1,73 @@
+{
+  "task_id": "wf-29",
+  "order_id": "WO-wf29-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "b22853c474ec8981237147471a4dbb69a32a329b",
+  "goal": "웹 브라우저 역사·군사 교육 게임(웹앱) 「사단 지휘소」 계정 화면 1단계: SessionProvider·RouteGate, 개발용 자동 로그인 스위치, 첫 화면 로그인(가짜 구글·이메일), 첫 로그인 표시 이름 단계 (#29, 지시서 ①)",
+  "playbook_id": "feature",
+  "changes": [
+    {"path": "src/api/dev.ts", "what": "getAutoSignIn/setAutoSignIn (localStorage dcp.dev.signIn === \"1\"). 가짜 서버는 여전히 내보내지 않는다"},
+    {"path": "src/api/fake/seed.ts", "what": "devClient(delay, signedIn): 꺼지면 clientFor(null), 켜지면 DEV_USER에 표시 이름 \"칠곡의밤\"을 주고 그 사용자로 시작. 가짜 서버 로직은 그대로"},
+    {"path": "src/api/index.ts", "what": "getGameApi()가 devClient(getDelay(), getAutoSignIn())로 시작. 스위치는 이 초기화에서만 읽는다"},
+    {"path": "src/api/index.test.ts", "what": "기본 로그아웃(session null, sync unauthenticated) / 스위치 켜면 이름 있는 세션, 기존 두 테스트는 스위치 켜고 유지, dev.ts 내보내기 목록 단정 갱신"},
+    {"path": "src/routes.ts", "what": "항목마다 access, accessFor(path): 표에 없으면 signedIn. ScreenKey Exclude에 account 추가"},
+    {"path": "src/components/session/session.ts", "what": "순수 gate(access, state)와 sessionActions(api getter, set): 행동마다 세대 번호를 올려 마지막 행동의 응답만 반영"},
+    {"path": "src/components/session/SessionProvider.tsx", "what": "세션 단일 소유자, useSession(). 앱이 뜰 때 confirm() 한 번"},
+    {"path": "src/components/session/RouteGate.tsx", "what": "같은 URL에서 wait/로그인 패널/표시 이름 단계/내용. 보호 내용은 userId를 key로 마운트"},
+    {"path": "src/components/account/SignInPanel.tsx", "what": "구글 버튼, 이메일 폼(noValidate, 서버 검사), 대기 화면(보낸 주소, 계속, 다른 주소로), 첫 화면에서 로그인하면 /lobby로"},
+    {"path": "src/components/account/DisplayName.tsx", "what": "NameStep(제목·안내·폼·로그아웃), DisplayNameForm(maxLength 12, required, trim, name_invalid/name_taken 문구)"},
+    {"path": "src/components/account/errors.ts", "what": "errorText(e, known): 폼이 아는 코드만 고정 문구, 나머지는 공통 문구. message·detail을 그리지 않는다"},
+    {"path": "app/layout.tsx", "what": "SessionProvider와 main 안의 RouteGate로 감싸기만"},
+    {"path": "app/page.tsx", "what": "첫 화면: h1 유지, 소개, 로그아웃이면 SignInPanel, 로그인이면 \"로그인됨: 이름\"+로비로, 공개 화면 링크"},
+    {"path": "src/messages/ko.ts", "what": "최상위 account 블록"},
+    {"path": "playwright.config.ts", "what": "기본 use.storageState에 dcp.dev.signIn=1"},
+    {"path": "e2e/account.spec.ts", "what": "명시적 빈 storageState로 E1~E5 + 이름 없는 로그인 사용자의 공개 화면 이름 단계"}
+  ],
+  "units": [
+    {"id": "U1", "commit": "00f6108", "what": "자동 로그인 스위치·기본 로그아웃", "check": "npx vitest run src/api/index.test.ts 빨강 3건 → 구현 뒤 src/api 초록(boundary 시간 초과는 환경, 아래)", "result": "pass", "evidence": [".routing/evidence/WO-wf29-impl-r1/u1-red.log", ".routing/evidence/WO-wf29-impl-r1/u1-green.log"]},
+    {"id": "U2", "commit": "d858942", "what": "gate 표, 세대 번호 세션 행동, 라우트 access", "check": "vitest src/components/session 13건 초록. 세대 검사를 지운 상태에서 늦은 응답 테스트 2건 빨강을 남김", "result": "pass", "evidence": [".routing/evidence/WO-wf29-impl-r1/u2-red.log", ".routing/evidence/WO-wf29-impl-r1/u2-red-generation-removed.log", ".routing/evidence/WO-wf29-impl-r1/u2-green.log"]},
+    {"id": "U3", "commit": "78d0f26", "what": "문구, errorText, 공급자·관문·로그인 패널·이름 단계·첫 화면·레이아웃", "check": "errors.test 빨강→초록, typecheck·lint 0", "result": "pass", "evidence": [".routing/evidence/WO-wf29-impl-r1/u3-red.log", ".routing/evidence/WO-wf29-impl-r1/u3-green.log"]},
+    {"id": "U4", "commit": "9b08e98", "what": "Playwright 기본 상태, account.spec", "check": "관문을 끈 빌드(accessFor가 늘 public)에서 account.spec 4건 실패(E3·E4는 관문 부재, E2·E5는 테스트 결함: Next 라우트 알림의 role=alert → main 안으로 좁혀 고침) → 전체 e2e 13건 통과", "result": "pass", "evidence": [".routing/evidence/WO-wf29-impl-r1/u4-red-e2e-gate-off.log", ".routing/evidence/WO-wf29-impl-r1/u4-green-e2e.log"]},
+    {"id": "U5", "commit": "b22853c", "what": "git merge m1/integration(라우팅 기록만 바뀜, src/components/ui 없음) 뒤 다섯 검사", "check": "typecheck·lint·engines·e2e 0, test 1 (환경 시간 초과)", "result": "partial", "evidence": [".routing/evidence/WO-wf29-impl-r1/check-typecheck.txt", ".routing/evidence/WO-wf29-impl-r1/check-lint.txt", ".routing/evidence/WO-wf29-impl-r1/check-test.txt", ".routing/evidence/WO-wf29-impl-r1/check-engines.txt", ".routing/evidence/WO-wf29-impl-r1/check-e2e.txt"]}
+  ],
+  "verification": [
+    {"id": "AC-1", "criterion": "AC-1·AC-2(첫 로그인 이름) 흐름 e2e, navigation.spec 기본 상태에서 그대로 통과", "result": "pass (E6·E4 일부는 open_decisions)", "ref": ".routing/evidence/WO-wf29-impl-r1/check-e2e.txt (13 passed: account 6, navigation 2, units 5)"},
+    {"id": "AC-2", "criterion": "gate 표, index.test 갱신, dev.ts 내보내기 단정", "result": "pass", "ref": ".routing/evidence/WO-wf29-impl-r1/check-test.txt (session.test·errors.test·index.test 모두 통과; 실패 1건은 boundary.test 시간 초과)"},
+    {"id": "AC-3", "criterion": "보호 라우트는 같은 URL에서 막고, routes.ts에 access(공개 /, /leaderboard, /units; 표에 없으면 로그인 필요)", "result": "pass", "ref": "e2e E3·E4 (toHaveURL 단정), session.test 'only the first screen, leaderboard and unit codex are public'"},
+    {"id": "AC-4", "criterion": "다섯 검사 통과", "result": "inconclusive", "ref": "typecheck/lint/engines/e2e exit 0. test exit 1: src/api/boundary.test.ts 첫 ESLint 호출이 5 s 제한을 넘음(부하 평균 10~14, 8코어). 같은 부하에서 손대지 않은 m1/integration도 같은 2건이 시간 초과: .routing/evidence/WO-wf29-impl-r1/check-test-base-same-load.txt; 같은 테스트의 기준 측정 6719 ms vs 이 브랜치 7233 ms(--testTimeout=60000)"},
+    {"id": "V3-order", "criterion": "요청 순서 두 건(지연된 session()이 로그아웃 뒤 완료, confirm()이 null) + 이름 저장이 로그아웃 뒤 완료", "result": "pass", "ref": "src/components/session/session.test.ts; 세대 검사 제거 시 빨강: u2-red-generation-removed.log"},
+    {"id": "V4", "criterion": "실행 중인 앱 1440×900 스크린숏(폭 1280 자름)", "result": "pass", "ref": [".routing/evidence/WO-wf29-impl-r1/01-home-signed-out.png", ".routing/evidence/WO-wf29-impl-r1/02-email-pending.png", ".routing/evidence/WO-wf29-impl-r1/03-name-step.png", ".routing/evidence/WO-wf29-impl-r1/04-protected-settings-signed-out.png"]}
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "diff 전체(18파일, +602/-30)를 다시 읽음: 설명조·잔여 주석 없음(남은 주석은 이유 한 줄), 디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음, 계정 컴포넌트에 console.* 없음, Server Action·Route Handler 없음, 화면은 @/api만 import(lint 통과), 화면이 api.session() 등을 직접 부르지 않음(SessionProvider만 getGameApi를 씀), types.ts·가짜 서버 로직 무변경, 새 의존성 없음, 관계없는 포맷 변경 없음. 스타일 없음(#40 미통합, 전역 CSS 만들지 않음)."
+  },
+  "claims": [
+    {"claim": "기본 상태(자동 로그인)에서 기존 navigation.spec·units.spec이 고치지 않고 통과", "evidence": ".routing/evidence/WO-wf29-impl-r1/check-e2e.txt", "label": "measured"},
+    {"claim": "늦게 끝난 session()/setDisplayName 응답이 로그아웃을 덮어쓰지 않는다", "evidence": "src/components/session/session.test.ts, u2-red-generation-removed.log", "label": "measured"},
+    {"claim": "사용자 교체·로그아웃 때 보호 하위 화면이 마운트 해제된다", "evidence": "RouteGate: signedOut이면 보호 라우트는 로그인 패널만 그림(E4에서 관찰), 보호 내용은 key=userId", "label": "inferred (사용자 교체 자체는 UI로 닿지 않음: 로그인 패널은 로그아웃 상태에서만 뜬다)"},
+    {"claim": "boundary.test 실패는 이 변경과 무관한 부하 의존 시간 초과", "evidence": ".routing/evidence/WO-wf29-impl-r1/check-test-base-same-load.txt", "label": "measured"},
+    {"claim": "이메일 대기 뒤 확정되면 입력한 주소가 페이지 어디에도 없다", "evidence": "e2e E2 page.content() 단정", "label": "measured"}
+  ],
+  "choices": [
+    "스위치 값으로 이름을 주는 일은 seed.ts의 devClient에 두었다: dev.ts는 값만 읽고 쓰며, setDelay가 먼저 devServer를 만들어도 이름 부여가 클라이언트 생성 시점에 일어난다.",
+    "세대 번호는 행동 전부에 적용(마지막 행동 우선). 이름 저장 중 로그아웃, 시작 시 session() 중 로그아웃 모두 같은 규칙으로 막힌다.",
+    "첫 화면에서 로그인하면 이름 단계 전에 /lobby로 이동한다(관문이 /lobby에서 이름 단계를 그림). 이름 단계가 경로를 알 필요가 없고 U2의 결과(첫 화면 로그인+이름 → 로비)와 같다.",
+    "이메일 폼은 noValidate: 형식 검사는 서버(invalid_request → 고정 문구). 대기 화면에 '다른 주소로' 버튼을 두어 잘못 입력한 주소에서 빠져나갈 길을 줬다.",
+    "공개 화면 내용은 key를 바꾸지 않는다(로드 직후 자동 로그인으로 /units 등이 다시 마운트되지 않게). 보호 내용만 key=userId.",
+    "오류 문구 표는 폼별 known 표 + 공통 문구 하나로 했다. 모든 ApiErrorCode에 대해 원시 코드·message를 그리지 않음을 단위 테스트로 본다."
+  ],
+  "out_of_scope_findings": [
+    "src/api/boundary.test.ts의 첫 ESLint 호출(~6.7 s)과 fog.e2e.test.ts가 기본 5 s 제한에 걸린다. 병렬 작업자로 부하가 높으면 m1/integration에서도 실패. 제한을 늘리거나 ESLint 인스턴스를 beforeAll에서 데우는 수정이 필요(범위 밖, 쓰지 않음).",
+    "playwright.config.ts의 포트 3100이 모든 worktree에서 같다. 다른 worktree의 e2e와 겹치면 'webServer 시작 실패'나 남의 서버를 보는 일이 생길 수 있다(첫 빨강 실행에서 빌드 실패 뒤에도 테스트가 연결 거부로 돈 것을 관찰).",
+    "api.session() 자체가 거부되면(실제 어댑터의 unavailable 등) 공급자는 loading에 머문다. 가짜는 거부하지 않는다. M3 어댑터 때 처리.",
+    "구글 signIn이 pending을 돌려주는 경우(M3 리디렉션)의 대기 화면은 만들지 않았다. 가짜는 늘 signed_in.",
+    "unauthenticated 응답 때 confirm()으로 상태를 다시 읽는 처리(계획 6장)는 넣지 않았다: M1 가짜로는 로그아웃 말고 닿지 않고, 로그아웃은 세대 번호로 처리된다."
+  ],
+  "open_decisions": [
+    "E6(설정에서 표시 이름 바꾸기)은 설정 화면이 필요해 지시서 ②로 미뤘다(이 지시서 수용 기준의 'AC-2(첫 로그인 이름 정하기)' 범위와 계획 1.5의 ② 'e2e AC-2(바꾸기)'를 따름). app/settings는 이 지시서의 쓰기 범위 밖.",
+    "E4는 이 지시서에서 '이름 단계의 로그아웃 → 같은 URL에서 다시 막힘, 공개 화면은 열림, 첫 화면에 로그인 패널, 다시 로그인하면 들어감'으로 했다. '이름 있는 사용자가 설정에서 로그아웃 → 다시 구글 로그인하면 이름 단계 없이 들어감'은 설정 화면(계정 카드)이 생기는 지시서 ②에서 확인해야 한다.",
+    "AC-4 test 검사: 부하 의존 시간 초과로 이 환경에서 exit 1. host가 부하 낮을 때 다시 돌리거나 boundary.test 제한 수정 이슈를 낼지 정한다."
+  ]
+}

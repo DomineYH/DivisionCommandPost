@@ -258,6 +258,14 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "product-U",
+   "decision": "user chose all recommended options for planner U-questions (2026-12-10); recorded in host-decisions and issue comment"
+  },
+  {
+   "id": "adv-adopt",
+   "decision": "advisor (나) adopted; per-order changes listed in host-decisions"
   }
  ],
  "inherited_risk_floor": null,
@@ -269,11 +277,16 @@
  },
  "playbook_id": "feature",
  "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
- "design_note": "pending planner WO-wf24-plan-r1",
+ "design_note": ".routing/evidence/WO-wf24-plan-r1.md §1 design_note, overridden by .routing/evidence/wf24-host-decisions.md",
  "consultations_evaluated": {
-  "advisor_triggers": [],
-  "issued": [],
-  "skipped": []
+  "advisor_triggers": [
+   "ADV-4"
+  ],
+  "issued": [
+   "WO-wf24-adv-r1"
+  ],
+  "skipped": [],
+  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued"
  },
  "work_orders": [
   {
@@ -282,6 +295,22 @@
    "at_stage": "risk_design_recovery_plan",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pG"
+  },
+  {
+   "order_id": "WO-wf24-adv-r1",
+   "role_id": "advisor",
+   "at_stage": "pre_change_risk_check",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pN",
+   "result": "recommendation (나) fix-then-implement, confidence high"
+  },
+  {
+   "order_id": "WO-wf24-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pP"
   }
  ]
 }
