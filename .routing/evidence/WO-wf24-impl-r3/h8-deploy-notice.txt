@@ -1,0 +1,11 @@
+# H8 외부 AI 진영 자동 배치와 #32 배치 화면 안내(notice, src/components/deploy/deploy.ts) — 가짜 서버 실제 sync로 확인(임시 vitest, 커밋하지 않음)
+## 외부 AI 진영 = defender (친선전, 상대는 수동)
+  편성 직후 외부 AI 쪽: phase deploy, turn attacker, 내 부대 5 중 놓임 5, notice(submitted=false) = auto
+  편성 직후 상대(수동): phase deploy, turn attacker, 내 부대 5 중 놓임 0, notice(submitted=false) = null
+  수동 쪽이 확정한 뒤 외부 AI 쪽: phase battle
+  수동 쪽이 확정한 뒤 상대(수동): phase battle
+## 외부 AI 진영 = attacker (친선전, 상대는 수동)
+  편성 직후 외부 AI 쪽: phase deploy, turn defender, 내 부대 5 중 놓임 0, notice(submitted=false) = null
+  편성 직후 상대(수동): phase deploy, turn defender, 내 부대 5 중 놓임 0, notice(submitted=false) = null
+  수동 쪽이 확정한 뒤 외부 AI 쪽: phase battle
+  수동 쪽이 확정한 뒤 상대(수동): phase battle

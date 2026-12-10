@@ -3,7 +3,7 @@
  "order_id": "WO-wf24-impl-r3",
  "order_revision": 1,
  "status": "RESULT_SUBMITTED",
- "head_revision": "6db763d (코드 마지막 커밋; 이 보고서·증거는 그 다음 커밋 하나에 더한다)",
+ "head_revision": "c19c576 (코드 마지막 커밋; 이 보고서·증거는 그 다음 커밋 하나에 더한다)",
  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」: 규칙 엔진을 M1 가짜 서버 뒤에 붙여 이슈 #24 수용 기준 전부를 닫는다",
  "playbook_id": "feature",
  "changes": [
@@ -54,6 +54,10 @@
   {
    "path": "기존 테스트 기대값",
    "what": "server·fog.e2e·leaks·fog·sim·decisions·index 테스트, ResultView.test(mapId), e2e/units.spec(#35 typeId·문구·사단 본부 편제), e2e/results.spec(#33 past-1 값 8:3·555/723), e2e/army.spec(#31 병합 뒤: 부대 이름·비용·상한·표준 편성), src/components/map/fixture.ts(units: 1 자료 필드). 화면 코드 변경 없음"
+  },
+  {
+   "path": "src/api/fake/seed.ts (병합 6f11700), src/api/fake/deploy.test.ts, e2e/deploy.spec.ts (c19c576)",
+   "what": "#32 배치 화면 병합: seed deploy-atk·deploy-def는 DEFAULT_MAP과 보병연대 1·포병대대 1(가짜 자료), 배치 숨김 테스트는 kpa-reg·rok-reg 편성, e2e는 엔진 구역(공격측 r ≤ 3, 방어측 r ≥ 7)의 칸·부대 이름(제1보병사단 본부·제11연대 2대대)·남은 수(4·5, leftAuto 3)만. 화면 코드 변경 없음"
   }
  ],
  "units": [
@@ -136,6 +140,16 @@
    "evidence": [
     ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
    ]
+  },
+  {
+   "id": "통합 병합 2(#32)",
+   "commit": "6f11700,c19c576",
+   "check": "seed.ts 충돌 해소, deploy.test·e2e/deploy.spec 기대값·가짜 자료만; e2e deploy 4 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e-deploy.txt",
+    ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
+   ]
   }
  ],
  "verification": [
@@ -144,35 +158,35 @@
    "command": "npm run typecheck",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-typecheck.txt",
-   "note": "6db763d"
+   "note": "c19c576(#32 병합 뒤)"
   },
   {
    "id": "V-lint",
    "command": "npm run lint",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-lint.txt",
-   "note": "6db763d"
+   "note": "c19c576(#32 병합 뒤)"
   },
   {
    "id": "V-test",
    "command": "npm run test",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-test.txt",
-   "note": "6db763d: 파일 40 통과·2 건너뜀, 테스트 356 통과·12 건너뜀"
+   "note": "c19c576: 파일 42 통과·2 건너뜀, 테스트 362 통과·12 건너뜀"
   },
   {
    "id": "V-engines",
    "command": "npm run engines (PATH·CARGO 링커 환경 변수)",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-engines.txt",
-   "note": "native = wasm 해시 924e7efa…"
+   "note": "c19c576(#32 병합 뒤)"
   },
   {
    "id": "V-e2e",
    "command": "E2E_PORT=3145 npm run e2e",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt",
-   "note": "6db763d: 54 통과(1.1분, load average 11~14). 그 전 81fec35+기대값 수정 중 두 번 전체 실행은 5·9개 실패(첫 화면 heading 시간 초과 위주, 그 로그는 덮어써 남지 않음). 단독 재실행: check-e2e-rerun.txt(5 중 4 통과, 남은 1은 실제 기대값 OR-5 '사단 본부' 편제 → 04ac9fd), check-e2e-rerun2.txt(units·army 12 통과). 원인은 화면마다 seed에서 past-1 180분을 돌리던 비용 → 6db763d로 해소"
+   "note": "c19c576: 58 통과(1.5분, load average 5~9). 6db763d에서도 54 통과. 그 전 81fec35+기대값 수정 중 두 번 전체 실행은 5·9개 실패(첫 화면 heading 시간 초과 위주, 그 로그는 덮어써 남지 않음). 단독 재실행: check-e2e-rerun.txt(5 중 4 통과, 남은 1은 실제 기대값 OR-5 → 04ac9fd), check-e2e-rerun2.txt(units·army 12 통과). 원인은 화면마다 seed에서 past-1 180분을 돌리던 비용 → 6db763d로 해소"
   },
   {
    "id": "V-parity-long",
@@ -209,14 +223,14 @@
   },
   {
    "criterion": "다섯 검사",
-   "check": "typecheck·lint·test·engines·e2e(3145) 전부 6db763d에서 통과",
+   "check": "typecheck·lint·test·engines·e2e(3145) 전부 c19c576(#31·#32 병합 뒤)에서 통과",
    "result": "pass",
    "ref": ".routing/evidence/WO-wf24-impl-r3/check-e2e.txt"
   }
  ],
  "self_review": {
   "hygiene_checked": true,
-  "notes": "git diff m1/integration HEAD 전체(53파일) 재독. console.log·debugger·TODO·.only 없음(PERF_OUT·PARITY_LONG 출력만). 범위 밖 경로는 기대값·자료 필드만(e2e 3, ResultView.test mapId, map/fixture units:1). 새 의존성 없음. 임시 worktree(wt-red) 제거. engineSim.ts 312줄 — 어댑터 한 책임(변환·기록)이라 나누지 않음"
+  "notes": "git diff m1/integration HEAD 전체(53파일) 재독. console.log·debugger·TODO·.only 없음(PERF_OUT·PARITY_LONG 출력만). 범위 밖 경로는 기대값·자료 필드만(e2e 3, ResultView.test mapId, map/fixture units:1). 새 의존성 없음. 임시 worktree(wt-red) 제거. engineSim.ts 312줄 — 어댑터 한 책임(변환·기록)이라 나누지 않음 #32 병합 뒤 추가 diff(seed.ts 배치 seed, deploy.test, e2e/deploy.spec) 재독: 기대값·가짜 자료만."
  },
  "claims": [
   {
@@ -260,12 +274,20 @@
   "O3: PRD(93행 '전장의 안개')·GLOSSARY·데모 도움말 어디에도 '사격하면 노출된다'가 없다. 규칙은 코드에만 있다: 효력사 시작 때 6% 확률로 15분 노출[Demo:630], 접촉·매복은 spotNow[Demo:475,680]. 규칙 문서에 한 줄 더하기를 권한다",
   "2160분 전투를 오래 떠나 있다 돌아오면 첫 sync가 2.8~7.6초 브라우저를 막는다(perf.txt). H6에 따라 측정만",
   "past-1을 처음 여는 결과·리플레이 화면은 0.4~2초 따라잡기를 한다(그 화면에서만)",
-  "부하에서 5초 기본 한도를 넘는 단위 테스트: 기존 decisions.test '수정 5'(재실행 통과), replay·commander는 60초 한도로(65a20b8)"
+  "부하에서 5초 기본 한도를 넘는 단위 테스트: 기존 decisions.test '수정 5'(재실행 통과), replay·commander는 60초 한도로(65a20b8)",
+  "#32 배치 화면의 'external' 안내(리그전·연습전 내 차례에 다 놓이지 않음)는 H8로 외부 AI 진영을 서버가 즉시 놓아 도달하지 않는다. 공격측 외부 AI는 auto 안내 없이 대기 → 전투로 넘어간다. 화면 문구·흐름 결정은 #32 담당(h8-deploy-notice.txt)"
  ],
  "open_decisions": [
   "O3 규칙 문서 문구(위) — host/문서 담당 결정",
   "startBattle의 '놓이지 못한 부대는 배치에서 뺀다' 필터는 이번 전투들에서 놓이지 못한 부대가 없어 변이가 잡히지 않는다(테스트 없음)",
   "AI 시야의 수동 부대 건너뛰기는 두 겹(commander·엔진)이라 한 겹 변이는 잡히지 않는다(mutations-commander.txt)",
   "O4: 하네스의 사람 공격이 장부에 없는 대상이면 'unseen'으로 빠져 각본 A·B의 공격 몇 개가 실행되지 않는다(대조 범위 축소, parity-record 4번)"
- ]
+ ],
+ "h8_deploy_notice": {
+  "question": "외부 AI 진영 autoDeploy(H8)가 들어간 뒤 #32 배치 화면의 '자동 배치됨' 안내가 맞게 뜨는가",
+  "method": "친선전(상대 수동)에서 외부 AI 진영을 방어측·공격측으로 바꿔 가짜 서버의 실제 DeploySync를 화면의 notice()(src/components/deploy/deploy.ts)에 넣음. 임시 vitest(커밋 안 함)",
+  "result": "방어측이 외부 AI: 편성 직후 그 진영 sync는 turn attacker·부대 5/5 놓임 → notice = auto('내 부대는 자동 배치됐다.'), 맞음. 공격측이 외부 AI: 방어측 차례에는 0/5·notice null(대기 안내), 방어측이 확정하면 서버가 공격측을 바로 놓고 곧장 battle 단계 → 배치 화면의 auto 안내는 뜰 틈이 없다(틀린 안내는 없음). 리그전·연습전 'external' 안내(내 차례·다 놓이지 않음)는 H8로 서버가 즉시 놓아 실제로는 뜨지 않는다",
+  "evidence": ".routing/evidence/WO-wf24-impl-r3/h8-deploy-notice.txt",
+  "label": "measured"
+ }
 }
