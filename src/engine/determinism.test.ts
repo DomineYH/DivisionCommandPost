@@ -1,7 +1,7 @@
 // 결정론(수용 기준 1·3): 같은 시드와 입력이면 같은 해시, 읽기는 결과를 바꾸지 않는다, 저장점, 금지 의존 없이 한 판.
 import { expect, test, vi } from "vitest";
 import { createBattle, type Battle, type BattleSetup, type EngineOrder } from "./index";
-import { portSetup, type Cmd } from "./testkit/demo";
+import { knownAt, portSetup, type Cmd } from "./testkit/demo";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -42,10 +42,12 @@ function feed(b: Battle, c: Cmd) {
   const id = `u${c.n}`;
   if (c.kind === "commander") b.setCommander(c.side, c.mode);
   else if (c.kind === "manual") b.setManual(id, c.on);
-  else b.apply(c.side, id, orderOf(c));
+  else b.apply(c.side, id, orderOf(b, c));
 }
-const orderOf = (c: Cmd): EngineOrder =>
-  c.kind === "attack" ? { kind: "attack", target: `u${c.target}` } : c.kind === "move" || c.kind === "fire" || c.kind === "patrol" ? { kind: c.kind, to: c.to } : { kind: "stop" };
+const orderOf = (b: Battle, c: Cmd): EngineOrder => {
+  if (c.kind === "attack") { const s = b.save(); return { kind: "attack", target: `u${c.target}`, toward: knownAt(s, c.side, c.target, s.units[c.target - 1].idx) }; }
+  return c.kind === "move" || c.kind === "fire" || c.kind === "patrol" ? { kind: c.kind, to: c.to } : { kind: "stop" };
+};
 
 // 60분마다와 끝의 해시. read가 있으면 분마다 읽기 함수를 여러 번 부른다.
 function play(setup: BattleSetup, cmds: Cmd[], read?: (b: Battle) => void) {
@@ -80,7 +82,7 @@ test("시드 0은 데모처럼 12345로 돈다", () => {
 });
 
 test("읽기 함수(check·save·score·ended·hash)를 분마다 불러도 해시가 같다", () => {
-  const probes: EngineOrder[] = [{ kind: "move", to: at(22, 15) }, { kind: "attack", target: "u31" }, { kind: "fire", to: at(21, 11) }, { kind: "patrol", to: at(20, 6) }, { kind: "stop" }];
+  const probes: EngineOrder[] = [{ kind: "move", to: at(22, 15) }, { kind: "attack", target: "u31", toward: at(21, 9) }, { kind: "fire", to: at(21, 11) }, { kind: "patrol", to: at(20, 6) }, { kind: "stop" }];
   const read = (b: Battle) => {
     for (const n of [2, 11, 16, 23, 33]) for (const o of probes) b.check(n < 22 ? "attacker" : "defender", `u${n}`, o);
     b.save(); b.score(); b.ended(); b.hash(); b.hash();

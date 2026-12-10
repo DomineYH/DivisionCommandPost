@@ -38,7 +38,8 @@ export type EngineMap = RawMap & {
   los: Map<number, boolean>; // 순수 메모. 상태·해시에 넣지 않는다
 };
 
-export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean };
+// 공격의 toward는 명령한 진영이 아는 대상의 칸이다(D2). 사람·외부 AI의 명령은 바깥이 aim으로, 내장 AI의 명령(ai)은 엔진이 분마다 seen으로 고친다.
+export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean; toward: number; ai: boolean };
 export type Mission = { idx: number; delay: number; left: number; started: boolean; fpf: boolean; men: number; obs: boolean; hit: Record<number, number> };
 export type Patrol = { idx: number; from: number; t0: number; eta: number };
 export type Mem = { idx: number; t: number; lv: number };

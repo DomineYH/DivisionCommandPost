@@ -17,7 +17,7 @@ describe("시작 상태(배치, 진지, 첫 시야)", () => {
     parity({ map, attacker, defender, seed: 3, credits: 100, commanders: both("manual"), minutes: 0 }));
 });
 
-// 양측 수동. 명령 종류 전부(이동·공격·사격·정찰대·정지), 거부되는 명령, 방어측 명령을 섞는다.
+// 양측 수동. 명령 종류 전부(이동·공격·사격·정찰대·정지·aim), 거부되는 명령, 방어측 명령을 섞는다.
 const A: Cmd[] = [
   { at: 0, side: "attacker", n: 5, kind: "move", to: at(20, 8) },
   { at: 0, side: "attacker", n: 21, kind: "move", to: at(21, 9) },
@@ -39,8 +39,12 @@ const A: Cmd[] = [
   { at: 70, side: "attacker", n: 5, kind: "attack", target: 28 },
   { at: 70, side: "attacker", n: 21, kind: "attack", target: 40 },
   { at: 75, side: "defender", n: 31, kind: "attack", target: 3 },
+  { at: 80, side: "attacker", n: 5, kind: "aim" }, // 장부 갱신 흉내: 지금 아는 칸, 놓쳤으면 null
+  { at: 85, side: "attacker", n: 21, kind: "aim" },
+  { at: 90, side: "defender", n: 31, kind: "aim" },
   { at: 90, side: "attacker", n: 13, kind: "fire", to: at(20, 9) },
   { at: 100, side: "attacker", n: 10, kind: "move", to: at(6, 11) },
+  { at: 110, side: "attacker", n: 21, kind: "aim", toward: null },
   { at: 120, side: "defender", n: 33, kind: "fire", to: at(21, 9) },
 ];
 // 지휘 방식 전환과 수동 지정이 섞인 판. 매복(보이지 않는 적 칸으로 이동)과 도로 이동을 넣는다.
@@ -61,8 +65,10 @@ const B: Cmd[] = [
   { at: 30, side: "attacker", n: 0, kind: "commander", mode: "builtin" },
   { at: 45, side: "defender", n: 0, kind: "commander", mode: "builtin" },
   { at: 60, side: "defender", n: 24, kind: "attack", target: 2 },
+  { at: 70, side: "defender", n: 24, kind: "aim" },
   { at: 90, side: "attacker", n: 0, kind: "commander", mode: "external" },
   { at: 100, side: "attacker", n: 3, kind: "attack", target: 29 },
+  { at: 110, side: "attacker", n: 3, kind: "aim" },
   { at: 100, side: "defender", n: 23, kind: "manual", on: true },
   { at: 120, side: "attacker", n: 3, kind: "manual", on: false },
   { at: 130, side: "defender", n: 0, kind: "commander", mode: "manual" },

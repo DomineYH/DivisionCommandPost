@@ -34,7 +34,7 @@ export function aiAssign(g: Game, S: Side) {
 }
 
 function goTo(g: Game, u: Unit, tgt: number, reason: AiReason) {
-  for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === tgt && g.seen[u.side].has(e.n)) { if (!(u.order && u.order.k === "attack" && u.order.tid === e.n)) note(g, u, reason, "attack", e.n, orderAttack(g, u, e)); return; }
+  for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === tgt && g.seen[u.side].has(e.n)) { if (!(u.order && u.order.k === "attack" && u.order.tid === e.n)) note(g, u, reason, "attack", e.n, orderAttack(g, u, e, tgt, true)); return; }
   if (!(u.order && u.order.k === "move" && u.order.dest === tgt)) note(g, u, reason, "move", tgt, orderMove(g, u, tgt));
 }
 function fallBack(g: Game, u: Unit, rows: number, reason: AiReason) { const m = g.map, back = u.side === "attacker" ? -rows : rows, j = freeNear(g, u, ix(m, u.q, u.r + back)); if (j >= 0) note(g, u, reason, "move", j, orderMove(g, u, j)); }
@@ -67,10 +67,10 @@ export function aiThink(g: Game, u: Unit) {
   const adj = foesAdj(g, u).filter((e) => g.seen[S].has(e.n));
   if (u.order && u.order.k === "attack") { const e = byN(g, u.order.tid); if (e.alive && dist(m, u.idx, e.idx) === 1 && estimate(g, u, e).r < thr * 0.5 && u.org < 45) { orderStop(u); u.wait = 0; note(g, u, "break_off", "stop", -1, true); } return; }
   if ((u.str < 32 || u.org < 24) && ne && nd <= 2) { if (!mv) { if (!atk && u.post >= 0 && dist(m, u.post, ne.idx) > 2) note(g, u, "withdraw", "move", u.post, orderMove(g, u, u.post)); else fallBack(g, u, 3, "withdraw"); } return; }
-  if (t === "at") { if (atk && !mv) { const lead = own(g, S).filter((x) => x.t.t === "inf").sort((a, b) => dist(m, u.idx, a.idx) - dist(m, u.idx, b.idx))[0]; if (lead && dist(m, u.idx, lead.idx) > 3) { const j = freeNear(g, u, lead.idx); if (j >= 0) note(g, u, "follow_infantry", "move", j, orderMove(g, u, j)); } } const ar = adj.find((e) => e.t.arm); if (ar && estimate(g, u, ar).r >= 1.1) note(g, u, "attack_armor", "attack", ar.n, orderAttack(g, u, ar)); return; }
+  if (t === "at") { if (atk && !mv) { const lead = own(g, S).filter((x) => x.t.t === "inf").sort((a, b) => dist(m, u.idx, a.idx) - dist(m, u.idx, b.idx))[0]; if (lead && dist(m, u.idx, lead.idx) > 3) { const j = freeNear(g, u, lead.idx); if (j >= 0) note(g, u, "follow_infantry", "move", j, orderMove(g, u, j)); } } const ar = adj.find((e) => e.t.arm); if (ar && estimate(g, u, ar).r >= 1.1) note(g, u, "attack_armor", "attack", ar.n, orderAttack(g, u, ar, ar.idx, true)); return; }
   if (adj.length) {
     let best: Unit | null = null, br = 0; for (const e of adj) { const r = estimate(g, u, e).r * (m.objIdx.includes(e.idx) ? 1.15 : 1); if (r > br) { br = r; best = e; } }
-    if (best && br >= thr) { note(g, u, "attack_adjacent", "attack", best.n, orderAttack(g, u, best)); u.wait = 0; return; }
+    if (best && br >= thr) { note(g, u, "attack_adjacent", "attack", best.n, orderAttack(g, u, best, best.idx, true)); u.wait = 0; return; }
     u.wait++;
   } else u.wait = 0;
   const tgt = g.aiTgt[S][u.n];

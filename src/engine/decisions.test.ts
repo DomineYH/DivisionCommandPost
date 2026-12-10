@@ -1,7 +1,9 @@
 // 결정 반영(지시서 ②)의 독립 기대값: 오라클 대조와 별개로 결정의 문장을 직접 단언한다.
 // 패치와 이식에 같은 잘못을 넣으면 대조는 통과하지만 이 단언은 실패한다.
 import { expect, test } from "vitest";
-import { createBattle, type Battle } from "./battle";
+import { createBattle, type Battle, type EngineOrder } from "./battle";
+import { MAPS } from "./data/maps";
+import { dist } from "./hex";
 import type { Commander, Side, State } from "./types";
 
 const COLS = 44;
@@ -113,4 +115,52 @@ test("U1: 식별 수준은 연속 포착 동안만 잇고, 끊겼다가 같은 �
   edit(b, (s) => put(s, 1, 24, 13));
   b.step();
   expect(b.save().seen.attacker.get(2)).toBe(1); // 같은 칸, 같은 거리지만 새 접촉: 미식별
+});
+
+// 지시서 ① 엔진에 aim이 없을 때도 빨강이 "함수 없음"으로 보이게 한다.
+const aim = (b: Battle, id: string, toward: number | null) => (b as Battle & { aim: (id: string, t: number | null) => boolean }).aim(id, toward);
+const attack = (target: string, toward: number) => ({ kind: "attack", target, toward }) as EngineOrder;
+const near = (a: number, b: number) => dist(MAPS.baek, a, b) <= 1;
+
+test("D2: 공격 명령은 대상의 실제 위치·생사를 보지 않고 toward로 간다. 놓친 대상을 그만두지 않고 toward 옆에서 기다린다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ...KEEP]);
+  b.step();
+  edit(b, (s) => put(s, 2, 40, 5)); // 장부에는 (24,11)의 접촉, 실제로는 멀리 물러났다
+  expect(b.apply("attacker", "u1", attack("u2", hex(24, 11)))).toBeNull();
+  steps(b, 20); // 한 칸에 13분 남짓
+  const o = b.save().units[0];
+  expect(o.order).toMatchObject({ k: "attack", tid: 2, toward: hex(24, 11) });
+  expect(near(o.idx, hex(24, 11))).toBe(true);
+});
+
+test("D2: 접수는 자기 부대·병과·경로만 본다. 보지 못한 곳에서 와해된 대상도 받는다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ["attacker", "m2", 22, 16], ...KEEP]);
+  b.step();
+  edit(b, (s) => { put(s, 2, 40, 5); s.units[1].alive = false; });
+  expect(b.check("attacker", "u1", attack("u2", hex(24, 11)))).toBeNull();
+  expect(b.check("attacker", "u3", attack("u2", hex(24, 11)))).toBe("cannot_attack"); // 포병은 돌격하지 않는다
+  expect(b.check("attacker", "u1", attack("u4", hex(24, 11)))).toBe("cannot_attack"); // 같은 편
+});
+
+test("D2: aim은 toward를 새 장부 칸으로 바꾸고(바뀌었을 때만 true), null이면 마지막 toward까지 가는 이동이 된다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ...KEEP]);
+  b.step();
+  expect(b.apply("attacker", "u1", attack("u2", hex(24, 11)))).toBeNull();
+  expect(aim(b, "u1", hex(24, 9))).toBe(true);
+  expect(aim(b, "u1", hex(24, 9))).toBe(false);
+  expect(b.save().units[0].order).toMatchObject({ k: "attack", toward: hex(24, 9) });
+  expect(aim(b, "u1", null)).toBe(true);
+  expect(b.save().units[0].order).toEqual({ k: "move", dest: hex(24, 9) });
+  expect(aim(b, "u1", hex(24, 8))).toBe(false); // 공격 명령이 아니면 바꾸지 않는다
+});
+
+test("D2: 내장 AI의 공격은 분마다 자기 진영 seen으로 toward를 고치고, 놓치면 마지막으로 본 칸까지 가는 이동이 된다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 12], ...KEEP], { attacker: "builtin", defender: "manual" });
+  edit(b, (s) => { s.units[1].str = 40; });
+  steps(b, 9); // u1은 9분에 판단한다: 붙은 약한 적을 공격
+  const order = b.save().units[0].order;
+  expect(order).toMatchObject({ k: "attack", tid: 2, toward: hex(24, 12), ai: true });
+  edit(b, (s) => { put(s, 2, 40, 5); s.units[1].idUntil = -1; }); // 보이지 않는 곳으로 사라진다(접촉 뒤 3분 추적도 끝)
+  b.step();
+  expect(b.save().units[0].order).toEqual({ k: "move", dest: hex(24, 12) });
 });

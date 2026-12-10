@@ -6,7 +6,7 @@ import { itemOf } from "./data/nations";
 import { SCENARIOS } from "./data/scenarios";
 import { dist } from "./hex";
 import { moveUnits, pathTo, startOf } from "./move";
-import { canAssault, canPatrol, fireCheck, orderAttack, orderFire, orderMove, orderPatrol, orderStop, type FireReject } from "./orders";
+import { canAssault, canPatrol, fireCheck, loseTarget, orderAttack, orderFire, orderMove, orderPatrol, orderStop, type FireReject } from "./orders";
 import { artyTick, patrolTick, recoverTick } from "./support";
 import { SIDES, type Commander, type Game, type MapId, type NationId, type Side, type State, type Unit } from "./types";
 import { MANEUVER, own } from "./units";
@@ -21,7 +21,8 @@ export type BattleSetup = {
   // 순서가 부대 번호 n(1부터)이다. idx < 0인 부대는 배치되지 못해 시작과 함께 빠진다.
   units: { id: string; side: Side; item: string; name: string; grp: string; idx: number }[];
 };
-export type EngineOrder = { kind: "move" | "fire" | "patrol"; to: number } | { kind: "attack"; target: string } | { kind: "stop" };
+// 공격의 toward는 명령한 진영이 아는 대상의 칸(접촉 장부)이다.
+export type EngineOrder = { kind: "move" | "fire" | "patrol"; to: number } | { kind: "attack"; target: string; toward: number } | { kind: "stop" };
 export type Reject = "unknown_unit" | "not_own" | "dead" | "no_path" | "cannot_attack" | "patrol_unavailable" | FireReject;
 
 export interface Battle {
@@ -29,6 +30,7 @@ export interface Battle {
   step(): void; // 게임 1분 = 이동 0.25분 × 4 → 분 처리
   check(side: Side, unitId: string, order: EngineOrder): Reject | null; // 상태·난수를 건드리지 않는다
   apply(side: Side, unitId: string, order: EngineOrder): Reject | null;
+  aim(unitId: string, toward: number | null): boolean; // 공격의 toward를 새 장부 칸으로. null이면 마지막 toward까지 이동. 바뀌었으면 true
   setCommander(side: Side, mode: Commander): void;
   setManual(unitId: string, on: boolean): void;
   takeAiOrders(): Game["aiLog"];
@@ -102,8 +104,8 @@ function check(g: Game, side: Side, id: string, o: EngineOrder): Reject | null {
     case "move": return !u.alive ? "dead" : pathTo(g, u, o.to, false) ? null : "no_path";
     case "attack": {
       const e = unitOf(g, o.target); if (!e) return "unknown_unit";
-      if (!u.alive || !e.alive || !canAssault(u) || u.side === e.side) return "cannot_attack";
-      return dist(g.map, startOf(u), e.idx) <= 1 || pathTo(g, u, e.idx, true) ? null : "no_path";
+      if (!u.alive || !canAssault(u) || u.side === e.side) return "cannot_attack";
+      return dist(g.map, startOf(u), o.toward) <= 1 || pathTo(g, u, o.toward, true) ? null : "no_path";
     }
     case "fire": return fireCheck(g, u, o.to) || null;
     case "patrol": return canPatrol(g, u, o.to) ? null : "patrol_unavailable";
@@ -117,12 +119,18 @@ function apply(g: Game, side: Side, id: string, o: EngineOrder): Reject | null {
   const u = unitOf(g, id)!;
   switch (o.kind) {
     case "move": orderMove(g, u, o.to); break;
-    case "attack": orderAttack(g, u, unitOf(g, o.target)!); break;
+    case "attack": orderAttack(g, u, unitOf(g, o.target)!, o.toward, false); break;
     case "fire": orderFire(g, u, o.to); break;
     case "patrol": orderPatrol(g, u, o.to); break;
     case "stop": orderStop(u); break;
   }
   return why;
+}
+
+function aim(g: Game, u: Unit, toward: number | null) {
+  const o = u.order; if (!u.alive || !o || o.k !== "attack") return false;
+  if (toward === null) { loseTarget(g, u); return true; }
+  if (o.toward === toward) return false; o.toward = toward; return true;
 }
 
 function stateOf(g: Game): State { const s: Partial<Game> = { ...g }; delete s.map; delete s.scn; delete s.aiLog; return s as State; }
@@ -145,6 +153,7 @@ export function createBattle(setup: BattleSetup): Battle {
     step: () => advance(g, 1),
     check: (side, id, o) => check(g, side, id, o),
     apply: (side, id, o) => apply(g, side, id, o),
+    aim: (id, toward) => { const u = unitOf(g, id); return !!u && aim(g, u, toward); },
     setCommander: (side, mode) => setControl(g, side, mode),
     setManual: (id, on) => { const u = unitOf(g, id); if (u) setManual(g, u, on); },
     takeAiOrders: () => g.aiLog.splice(0),

@@ -2,7 +2,7 @@
 import { dist } from "./hex";
 import { hexMinutes, passable } from "./move";
 import { clamp, pow } from "./num";
-import { canAssault, fireCheck, orderFire, planAttack } from "./orders";
+import { canAssault, fireCheck, loseTarget, orderFire, planAttack } from "./orders";
 import { rand } from "./rng";
 import type { Game, Unit } from "./types";
 import { byN, hurt, kill, MANEUVER, nationOf, own, setIdx } from "./units";
@@ -58,12 +58,10 @@ export function combatTick(g: Game) {
   const m = g.map, U = g.units.filter((u) => u.alive && u.idx >= 0);
   for (const u of U) {
     const o = u.order; if (!u.alive || !o || o.k !== "attack") continue; const e = byN(g, o.tid);
-    if (!e.alive) { u.order = null; u.path = []; continue; }
-    const d = dist(m, u.idx, e.idx);
-    if (d > 1 && !g.seen[u.side].has(e.n)) { u.order = null; u.path = []; continue; } // 표적을 놓쳤다
+    if (o.ai) { const c = g.mem[u.side].get(o.tid); if (!c) { loseTarget(g, u); continue; } o.toward = c.idx; }
     if (u.nextIdx >= 0) continue;
-    if (d <= 1) { u.path = []; u.delay = 0; assault(g, u, e); }
-    else if (!u.path.length || g.minute % 5 === 0) { if (!planAttack(g, u, e)) u.order = null; }
+    if (e.alive && dist(m, u.idx, e.idx) <= 1) { u.path = []; u.delay = 0; assault(g, u, e); } // 실제 대상은 붙어 있을 때만 읽는다(붙은 적은 늘 보인다)
+    else if (!u.path.length || g.minute % 5 === 0) { if (!planAttack(g, u, o.toward)) u.order = null; }
   }
   for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) {
     const a = U[i], b = U[j]; if (a.side === b.side || !a.alive || !b.alive || dist(m, a.idx, b.idx) !== 1) continue;
