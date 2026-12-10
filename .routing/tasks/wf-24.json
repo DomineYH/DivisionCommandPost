@@ -337,6 +337,10 @@
   "after_review2": {
    "advisor_triggers": [],
    "skip_reason": "PASS; nb findings fall inside order ③ (ledger) scope"
+  },
+  "before_order3": {
+   "advisor_triggers": [],
+   "skip_reason": "order ③ already covered by WO-wf24-adv-r1 (C5-C9); new items O1-O4/R2 are within that scope"
   }
  },
  "work_orders": [
@@ -390,6 +394,15 @@
    "launch_channel": "herdr_pane",
    "target": "32037b8",
    "result": "PASS (3 nb) @32037b8"
+  },
+  {
+   "order_id": "WO-wf24-impl-r3",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pZ",
+   "branch": "m1/24-engine-3",
+   "note": "order ③ A1-A8; A1 checkpoint for host check B"
   }
  ],
  "host_checks": [
@@ -397,6 +410,12 @@
    "id": "order2",
    "level": "ran",
    "statement": "npx vitest run src/engine on 32037b8: 7 files passed, 132 tests passed, 10 skipped (PARITY_LONG)"
+  },
+  {
+   "id": "B",
+   "level": "inspected",
+   "target": "dcddbc3 src/api/types.ts",
+   "statement": "additive only: Replay.duration/end/commanders/inputs/endHash, ReplayInput with (at,order) application order (C5), ReplayView/Unit/Frame/Player with zero-delay rebuild note and exception accessor note (C6), UnitType.units required. No existing field meaning changed. Asked one comment line: side-view frame units = that side only. Allowed test-fixture data fields (map fixture units:1)."
   }
  ]
 }

@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "merged",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "standard",
@@ -335,6 +335,22 @@
    "trigger_ids": [],
    "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
    "evidence_refs": []
+  },
+  {
+   "id": "AA-modes",
+   "decision": "league and practice: external AI only per PRD AA-1/AA-2 and #16 decisions 16/17; league interval fixed 30; practice one user sets both sides via LoadoutRequest.as, interval 15/30/60; defaults callCap 72, tokenCap 400000 accepted (AA-4 user-adjustable)."
+  },
+  {
+   "id": "flaky-L2",
+   "decision": "key-leak.spec L2 failed 1/3 full runs (browser error reading response body), passed alone -> watch; final fix list if repeats"
+  },
+  {
+   "id": "practice-order",
+   "decision": "practice keeps turn-by-turn submission (attacker then defender); blocked defender can still finish by registering key or switching provider. key-leak L2 flake reproduced on clean integration -> pre-existing, final fix list."
+  },
+  {
+   "id": "accept",
+   "decision": "merged. nb F-1 unmount guard before router.push in submit, F-2 number input empties to 0, F-3 keyMissing warning not cleared on change -> final fix list"
   }
  ],
  "inherited_risk_floor": null,
@@ -350,7 +366,11 @@
  "consultations_evaluated": {
   "advisor_triggers": [],
   "issued": [],
-  "skipped": []
+  "skipped": [],
+  "after_review": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, nb only"
+  }
  },
  "work_orders": [
   {
@@ -359,7 +379,25 @@
    "at_stage": "implement_and_verify",
    "workspace": "~/wt/DivisionCommandPost/wf31",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:p19"
+   "pane_id": "wN:p19",
+   "result": "RESULT_SUBMITTED @c5aba15 with 2 decisions"
+  },
+  {
+   "order_id": "WO-wf31-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p19",
+   "note": "order revision (not repair): host decisions from PRD AA-1/AA-2",
+   "result": "RESULT_SUBMITTED @aa39d5f"
+  },
+  {
+   "order_id": "WO-wf31-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "aa39d5f",
+   "result": "PASS (3 nb) @aa39d5f"
   }
  ]
 }
