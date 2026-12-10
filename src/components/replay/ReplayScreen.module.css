@@ -1,0 +1,116 @@
+/* 셸 막대 아래 높이를 다 쓴다(.fullWidth 안). 좁은 화면에서는 지도 아래로 쌓인다 */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--bar-height));
+}
+
+.screen > p {
+  padding: 0 var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.screen > .title {
+  padding: var(--space-3) var(--space-5);
+}
+
+.player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: calc(100vh - var(--bar-height));
+}
+
+.toolbar,
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.timeline input {
+  flex: 1;
+  min-width: 0;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.map {
+  flex: 1;
+  min-width: 0;
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  width: 380px;
+  padding: var(--space-4);
+  overflow: auto;
+  border-left: var(--border);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.note {
+  margin-top: 0;
+  color: var(--color-dim);
+}
+
+.log {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+@media (max-width: 760px) {
+  .player {
+    height: auto;
+  }
+
+  .body {
+    flex-direction: column;
+  }
+
+  .map {
+    height: 60vh;
+  }
+
+  .side {
+    width: auto;
+    border-left: 0;
+    border-top: var(--border);
+  }
+}

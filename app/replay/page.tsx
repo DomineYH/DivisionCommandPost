@@ -1,5 +1,13 @@
-import { ko } from "@/messages/ko";
+import { Suspense } from "react";
+import { ReplayScreen } from "@/components/replay/ReplayScreen";
+import shell from "@/styles/shell.module.css";
 
 export default function ReplayPage() {
-  return <h1>{ko.replay.title}</h1>;
+  return (
+    <div className={shell.fullWidth}>
+      <Suspense>
+        <ReplayScreen />
+      </Suspense>
+    </div>
+  );
 }
