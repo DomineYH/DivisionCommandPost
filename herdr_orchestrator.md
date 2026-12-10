@@ -11,12 +11,23 @@ This document covers only **how** workers are launched, waited on and wound down
 - An existing pane may be reused for new work. It is **never** reused to review its own output (ROLE-7).
 - Split implementation work only into pieces that can move independently. If one implementer can finish the work, use one. This "minimum" applies to implementation workers only; it never reduces the reviewers and testers the workflow requires (WF-2, WF-3).
 - Give each worker that writes concurrently to a Git repository its own worktree. Two writers never share a checkout (SAFE-4).
+- Create worktrees on the WSL filesystem, at `~/wt/<repo>/<name>`, not under `/mnt/c`: Windows file locks there leave undeletable directories, and git on `/mnt/c` is slow.
 
 ## 3. Handing over instructions
 - What goes to a pane is a single work order: the required fields of `templates.work_order` (objective, acceptance criteria, input refs and version, read/write scope, allowed actions, constraints and local discretion, stop conditions, deliverable, report route), the relevant verification-plan entries and shared constraints only (ORDER-2). Never send the full policy, this document or the host prompt (ENF-7).
 - Begin the objective with what the task is in software terms (e.g. "Browser game UI/test task: …"). In input refs, give only the spec sections the role needs, with the input version ORDER-2 requires; give a whole milestone spec only when the role checks the whole milestone (e.g. a milestone-wide agent check). Observed: Claude workers refused M5-3..6 with `[general_harms]` before any edit. The game's artillery vocabulary is the suspected trigger; it has not been confirmed.
 - Evidence roles (inspector/researcher) use `evidence_orders.order_defaults`: read-only on the target repository, a single write path `.routing/evidence/<order_id>.json` (ORDER-7).
 - Never ask a worker to relay anything to another pane. All relaying is done by the host (AUTH-2).
+- Orders that produce screenshots carry the constraint "screenshots at most 1280 px wide". The host reads each image once and cites it by path afterwards.
+- `.routing/jev_task_routing.json` is 85 KB: print only the key a step needs, e.g. `python3 -c "import json;print(json.dumps(json.load(open('.routing/jev_task_routing.json'))['templates']['work_order'],indent=1))"`.
+
+  | Step | Key |
+  |---|---|
+  | Evidence order triggers / defaults | `evidence_orders.inspector_triggers`, `.researcher_triggers`, `.order_defaults`, `.tool_preflight` |
+  | Jev call / routing | `jev.questions`, `decision.rules`, `workflows` |
+  | Playbook / quality rules | `playbooks.select`, `code_quality.applies` |
+  | Advisor check | `consultation_orders.advisor_triggers` |
+  | Order / record / report shapes | `templates.work_order`, `.task_record`, `.worker_report`, `.review_report` |
 
 ## 4. Waiting and liveness (ORDER-8)
 - After delegating, wait for a signal from the pane. There are four: `RESULT_SUBMITTED`, `NEEDS_DECISION`, `BLOCKED`, or a heartbeat timeout.
