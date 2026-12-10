@@ -87,6 +87,8 @@ export const ko = {
     checking: "로그인 확인 중",
     signInNeeded: "로그인이 필요한 화면",
     signOut: "로그아웃",
+    sessionFailed: "로그인 상태를 확인하지 못했다. 잠시 뒤 다시 확인한다.",
+    retry: "다시 확인",
     signIn: {
       title: "로그인",
       google: "구글 계정으로 계속",
@@ -109,6 +111,7 @@ export const ko = {
       save: "저장",
       invalid: "표시 이름은 2~12자로 정한다.",
       taken: "이미 쓰는 이름이다.",
+      saved: "저장됨",
     },
     errorGeneric: "잠시 뒤 다시 한다.",
   },
