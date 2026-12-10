@@ -1,0 +1,31 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/lobby
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf30
+
+ ❯ src/components/lobby/rules.test.ts (5 tests | 1 failed) 58ms
+   × a navigation after a slow request runs only if the page did not change meanwhile (F-4) 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/lobby/rules.test.ts > a navigation after a slow request runs only if the page did not change meanwhile (F-4)
+TypeError: thenIfStillHere is not a function
+ ❯ src/components/lobby/rules.test.ts:37:17
+     35|   const next = vi.fn();
+     36|   let resolve!: (v: string) => void;
+     37|   const moved = thenIfStillHere(new Promise<string>((r) => (resolve = …
+       |                 ^
+     38|   location.pathname = "/units";
+     39|   resolve("room-1");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  14:45:07
+   Duration  1.26s (transform 56%, import 30%, tests 10%, worker 4%)
+

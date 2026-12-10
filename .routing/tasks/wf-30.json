@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "merged",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "standard",
@@ -347,6 +347,10 @@
   {
    "id": "naming",
    "decision": "room type naming: lobby keeps #30 spec names; result screen (#33) shows board names; align wording in final fix list"
+  },
+  {
+   "id": "accept",
+   "decision": "merged after repair cycle 1 and re-review PASS. Not run: two-user live flows (other player joining/ready/leaving, queue waiting state, disconnected badge) -> follow-up now that #29 ② sign-out is merged (final fix list)."
   }
  ],
  "inherited_risk_floor": null,
@@ -366,6 +370,10 @@
   "before_repair1": {
    "advisor_triggers": [],
    "skip_reason": "single clear copy defect with reproduction proof; fix options obvious (ADV-3 not met)"
+  },
+  "after_review2": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, no findings"
   }
  },
  "work_orders": [
@@ -401,7 +409,8 @@
    "role_id": "task-verifier",
    "at_stage": "independent_review_and_ci",
    "launch_channel": "herdr_pane",
-   "target": "6fd13fc"
+   "target": "6fd13fc",
+   "result": "PASS (0 findings) @6fd13fc"
   }
  ]
 }

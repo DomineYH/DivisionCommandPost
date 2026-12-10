@@ -1,0 +1,40 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/lobby.spec.ts -g F-5|MM-1
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3148 -H 127.0.0.1
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room (3.9s)
+  ✘  2 [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) (6.9s)
+
+
+  1) [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: '복사하지 못했다. 직접 선택해 복사한다.' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: '복사하지 못했다. 직접 선택해 복사한다.' }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: '복사하지 못했다. 직접 선택해 복사한다.' })
+
+
+      196 |   await page.getByRole("button", { name: t.create, exact: true }).click();
+      197 |   await page.getByRole("button", { name: r.copyCode }).click();
+    > 198 |   await expect(page.getByRole("status").filter({ hasText: r.copyFailed })).toBeVisible();
+          |                                                                            ^
+      199 | });
+      200 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf30/e2e/lobby.spec.ts:198:76
+
+    Error Context: test-results/lobby-without-a-clipboard--67636-ed-instead-of-breaking-F-5--chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) 
+  1 passed (30.2s)

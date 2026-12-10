@@ -1,0 +1,40 @@
+import { ApiError, type Board, type MatchKind, type Speed } from "@/api";
+import { ko } from "@/messages/ko";
+
+export const KINDS: readonly MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
+
+// 방 유형이 정하는 순위표 (#9, #17). 친선전·연습전은 반영하지 않는다
+export const BOARD_OF: Record<MatchKind, Board | null> = {
+  ranked: "pvp",
+  friendly: null,
+  practice: null,
+  league: "ai_league",
+  solo: "vs_builtin",
+};
+
+export const DEFAULT_SPEED: Speed = 2;
+
+// 대전 배속은 ×1·×2·×5, ×10은 혼자 연습만 (#10)
+export const speedsFor = (kind: MatchKind): Speed[] => (kind === "solo" ? [1, 2, 5, 10] : [1, 2, 5]);
+
+export const boardText = (kind: MatchKind) => {
+  const board = BOARD_OF[kind];
+  return board ? `${ko.lobby.boardOf} ${ko.lobby.boards[board]}` : ko.lobby.noBoard;
+};
+
+// 화면에는 오류 코드에 맞춘 고정 문구만 그린다
+export function lobbyError(e: unknown): string {
+  const t = ko.lobby.errors;
+  if (e instanceof ApiError && e.code in t) return t[e.code as keyof typeof t];
+  return t.generic;
+}
+
+// 한 방의 자리 수. 혼자 연습과 연습전은 한 사용자가 양 진영을 맡는다
+export const capacity = (kind: MatchKind) => (kind === "solo" || kind === "practice" ? 1 : 2);
+
+// 요청 중 다른 화면으로 옮겼으면 응답이 와도 옮기지 않는다(#29 SignInPanel과 같은 방식)
+export async function thenIfStillHere<T>(call: Promise<T>, next: (value: T) => void) {
+  const here = window.location.pathname;
+  const value = await call;
+  if (window.location.pathname === here) next(value);
+}

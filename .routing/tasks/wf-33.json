@@ -345,6 +345,10 @@
   {
    "id": "accept",
    "decision": "merged 2762eb3. nb F-3 (past-1 faction swap vs unit typeIds) -> #34 replay order; F-1 cancel flag, F-2 avgCalls in narrow row, F-4 inline '대' -> final fix list"
+  },
+  {
+   "id": "post-merge-break",
+   "decision": "after #29 ② merge (3694cd6) integration typecheck fails: MyRecord.tsx:26 does not narrow new SessionState {status:'error'}. Semantic conflict between independently reviewed branches; host does not write product code -> WO-wffix-2933-r1 implementer on m1/fix-29x33. Lesson: host runs typecheck before pushing a merge."
   }
  ],
  "inherited_risk_floor": null,
@@ -380,6 +384,14 @@
    "launch_channel": "herdr_pane",
    "target": "11fa3a8",
    "result": "PASS (4 nb) @11fa3a8"
+  },
+  {
+   "order_id": "WO-wffix-2933-r1",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "workspace": "~/wt/DivisionCommandPost/wffix",
+   "result": "RESULT_SUBMITTED @bf1a720; review WO-wffix-2933-rev-r1 PASS; merged"
   }
  ]
 }

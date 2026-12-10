@@ -1,0 +1,27 @@
+{
+  "task_id": "wf-30",
+  "order_id": "WO-wf30-rev-r2",
+  "order_revision": 2,
+  "reviewed_revision": "6fd13fcb84658973465fa9666eeeb1ffde53df64",
+  "verdict": "PASS",
+  "findings": [],
+  "safety_fact": {
+    "statement": "diff 밖의 src/api/fake/rooms.ts:31,132,143,167이 ONE_PLAYER = [\"solo\", \"practice\"]의 정원을 1명으로 일관되게 판정해 UI의 capacity(kind)(src/components/lobby/rules.ts:33)와 일치하며, src/api/fake/client.ts:112가 비공개(public: false) 방의 room() 조회를 참가자 본인에게만 허용한다. 또한 rooms.ts:130의 joinRoom은 이미 참가 중인 사용자에게 멱등 반환해 JoinLink effect의 언마운트·재마운트 시에도 안전하고, 병합(d4aa6a0) 뒤 src/api/fake/seed.ts:44-70은 로비 seed(room-1 백마고지·room-2 다부동·room-3 CHEOLW·대기열 압록강)와 demo 전투 및 #33의 past-1 전투를 충돌 없이 공존시킨다.",
+    "level": "ran",
+    "ref": "src/api/fake/rooms.ts:31,104-175, src/api/fake/client.ts:107-120, src/api/fake/seed.ts:44-91; npm run test(25 passed / 1 skipped, 260 passed / 9 skipped), E2E_PORT=3150 npm run e2e(33 passed), 빌드된 앱 1440×900 Playwright 프로브(연습전·혼자 연습 비공개 생성·공개 목록 미노출·나가기·준비 시작 확인)"
+  },
+  "cleared": [
+    "F-1 (꽉 찬 방 거부 문구 및 빨강→초록 기록): src/messages/ko.ts:73이 '이 방은 이미 가득 찼다.'로 바뀌어 정원 수 언급이 없고 1인·2인 방 모두와 모순되지 않는다. src/components/lobby/rules.test.ts:28-30이 새 문자열을 직접 단언하고 e2e/lobby.spec.ts:150-165(MM-5)가 공개 목록·방 코드·초대 링크 3경로에서 t.errors.room_full을 단언하며 스크린숏 03-full-room-refused-new-text.png에서도 확인된다. .routing/evidence/WO-wf30-repair-r1/f1-red.log(14:41:04, 구 문구와 불일치 실패) → f1-green.log(14:41:14, 4 passed) → 커밋 fcd0cb7(14:41:16)의 시계열과 실패 내용이 실제 기록임을 확인했다.",
+    "F-3 (1인 방 비공개 및 초대 패널 제거): CreateRoom.tsx:56-57,122-127이 capacity(form.kind) > 1일 때만 공개 체크박스를 표시하고 요청에서도 open = form.public && capacity(form.kind) > 1로 1인 방(혼자 연습·연습전)을 public: false로 고정한다. WaitingRoom.tsx:167-181은 capacity(s.kind) > 1일 때만 초대 링크·방 코드 패널을 그린다. e2e/lobby.spec.ts:167-181(혼자 연습)과 독립 Playwright 프로브(연습전·혼자 연습 양쪽, 2인↔1인 유형 전환 시 공개 체크박스 상태 보존, 공개 목록 미노출, 초대 패널·빈 자리 없음, 2인 방 MM-1 그대로) 및 스크린숏 01·02로 확인했다.",
+    "F-2 (비참가자 버튼 숨김): WaitingRoom.tsx:136-145가 준비·방 나가기 버튼 묶음을 mine(참가자)일 때만 렌더링한다. e2e/lobby.spec.ts:183-191(비참가자 /lobby/room/room-2에서 준비·나가기 0건), MM-2·MM-3 및 독립 프로브(참가자는 준비·나가기 그대로, 비공개 1인 방 나가기 시 /lobby 정상 복귀), 스크린숏 04로 확인했다.",
+    "F-4 (언마운트 가드·오류 지우기 및 정상 흐름 무영향): rules.ts:36-40의 thenIfStillHere(경로 비교 이동 가드, rules.test.ts:32-47 지연 주입 단위 테스트 통과)를 CreateRoom·useJoin·WaitingRoom 나가기에 적용했고, JoinLink·WaitingRoom·AutoMatch·OpenRooms·CreateRoom의 비동기 effect 모두에 live 정리 가드를 추가했으며 WaitingRoom.tsx:34의 load() 성공 시 setError(null)로 이전 오류를 지운다. MM-1(방 만들기→대기실), MM-2(방 코드·초대 링크 입장 및 퇴장), MM-3(공개 방 입장→양측 준비→편성 이동), MM-4(자동 매칭 성사→편성 이동) 및 독립 프로브(혼자 연습 준비→편성 이동)에서 정상 흐름이 막히지 않음을 확인했다.",
+    "F-5 (전장 이름 단언·클립보드 부재 가드): e2e/lobby.spec.ts:55,61이 선택된 전장 옵션 글자('훈련장')를 대기실 방 설정에서 단언한다. WaitingRoom.tsx:63-70의 copy()가 Promise.resolve().then(() => navigator.clipboard.writeText(text))로 navigator.clipboard 부재·동기 예외까지 실패 토스트(ko.lobby.room.copyFailed)로 처리하며, e2e/lobby.spec.ts:193-199(방 코드 복사)와 독립 프로브(초대 링크 복사, pageerror 0건)로 확인했다.",
+    "수리 diff 범위·품질·병합 충돌 해결: git diff --name-only ab35211..01de4e1은 허가된 9개 파일(src/components/lobby/*, src/messages/ko.ts, e2e/lobby.spec.ts)뿐이며 계약·가짜 서버 로직 변경, 새 의존성, GLOSSARY.md 금지 용어, 불필요한 추상화가 없다. 통합 병합 d4aa6a0의 충돌 해결(git show --cc d4aa6a0)은 src/api/fake/seed.ts 한 곳뿐이며 #30과 #33의 seed 자료가 올바르게 합쳐졌다. 다른 e2e(results·account·units·navigation·ui) 및 엔진/안개/경계 단위 테스트 모두 회귀 없이 통과했다.",
+    "다섯 검사 독립 재실행 (HEAD 6fd13fc): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 25 files passed | 1 skipped, 260 tests passed | 9 skipped), npm run engines(exit 0, 로컬 zigcc 링커로 실행, native = wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), E2E_PORT=3150 npm run e2e(exit 0, 1회차 33 passed / 55.3s)."
+  ],
+  "not_reviewed": [
+    "지시서 제외 항목인 두 사용자 실시간 흐름 e2e(#29 ② 이후 후속), 로비와 결과 화면(#33) 간 방 유형 명칭 차이, effect 내부 live 플래그의 컴포넌트 단위 테스트",
+    "실제 네트워크 지연 환경(M3·M4)에서의 effect 언마운트 경쟁 조건 실행 검증(정적 코드 경로와 thenIfStillHere 지연 단위 테스트만 확인)",
+    "통합 병합(d4aa6a0)으로 유입된 #33·#25 본체 코드 및 .routing/tasks/*.json(충돌 해결 대상인 src/api/fake/seed.ts와 전체 검사 통과만 확인)"
+  ]
+}
