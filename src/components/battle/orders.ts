@@ -1,4 +1,4 @@
-import type { BattleMap, Branch, Command, CommandAck, CommandId, ContactId, GameMinute, Hex, OwnUnit } from "@/api";
+import type { BattleMap, Branch, Command, CommandId, ContactId, GameMinute, Hex, OwnUnit } from "@/api";
 import { neighbors } from "@/components/map/hex";
 
 export type OrderKind = Command["type"];
@@ -41,12 +41,6 @@ export function commandsFor(kind: OrderKind, units: OwnUnit[], target: Target | 
     if (kind === "fire") return { ...base, type: "fire", at: target.hex };
     return { ...base, type: kind, to: spots[i] ?? target.hex };
   });
-}
-
-// 보낸 명령은 응답(acks)을 받을 때까지 남는다. 응답을 못 받으면 같은 id로 다시 보내고, 서버는 같은 id를 한 번만 반영한다.
-export function settle(outbox: Command[], acks: CommandAck[]) {
-  const done = new Set<string>(acks.map((a) => a.id));
-  return { left: outbox.filter((c) => !done.has(c.id)), rejected: acks.filter((a) => !a.accepted) };
 }
 
 // 게임 시각은 06:00부터 지난 분이다.

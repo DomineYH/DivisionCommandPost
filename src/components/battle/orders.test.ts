@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Command, CommandAck, CommandId, ContactId, OwnUnit } from "@/api";
-import { ableFor, commandsFor, gameClock, realMinutesLeft, settle, spread } from "@/components/battle/orders";
+import type { ContactId, OwnUnit } from "@/api";
+import { ableFor, commandsFor, gameClock, realMinutesLeft, spread } from "@/components/battle/orders";
 import { fixtureMap, fixtureSync } from "@/components/map/fixture";
 
 const map = fixtureMap();
@@ -75,16 +75,6 @@ test("fire requests concentrate every gun on one hex; attack, stop and patrol ca
   expect(commandsFor("attack", [units[0]], { hex: at, contactId: enemy }, map, ids())[0]).toMatchObject({ type: "attack", target: enemy });
   expect(commandsFor("stop", [units[0]], null, map, ids())[0]).toEqual({ id: "c1", unitId: units[0].id, type: "stop" });
   expect(commandsFor("patrol", [byBranch("rec")], { hex: at }, map, ids())[0]).toMatchObject({ type: "patrol", to: at });
-});
-
-test("a sent command leaves the outbox only when the server answered for it", () => {
-  const cmd = (id: string): Command => ({ id: id as CommandId, unitId: units[0].id, type: "stop" });
-  const acks: CommandAck[] = [
-    { id: "a" as CommandId, accepted: true, appliesInMs: 3000 },
-    { id: "b" as CommandId, accepted: false, reason: "wrong_branch" },
-  ];
-  expect(settle([cmd("a"), cmd("b"), cmd("c")], acks)).toEqual({ left: [cmd("c")], rejected: [acks[1]] });
-  expect(settle([cmd("a")], [])).toEqual({ left: [cmd("a")], rejected: [] });
 });
 
 test("game clock counts from 06:00 of day 1, and real time left follows the speed", () => {

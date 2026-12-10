@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import type { BattleEvent, BattleMap, BattleSync, Command, EnemyContact, Hex, OwnUnit, UnitId, UnitType } from "@/api";
+import type { BattleEvent, BattleMap, BattleSync, EnemyContact, Hex, OwnUnit, UnitId, UnitType } from "@/api";
 import { ableFor, gameClock, type OrderKind } from "@/components/battle/orders";
+import type { Queue } from "@/components/battle/outbox";
 import type { MapMode } from "@/components/map/BattleMapView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -33,7 +34,7 @@ type Props = {
   contact: EnemyContact | null;
   mode: MapMode;
   note: string | null;
-  outbox: Command[];
+  queue: Queue;
   onOrder: (kind: OrderKind) => void;
   onManual: (ids: UnitId[], manual: boolean) => void;
   onSelect: (ids: UnitId[], add: boolean) => void;
@@ -66,18 +67,18 @@ export function SidePanel(p: Props) {
         {p.mode !== "select" && <p role="status" className={styles.aim}>{t.aim[p.mode]}</p>}
         {p.note && <p role="alert" className={styles.note}>{p.note}</p>}
       </Section>
-      <Section title={t.pending} aside={String(p.outbox.length + p.sync.pending.length)}>
-        {p.outbox.length + p.sync.pending.length === 0 ? (
+      <Section title={t.pending} aside={String(p.queue.count)}>
+        {p.queue.count === 0 ? (
           <p className={styles.dim}>{t.noPending}</p>
         ) : (
           <ul className={styles.list}>
-            {p.outbox.map((c) => (
+            {p.queue.sending.map((c) => (
               <li key={c.id}>
                 <span>{t.pendingRow(nameOf(c.unitId), ko.map.command[c.type])}</span>
                 <span className={styles.dim}>{t.sending}</span>
               </li>
             ))}
-            {p.sync.pending.map((x) => (
+            {p.queue.pending.map((x) => (
               <PendingRow key={x.command.id} label={t.pendingRow(nameOf(x.command.unitId), ko.map.command[x.command.type])} at={p.at} dueAt={p.at + x.appliesInMs} />
             ))}
           </ul>

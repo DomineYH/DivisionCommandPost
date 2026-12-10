@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getGameApi, type BattleMap, type BattleSync, type Command, type CommandId, type ContactId, type ControlRequest, type Hex, type MatchId, type Speed, type UnitId, type UnitType } from "@/api";
-import { ableFor, commandsFor, settle, type OrderKind, type Target } from "@/components/battle/orders";
+import { ableFor, commandsFor, type OrderKind, type Target } from "@/components/battle/orders";
+import { createOutbox, queueOf } from "@/components/battle/outbox";
 import { SidePanel, useNow } from "@/components/battle/SidePanel";
 import { StatusBar, type Dialog, type PaceChange } from "@/components/battle/StatusBar";
 import { BattleMapView, type LabelMode, type MapMode } from "@/components/map/BattleMapView";
@@ -31,38 +32,36 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
   const [reload, setReload] = useState(0);
   const [link, setLink] = useState(true);
+  const [box] = useState(createOutbox);
   const [outbox, setOutbox] = useState<Command[]>([]);
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
-  const sent = useRef<Command[]>([]); // 응답(acks)을 받기 전까지 매 sync에 같은 id로 다시 싣는다
   const pull = useRef<() => void>(() => {});
   const live = useRef(true);
   const say = (text: string) => setToast((x) => ({ text, n: (x?.n ?? 0) + 1 }));
 
   useEffect(() => {
+    let active = true; // 이 effect의 폴링만: 다시 시도(reload)로 다시 돌면 앞선 read는 결과를 버린다
     live.current = true;
     const api = getGameApi();
     let map: BattleMap | null = null, unitTypes: UnitType[] = [], rev = -1;
     const read = async () => {
-      const commands = sent.current;
       try {
-        const s = await api.sync(matchId, commands.length ? { commands } : undefined);
-        if (!live.current) return;
+        const { response: s, rejected } = await box.sync((req) => api.sync(matchId, req));
+        if (!active) return;
         setLink(true);
-        const { left, rejected } = settle(sent.current, s.acks);
-        if (left.length !== sent.current.length) setOutbox((sent.current = left));
+        setOutbox(box.commands);
         for (const r of rejected) {
-          const unitId = commands.find((c) => c.id === r.id)?.unitId;
-          const name = s.phase === "battle" ? (s.myUnits.find((u) => u.id === unitId)?.name ?? "") : "";
-          if (!r.accepted) say(t.rejected(name, t.reject[r.reason]));
+          const name = s.phase === "battle" ? (s.myUnits.find((u) => u.id === r.command.unitId)?.name ?? "") : "";
+          say(t.rejected(name, t.reject[r.reason]));
         }
         if (s.rev < rev) return;
         rev = s.rev;
         if (s.phase !== "battle") return setView({ status: s.phase === "ended" ? "ended" : "waiting" });
         map ??= await api.map(s.mapId);
         if (!unitTypes.length) unitTypes = (await api.catalog()).unitTypes;
-        if (live.current) setView({ status: "battle", map, sync: s, unitTypes, at: performance.now() });
+        if (active) setView({ status: "battle", map, sync: s, unitTypes, at: performance.now() });
       } catch {
-        if (!live.current) return;
+        if (!active) return;
         setLink(false);
         setView((v) => (v.status === "loading" ? { status: "error" } : v));
       }
@@ -72,11 +71,12 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
     const timer = setInterval(read, POLL_MS);
     const off = api.onNotify({ kind: "match", matchId }, pull.current);
     return () => {
+      active = false;
       live.current = false;
       clearInterval(timer);
       off();
     };
-  }, [matchId, reload]);
+  }, [box, matchId, reload]);
 
   useEffect(() => {
     if (!toast) return;
@@ -107,7 +107,8 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
         outbox={outbox}
         say={say}
         send={(cmds) => {
-          setOutbox((sent.current = [...sent.current, ...cmds]));
+          box.add(cmds);
+          setOutbox(box.commands);
           pull.current();
         }}
         control={(req) =>
@@ -143,6 +144,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   const [focus, setFocus] = useState<{ hex: Hex } | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const queue = queueOf(outbox, sync.pending);
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
 
   const selected = sync.myUnits.filter((u) => selection.includes(u.id) && u.status !== "destroyed");
@@ -250,7 +252,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
                 ))}
               </div>
               <EnemyAge sync={sync} at={at} />
-              <span>{t.queued(outbox.length + sync.pending.length)}</span>
+              <span>{t.queued(queue.count)}</span>
             </div>
             <div className={styles.legend}>
               <MapLegend />
@@ -275,7 +277,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
           contact={contact}
           mode={mode}
           note={note}
-          outbox={outbox}
+          queue={queue}
           onOrder={order}
           onManual={(unitIds, manual) => control({ id: newId(), kind: "manual", unitIds, manual })}
           onSelect={(ids, add) => {
