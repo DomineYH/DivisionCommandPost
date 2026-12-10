@@ -42,6 +42,7 @@ export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; si
 export type Mission = { idx: number; delay: number; left: number; started: boolean; fpf: boolean; men: number; obs: boolean; hit: Record<number, number> };
 export type Patrol = { idx: number; from: number; t0: number; eta: number };
 export type Mem = { idx: number; t: number; lv: number };
+export type Ghost = { idx: number; t: number };
 
 export type Unit = {
   n: number; // 1부터, 투입 순서. 데모의 u.id: 순회 순서와 내장 AI 주기 (minute + n) % 10
@@ -62,7 +63,9 @@ export type State = {
   t: number; minute: number; rng: number; phase: "run" | "end";
   units: Unit[]; objOwner: Side[]; weather: Wx[]; wx: Wx; hour: number; night: boolean;
   sides: Record<Side, SideState>;
-  seen: Record<Side, Map<number, number>>; mem: Record<Side, Map<number, Mem>>;
+  // seen: 지금 포착 중인 적과 수준. mem: 그 접촉을 마지막으로 본 칸·시각·수준(연속 포착 동안만).
+  // ghosts: 포착이 끊긴 자리. 90분이 지나거나 그 칸이 다시 시야에 들어올 때만 지운다(D1).
+  seen: Record<Side, Map<number, number>>; mem: Record<Side, Map<number, Mem>>; ghosts: Record<Side, Ghost[]>;
   vis: Record<Side, Uint8Array>; aiTgt: Record<Side, Record<number, number>>;
 };
 

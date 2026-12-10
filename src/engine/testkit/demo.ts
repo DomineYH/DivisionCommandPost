@@ -107,6 +107,7 @@ export function traceOf(g: any, keys: [string, string], rng: number, score: Reco
     sides: per((k) => ({ lost: g.sides[k].lost, kills: g.sides[k].kills })),
     seen: per((k) => [...g.seen[k].entries()]),
     mem: per((k) => [...g.mem[k].entries()].map(([id, x]) => [id, x.idx, x.t, x.lv])),
+    ghosts: per((k) => (g.ghosts?.[k] ?? []).map((x: { idx: number; t: number }) => [x.idx, x.t])),
     vis: per((k) => Array.from(g.vis[k] as Uint8Array).join("")),
     aiTgt: per((k) => Object.entries(g.aiTgt[k])),
     units: g.units.map(unit),

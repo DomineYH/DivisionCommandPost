@@ -44,3 +44,73 @@ test("D3: 부대별 lost는 깎인 병력만큼, 와해되면 남은 인원의 �
   for (const side of ["attacker", "defender"] as const)
     expect(s.units.filter((u) => u.side === side).reduce((a, u) => a + u.lost, 0)).toBeCloseTo(s.sides[side].lost, 9);
 });
+
+// 진영 지식(잔상): Ghost 목록이 엔진 상태에 없으면 빈 목록으로 읽는다(지시서 ① 엔진의 빨강 기록용).
+const ghostsOf = (s: State, side: Side) => (s as State & { ghosts?: Record<Side, { idx: number; t: number }[]> }).ghosts?.[side] ?? [];
+
+test("D1: 포착이 끊긴 적은 마지막으로 본 칸·시각의 잔상이 되고, 보지 못한 와해나 다른 칸의 재포착으로는 지워지지 않는다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ...KEEP]);
+  b.step();
+  expect([...b.save().seen.attacker]).toEqual([[2, 2]]);
+  edit(b, (s) => put(s, 1, 24, 20)); // 관측자가 물러난다: 적도 그 칸도 안 보인다
+  b.step();
+  let s = b.save();
+  expect(s.seen.attacker.has(2)).toBe(false);
+  expect(ghostsOf(s, "attacker")).toEqual([{ idx: hex(24, 11), t: 1 }]);
+  edit(b, (x) => { x.units[1].alive = false; }); // 보지 못한 곳에서 와해
+  steps(b, 3);
+  expect(ghostsOf(b.save(), "attacker")).toEqual([{ idx: hex(24, 11), t: 1 }]);
+  edit(b, (x) => { x.units[1].alive = true; put(x, 2, 24, 18); }); // 다른 칸에서 다시 보인다
+  b.step();
+  s = b.save();
+  expect(s.seen.attacker.get(2)).toBe(2);
+  expect(ghostsOf(s, "attacker")).toEqual([{ idx: hex(24, 11), t: 1 }]);
+});
+
+test("D1: 잔상은 90분이 지나거나 그 칸이 다시 시야에 들어올 때만 지운다", () => {
+  const b = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ...KEEP]);
+  b.step();
+  edit(b, (s) => { put(s, 1, 24, 20); put(s, 2, 30, 26); });
+  steps(b, 90); // t = 91: 마지막으로 본 지 90분
+  expect(ghostsOf(b.save(), "attacker")).toEqual([{ idx: hex(24, 11), t: 1 }]);
+  b.step();
+  expect(ghostsOf(b.save(), "attacker")).toEqual([]);
+
+  const c = mini([["attacker", "reg", 24, 13], ["defender", "reg", 24, 11], ...KEEP]);
+  c.step();
+  edit(c, (s) => { put(s, 1, 24, 20); put(s, 2, 30, 26); });
+  steps(c, 5);
+  expect(ghostsOf(c.save(), "attacker")).toHaveLength(1);
+  edit(c, (s) => put(s, 1, 24, 13)); // 그 칸이 다시 보인다(적은 거기 없다)
+  c.step();
+  const s = c.save();
+  expect(s.vis.attacker[hex(24, 11)]).toBe(1);
+  expect(ghostsOf(s, "attacker")).toEqual([]);
+});
+
+test("D1: 내장 AI의 정찰대는 보지 못한 와해 뒤에도 잔상 칸으로 간다", () => {
+  // u1 수색대(내장 AI)는 7칸 떨어진 적 칸을 못 본다. u2 보병이 그 적을 보고 물러난다.
+  const b = mini([["attacker", "rec", 24, 13], ["attacker", "reg", 24, 8], ["defender", "reg", 24, 6], ...KEEP], { attacker: "builtin", defender: "manual" });
+  b.step();
+  expect(b.save().seen.attacker.has(3)).toBe(true);
+  expect(b.save().vis.attacker[hex(24, 6)]).toBe(1);
+  edit(b, (s) => { put(s, 2, 2, 4); s.units[2].alive = false; });
+  steps(b, 8); // u1은 (분 + 1) % 10 === 0인 9분에 판단한다
+  const patrol = b.takeAiOrders().find((o) => o.n === 1 && o.kind === "patrol");
+  expect(patrol?.to).toBe(hex(24, 6));
+});
+
+test("U1: 식별 수준은 연속 포착 동안만 잇고, 끊겼다가 같은 칸에서 다시 보이면 새 접촉의 수준이다", () => {
+  const b = mini([["attacker", "reg", 24, 12], ["defender", "reg", 24, 10], ...KEEP]);
+  b.step();
+  expect(b.save().seen.attacker.get(2)).toBe(2); // 2칸: 식별
+  edit(b, (s) => put(s, 1, 24, 13));
+  b.step();
+  expect(b.save().seen.attacker.get(2)).toBe(2); // 3칸이지만 연속 포착이라 식별을 잇는다
+  edit(b, (s) => put(s, 1, 24, 20));
+  b.step();
+  expect(b.save().seen.attacker.has(2)).toBe(false);
+  edit(b, (s) => put(s, 1, 24, 13));
+  b.step();
+  expect(b.save().seen.attacker.get(2)).toBe(1); // 같은 칸, 같은 거리지만 새 접촉: 미식별
+});

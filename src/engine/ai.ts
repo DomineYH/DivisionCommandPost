@@ -48,7 +48,7 @@ export function aiThink(g: Game, u: Unit) {
     if (ne && nd <= 3) { if (!mv) fallBack(g, u, 5, "evade_artillery"); return; }
     if (u.mission || mv) return;
     if (atk) { const front = own(g, S).filter((x) => x.t.t === "inf").sort((a, b) => b.r - a.r)[0]; if (front && dist(m, u.idx, front.idx) > u.t.rng * 0.6) { const j = freeNear(g, u, ix(m, front.q, front.r - Math.min(6, Math.floor(u.t.rng / 3)))); if (j >= 0 && dist(m, j, u.idx) > 2) { note(g, u, "advance_artillery", "move", j, orderMove(g, u, j)); return; } } }
-    if (u.emplaced && u.ammo >= u.t.ammo - 0.5 && rand(g) < 0.12) { const gh = [...g.mem[S].entries()].filter(([id, x]) => !g.seen[S].has(+id) && !fireCheck(g, u, x.idx)); if (gh.length) { const to = gh[(rand(g) * gh.length) | 0][1].idx; note(g, u, "fire_on_ghost", "fire", to, orderFire(g, u, to)); } }
+    if (u.emplaced && u.ammo >= u.t.ammo - 0.5 && rand(g) < 0.12) { const gh = g.ghosts[S].filter((x) => !fireCheck(g, u, x.idx)); if (gh.length) { const to = gh[(rand(g) * gh.length) | 0].idx; note(g, u, "fire_on_ghost", "fire", to, orderFire(g, u, to)); } }
     return;
   }
   if (t === "hq") { if (ne && nd <= 3 && !mv) fallBack(g, u, 5, "evade_hq"); return; }
@@ -56,7 +56,7 @@ export function aiThink(g: Game, u: Unit) {
     if (ne && nd <= 2) { if (!mv) fallBack(g, u, 4, "evade_recon"); }
     else if (!mv && (atk || g.t > 120)) { let tg = -1, bd = 1e9; m.objIdx.forEach((oi, i) => { if (g.objOwner[i] !== S) { const d = dist(m, u.idx, oi); if (d < bd) { bd = d; tg = oi; } } }); if (tg >= 0 && bd > 5) { const r = pathTo(g, u, tg, false) || pathTo(g, u, tg, true); if (r && r.path.length > 4) { u.path = r.path.slice(0, -4); u.order = { k: "move", dest: u.path[u.path.length - 1] }; note(g, u, "advance_recon", "move", u.order.dest, true); } } }
     if (!u.patrol) {
-      let tg = -1; const gh = [...g.mem[S].entries()].filter(([id, x]) => !g.seen[S].has(+id) && dist(m, u.idx, x.idx) <= 8 && x.idx !== u.idx); if (gh.length) tg = gh[0][1].idx;
+      let tg = -1; const gh = g.ghosts[S].filter((x) => dist(m, u.idx, x.idx) <= 8 && x.idx !== u.idx); if (gh.length) tg = gh[0].idx;
       if (tg < 0) { let bd = 1e9; m.objIdx.forEach((oi, i) => { const d = dist(m, u.idx, oi); if (g.objOwner[i] !== S && d <= 8 && d >= 1 && d < bd) { bd = d; tg = oi; } }); }
       if (tg < 0) tg = ix(m, u.q + ((rand(g) * 7) | 0) - 3, u.r + (atk ? 6 : -6));
       note(g, u, "patrol", "patrol", tg, orderPatrol(g, u, tg));

@@ -56,7 +56,7 @@ function newGame(setup: BattleSetup): Game {
   return {
     map, scn, aiLog: [], t: 0, minute: 0, rng: s.rng, phase: "run", units, objOwner: map.objs.map(() => "defender"),
     weather, wx: weather[0], hour: 6, night: false, sides: { attacker: side("attacker"), defender: side("defender") },
-    seen: { attacker: new Map(), defender: new Map() }, mem: { attacker: new Map(), defender: new Map() },
+    seen: { attacker: new Map(), defender: new Map() }, mem: { attacker: new Map(), defender: new Map() }, ghosts: { attacker: [], defender: [] },
     vis: { attacker: new Uint8Array(map.n), defender: new Uint8Array(map.n) }, aiTgt: { attacker: {}, defender: {} },
   };
 }
