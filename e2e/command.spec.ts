@@ -16,7 +16,8 @@ const form = (page: Page, name: string) => dialog(page).getByRole("form", { name
 const mode = (scope: Locator, m: (typeof MODES)[number]) => scope.getByRole("radio", { name: c.modes[m], exact: true });
 const column = (table: Locator, n: number) => table.locator(`tbody td:nth-child(${n})`).allInnerTexts();
 
-test.beforeEach(() => test.slow());
+// 전투 화면은 지도 그리기로 무겁다. 이 파일의 시험은 창을 여러 번 오가 단계가 많아 다른 스펙과 함께 돌면 90초(slow)를 넘긴다
+test.describe.configure({ timeout: 180_000 });
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -53,7 +54,9 @@ async function openWindow(page: Page, tab: "setup" | "aiLog") {
 // 다른 작업의 e2e와 겹쳐 느린 화면에서도 대기 표시가 반영 전에 그려지게 한다
 const slowApply = (page: Page) => page.addInitScript(() => localStorage.setItem("dcp.dev.delaySec", "3"));
 
-// 적용: 대기 표시가 나왔다가 서버 반영으로 사라진다. 단언 시점에 놓치지 않게 상태 칸의 글자 변화를 모두 적어 둔다
+// 적용: 대기 표시가 나왔다가 서버 반영으로 사라진다. 단언 시점에 놓치지 않게 상태 칸의 글자 변화를 모두 적어 둔다.
+// 전투 화면은 지도 그리기로 주 스레드가 한 번에 0.7초쯤 막힌다(병렬 e2e에서는 더): 페이지 안 평가 하나가 몇 초 걸려 기다림을 넉넉히 둔다
+const BUSY = { timeout: 20_000 };
 async function apply(form: Locator) {
   const live = form.getByRole("status");
   await live.evaluate((el) => {
@@ -62,8 +65,8 @@ async function apply(form: Locator) {
     new MutationObserver(() => seen.push(el.textContent ?? "")).observe(el, { childList: true, characterData: true, subtree: true });
   });
   await form.getByRole("button", { name: w.apply }).click();
-  await expect.poll(() => live.evaluate((el) => (el as HTMLElement & { seen?: string[] }).seen)).toContain(w.applying(3));
-  await expect(live).toHaveText("");
+  await expect.poll(() => live.evaluate((el) => (el as HTMLElement & { seen?: string[] }).seen), BUSY).toContain(w.applying(3));
+  await expect(live).toHaveText("", BUSY);
   await expect(form.getByRole("button", { name: w.apply })).toBeDisabled();
 }
 
@@ -73,7 +76,6 @@ async function closeWindow(page: Page) {
 }
 
 test("AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices", async ({ page }) => {
-  await slowApply(page);
   await open(page, "/battle?match=versus");
   await openWindow(page, "setup");
   const d = dialog(page);
@@ -97,8 +99,16 @@ test("AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows pro
   await expect(mine.getByText(w.visibleOnly, { exact: true })).toBeVisible();
   await mine.getByLabel(c.provider).selectOption("google");
   await expect(mine.getByLabel(c.effort).locator("option")).toHaveText(["낮음", "보통", "높음"]);
+});
+
+test("apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar", async ({ page }) => {
+  await slowApply(page);
+  await open(page, "/battle?match=versus");
+  await openWindow(page, "setup");
+  const mine = form(page, w.mySide(w.sides.attacker));
 
   // 키 없이 외부 AI를 적용하면 서버가 거부하고 이유를 보인다
+  await mode(mine, "external").check();
   await mine.getByRole("button", { name: w.apply }).click();
   await expect(mine.getByRole("alert")).toHaveText(w.errors.key_missing);
 
@@ -145,7 +155,7 @@ test("AA-1: in practice both sides are mine, external AI only; each side's setup
   await expect(form(page, w.sides.attacker).getByLabel(c.effort)).toHaveValue("medium");
 });
 
-test("AI-4·AI-5·AA-4: the league log lists external and fallback orders with reasons, filters them, and the setup is read-only with usage against caps", async ({ page }) => {
+test("AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them", async ({ page }) => {
   await open(page, "/battle?match=league");
   await page.getByRole("complementary", { name: t.panel }).getByRole("group", { name: t.groups }).getByRole("button", { name: "제11연대", exact: true }).click();
   await openWindow(page, "aiLog");
@@ -173,8 +183,11 @@ test("AI-4·AI-5·AA-4: the league log lists external and fallback orders with r
   const units = await column(table, 3);
   expect(units.length).toBeGreaterThan(0);
   for (const u of units) expect(u).toMatch(/^제11연대 /);
+});
 
-  await d.getByRole("tab", { name: t.commandSetup }).click();
+test("AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps", async ({ page }) => {
+  await open(page, "/battle?match=league");
+  await openWindow(page, "setup");
   const mine = form(page, w.mySide(w.sides.attacker));
   for (const m of MODES) await expect(mode(mine, m)).toBeDisabled();
   await expect(mine.getByLabel(c.model)).toBeDisabled();
