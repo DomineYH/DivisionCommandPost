@@ -132,7 +132,7 @@ export const ko = {
       tokenCap: "전투당 토큰 상한",
     },
     submit: "편성 완료 → 배치",
-    keyMissing: (provider: string) => `${provider} 키가 등록되지 않아 외부 AI를 쓸 수 없다. 설정에서 키를 등록하거나 다른 지휘 방식을 고른다.`,
+    keyMissing: (provider: string) => `${provider} 키가 등록되지 않아 외부 AI를 쓸 수 없다. 설정에서 키를 등록하거나 다른 제공사나 지휘 방식을 고른다.`,
     toSettings: "설정에서 키 등록",
     errors: {
       credit_exceeded: "크레딧을 넘는 편성이라 서버가 받지 않았다.",
