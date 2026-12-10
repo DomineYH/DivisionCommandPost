@@ -1,0 +1,50 @@
+{
+  "task_id": "wf-33",
+  "order_id": "WO-wffix-2933-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "5a0fe04 (code); report commit follows",
+  "goal": "m1/integration@f304d1e typecheck 실패(TS2339, MyRecord.tsx:26)를 MyRecord가 세션 error 상태를 다루게 해서 고친다",
+  "playbook_id": "feature",
+  "changes": [
+    {"file": "src/components/leaderboard/MyRecord.tsx", "what": "state.status === \"error\"이면 null을 돌려준다(loading과 같이). 안내는 RouteGate의 SessionRetry가 공개 화면 위에 이미 띄운다"},
+    {"file": "e2e/results.spec.ts", "what": "첫 세션 읽기 실패에서 /leaderboard가 깨지지 않고 순위표·'다시 확인' 안내가 보이며 내 전적 영역은 없고, 다시 확인 뒤 내 전적이 뜨고 안내가 사라지는 테스트 1개"}
+  ],
+  "units": [
+    {"unit": "빨강 확인(typecheck)", "check": "npm run typecheck", "result": "fail: MyRecord.tsx(26,34) TS2339 — 지시서의 결함 재현"},
+    {"unit": "e2e 추가 + 빨강(런타임)", "check": "MyRecord를 임시 캐스트로 컴파일되게 한 뒤 E2E_PORT=3155 npx playwright test e2e/results.spec.ts -g \"failed start-up\"", "result": "fail: 페이지가 'This page couldn’t load'로 깨짐(state.session undefined). 임시 캐스트는 되돌림"},
+    {"unit": "수정", "check": "npm run typecheck; E2E_PORT=3155 npx playwright test e2e/results.spec.ts", "result": "typecheck pass; 첫 실행에서 새 테스트가 Next route announcer(role=alert)와 strict-mode 충돌 → 문구로 필터하도록 테스트 수정 → 6 passed"},
+    {"unit": "커밋 5a0fe04, git merge m1/integration(Already up to date), 다섯 검사", "check": "typecheck, lint, test, engines, e2e(E2E_PORT=3155)", "result": "모두 exit 0"}
+  ],
+  "verification": [
+    {"id": "typecheck", "command": "npm run typecheck", "result": "pass", "ref": ".routing/evidence/wffix-2933/typecheck.log"},
+    {"id": "lint", "command": "npm run lint", "result": "pass", "ref": ".routing/evidence/wffix-2933/lint.log"},
+    {"id": "test", "command": "npm run test", "result": "pass", "detail": "29 files passed, 1 skipped; 279 tests passed, 9 skipped", "ref": ".routing/evidence/wffix-2933/test.log"},
+    {"id": "engines", "command": "PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc npm run engines", "result": "pass", "detail": "native=wasm 해시 일치. 기본 PATH에는 cargo가 없어 첫 시도 exit 127, 이전 보고서들과 같은 PATH로 재실행", "ref": ".routing/evidence/wffix-2933/engines.log"},
+    {"id": "e2e", "command": "E2E_PORT=3155 npm run e2e", "result": "pass", "detail": "37 passed, 2 skipped(기존 skip: HEAP_CHECK·프레임률). 시간 초과 없음 → 재실행 불필요", "ref": ".routing/evidence/wffix-2933/e2e.log"}
+  ],
+  "acceptance": [
+    {"criterion": "1. MyRecord가 status:error를 다룬다(RouteGate와 같은 문구·방식)", "check": "typecheck + e2e 'a failed start-up session read …'", "result": "pass — 안내는 RouteGate의 ko.account.sessionFailed/retry 그대로, MyRecord는 그리지 않음"},
+    {"criterion": "2. 다른 useSession() 상태 좁히기 점검", "check": "grep -rn \"useSession()\" src app", "result": "pass — app/page.tsx·app/settings/page.tsx는 status === 비교만 하고 error에서 아무것도 깨지지 않음. RouteGate는 이미 error를 다룸. 수정 불필요"},
+    {"criterion": "3. 세션 오류에서 /leaderboard가 깨지지 않고 순위표가 보이는 테스트", "check": "e2e/results.spec.ts:109", "result": "pass (수정 전 코드에서는 fail 확인)"},
+    {"criterion": "4. 다섯 검사", "check": "위 verification", "result": "pass"}
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "git diff m1/integration 전체(2파일, +26 −1)를 다시 읽음: 설명조·잔여 주석 없음(왜를 적은 한 줄 주석만), 디버그 출력·주석 처리 코드·TODO 없음, 추상화·불필요한 방어 코드 없음, 관계없는 수정·포맷 변경 없음, 이름·구조는 주변(기존 e2e의 row()/l/ko 사용, loading 분기와 같은 꼴)을 따름. ko.ts 새 문구 없음."
+  },
+  "choices": [
+    "error 때 MyRecord는 아무것도 그리지 않는다: RouteGate가 public 라우트에서 error면 children 위에 SessionRetry(alert+다시 확인 버튼)를 이미 띄우므로, 같은 안내를 두 번 띄우지 않으려고",
+    "e2e 오류 주입: src/api 수정이 금지라 가짜 API의 응답 JSON 왕복(client.ts의 jsonCopy)을 이용해, addInitScript로 첫 {userId, displayName} 객체의 JSON.stringify만 한 번 실패시킴. 순위표·내 전적 응답은 영향 없음",
+    "alert 단언은 문구로 필터: Next의 __next-route-announcer__도 role=alert라 strict mode에 걸림"
+  ],
+  "claims": [
+    {"claim": "수정 전 코드는 세션 error에서 /leaderboard 전체가 깨진다", "evidence": "measured — 임시 캐스트 빌드의 e2e error-context에 'This page couldn’t load' heading"},
+    {"claim": "수정 뒤 다섯 검사 통과", "evidence": ".routing/evidence/wffix-2933/*.log (measured)"},
+    {"claim": "다른 useSession() 사용처는 error에서 안전", "evidence": "inferred — grep 결과와 코드 읽기(app/page.tsx:16,21, app/settings/page.tsx:18)"}
+  ],
+  "out_of_scope_findings": [
+    "scripts/engines.sh는 cargo를 PATH에서 찾는데 이 머신의 기본 셸 PATH에는 ~/.cargo/bin이 없다(이전 보고서들도 PATH를 덧붙여 실행)."
+  ],
+  "open_decisions": []
+}
