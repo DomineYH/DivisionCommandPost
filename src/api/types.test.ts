@@ -1,6 +1,7 @@
 // 타입 수준 테스트: `npm run typecheck`가 검사한다. 금지가 풀리면 `@ts-expect-error`가 "unused"로 실패한다.
 import { expect, test } from "vitest";
 import type {
+  BattleEvent,
   Ghost,
   ContactId,
   EnemyContact,
@@ -43,6 +44,14 @@ test("forbidden fields do not compile into unidentified contacts or ghosts", () 
   const f: Ghost = ghostWithLevel;
 
   expect([ok, okUnion, okGhost, a, b, c, d, e, f]).toHaveLength(9);
+});
+
+test("an enemy retreat event carries no unit id", () => {
+  const mine: BattleEvent = { seq: 1, at: 5, kind: "retreat", hex, who: "mine", unitId };
+  const enemyRetreat = { seq: 2, at: 5, kind: "retreat" as const, hex, who: "enemy" as const, unitId };
+  // @ts-expect-error 적 후퇴 사건에 부대 id 없음
+  const leaked: BattleEvent = enemyRetreat;
+  expect([mine, leaked]).toHaveLength(2);
 });
 
 test("a UnitId cannot stand in for a ContactId", () => {

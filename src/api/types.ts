@@ -99,7 +99,7 @@ export type Weather = { kind: "clear" | "cloud" | "rain" | "fog" | "snow" | "sto
 export type BattleEvent = { seq: number; at: GameMinute } & (
   | { kind: "engagement"; hex: Hex; unitId: UnitId }
   | { kind: "shelling"; hex: Hex; by: "mine" | "enemy" }
-  | { kind: "retreat"; hex: Hex; who: "mine" | "enemy"; unitId: UnitId | null }
+  | ({ kind: "retreat"; hex: Hex } & ({ who: "mine"; unitId: UnitId } | { who: "enemy"; unitId?: never }))
   | { kind: "objective"; objectiveId: string; owner: Side }
   | { kind: "command_failed"; commandId: CommandId; reason: CommandRejectReason }
 );
