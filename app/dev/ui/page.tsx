@@ -76,7 +76,10 @@ export default function DevUiPage() {
       </Panel>
 
       <Panel title={t.tabs}>
-        <Tabs label={t.tabsLabel} items={t.tabItems.map((i) => ({ id: i.id, label: i.label, panel: <p>{i.text}</p> }))} />
+        <Tabs
+          label={t.tabsLabel}
+          items={t.tabItems.map((i) => ({ id: i.id, label: i.label, panel: <p>{i.text}</p> }))}
+        />
       </Panel>
 
       <Panel title={t.table}>

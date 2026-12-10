@@ -5,7 +5,8 @@ import { ko } from "@/messages/ko";
 import { Button } from "./Button";
 import styles from "./Modal.module.css";
 
-const focusable = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+const focusable =
+  'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 // showModal()이 바깥을 inert로 만들고 Esc로 닫는다. Tab이 브라우저 UI로 빠지지 않게 처음과 끝을 잇는다.
 function trapTab(e: KeyboardEvent<HTMLDialogElement>) {

@@ -1,5 +1,7 @@
 import type { Stat } from "@/api/types";
+import { Badge } from "@/components/ui/Badge";
 import { ko } from "@/messages/ko";
+import styles from "./StatValue.module.css";
 
 const t = ko.units;
 
@@ -7,14 +9,17 @@ export function StatValue({ stat }: { stat: Stat<number | string> }) {
   return (
     <>
       <span>{stat.value}</span>{" "}
-      {stat.estimated && <mark>{t.estimated}</mark>}{" "}
+      {stat.estimated && <Badge tone="warning">{t.estimated}</Badge>}{" "}
       {stat.sources.length === 0 ? (
-        <span>({t.unsourced})</span>
+        <Badge tone="danger">{t.unsourced}</Badge>
       ) : (
-        <ul>
+        <ul className={styles.sources}>
           {stat.sources.map((c, i) => (
             <li key={i}>
-              <abbr title={t.grades[c.grade]}>{c.grade}</abbr> {c.cite}
+              <Badge tone={`grade${c.grade}`}>
+                <abbr title={t.grades[c.grade]}>{c.grade}</abbr>
+              </Badge>{" "}
+              {c.cite}
               {c.page && `, ${c.page}${t.pageSuffix}`}
             </li>
           ))}

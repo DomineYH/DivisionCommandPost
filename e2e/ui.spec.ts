@@ -8,7 +8,8 @@ async function focused(page: Page) {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement;
     const s = getComputedStyle(el);
-    const name = el.getAttribute("aria-label") ?? el.closest("label")?.querySelector("span")?.textContent ?? el.textContent;
+    const name =
+      el.getAttribute("aria-label") ?? el.closest("label")?.querySelector("span")?.textContent ?? el.textContent;
     return { name: name?.trim(), ring: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
   });
 }
@@ -19,7 +20,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Tab reaches each basic component with a visible focus ring", async ({ page }) => {
-  const want: string[] = [t.primary, t.secondary, t.danger, t.roomCode, t.side, t.tabItems[0].label, t.openModal, t.showToast];
+  const want: string[] = [
+    t.primary,
+    t.secondary,
+    t.danger,
+    t.roomCode,
+    t.side,
+    t.tabItems[0].label,
+    t.openModal,
+    t.showToast,
+  ];
   const seen = new Map<string, boolean>();
   for (let i = 0; i < 40 && seen.size < want.length; i++) {
     await page.keyboard.press("Tab");
