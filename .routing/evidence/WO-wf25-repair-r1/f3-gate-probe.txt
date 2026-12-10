@@ -1,0 +1,12 @@
+== production build (next start), DEV_UI=''
+/battle?fixture=200 → fixture\":null}
+/battle?fixture=1 → fixture\":null}
+/battle?fixture=0 → fixture\":null}
+/battle?fixture=99999 → fixture\":null}
+/battle?fixture=5&night=1&mode=patrol → fixture\":null}
+== production build (next start), DEV_UI='1'
+/battle?fixture=200 → fixture\":{\"n\":200,\"night\":false,\"mode\":\"select\"}
+/battle?fixture=1 → fixture\":{\"n\":1,\"night\":false,\"mode\":\"select\"}
+/battle?fixture=0 → fixture\":null}
+/battle?fixture=99999 → fixture\":null}
+/battle?fixture=5&night=1&mode=patrol → fixture\":{\"n\":5,\"night\":true,\"mode\":\"patrol\"}

@@ -1,0 +1,47 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/overlays.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf25
+
+ ❯ src/components/map/overlays.test.ts (3 tests | 1 failed) 35ms
+   × an attacker already next to its target (empty path) still gets an arrow to it 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/overlays.test.ts > an attacker already next to its target (empty path) still gets an arrow to it
+AssertionError: expected [] to deeply equal [ { x: +0, y: +0 }, { x: 30, y: 5 } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "x": 0,
+-     "y": 0,
+-   },
+-   {
+-     "x": 30,
+-     "y": 5,
+-   },
+- ]
++ []
+
+ ❯ src/components/map/overlays.test.ts:12:40
+     10|
+     11| test("an attacker already next to its target (empty path) still gets a…
+     12|   expect(routePoints(unit, [], enemy)).toEqual([unit, enemy]);
+       |                                        ^
+     13| });
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  14:17:03
+   Duration  630ms (transform 61%, import 17%, tests 15%, worker 6%)
+

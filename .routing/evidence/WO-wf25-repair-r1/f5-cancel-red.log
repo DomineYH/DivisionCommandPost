@@ -1,0 +1,34 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts -g cancelled pointer --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3146 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+  1) [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ──────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "우클릭 칸 (19, 15)"
+    Received: "우클릭 칸 (11, 10)"
+
+      48 |     return page.locator("output").textContent();
+      49 |   };
+    > 50 |   expect(await hexAfter(true)).toBe(await hexAfter(false));
+         |                                ^
+      51 | });
+      52 |
+      53 | // F-1: 지도 모듈(Pixi)을 받는 사이에 화면을 떠나도 오류가 없고 WebGL 컨텍스트가 남지 않는다.
+        at /home/dominelinux/wt/DivisionCommandPost/wf25/e2e/battle-map.spec.ts:50:32
+
+    Error Context: test-results/battle-map-a-cancelled-pointer-ends-the-drag-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ───────────────────
