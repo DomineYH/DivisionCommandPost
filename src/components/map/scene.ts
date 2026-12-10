@@ -315,6 +315,10 @@ export class MapScene {
     const V = this.app.screen, sel = new Set<string>(this.input!.selection), r = h * 0.9;
     const all = [...this.views.entries()];
     const markers: Box[] = all.map(([, v]) => ({ x: v.screen.x - r, y: v.screen.y - r, w: 2 * r, h: 2 * r }));
+    for (const { root } of this.objectives) {
+      const half = Math.max(16, root.width / 2);
+      markers.push({ x: root.x - half, y: root.y - 16, w: 2 * half, h: 48 });
+    }
     const rank = ([k, v]: [string, View]) => (sel.has(k.slice(2)) && k.startsWith("u:") ? 0 : k.startsWith("u:") ? 1 : v.ghost ? 3 : 2);
     const shown = all
       .filter(([, v]) => {
