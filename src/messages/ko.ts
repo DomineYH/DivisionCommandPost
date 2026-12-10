@@ -269,7 +269,7 @@ export const ko = {
       patrol: "정찰대 파견 — 목표 칸을 누른다 (Esc 취소)",
     },
     attackNeedsEnemy: "공격은 적 표지를 눌러 지정한다.",
-    toManualToast: (n: number) => `${n}개 부대를 수동 지정으로 바꿨다 — 되돌리기는 선택 패널에서`,
+    toManualToast: (n: number) => `${n}개 부대를 수동 지정으로 바꿨다 — 되돌리기는 선택 패널이나 부대 현황에서`,
     pending: "명령 대기",
     noPending: "보낸 명령 없음",
     sending: "전송 중",
