@@ -1,17 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Hex } from "@/api";
-import { demoMap, deployZone } from "@/api/fake/data";
 import { center, mapSize } from "@/components/map/hex";
 import { ko } from "@/messages/ko";
 
 const t = ko.deploy;
 const l = ko.lobby;
 
-// 가짜 지도·배치 구역(src/api/fake/data.ts). 화면은 구역을 sync에서만 받는다
-const zone = (side: "attacker" | "defender", k: number): Hex => {
-  const i = deployZone[side][k];
-  return { q: i % demoMap.width, r: Math.floor(i / demoMap.width) };
-};
+// 가짜 지도 44×30과 배치 구역(공격측 q ≤ 4, 방어측 q ≥ 39) — src/api/fake/data.ts. 화면은 구역을 sync에서만 받는다
+const MAP = { width: 44, height: 30 };
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const side = (page: Page) => page.getByRole("complementary");
 const unplaced = (page: Page) => page.getByRole("region", { name: t.unplaced }).getByRole("listitem");
@@ -23,7 +19,7 @@ async function clickHex(page: Page, hex: Hex) {
   const canvas = page.getByRole("img", { name: ko.map.label }).locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 15_000 });
   const box = (await canvas.boundingBox())!;
-  const { w, h } = mapSize(demoMap.width, demoMap.height);
+  const { w, h } = mapSize(MAP.width, MAP.height);
   const s = Math.min(5, Math.max(0.6, Math.min(box.width / w, box.height / h)));
   const p = center(hex);
   await canvas.click({ position: { x: p.x * s + (box.width - w * s) / 2, y: p.y * s + (box.height - h * s) / 2 } });
@@ -55,7 +51,7 @@ test("OR-3: the defender places, moves and takes back units only inside its zone
   await expect(side(page).getByRole("alert")).toHaveText(t.errors.out_of_zone);
   await expect(unplaced(page)).toHaveCount(3);
 
-  const [a, b] = [zone("defender", 30), zone("defender", 32)];
+  const [a, b] = [{ q: 39, r: 6 }, { q: 41, r: 6 }];
   await clickHex(page, a); // 고른 것이 없으면 남은 부대의 첫째를 놓는다
   await expect(placed(page)).toHaveText([`보병대대 1 ${t.at(a.q, a.r)}${t.takeBack}`]);
   await expect(side(page).getByRole("alert")).toHaveCount(0);
@@ -93,7 +89,7 @@ test("OR-3: against a human defender the attacker waits, and its turn opens afte
   await expect(remaining(page)).toHaveText(/^[45]:\d\d$/);
   await expect(unplaced(page)).toHaveCount(4);
   await expect(side(page).getByText(t.defenderNote)).toHaveCount(0);
-  await clickHex(page, zone("attacker", 12));
+  await clickHex(page, { q: 2, r: 12 });
   await expect(placed(page)).toHaveCount(1);
   await page.getByRole("button", { name: t.submit }).click();
   await expect(h1(page)).toHaveText(ko.battle.title);
@@ -103,7 +99,7 @@ test("OR-4: when my five minutes run out the server places my units and the scre
   await page.clock.install();
   await page.goto("/battle?match=deploy-def");
   await expect(page.getByText(t.myTurn)).toBeVisible();
-  await clickHex(page, zone("defender", 40));
+  await clickHex(page, { q: 40, r: 8 });
   await expect(placed(page)).toHaveCount(1);
 
   await page.clock.fastForward("05:01");
