@@ -1,0 +1,140 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/decisions.test.ts -t C2
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/decisions.test.ts (13 tests | 1 failed | 12 skipped) 148ms
+   × C2 두 세계: 미식별 접촉 둘 가운데 하나의 병과만 다른 두 판에서 자동 사격 대상과 내장 AI의 명령·사유가 같다 144ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/decisions.test.ts > C2 두 세계: 미식별 접촉 둘 가운데 하나의 병과만 다른 두 판에서 자동 사격 대상과 내장 AI의 명령·사유가 같다
+AssertionError: expected [ { …(5) }, [], …(14) ] to deeply equal [ { …(5) }, [], …(14) ]
+
+- Expected
++ Received
+
+@@ -48,11 +48,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 3,
+-           "idx": 464,
++           "idx": 467,
+            "left": 5,
+            "obs": true,
+            "started": false,
+          },
+          "n": 3,
+@@ -1442,11 +1442,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 2,
+-           "idx": 464,
++           "idx": 467,
+            "left": 5,
+            "obs": true,
+            "started": false,
+          },
+          "n": 3,
+@@ -2836,11 +2836,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 1,
+-           "idx": 464,
++           "idx": 467,
+            "left": 5,
+            "obs": true,
+            "started": false,
+          },
+          "n": 3,
+@@ -4230,11 +4230,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 0,
+-           "idx": 464,
++           "idx": 467,
+            "left": 5,
+            "obs": true,
+            "started": false,
+          },
+          "n": 3,
+@@ -5646,11 +5646,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 0,
+-           "idx": 464,
++           "idx": 467,
+            "left": 4,
+            "obs": true,
+            "started": true,
+          },
+          "n": 3,
+@@ -7053,11 +7053,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 0,
+-           "idx": 464,
++           "idx": 467,
+            "left": 3,
+            "obs": true,
+            "started": true,
+          },
+          "n": 3,
+@@ -8460,11 +8460,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 0,
+-           "idx": 464,
++           "idx": 467,
+            "left": 2,
+            "obs": true,
+            "started": true,
+          },
+          "n": 3,
+@@ -9878,11 +9878,11 @@
+        },
+        {
+          "idx": 728,
+          "mission": {
+            "delay": 0,
+-           "idx": 464,
++           "idx": 467,
+            "left": 1,
+            "obs": true,
+            "started": true,
+          },
+          "n": 3,
+
+ ❯ src/engine/decisions.test.ts:261:19
+    259|   const inf = world("reg"), art = world("a76");
+    260|   for (const { b } of [inf, art]) expect([...b.save().seen.attacker]).…
+    261|   expect(art.log).toEqual(inf.log);
+       |                   ^
+    262|   expect(attackerView(inf.b).units.find((u) => u.n === 3)?.mission?.id…
+    263| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  14:36:01
+   Duration  682ms (transform 45%, tests 35%, import 18%, worker 2%)
+

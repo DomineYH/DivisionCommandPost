@@ -1,3 +1,4 @@
+// 날씨와 밤낮. 데모 [Demo:287–303, 356].
 import { SCENARIOS, WX } from "./data/scenarios";
 import { cos } from "./num";
 import { rand } from "./rng";

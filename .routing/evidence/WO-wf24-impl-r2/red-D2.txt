@@ -1,0 +1,101 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/decisions.test.ts (9 tests | 4 failed) 205ms
+   × D2: 공격 명령은 대상의 실제 위치·생사를 보지 않고 toward로 간다. 놓친 대상을 그만두지 않고 toward 옆에서 기다린다 56ms
+   × D2: 접수는 자기 부대·병과·경로만 본다. 보지 못한 곳에서 와해된 대상도 받는다 12ms
+   × D2: aim은 toward를 새 장부 칸으로 바꾸고(바뀌었을 때만 true), null이면 마지막 toward까지 가는 이동이 된다 4ms
+   × D2: 내장 AI의 공격은 분마다 자기 진영 seen으로 toward를 고치고, 놓치면 마지막으로 본 칸까지 가는 이동이 된다 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/decisions.test.ts > D2: 공격 명령은 대상의 실제 위치·생사를 보지 않고 toward로 간다. 놓친 대상을 그만두지 않고 toward 옆에서 기다린다
+AssertionError: expected null to match object { k: 'attack', tid: 2, toward: 508 }
+
+- Expected:
+{
+  "k": "attack",
+  "tid": 2,
+  "toward": 508,
+}
+
++ Received:
+null
+
+ ❯ src/engine/decisions.test.ts:132:19
+    130|   steps(b, 10);
+    131|   const o = b.save().units[0];
+    132|   expect(o.order).toMatchObject({ k: "attack", tid: 2, toward: hex(24,…
+       |                   ^
+    133|   expect(near(o.idx, hex(24, 11))).toBe(true);
+    134|   expect(o.idx).not.toBe(hex(24, 13) - 1); // 실제 적 쪽(동쪽)으로 길을 찾지 않았다
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/engine/decisions.test.ts > D2: 접수는 자기 부대·병과·경로만 본다. 보지 못한 곳에서 와해된 대상도 받는다
+AssertionError: expected 'cannot_attack' to be null
+
+- Expected:
+null
+
++ Received:
+"cannot_attack"
+
+ ❯ src/engine/decisions.test.ts:141:64
+    139|   b.step();
+    140|   edit(b, (s) => { put(s, 2, 40, 5); s.units[1].alive = false; });
+    141|   expect(b.check("attacker", "u1", attack("u2", hex(24, 11)))).toBeNul…
+       |                                                                ^
+    142|   expect(b.check("attacker", "u3", attack("u2", hex(24, 11)))).toBe("c…
+    143|   expect(b.check("attacker", "u1", attack("u4", hex(24, 11)))).toBe("c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/engine/decisions.test.ts > D2: aim은 toward를 새 장부 칸으로 바꾸고(바뀌었을 때만 true), null이면 마지막 toward까지 가는 이동이 된다
+TypeError: b.aim is not a function
+ ❯ aim src/engine/decisions.test.ts:121:130
+    119|
+    120| // 지시서 ① 엔진에 aim이 없을 때도 빨강이 "함수 없음"으로 보이게 한다.
+    121| const aim = (b: Battle, id: string, toward: number | null) => (b as Ba…
+       |                                                                                                                                  ^
+    122| const attack = (target: string, toward: number) => ({ kind: "attack", …
+    123| const near = (a: number, b: number) => dist(MAPS.baek, a, b) <= 1;
+ ❯ src/engine/decisions.test.ts:150:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/engine/decisions.test.ts > D2: 내장 AI의 공격은 분마다 자기 진영 seen으로 toward를 고치고, 놓치면 마지막으로 본 칸까지 가는 이동이 된다
+AssertionError: expected { k: 'attack', tid: 2, since: 9, …(1) } to match object { k: 'attack', tid: 2, …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ai": true,
+    "k": "attack",
+    "tid": 2,
+-   "toward": 552,
+  }
+
+ ❯ src/engine/decisions.test.ts:163:17
+    161|   steps(b, 9); // u1은 9분에 판단한다: 붙은 약한 적을 공격
+    162|   const order = b.save().units[0].order;
+    163|   expect(order).toMatchObject({ k: "attack", tid: 2, toward: hex(24, 1…
+       |                 ^
+    164|   edit(b, (s) => put(s, 2, 40, 5)); // 보이지 않는 곳으로 사라진다
+    165|   b.step();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  14:21:31
+   Duration  839ms (tests 41%, transform 39%, import 18%, worker 2%)
+

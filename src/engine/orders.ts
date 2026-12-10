@@ -1,7 +1,7 @@
 // 명령: 이동·공격·정지·사격·정찰대. 데모 [Demo:530–546].
 import { dist } from "./hex";
 import { pathTo, startOf } from "./move";
-import type { Game, Unit } from "./types";
+import type { Game, Order, Unit } from "./types";
 import { moving } from "./units";
 import { hexObserved } from "./vision";
 
@@ -14,8 +14,10 @@ export function orderMove(g: Game, u: Unit, dest: number) {
   u.path = r.path; u.order = r.path.length ? { k: "move", dest } : null; beginMove(u); return true;
 }
 export const canAssault = (u: Unit) => !["art", "mor", "hq"].includes(u.t.t);
-export function planAttack(g: Game, u: Unit, e: Unit) { if (dist(g.map, startOf(u), e.idx) <= 1) { u.path = []; return true; } const r = pathTo(g, u, e.idx, true); if (!r) return false; u.path = r.path; beginMove(u); return true; }
-export function orderAttack(g: Game, u: Unit, e: Unit) { if (!u.alive || !e.alive || !canAssault(u) || u.side === e.side) return false; u.order = { k: "attack", tid: e.n, since: g.t }; if (!planAttack(g, u, e)) { u.order = null; return false; } return true; }
+export function planAttack(g: Game, u: Unit, to: number) { if (dist(g.map, startOf(u), to) <= 1) { u.path = []; return true; } const r = pathTo(g, u, to, true); if (!r) return false; u.path = r.path; beginMove(u); return true; }
+export function orderAttack(g: Game, u: Unit, e: Unit, toward: number, ai: boolean) { if (!u.alive || !canAssault(u) || u.side === e.side) return false; u.order = { k: "attack", tid: e.n, since: g.t, toward, ai }; if (!planAttack(g, u, toward)) { u.order = null; return false; } return true; }
+// 대상을 놓친 공격은 마지막 toward까지 가는 이동이 된다.
+export function loseTarget(g: Game, u: Unit) { const to = (u.order as Extract<Order, { k: "attack" }>).toward; u.order = null; u.path = []; orderMove(g, u, to); }
 export function orderStop(u: Unit) { u.path = []; u.order = null; u.delay = 0; if (u.mission && !u.mission.started) u.mission = null; }
 
 export function fireCheck(g: Game, u: Unit, idx: number): FireReject | "" {

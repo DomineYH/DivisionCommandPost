@@ -1,0 +1,439 @@
+{
+ "task_id": "wf-24",
+ "order_id": "WO-wf24-impl-r2",
+ "order_revision": 2,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "31b4d11 (코드; 이 보고서 갱신 커밋이 그 위에 하나 더)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 규칙 엔진 이식 ②: 데모와 다르게 하기로 한 결정(D1·D2·D2b·D3/C4·D5·D8, U1·U3·U4, C1·C2·C3)을 src/engine에 넣고, 같은 결정 패치를 오라클에 걸어 불일치 0을 유지. 가짜 서버 연결(③) 없음, 앱 동작 불변.",
+ "playbook_id": "feature",
+ "changes": [
+  {
+   "path": "eslint.config.mjs",
+   "what": "F-2: 엔진에 Node 내장 모듈 전부(builtinModules) 금지, import/no-restricted-paths로 src/engine 밖 상대 경로 금지(testkit·테스트는 끔)"
+  },
+  {
+   "path": "src/engine/{hex,weather,deploy,rng}.ts",
+   "what": "F-3: 머리 주석에 [Demo:N]"
+  },
+  {
+   "path": "src/engine/battle.ts",
+   "what": "F-4 replacer null 가드; lost·ghosts 초기화; EngineOrder attack에 toward; check는 실제 생사·위치 대신 toward로 경로; Battle.aim(id, toward|null)"
+  },
+  {
+   "path": "src/engine/types.ts",
+   "what": "Unit.lost, Ghost, State.ghosts, Order attack에 toward·ai"
+  },
+  {
+   "path": "src/engine/units.ts",
+   "what": "D3/C4: hurt·kill이 진영 합계와 같은 순간에 부대 lost에 더함(와해 가산 포함)"
+  },
+  {
+   "path": "src/engine/vision.ts",
+   "what": "D1/U1: mem은 연속 포착만, 끊기면 ghosts로 옮김, ghosts는 90분·그 칸 시야로만 지움; hexObserved는 mem 칸"
+  },
+  {
+   "path": "src/engine/orders.ts",
+   "what": "D2: planAttack(칸), orderAttack(toward, ai)는 대상 생사를 읽지 않음, loseTarget(마지막 toward까지 이동)"
+  },
+  {
+   "path": "src/engine/combat.ts",
+   "what": "D2: 내장 AI 공격은 분마다 mem 칸으로 toward, 놓치면 이동; 실제 대상은 거리 1 이하에서만; D2b/U3: 후퇴 점수는 진영이 아는 칸, 적이 실제로 있는 칸만 제외"
+  },
+  {
+   "path": "src/engine/move.ts",
+   "what": "C3: 경로가 피하는 칸은 mem 칸"
+  },
+  {
+   "path": "src/engine/support.ts",
+   "what": "C3: 자동 사격은 mem 칸을 쏨; C2: 미식별 접촉 점수는 0.7 고정(병과·진지·이동 여부는 식별 접촉만)"
+  },
+  {
+   "path": "src/engine/ai.ts",
+   "what": "C3: knownEnemies는 mem 칸; D1: 무관측 사격·정찰대는 ghosts; 공격 명령에 toward·ai"
+  },
+  {
+   "path": "src/engine/testkit/decisions.ts",
+   "what": "오라클 결정 패치 목록 DECISIONS(결정별 주석)와 decisionOnly"
+  },
+  {
+   "path": "src/engine/testkit/demo.ts",
+   "what": "추적에 lost·ghosts·order.toward/ai, Cmd attack.toward·aim, knownAt, runDemo의 defenderHuman(첫 차이 표용)"
+  },
+  {
+   "path": "src/engine/{parity,parity.long,determinism,battle,boundary}.test.ts",
+   "what": "대조는 loadDemo(DECISIONS), 각본 A·B에 aim 명령, 결정별 첫 차이 표(PARITY_LONG), toward 추가, 경계 테스트"
+  },
+  {
+   "path": "src/engine/decisions.test.ts",
+   "what": "결정별 독립 기대값과 두 세계 테스트(D3, D1×3, U1, D2×4, D2b, C3×2, C2, D5)"
+  }
+ ],
+ "units": [
+  {
+   "id": "F",
+   "commit": "3e1d661",
+   "what": "F-2·F-3·F-4",
+   "check": "boundary.test.ts 빨강 5 실패/33 → 초록 38",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-F2-boundary.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-F2-boundary.txt"
+   ]
+  },
+  {
+   "id": "D3",
+   "commit": "36bf071",
+   "what": "부대별 lost(C4)와 결정 패치 틀",
+   "check": "decisions.test D3 빨강→초록, parity",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-D3.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-D3.txt"
+   ]
+  },
+  {
+   "id": "D1-U1",
+   "commit": "ca6a7ee",
+   "what": "잔상 목록, 연속 포착 동안만 식별 수준",
+   "check": "decisions.test D1×3·U1 빨강→초록, parity",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-D1-U1.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-D1-U1.txt"
+   ]
+  },
+  {
+   "id": "D2",
+   "commit": "7d26e3a",
+   "what": "공격 추격·검증은 진영 지식(toward, aim)",
+   "check": "decisions.test D2×4 빨강→초록, 엔진 전체 127 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-D2.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-D2.txt"
+   ]
+  },
+  {
+   "id": "D2b",
+   "commit": "3647b38",
+   "what": "후퇴 방향은 아는 적으로(U3)",
+   "check": "두 세계 빨강→초록",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-D2b.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-D2b.txt"
+   ]
+  },
+  {
+   "id": "C3",
+   "commit": "4a6c1b0",
+   "what": "진영 지식은 마지막 관측 칸·수준(같은 순간)",
+   "check": "두 세계·세 세계 빨강(고치기 전 엔진)→초록, decisions+parity 24 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-C3.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-C3.txt"
+   ]
+  },
+  {
+   "id": "C2",
+   "commit": "93fd35b",
+   "what": "미식별 접촉은 칸만으로 자동 사격 점수",
+   "check": "두 세계 빨강(대상 464↔467)→초록, decisions+parity 25 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/red-C2.txt",
+    ".routing/evidence/WO-wf24-impl-r2/green-C2.txt"
+   ]
+  },
+  {
+   "id": "D5",
+   "commit": "63ac072",
+   "what": "양 진영 지휘 방식 독립 기대값(엔진 변경 없음, ①에서 들어옴)",
+   "check": "decisions.test 14 통과",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/green-decisions-all.txt"
+   ]
+  },
+  {
+   "id": "C1-table",
+   "commit": "a0a48e6",
+   "what": "결정별 첫 차이 표 생성(PARITY_LONG)",
+   "check": "표 1회 생성 106.9초",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/decision-first-diff.txt"
+   ]
+  },
+  {
+   "id": "merge",
+   "commit": "a2ab17d, 17bf6e1, f3b56af, 31b4d11",
+   "what": "m1/integration 병합 네 번(#33, #25, #29, 통합 타입 오류 수리·#30 — 89f86aa까지)",
+   "check": "31b4d11에서 typecheck·lint·test(304)·e2e(47) 통과. engines는 f3b56af에서 통과(이후 병합은 crates·엔진 무변경). f3b56af의 typecheck·e2e 실패(통합 쪽 MyRecord.tsx:26)는 89f86aa 병합으로 해소",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r2/check-typecheck.txt",
+    ".routing/evidence/WO-wf24-impl-r2/check-lint.txt",
+    ".routing/evidence/WO-wf24-impl-r2/check-test.txt",
+    ".routing/evidence/WO-wf24-impl-r2/check-engines.txt",
+    ".routing/evidence/WO-wf24-impl-r2/check-e2e.txt"
+   ]
+  }
+ ],
+ "verification": [
+  {
+   "id": "V-typecheck",
+   "command": "npm run typecheck",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-typecheck.txt",
+   "note": "31b4d11(89f86aa 병합 뒤) 오류 0. 이전 f3b56af에서는 통합 쪽 MyRecord.tsx(26,34) TS2339 한 건으로 실패했고, host의 통합 수리 병합으로 해소(이 브랜치는 그 파일을 건드리지 않음)"
+  },
+  {
+   "id": "V-lint",
+   "command": "npm run lint",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-lint.txt",
+   "note": "31b4d11에서 재실행"
+  },
+  {
+   "id": "V-test",
+   "command": "npm run test",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-test.txt",
+   "note": "31b4d11: 31 파일 통과·1 건너뜀, 304 통과·10 건너뜀, 23.4초(load ~6). src/api/fake/decisions.test.ts 시간 초과 없음 → 시간 초과 줄 추가 안 함"
+  },
+  {
+   "id": "V-engines",
+   "command": "PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=…/zigcc npm run engines",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-engines.txt",
+   "note": "f3b56af에서 통과, native·wasm 해시 같음(924e7efa…). 31b4d11 병합은 crates·src/engine을 바꾸지 않아 재실행하지 않음"
+  },
+  {
+   "id": "V-e2e",
+   "command": "E2E_PORT=3145 npm run e2e",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-e2e.txt",
+   "note": "31b4d11: E2E_PORT=3145, 47 통과(53.6초). 이전 f3b56af 실패는 next build 타입 검사(통합 쪽 MyRecord.tsx) 때문이었고 해소"
+  },
+  {
+   "id": "V-parity-long",
+   "command": "PARITY_LONG=1 npx vitest run src/engine/parity.long.test.ts",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/parity-long.txt",
+   "note": "결정 패치 건 데모 ↔ 이식, 3 대진 × 시드 3 × 2160분, 불일치 없음, 251초(load 9~16). 두 번째 병합 전 a0a48e6에서 실행; 병합은 엔진 파일을 바꾸지 않음"
+  },
+  {
+   "id": "V-parity-suite-time",
+   "command": "npx vitest run src/engine/parity.test.ts",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf24-impl-r2/check-parity-suite.txt; .routing/evidence/WO-wf24-impl-r2/check-parity-suite-2.txt",
+   "note": "합계 34.8초(load ~16) / 8.9초(load ~8). 30초 초과는 고부하 때만"
+  }
+ ],
+ "acceptance": [
+  {
+   "criterion": "1. 결정마다 엔진 변경 + 오라클 결정 패치 + 독립 테스트, 이식본 = 결정 패치 데모",
+   "check": "testkit/decisions.ts 패치(결정별 1~4줄, 합계 23개), decisions.test.ts 독립 기대값, parity·parity.long 불일치 0",
+   "result": "pass",
+   "notes": "D5는 패치 대신 하네스 R.human(계획 2장 그대로). U1은 D1이 mem을 연속 포착 전용으로 만들어 엔진 줄이 따로 없고, 오라클에는 U1 패치(carry 조건 1줄)가 있다. oracle:false인 결정 없음"
+  },
+  {
+   "criterion": "2. C2·C3 두 세계 테스트가 고치기 전 실패, 고친 뒤 통과",
+   "check": "red-C2.txt(1 실패: 숨은 병과만 다른 판에서 대상 칸 464→467) → green-C2.txt; red-C3.txt → green-C3.txt",
+   "result": "pass"
+  },
+  {
+   "criterion": "3. 결정별 원본 대비 첫 차이 표",
+   "check": "decision_first_diff(아래) · .routing/evidence/WO-wf24-impl-r2/decision-first-diff.txt",
+   "result": "pass"
+  },
+  {
+   "criterion": "4. 결정성 테스트 유지, PARITY_LONG=1 1회",
+   "check": "determinism.test.ts 통과(check-test.txt), parity-long.txt 9/9",
+   "result": "pass"
+  },
+  {
+   "criterion": "5. 다섯 검사, 대조 묶음 30초 초과 시 보고",
+   "check": "verification V-*",
+   "result": "pass",
+   "notes": "31b4d11에서 다섯 검사 통과(engines는 f3b56af, 이후 무관 변경). 대조 묶음은 load ~16에서 34.8초로 30초 초과, load ~8에서 8.9초"
+  }
+ ],
+ "decision_first_diff": {
+  "how": "parity.test.ts의 '결정별 첫 차이'(PARITY_LONG=1). 각본 10개: 명령 A·B(수동 180분), 3 대진 × 시드 12345·2024(내장 240분), 야간 dabu(960분). 열: 원본 데모 ↔ 그 결정 패치만 건 데모 / 그 패치만 ↔ 이식 엔진. '(전부)' 행은 원본 ↔ 이식과 결정 패치 전부 ↔ 이식. firstDiff 문장의 '데모'는 왼쪽 열, '이식'은 오른쪽 열 값",
+  "reading": "(전부) 행의 오른쪽 칸은 10개 각본 모두 '같음'(결정 패치 전부 = 이식). 결정 하나만 건 데모 ↔ 이식은 늘 다른 결정에서 먼저 갈라진다(예상대로). '같음'인 왼쪽 칸은 그 각본이 그 결정이 바꾸는 상황을 만들지 않았다는 뜻: D2b는 야간 923분에서만, C2는 baek·hoeng 내장 판에서만, U1은 재포착이 생기는 dabu·baek 2024에서만 갈라진다. 두 세계 테스트가 그 결정들의 독립 근거",
+  "table": [
+   "| 각본 | 결정 | 원본 ↔ 그 패치만 | 그 패치만 ↔ 이식 엔진 |",
+   "| --- | --- | --- | --- |",
+   "| 명령 A(baek 7, 수동 180분) | (전부) | 원본 ↔ 이식: 1분 부대 n=2 path.0: 데모 undefined / 이식 242 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 명령 A(baek 7, 수동 180분) | D3 | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | D1 | 36분.mem.attacker.1: 데모 [35,858,35,1] / 이식 undefined | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | U1 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | D2 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 |",
+   "| 명령 A(baek 7, 수동 180분) | D2b | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | C3 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | C2 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |",
+   "| 명령 A(baek 7, 수동 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 [\"23\",505] / 이식 undefined | — |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | (전부) | 원본 ↔ 이식: 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | D3 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 | 22분.mem.defender.9: 데모 [14,119,21,2] / 이식 undefined |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | D1 | 22분.mem.defender.9: 데모 [14,119,21,2] / 이식 undefined | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | U1 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | D2 | 52분 부대 n=8 order.toward: 데모 null / 이식 598 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | D2b | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | C3 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | C2 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |",
+   "| 명령 B(dabu 11, 수동→전환 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 [\"23\",598] / 이식 undefined | — |",
+   "| 기본 dabu 12345(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 dabu 12345(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined |",
+   "| 기본 dabu 12345(내장 240분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | D2b | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 기본 dabu 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 기본 dabu 2024(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 dabu 2024(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 |",
+   "| 기본 dabu 2024(내장 240분) | D1 | 35분.mem.defender.8.0: 데모 12 / 이식 3 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | U1 | 166분.seen.defender.4.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | D2b | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | C3 | 201분 부대 n=4 path.0: 데모 375 / 이식 376 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |",
+   "| 기본 dabu 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 기본 baek 12345(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 baek 12345(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 | 11분 부대 n=35 mission.idx: 데모 144 / 이식 165 |",
+   "| 기본 baek 12345(내장 240분) | D1 | 22분.mem.attacker.1.0: 데모 32 / 이식 35 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | U1 | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | D2b | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | C3 | 117분 부대 n=11 mission: 데모 null / 이식 {\"idx\":330,\"delay\":3,\"left\":5,\"started\":false,\"fpf\":false,\"men\":0,\"obs\":true,\"hit\":[]} | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 144 / 이식 165 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |",
+   "| 기본 baek 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 기본 baek 2024(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 baek 2024(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 | 11분 부대 n=35 mission.idx: 데모 69 / 이식 165 |",
+   "| 기본 baek 2024(내장 240분) | D1 | 24분.mem.defender.4.0: 데모 13 / 이식 21 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | U1 | 194분.seen.attacker.7.1: 데모 2 / 이식 1 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | D2b | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | C3 | 113분 부대 n=11 mission: 데모 null / 이식 {\"idx\":330,\"delay\":3,\"left\":5,\"started\":false,\"fpf\":false,\"men\":0,\"obs\":true,\"hit\":[]} | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 69 / 이식 165 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |",
+   "| 기본 baek 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 기본 hoeng 12345(내장 240분) | (전부) | 원본 ↔ 이식: 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 hoeng 12345(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 7.122132649519445 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | D1 | 130분.mem.defender.0.0: 데모 16 / 이식 15 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | U1 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 90분 부대 n=27 lost: 데모 0 / 이식 7.122132649519445 |",
+   "| 기본 hoeng 12345(내장 240분) | D2b | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | C3 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 기본 hoeng 2024(내장 240분) | (전부) | 원본 ↔ 이식: 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 기본 hoeng 2024(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 9.260822403699162 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | D1 | 108분.mem.defender.1.0: 데모 16 / 이식 15 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | U1 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 90분 부대 n=27 lost: 데모 0 / 이식 9.260822403699162 |",
+   "| 기본 hoeng 2024(내장 240분) | D2b | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | C3 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |",
+   "| 기본 hoeng 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |",
+   "| 야간 dabu 12345(내장 960분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 결정 패치 전부 ↔ 이식: 같음 |",
+   "| 야간 dabu 12345(내장 960분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined |",
+   "| 야간 dabu 12345(내장 960분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | D2b | 923분.sides.attacker.lost: 데모 2191.6094146306855 / 이식 2179.5368326649855 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |",
+   "| 야간 dabu 12345(내장 960분) | D5(하네스 R.human) | 같음 | — |"
+  ]
+ },
+ "ai_hidden_attribute_reads": {
+  "standard": "미식별(lv1) 접촉에서는 칸만, 식별(lv2)은 병과·대략 병력·진지(ent≥2)·이동 여부(E6)",
+  "found_and_fixed": [
+   "support.ts pickTarget 점수: 미식별 접촉의 병과(art/arm)·진지·이동 여부 → C2로 0.7 고정",
+   "support.ts pickTarget·ai.ts knownEnemies·move.ts pathTo·vision.ts hexObserved: 실제 위치 → C3로 마지막 관측 칸",
+   "combat.ts 공격 추격: 실제 생사·위치 → D2(toward)",
+   "combat.ts 후퇴: 보이지 않는 적의 위치 → D2b/U3",
+   "ai.ts 무관측 사격·정찰대: 와해로 지워진 잔상 → D1(ghosts)"
+  ],
+  "kept_with_reason": [
+   "ai.ts break_off·attack_adjacent와 combat.ts estimate: 인접 적만 읽음. 인접 적은 늘 식별(lv2) [Demo:604]이지만 estimate는 정확한 str·org·ent·df·ha·arm을 읽어 식별 수준 계약(대략 병력)보다 많다 → open_decisions 1",
+   "pickTarget의 식별 접촉 floor(ent): 계약은 ent≥2 여부만 → open_decisions 1",
+   "ai.ts 전략 배정·포병 추진·대전차 배치: 아군과 지도만 읽음(감사 결과 적 속성 읽기 없음)"
+  ],
+  "evidence": "grep 감사(이 세션), support.ts:17, ai.ts:68–73, combat.ts:13–20"
+ },
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": "전체 diff(d039c61..HEAD, src/engine·eslint) 재독. 디버그 출력·TODO 없음(console.log은 PARITY_LONG 표·장기 대조 요약뿐). 금지 범위(src/api·app·components·Demo) 수정 없음: git diff m1/integration..HEAD에서 엔진·eslint 밖 변경 0. 새 의존성 없음. decisions.test.ts 291줄, testkit/decisions.ts 128줄(패치 목록, 크기 지침 예외 성격)"
+ },
+ "choices": [
+  {
+   "choice": "C4 시점 정보는 부대별 누계 lost만 두고 분별 증가분은 어댑터가 step 사이 차로 얻는다",
+   "why": "step = 1분이라 '어느 분에 얼마'가 그대로 나온다. 사건 목록을 따로 두면 상태·추적이 늘어난다"
+  },
+  {
+   "choice": "사람·외부 AI 공격 명령의 toward는 바깥이 준다(EngineOrder.toward, Battle.aim). 내장 AI 명령(ai=true)만 엔진이 분마다 mem으로 고친다",
+   "why": "계획 2장 D2 그대로. 장부(③)가 아직 없어 대조 하네스는 knownAt(진영 지식, 못 보면 실제 칸)으로 흉내낸다"
+  },
+  {
+   "choice": "후퇴 칸에서 적이 실제로 있는 칸은 rng 전에 건너뛴다",
+   "why": "U3: 겹침 방지는 물리 규칙. 점수(거리·인접 수)는 아는 칸만"
+  },
+  {
+   "choice": "C3 두 세계 테스트는 idUntil·firedAt을 초기화한 세계를 비교",
+   "why": "데모의 규칙 재포착(인접 추적 3분, 사격 노출 10분)이 후퇴한 부대를 정당하게 다시 포착해 비교 분이 0이 됐다. 재포착 규칙 자체는 데모 그대로 둠(open_decisions 3)"
+  },
+  {
+   "choice": "runDemo에 defenderHuman 매개변수(기본 true)",
+   "why": "표의 D5 행(원본 R 진영 내장 AI 고정 ↔ 하네스 R.human)을 만들기 위해서만"
+  }
+ ],
+ "claims": [
+  {
+   "claim": "결정 패치를 건 데모와 이식 엔진은 대조 묶음 전부에서 매 분 모든 추적 필드(lost·ghosts·toward·ai 포함)가 같다",
+   "evidence": ".routing/evidence/WO-wf24-impl-r2/check-test.txt; .routing/evidence/WO-wf24-impl-r2/check-parity-suite-2.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "전 구간(2160분 × 9판)도 불일치 없음",
+   "evidence": ".routing/evidence/WO-wf24-impl-r2/parity-long.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "C2: 미식별 접촉 하나의 병과만 바뀌면 고치기 전 엔진은 자동 사격 칸이 464↔467로 바뀌었고, 고친 뒤 8분간 진영 시야와 내장 AI 명령·사유가 같다",
+   "evidence": ".routing/evidence/WO-wf24-impl-r2/red-C2.txt; .routing/evidence/WO-wf24-impl-r2/green-C2.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "같은 실수를 패치와 이식에 함께 넣어도 decisions.test.ts의 독립 기대값(두 세계 동일, 칸·수준 직접 단언)은 실패한다",
+   "evidence": "src/engine/decisions.test.ts",
+   "label": "inferred"
+  },
+  {
+   "claim": "m1/integration 병합(#33·#25·#29·#30)은 src/engine을 바꾸지 않아 병합 전 장기 대조 결과가 그대로 유효하다",
+   "evidence": "git diff m1/integration..HEAD --stat(엔진 변경은 이 브랜치 것뿐)",
+   "label": "inferred"
+  },
+  {
+   "claim": "89f86aa 병합 뒤(31b4d11) typecheck·lint·test·e2e가 모두 통과한다",
+   "evidence": ".routing/evidence/WO-wf24-impl-r2/check-typecheck.txt; .routing/evidence/WO-wf24-impl-r2/check-lint.txt; .routing/evidence/WO-wf24-impl-r2/check-test.txt; .routing/evidence/WO-wf24-impl-r2/check-e2e.txt",
+   "label": "measured"
+  }
+ ],
+ "out_of_scope_findings": [
+  "m1/integration f304d1e의 MyRecord.tsx(26,34) TS2339 — host가 m1/fix-29x33에서 고쳐 89f86aa로 병합, 이 브랜치에서 확인(31b4d11 typecheck 통과)",
+  "F-1(검토 r1)은 지시서대로 ③에 남김",
+  "vitest가 vitest.config.ts를 CommonJS로 읽는다는 경고가 매 실행 나온다(기존, 동작 영향 없음)"
+ ],
+ "open_decisions": [
+  "1. 식별 접촉의 판단에 계약(병과·대략 병력·진지 ent≥2·이동 여부)보다 정확한 값을 읽는 곳: estimate()(인접 적의 정확한 str·org·ent·df·ha·arm — 내장 AI break_off·attack_adjacent), pickTarget의 floor(ent). 데모 그대로 둠. 권장: ③이나 별도 이슈에서 식별 수준 값으로 근사할지 결정(대조가 데모와 갈라짐)",
+  "2. 식별 속성(ent·moving)은 관측 순간의 사본이 아니라 지금의 실제 값을 읽는다. 식별이 이어지는 동안만 읽으므로 C3의 같은 순간 원칙과는 맞지만, 사본으로 할지 ③ 장부 설계 때 정할 일",
+  "3. 데모의 규칙 재포착(idUntil 인접 추적 3분·정찰 30분, 사격·전투 뒤 노출 +3 10분)은 후퇴한 부대의 새 칸을 규칙으로 드러낸다. 데모 규칙이라 유지. 바꿀지 host 결정 필요",
+  "4. 대조 하네스의 attack toward는 대상을 못 볼 때 실제 칸으로 대체한다(하네스 입력일 뿐 엔진은 읽지 않음). ③의 장부가 생기면 장부 칸으로 바꿀 것",
+  "5. 대조 묶음(parity.test.ts)이 고부하(load ~16)에서 34.8초로 30초를 넘는다(load ~8에서 8.9초)"
+ ]
+}

@@ -3,7 +3,7 @@ import { WX } from "./data/scenarios";
 import { dist, los } from "./hex";
 import { clamp } from "./num";
 import { SIDES, type Game, type Side, type Unit } from "./types";
-import { byN, foe, moving, nationOf, own } from "./units";
+import { foe, moving, nationOf, own } from "./units";
 
 export function baseRange(g: Game, o: Unit) { return Math.max(1, Math.round(o.t.spot * (g.night ? 0.5 : 1) * WX[g.wx.k].spot)); }
 function conceal(g: Game, e: Unit) { const m = g.map; return (m.terA[e.idx] === 2 ? 1 : 0) + (m.townA[e.idx] ? 1 : 0) + nationOf(g, e.side).stealth + (e.ent >= 2 && !moving(e) ? 1 : 0); }
@@ -29,7 +29,8 @@ export function updateVision(g: Game) {
       }
       if (lv > 0) { const pm = mem.get(e.n); if (pm && pm.idx === e.idx && pm.lv > lv) lv = pm.lv; seen.set(e.n, lv); mem.set(e.n, { idx: e.idx, t: g.t, lv }); }
     }
-    for (const [id, gm] of mem) { if (seen.has(id)) continue; const e = byN(g, id); if (!e.alive || g.t - gm.t > 90 || vis[gm.idx]) mem.delete(id); }
+    for (const [n, c] of mem) if (!seen.has(n)) { g.ghosts[S].push({ idx: c.idx, t: c.t }); mem.delete(n); }
+    g.ghosts[S] = g.ghosts[S].filter((x) => g.t - x.t <= 90 && !vis[x.idx]);
     g.seen[S] = seen;
   }
 }
@@ -37,4 +38,4 @@ export function updateVision(g: Game) {
 // 붙은 적은 늘 식별된다.
 export function spotNow(g: Game, S: Side, e: Unit) { if (!g.seen[S].has(e.n)) { g.seen[S].set(e.n, 2); g.mem[S].set(e.n, { idx: e.idx, t: g.t, lv: 2 }); } e.idUntil = Math.max(e.idUntil, g.t + 3); }
 
-export function hexObserved(g: Game, S: Side, idx: number) { if (g.vis[S][idx]) return true; for (const e of g.units) if (e.alive && e.side !== S && e.idx === idx && g.seen[S].has(e.n)) return true; return false; }
+export function hexObserved(g: Game, S: Side, idx: number) { if (g.vis[S][idx]) return true; for (const c of g.mem[S].values()) if (c.idx === idx) return true; return false; }

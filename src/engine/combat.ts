@@ -2,7 +2,7 @@
 import { dist } from "./hex";
 import { hexMinutes, passable } from "./move";
 import { clamp, pow } from "./num";
-import { canAssault, fireCheck, orderFire, planAttack } from "./orders";
+import { canAssault, fireCheck, loseTarget, orderFire, planAttack } from "./orders";
 import { rand } from "./rng";
 import type { Game, Unit } from "./types";
 import { byN, hurt, kill, MANEUVER, nationOf, own, setIdx } from "./units";
@@ -23,12 +23,14 @@ export function estimate(g: Game, a: Unit, d: Unit) {
   return { A, D, r: A / Math.max(0.05, D), sup, tm, ent };
 }
 
+// 물러날 칸은 진영이 아는 적(관측한 칸)으로 고른다(D2b·U3). 적이 실제로 있는 칸으로는 물러나지 못한다.
 function retreat(g: Game, d: Unit) {
-  const m = g.map, en = g.units.filter((e) => e.alive && e.side !== d.side && e.idx >= 0); let best = -1, bs = -1e9;
+  const m = g.map, known = [...g.mem[d.side].values()]; let best = -1, bs = -1e9;
   for (const j of m.nb[d.idx]) {
-    if (m.terA[j] >= 3 || !passable(g, d, j) || hexMinutes(g, d, d.idx, j) === Infinity) continue; let md = 99, adj = 0, bad = false;
-    for (const e of en) { const dd = dist(m, j, e.idx); if (dd === 0) { bad = true; break; } if (dd < md) md = dd; if (dd === 1) adj++; }
-    if (bad) continue; const s = md * 3 - adj * 2 + rand(g) + (d.side === "defender" ? ((j / m.cols) | 0) - d.r : d.r - ((j / m.cols) | 0)) * 0.5; if (s > bs) { bs = s; best = j; }
+    if (m.terA[j] >= 3 || !passable(g, d, j) || hexMinutes(g, d, d.idx, j) === Infinity) continue;
+    if (g.units.some((e) => e.alive && e.side !== d.side && e.idx === j)) continue; let md = 99, adj = 0;
+    for (const c of known) { const dd = dist(m, j, c.idx); if (dd < md) md = dd; if (dd === 1) adj++; }
+    const s = md * 3 - adj * 2 + rand(g) + (d.side === "defender" ? ((j / m.cols) | 0) - d.r : d.r - ((j / m.cols) | 0)) * 0.5; if (s > bs) { bs = s; best = j; }
   }
   if (best < 0 || bs < 3) return false;
   setIdx(g, d, best); d.nextIdx = -1; d.prog = 0; d.path = []; d.order = null; d.mission = null; d.ent = 0; d.retreatAt = g.t; d.emplaced = !d.t.emp; d.setupLeft = 0; return true;
@@ -58,12 +60,10 @@ export function combatTick(g: Game) {
   const m = g.map, U = g.units.filter((u) => u.alive && u.idx >= 0);
   for (const u of U) {
     const o = u.order; if (!u.alive || !o || o.k !== "attack") continue; const e = byN(g, o.tid);
-    if (!e.alive) { u.order = null; u.path = []; continue; }
-    const d = dist(m, u.idx, e.idx);
-    if (d > 1 && !g.seen[u.side].has(e.n)) { u.order = null; u.path = []; continue; } // 표적을 놓쳤다
+    if (o.ai) { const c = g.mem[u.side].get(o.tid); if (!c) { loseTarget(g, u); continue; } o.toward = c.idx; }
     if (u.nextIdx >= 0) continue;
-    if (d <= 1) { u.path = []; u.delay = 0; assault(g, u, e); }
-    else if (!u.path.length || g.minute % 5 === 0) { if (!planAttack(g, u, e)) u.order = null; }
+    if (e.alive && dist(m, u.idx, e.idx) <= 1) { u.path = []; u.delay = 0; assault(g, u, e); } // 실제 대상은 붙어 있을 때만 읽는다(붙은 적은 늘 보인다)
+    else if (!u.path.length || g.minute % 5 === 0) { if (!planAttack(g, u, o.toward)) u.order = null; }
   }
   for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) {
     const a = U[i], b = U[j]; if (a.side === b.side || !a.alive || !b.alive || dist(m, a.idx, b.idx) !== 1) continue;

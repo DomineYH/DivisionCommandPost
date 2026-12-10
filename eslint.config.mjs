@@ -1,9 +1,11 @@
+import { builtinModules } from "node:module";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 const engineGlobals = ["window", "document", "navigator", "localStorage", "sessionStorage", "Date", "performance", "setTimeout", "setInterval", "requestAnimationFrame", "fetch", "console", "crypto"];
 const transcendental = ["pow", "sin", "cos", "tan", "exp", "log", "sqrt", "hypot", "atan", "atan2"];
+const engineMessage = "규칙 엔진은 자기 폴더의 모듈만 import한다.";
 
 export default defineConfig([
   ...nextVitals,
@@ -39,11 +41,13 @@ export default defineConfig([
           patterns: [
             {
               group: ["@/*", "@/**", "**/api", "**/api/**", "react", "react/**", "react-dom", "react-dom/**", "next", "next/**", "pixi.js", "node:*"],
-              message: "규칙 엔진은 자기 폴더의 모듈만 import한다.",
+              message: engineMessage,
             },
           ],
+          paths: builtinModules.map((name) => ({ name, message: engineMessage })),
         },
       ],
+      "import/no-restricted-paths": ["error", { zones: [{ target: "./src/engine", from: ".", except: ["./src/engine"], message: engineMessage }] }],
       "no-restricted-globals": ["error", ...engineGlobals],
       "no-restricted-properties": [
         "error",
@@ -64,8 +68,9 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [{ group: ["@/*", "@/**", "**/api", "**/api/**"], message: "규칙 엔진은 자기 폴더의 모듈만 import한다." }] },
+        { patterns: [{ group: ["@/*", "@/**", "**/api", "**/api/**"], message: engineMessage }] },
       ],
+      "import/no-restricted-paths": "off",
       "no-restricted-globals": "off",
       "no-restricted-properties": "off",
     },
