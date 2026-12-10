@@ -166,8 +166,8 @@ export type ViewOptions = {
 const LOSS_UNIT = 800;
 const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =>
   t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0);
-// 끝난 전투의 정확한 점수.
-const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
+// 끝난 전투의 정확한 점수(결과·리플레이).
+export const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
   objectives: objectivePoints(t, side, points),
   enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
 });

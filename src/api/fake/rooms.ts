@@ -22,12 +22,12 @@ import { ApiError } from "@/api/errors";
 import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } from "@/api/fake/battle";
 import { aiLoadout, catalog, DEFAULT_MAP, deployZone, engineMap, itemKey, mapOf, typeOf } from "@/api/fake/data";
 import { newAi } from "@/api/fake/commander";
-import { EngineSim } from "@/api/fake/engineSim";
+import { EngineSim, rosterOf, setupOf } from "@/api/fake/engineSim";
 import { createFog } from "@/api/fake/fog";
 import type { Match, RoomState } from "@/api/fake/model";
 import type { FakeServer } from "@/api/fake/server";
 import type { SimUnit } from "@/api/fake/sim";
-import { autoDeploy, buildRoster, canPlace, dist, NATIONS, type UnitItem } from "@/engine";
+import { autoDeploy, canPlace, dist, NATIONS, type UnitItem } from "@/engine";
 
 // 전투 전 경로: 방, 자동 매칭, 편성, 배치.
 const KINDS: MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
@@ -256,12 +256,9 @@ const itemOfUnit = (m: Match, u: SimUnit) => NATIONS[m.sides[u.side].faction!].i
 const autoSide = (m: Match, side: Side) => !m.sides[side].userId || m.sides[side].setup.mode === "external";
 
 function toDeploy(srv: FakeServer, m: Match, now: number) {
-  // 부대 id는 진영마다 따로 센다: 상대 편성의 크기·순서가 내 id에 드러나지 않게
-  const roster = SIDES.flatMap((side) => {
-    const faction = m.sides[side].faction!, picks: Record<string, number> = {};
-    for (const l of m.sides[side].loadout!) picks[itemKey(faction, l.typeId)!] = (picks[itemKey(faction, l.typeId)!] ?? 0) + l.count;
-    return buildRoster(faction, picks).map((e, k) => rosterUnit(`${side}-${k + 1}` as UnitId, side, faction, e.item, e.name, e.grp));
-  });
+  const roster = SIDES.flatMap((side) =>
+    rosterOf(side, m.sides[side].faction!, m.sides[side].loadout!).map((e) => rosterUnit(e.id, side, m.sides[side].faction!, e.item, e.name, e.grp)),
+  );
   m.phase = "deploy";
   m.deploy = { turn: "defender", turnStart: now, roster, placed: new Map() };
   if (autoSide(m, "defender")) passTurn(srv, m, now);
@@ -294,17 +291,14 @@ function passTurn(srv: FakeServer, m: Match, at: number) {
     if (autoSide(m, "attacker")) passTurn(srv, m, at);
     return;
   }
-  const cols = engineMap(m.mapId).cols;
-  const sim = new EngineSim({
-    map: m.mapId as never,
-    seed: m.seed,
-    sides: Object.fromEntries(SIDES.map((s) => [s, { nation: m.sides[s].faction!, commander: m.sides[s].setup.mode }])) as never,
-    units: d.roster.map((u) => {
-      const h = d.placed.get(u.id);
-      return { id: u.id, side: u.side, item: itemOfUnit(m, u).id, name: u.name, grp: u.group, idx: h ? h.r * cols + h.q : -1 };
-    }),
+  const side = (s: Side) => ({
+    displayName: "",
+    faction: m.sides[s].faction!,
+    loadout: m.sides[s].loadout!,
+    deployment: d.roster.filter((u) => u.side === s && d.placed.has(u.id)).map((u) => ({ unitId: u.id, typeId: u.typeId, hex: d.placed.get(u.id)! })),
   });
-  startBattle(srv, m, sim, at);
+  const commanders = { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode };
+  startBattle(srv, m, new EngineSim(setupOf({ mapId: m.mapId, seed: m.seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders })), at);
 }
 
 export function deployTimeouts(srv: FakeServer, m: Match, now: number) {

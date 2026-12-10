@@ -1,5 +1,7 @@
-import type { CommandRejectReason, EndReason, Hex, ReplayInput, ReplayOrder, Side, UnitId, UnitTypeId } from "@/api/types";
+import type { CommandRejectReason, EndReason, FactionId, Hex, LoadoutLine, Replay, ReplayInput, ReplayOrder, Side, UnitId, UnitTypeId } from "@/api/types";
+import { ApiError } from "@/api/errors";
 import {
+  buildRoster,
   createBattle,
   MAPS,
   patrolRange,
@@ -12,6 +14,7 @@ import {
   type EngineOrder,
   type Reject,
   type State,
+  type UnitItem,
 } from "@/engine";
 import type { BattleSim, CommanderMode, Level, RawEvent, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
 
@@ -20,6 +23,40 @@ import type { BattleSim, CommanderMode, Level, RawEvent, SimAiOrder, SimCommand,
 export const RULE_VERSION = "demo-engine-1";
 export const DATA_VERSION = "demo-data-1";
 type EngineUnit = State["units"][number];
+
+// 편성 → 엔진 부대 목록(buildRoster: 연대 = 대대 셋, 본부 자동). id는 진영마다 따로 센다: 상대 편성의 크기·순서가 내 id에 드러나지 않게.
+export function rosterOf(side: Side, faction: FactionId, loadout: LoadoutLine[]): { id: UnitId; item: UnitItem; name: string; grp: string }[] {
+  const picks: Record<string, number> = {};
+  for (const l of loadout) {
+    if (!l.typeId.startsWith(`${faction}-`)) throw new ApiError("unavailable", "loadout");
+    const key = l.typeId.slice(faction.length + 1);
+    picks[key] = (picks[key] ?? 0) + l.count;
+  }
+  return buildRoster(faction, picks).map((e, k) => ({ id: `${side}-${k + 1}` as UnitId, item: e.item, name: e.name, grp: e.grp }));
+}
+
+// 편성·배치·시드 → 엔진 설정. 방 경로와 리플레이가 같이 쓴다. 엔진의 부대 번호는 공격측 먼저, 편성 순서다.
+// 배치에 없는 부대는 놓이지 못한 것(시작과 함께 빠진다). 배치의 typeId가 편성에서 나온 부대와 다르면 열지 않는다.
+export function setupOf(r: Pick<Replay, "mapId" | "seed" | "sides" | "commanders">): BattleSetup {
+  const m = MAPS[r.mapId as BattleSetup["map"]];
+  if (!m) throw new ApiError("unavailable", "map");
+  const sides = ["attacker", "defender"] as const;
+  const units = sides.flatMap((side) => {
+    const s = r.sides[side], roster = rosterOf(side, s.faction, s.loadout), placed = new Map(s.deployment.map((d) => [d.unitId, d]));
+    if (s.deployment.some((d) => !roster.some((u) => u.id === d.unitId))) throw new ApiError("unavailable", "deployment");
+    return roster.map((u) => {
+      const d = placed.get(u.id);
+      if (d && d.typeId !== `${s.faction}-${u.item.id}`) throw new ApiError("unavailable", "deployment");
+      return { id: u.id, side, item: u.item.id, name: u.name, grp: u.grp, idx: d ? d.hex.r * m.cols + d.hex.q : -1 };
+    });
+  });
+  return {
+    map: m.id,
+    seed: r.seed,
+    sides: Object.fromEntries(sides.map((s) => [s, { nation: r.sides[s].faction, commander: r.commanders[s] }])) as BattleSetup["sides"],
+    units,
+  };
+}
 type Input = ReplayInput extends infer I ? (I extends unknown ? Omit<I, "at" | "order"> : never) : never;
 
 export class EngineSim implements BattleSim {

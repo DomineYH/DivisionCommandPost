@@ -52,7 +52,8 @@ export function startBattle(ctx: Ctx, m: Match, sim: BattleSim, at: number) {
   refreshAll(m, at);
   const units = sim.truth().units;
   for (const side of SIDES)
-    m.deployment[side] = units.filter((u) => u.side === side).map((u) => ({ unitId: u.id, typeId: u.typeId, hex: { ...u.hex } }));
+    // 놓이지 못해 시작과 함께 빠진 부대는 배치에 넣지 않는다(리플레이가 같은 판을 다시 만든다)
+    m.deployment[side] = units.filter((u) => u.side === side && u.status !== "destroyed").map((u) => ({ unitId: u.id, typeId: u.typeId, hex: { ...u.hex } }));
   notifyBoth(ctx, m);
   // 1초 알림: 실제 서비스에서 상대의 sync가 상태를 진행시키는 것을 흉내 낸다. 상태는 바꾸지 않는다.
   const tick = () => {

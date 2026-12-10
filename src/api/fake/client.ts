@@ -1,6 +1,7 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { aiLog } from "@/api/fake/commander";
+import { DATA_VERSION, EngineSim, RULE_VERSION } from "@/api/fake/engineSim";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
 import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
@@ -153,21 +154,22 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         loadout: m.sides[s].loadout ?? [],
         deployment: m.deployment[s],
       });
+      // 엔진 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
+      const engine = m.sim instanceof EngineSim;
       return {
         matchId: m.id,
-        ruleVersion: "fake-script-1",
-        dataVersion: "fake-data-1",
-        seed: 0,
+        ruleVersion: engine ? RULE_VERSION : "fake-script-1",
+        dataVersion: engine ? DATA_VERSION : "fake-data-1",
+        seed: m.seed,
         mapId: m.mapId,
         season: m.season,
         sides: { attacker: side("attacker"), defender: side("defender") },
-        commands: m.replay,
-        // 가짜 스크립트 전투는 아직 재생 입력·해시를 기록하지 않는다. 엔진을 붙이는 단계(A5)에서 채운다
+        commands: m.replay.map((c) => structuredClone(c)),
         duration: m.sim?.time ?? 0,
         end: { reason: m.end!.reason, by: m.end!.resigned },
-        commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode },
-        inputs: [],
-        endHash: "",
+        commanders: m.commanders ?? { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode },
+        inputs: m.sim?.inputs() ?? [],
+        endHash: m.sim?.hash() ?? "",
       };
     },
     aiLog(matchId) {
