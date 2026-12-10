@@ -47,3 +47,7 @@ test("the dev delay setting is stored and changes the live server; bad stored va
   expect(dev.getDelay()).toBe(3);
   expect(await ack("b")).toMatchObject({ appliesInMs: 3000 });
 });
+
+test("dev.ts exposes only the delay setting, not the fake server (F-7)", async () => {
+  expect(Object.keys(await import("@/api/dev")).sort()).toEqual(["DELAYS", "getDelay", "setDelay"]);
+});

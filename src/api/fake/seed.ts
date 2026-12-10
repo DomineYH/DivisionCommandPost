@@ -4,7 +4,8 @@ import { GOOGLE_USER } from "@/api/fake/client";
 import { demoMap } from "@/api/fake/data";
 import { createMatch, createRoom } from "@/api/fake/rooms";
 import { demoScenario } from "@/api/fake/script";
-import type { FakeServer } from "@/api/fake/server";
+import { systemClock } from "@/api/fake/clock";
+import { FakeServer, type Delay } from "@/api/fake/server";
 import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
 
 // 처음 열었을 때의 가짜 서버 상태. 새로 고치면 다시 이 상태로 돌아간다.
@@ -56,4 +57,15 @@ export function seed(srv: FakeServer) {
   }
   srv.user(DEV_USER);
   seedDemoMatch(srv, { id: "demo" as MatchId, kind: "solo", attacker: DEV_USER, defender: null });
+}
+
+let dev: FakeServer | null = null;
+
+// 브라우저의 개발용 가짜 서버 하나. 처음 부를 때의 지연으로 만들고 seed한다.
+export function devServer(delaySec: Delay): FakeServer {
+  if (!dev) {
+    dev = new FakeServer({ clock: systemClock, delaySec });
+    seed(dev);
+  }
+  return dev;
 }

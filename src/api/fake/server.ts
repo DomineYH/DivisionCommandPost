@@ -1,5 +1,5 @@
 import type { GameApi, MatchId, Provider, RoomId, UserId } from "@/api/types";
-import { catchUp } from "@/api/fake/battle";
+import { catchUp, refreshAll } from "@/api/fake/battle";
 import { makeClient } from "@/api/fake/client";
 import type { Clock } from "@/api/fake/clock";
 import type { Ctx, Match, RoomState, User } from "@/api/fake/model";
@@ -57,9 +57,11 @@ export class FakeServer implements Ctx {
   }
 
   // 지연을 바꾸기 전까지의 일은 옛 지연으로 따라잡는다. 이미 대기 중인 명령의 반영 시각은 그대로다.
+  // 갱신 경계는 바꾼 순간부터 새로 센다(enemy.asOf와 ageMs가 새 지연과 맞게).
   setDelay(sec: Delay) {
     const now = this.clock.now();
     for (const m of this.matches.values()) this.advance(m, now);
+    if (sec !== this.delaySec) for (const m of this.matches.values()) if (m.phase === "battle") refreshAll(m, now);
     this.delaySec = sec;
   }
 

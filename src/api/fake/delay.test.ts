@@ -120,3 +120,19 @@ test("7. changing L from 1 to 3 delays only commands sent afterwards", async () 
   expect(r.pending.map((p) => p.command.id)).toEqual(["m2"]);
   expect(clock.now() - START).toBe(11_250);
 });
+
+test("8. changing L mid-battle starts a new refresh boundary at that moment (F-8)", async () => {
+  const down = demoBattle(3);
+  down.clock.advance(11_000);
+  down.srv.setDelay(0);
+  expect(battle(await at(down.atk, down.matchId)).enemy).toEqual({ asOf: 11, ageMs: 0, refreshMs: 0 });
+
+  const up = demoBattle(1);
+  up.clock.advance(3_500);
+  up.srv.setDelay(3);
+  expect(battle(await at(up.atk, up.matchId)).enemy).toEqual({ asOf: 3, ageMs: 0, refreshMs: 6000 });
+  up.clock.advance(5_000);
+  expect(battle(await at(up.atk, up.matchId)).enemy).toEqual({ asOf: 3, ageMs: 5000, refreshMs: 6000 });
+  up.clock.advance(1_000);
+  expect(battle(await at(up.atk, up.matchId)).enemy).toEqual({ asOf: 9, ageMs: 0, refreshMs: 6000 });
+});
