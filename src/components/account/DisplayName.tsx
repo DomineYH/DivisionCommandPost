@@ -59,13 +59,13 @@ export function DisplayNameForm({ initial = "" }: { initial?: string }) {
         <Button variant="primary" type="submit" disabled={busy}>
           {t.save}
         </Button>
+        <span role="status">{saved && t.saved}</span>
       </div>
       {error && (
         <p role="alert" className={styles.error}>
           {error}
         </p>
       )}
-      <p role="status">{saved && t.saved}</p>
     </form>
   );
 }
