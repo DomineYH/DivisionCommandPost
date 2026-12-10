@@ -7,7 +7,6 @@ export const HEX_STEP = SQ3 * R; // 이웃 칸 중심 사이 거리
 
 export type Point = { x: number; y: number };
 
-export const hexIndex = (h: Hex, width: number) => h.r * width + h.q;
 export const indexHex = (i: number, width: number): Hex => ({ q: i % width, r: Math.floor(i / width) });
 
 export function center(h: Hex): Point {

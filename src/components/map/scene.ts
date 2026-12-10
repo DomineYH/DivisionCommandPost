@@ -26,8 +26,8 @@ export type SceneHandlers = {
   contextMenu(target: ContextTarget): void;
 };
 
-export const MIN_ZOOM = 0.6;
-export const MAX_ZOOM = 5;
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 5;
 const DRAG_PX = 6;
 const RELAYOUT_MS = 100; // 카메라나 표지가 움직일 때 라벨 자리를 다시 잡는 최소 간격
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));

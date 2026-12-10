@@ -60,7 +60,6 @@ export const ko = {
     moving: "이동 중",
     halted: "정지",
     entrenched: "진지",
-    shelling: "탄착",
     ghost: (min: number) => `잔상 · ${min}분 전`,
     ownSummary: (branch: string, men: string, morale: number) => `${branch} ${men}명 · 사기 ${morale}`,
     ownDetail: (branch: string, men: string, max: string, morale: number, entrench: number) =>
