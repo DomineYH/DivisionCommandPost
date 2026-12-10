@@ -128,13 +128,13 @@
   ],
   "choices": [
     "불변식은 리듀서 바깥 한 겹(playback = normalize(step))으로: 새 동작을 더해도 자동으로 지켜진다. 범위 밖 seek 값(> duration)은 range 입력이 막으므로 잘라내기(clamp)는 넣지 않았다.",
-    "부하 실행에서 RK-3의 테스트 시간(30초)을 늘리지 않았다 — 검사를 느슨하게 하지 말라는 r1 지시의 정신을 따라 host 판단으로 남긴다."
+    "부하 실행에서 RK-3의 테스트 시간(30초)을 늘리지 않았다 — 검사를 느슨하게 하지 말라는 r1 지시의 정신을 따라 host 판단으로 남긴다.",
+    "host 승인으로 RK-3 e2e에 test.slow() 적용(커밋 bc4dc04): 시간 한도만 30초→90초, 단언·기대 범위 무변경. E2E_PORT=3164 npx playwright test e2e/replay.spec.ts 6 passed, eslint pass."
   ],
   "out_of_scope_findings": [
     "같은 기계의 다른 worktree(wf26)가 e2e를 동시에 돌리면 부하 반복 결과가 크게 흔들린다(load avg 25~28). 부하 증거를 낼 때는 기계가 조용한지 확인이 필요."
   ],
   "open_decisions": [
-    "RK-3 e2e는 여러 단계를 도는 긴 흐름이라 코어 8개 CPU 부하 + 3워커에서 처음 묶음이 30초 테스트 시간을 넘을 수 있다(조용한 기계 부하 실행 28/30, 실패 2건 모두 마지막 대기에서 만료). 권장: RK-3에 test.slow()(기능 단언·시각 범위는 그대로) 또는 그대로 두기 — host 결정.",
     "#26은 아직 m1/integration에 없다(c9be063)."
   ]
 }
