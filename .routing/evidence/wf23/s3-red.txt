@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/sim.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/sim.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/sim.test.ts [ src/api/fake/sim.test.ts ]
+Error: Cannot find package '@/api/fake/script' imported from /home/dominelinux/wt/DivisionCommandPost/wf23/src/api/fake/sim.test.ts
+ ❯ src/api/fake/sim.test.ts:4:1
+      2| import { expect, test } from "vitest";
+      3| import type { Hex, Side, UnitId } from "@/api/types";
+      4| import { demoScenario } from "@/api/fake/script";
+       | ^
+      5| import { ScriptedSim, type Truth } from "@/api/fake/sim";
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:38:40
+   Duration  201ms (worker 96%, environment 4%)
+
