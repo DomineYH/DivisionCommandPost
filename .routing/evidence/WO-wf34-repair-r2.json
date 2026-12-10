@@ -1,0 +1,140 @@
+{
+  "task_id": "wf-34",
+  "order_id": "WO-wf34-repair-r2",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "(이 보고서를 싣는 커밋; 마지막 줄 참조) — 수리 코드 커밋 f5e5563",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 리플레이 화면 수리 2회차(#34, WO-wf34-rev-r2 F-1: 재생 중 막대로 끝까지 가면 playing이 남아 뒤로 옮길 때 재생이 재개).",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/components/replay/playback.ts",
+      "what": "playback = 전이(step) 뒤 정규화 한 곳: playing && at >= duration이면 playing=false. 모든 전이(tick·play·pause·seek·grab·release)가 이 불변식을 지난다. 불변식이 대신하게 된 개별 가드 제거: tick의 `playing: at < duration`, play의 끝 검사, isRunning의 `at < duration`."
+    },
+    {
+      "path": "src/components/replay/ReplayScreen.tsx",
+      "what": "재생 버튼 표시·동작을 isRunning 대신 pb.playing으로(막대를 잡은 동안에도 '멈춤' — 놓으면 이어서 돌므로), disabled는 at >= duration."
+    },
+    {
+      "path": "src/components/replay/playback.test.ts",
+      "what": "불변식 속성 테스트: 시드 300개 × 무작위 동작 40개(tick 1·2·6·60·500분, play, pause, seek 0·1·179·180, grab, release), 전이마다 'at이 끝이면 playing은 false'. 검토자 두 경로(재생 중 seek(180) / grab→seek(180)→release) 뒤 seek(100)·tick이 멈춘 채."
+    },
+    {
+      "path": "e2e/replay.spec.ts",
+      "what": "검토자 경로 e2e 두 개: ×5 재생 중 (a) 시간 막대에 End 키 (b) 막대를 오른쪽 끝 너머까지 끌어 놓기 → 180분·재생 버튼 disabled → 막대 100 → 1.5초 동안 300ms마다 100분·'멈춤' 버튼 없음."
+    }
+  ],
+  "units": [
+    {
+      "commit": "(작업 트리, 수리 전 코드 0a68b00 + 새 테스트)",
+      "unit": "수리 전 실패 기록",
+      "checks": [
+        {
+          "cmd": "npx vitest run src/components/replay/playback.test.ts",
+          "result": "3 failed | 4 passed — 불변식 속성 테스트, seek-to-end, drag-to-end"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts -g 'moving the bar to the end' --repeat-each 3",
+          "result": "6/6 실패(End 키 3, 끌기 3): 뒤로 옮긴 뒤 '멈춤' 버튼 Expected 0 Received 1"
+        }
+      ]
+    },
+    {
+      "commit": "f5e5563",
+      "unit": "불변식 정규화·버튼 표시",
+      "checks": [
+        {
+          "cmd": "npx vitest run src/components/replay",
+          "result": "10/10 pass"
+        },
+        {
+          "cmd": "변이: 정규화 줄을 `return next;`로",
+          "result": "5 failed (F-2·끝 재생·불변식·두 검토자 경로)"
+        },
+        {
+          "cmd": "검토자 단위 테스트 /tmp/wf34-rev-r2/edge-f2.test.ts(별칭만 이 worktree로)",
+          "result": "2/2 pass (수리 전 검토자 기록: 2 failed)"
+        },
+        {
+          "cmd": "검토자 프로브 /tmp/wf34-rev-r2/r2-probe.mjs(포트 3164)",
+          "result": "End 키 경로 180분→뒤로 100분 '재생' 유지, 끌기 경로 같음, ×60 멈춤 3회 모두 6분 유지(clickMs 36~188), 잡은 동안 '멈춤' 표시·35분 고정 → 놓은 뒤 90분에서 진행, 375px 넘침 없음, 이동 뒤 rAF 0, 오류 0"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts --repeat-each 3 (부하 없음)",
+          "result": "18/18 pass"
+        },
+        {
+          "cmd": "load.sh(코어 8개 yes) + e2e/replay.spec.ts --repeat-each 5 --workers 3, 기계가 조용할 때(시작 load avg 2.9)",
+          "result": "28 passed 2 failed — 실패 2건 모두 RK-3의 첫(차가운) 묶음에서 테스트 시간 30초 초과(35s), 마지막 두 단언(끝 문구·점수)에서 대기 중 만료. 멈춤 단언(26행)을 포함한 그 앞 단언은 모두 통과"
+        },
+        {
+          "cmd": "같은 부하 실행 2회(다른 worktree wf26의 e2e가 동시에 돌아 load avg 25~28)",
+          "result": "13·12 failed — 전부 30초 테스트 시간 초과·캔버스 20초 초과·×60 도달 5초 초과(176분)로, 멈춤이 먹지 않은 실패는 없음. 비교 불가 환경이라 판정에서 뺌"
+        }
+      ]
+    },
+    {
+      "commit": "f5e5563 (m1/integration c9be063 merge: Already up to date)",
+      "unit": "다섯 검사",
+      "checks": [
+        {
+          "cmd": "npm run typecheck / lint / test / engines(지시서 PATH·링커 env)",
+          "result": "all exit 0; test 377 passed 12 skipped; engines native=wasm 924e7efa…090be7"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npm run e2e",
+          "result": "64 passed"
+        }
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "criterion": "모든 전이에서 at >= duration이면 playing=false(한 곳의 불변식)",
+      "check": "playback.ts 정규화 + 속성 테스트(300 시드 × 40 동작)",
+      "result": "수리 전 red → 수리 후 green; 정규화 제거 변이 시 5 red",
+      "ref": "src/components/replay/playback.ts, playback.test.ts"
+    },
+    {
+      "criterion": "검토자 경로 e2e(재생 중 End 키/끝까지 끌기 → 막대 뒤로 → 재생 안 됨)",
+      "check": "e2e/replay.spec.ts 'F-2: moving the bar to the end while playing (End key|drag)…'",
+      "result": "수리 전 6/6 red → 수리 후 green(단독·전체·부하 조용한 기계)",
+      "ref": "/tmp/claude-1000/s/155247500446/scratchpad/r2-pre-e2e.log, r2-post-e2e.log (스크래치)"
+    },
+    {
+      "criterion": "다섯 검사",
+      "check": "typecheck, lint, test, engines, e2e(E2E_PORT=3164)",
+      "result": "pass",
+      "ref": "units[2]"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "diff(4파일 +79/-9) 재검토: 디버그 출력·임시 파일 없음(probe.tmp.mjs 지움), 주석은 이유만. 불변식이 대신하는 개별 가드를 지워 규칙이 한 곳에만 있다. RK-3·r1 테스트는 손대지 않음. 렌더러·API·엔진·package.json 무수정."
+  },
+  "claims": [
+    {
+      "claim": "이 수리로 다른 재생 상태 결함 하나를 함께 고쳤다: 막대를 잡은 동안 버튼이 '재생'으로 보였지만 놓으면 이어서 돌았다(표시와 상태 불일치). 이제 playing을 따라 '멈춤'",
+      "evidence": "measured — 검토자 프로브 f4DragDuringPlay.btnDuringHold='멈춤'"
+    },
+    {
+      "claim": "그 밖의 전이(pause·grab·release 키보드 없이·속도·시야 바꾸기)에서 다른 재생 상태 결함은 찾지 못했다",
+      "evidence": "inferred — 속성 테스트는 끝 불변식만 검사한다"
+    },
+    {
+      "claim": "부하에서 RK-3이 30초를 넘는 것은 테스트 흐름 길이(결과 화면→리플레이 로드·past-1 따라잡기·세 시야 스크린숏) 때문이다",
+      "evidence": "inferred — 실패 위치가 모두 마지막 대기, 같은 실행의 나머지 반복은 통과"
+    }
+  ],
+  "choices": [
+    "불변식은 리듀서 바깥 한 겹(playback = normalize(step))으로: 새 동작을 더해도 자동으로 지켜진다. 범위 밖 seek 값(> duration)은 range 입력이 막으므로 잘라내기(clamp)는 넣지 않았다.",
+    "부하 실행에서 RK-3의 테스트 시간(30초)을 늘리지 않았다 — 검사를 느슨하게 하지 말라는 r1 지시의 정신을 따라 host 판단으로 남긴다."
+  ],
+  "out_of_scope_findings": [
+    "같은 기계의 다른 worktree(wf26)가 e2e를 동시에 돌리면 부하 반복 결과가 크게 흔들린다(load avg 25~28). 부하 증거를 낼 때는 기계가 조용한지 확인이 필요."
+  ],
+  "open_decisions": [
+    "RK-3 e2e는 여러 단계를 도는 긴 흐름이라 코어 8개 CPU 부하 + 3워커에서 처음 묶음이 30초 테스트 시간을 넘을 수 있다(조용한 기계 부하 실행 28/30, 실패 2건 모두 마지막 대기에서 만료). 권장: RK-3에 test.slow()(기능 단언·시각 범위는 그대로) 또는 그대로 두기 — host 결정.",
+    "#26은 아직 m1/integration에 없다(c9be063)."
+  ]
+}
