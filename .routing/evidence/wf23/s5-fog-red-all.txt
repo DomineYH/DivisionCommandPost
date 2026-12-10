@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.e2e.test.ts (2 tests | 2 failed) 28ms
+   × every sync response of both sides shows only what that side may see (L=0) 23ms
+   × every sync response of both sides shows only what that side may see (L=1) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=1)
+AssertionError: expected [ …(3) ] to have a length of +0 but got 3
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ check src/api/fake/fog.e2e.test.ts:45:26
+     43|     expect(res.contacts.some((c) => same(c.hex, hiddenHex))).toBe(fals…
+     44|     // 1. 포착되지 않은 적이 없다: 접촉 수가 갱신 시각의 포착 수와 같고, 접촉마다 그 칸에 그 수준으로 포착된 적…
+     45|     expect(res.contacts).toHaveLength(t.seen[side].size);
+       |                          ^
+     46|     for (const c of res.contacts) {
+     47|       const u = enemies.find((e: SimUnit) => same(e.hex, c.hex) && t.s…
+ ❯ syncAll src/api/fake/fog.e2e.test.ts:94:7
+ ❯ src/api/fake/fog.e2e.test.ts:119:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:50:35
+   Duration  248ms (transform 50%, import 23%, tests 23%, worker 3%)
+

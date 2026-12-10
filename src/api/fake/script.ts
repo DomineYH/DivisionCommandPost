@@ -1,5 +1,5 @@
 import type { GameMinute, Hex, Side, UnitId, UnitTypeId } from "@/api/types";
-import { demoMap, typeOf } from "@/api/fake/seed-catalog";
+import { demoMap, typeOf } from "@/api/fake/data";
 import { makeUnit, type Scenario } from "@/api/fake/sim";
 
 // 각본 전투(계획 2장). 시각마다 누가 무엇을 보는지는 sim.test.ts가 점검한다.

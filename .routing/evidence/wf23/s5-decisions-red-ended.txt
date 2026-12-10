@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/decisions.test.ts (8 tests | 1 failed) 629ms
+   × 수정 2: a battle that ends during catch-up answers the request's commands with match_ended 115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/decisions.test.ts > 수정 2: a battle that ends during catch-up answers the request's commands with match_ended
+AssertionError: expected [ { id: 'late', …(2) } ] to deeply equal [ { id: 'late', …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "accepted": false,
+      "id": "late",
+-     "reason": "match_ended",
++     "reason": "wrong_phase",
+    },
+  ]
+
+ ❯ src/api/fake/decisions.test.ts:15:18
+     13|   const r = await atk.sync(matchId, { commands: [move("late")] });
+     14|   expect(r.phase).toBe("ended");
+     15|   expect(r.acks).toEqual([{ id: "late", accepted: false, reason: "matc…
+       |                  ^
+     16| });
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  11:52:39
+   Duration  847ms (tests 86%, transform 10%, import 3%, worker 1%)
+

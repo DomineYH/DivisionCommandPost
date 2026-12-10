@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import type { Hex, Side, UnitId, UnitTypeId } from "@/api/types";
 import { createFog, recordEvents, refresh } from "@/api/fake/fog";
-import { typeOf } from "@/api/fake/seed-catalog";
+import { typeOf } from "@/api/fake/data";
 import { makeUnit, type Level, type SimUnit, type Truth } from "@/api/fake/sim";
 
 const W = 44;

@@ -302,8 +302,9 @@ export type QueueStatus =
   | { state: "matched"; matchId: MatchId };
 
 // ── 편성·배치 ──
-export type LoadoutRequest = { faction: FactionId; units: LoadoutLine[]; command: SideCommandSetup };
-export type DeployRequest = { placements: { unitId: UnitId; hex: Hex }[] }; // 빠진 부대는 서버가 자동 배치
+// as: 연습전에서 양 진영을 가진 사용자만 쓴다.
+export type LoadoutRequest = { faction: FactionId; units: LoadoutLine[]; command: SideCommandSetup; as?: Side };
+export type DeployRequest = { placements: { unitId: UnitId; hex: Hex }[]; as?: Side }; // 빠진 부대는 서버가 자동 배치
 export type SavedLoadout = { id: LoadoutId; name: string; faction: FactionId; units: LoadoutLine[] };
 export type SaveLoadoutRequest = { name: string; faction: FactionId; units: LoadoutLine[] };
 
