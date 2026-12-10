@@ -1,0 +1,35 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/lobby
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf30
+
+ ❯ src/components/lobby/rules.test.ts (4 tests | 1 failed) 62ms
+   × the full-room refusal does not state a head count: one-person rooms are full at one (F-1) 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/lobby/rules.test.ts > the full-room refusal does not state a head count: one-person rooms are full at one (F-1)
+AssertionError: expected '방이 다 찼다. 한 방에는 두 명까지만 들어간다.' to be '이 방은 이미 가득 찼다.' // Object.is equality
+
+Expected: "이 방은 이미 가득 찼다."
+Received: "방이 다 찼다. 한 방에는 두 명까지만 들어간다."
+
+ ❯ src/components/lobby/rules.test.ts:29:49
+     27|
+     28| test("the full-room refusal does not state a head count: one-person ro…
+     29|   expect(lobbyError(new ApiError("room_full"))).toBe("이 방은 이미 가득 찼다.");
+       |                                                 ^
+     30| });
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  14:41:04
+   Duration  1.78s (transform 62%, import 24%, tests 9%, worker 5%)
+
