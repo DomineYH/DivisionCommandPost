@@ -1,0 +1,9 @@
+src/api/types.test.ts(32,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(34,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(36,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(38,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(40,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(42,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(50,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(58,3): error TS2578: Unused '@ts-expect-error' directive.
+src/api/types.test.ts(74,9): error TS2322: Type 'true' is not assignable to type '"maskedKey"'.

@@ -1,0 +1,16 @@
+6c6
+< type Brand<T, B extends string> = T & { readonly __brand: B };
+---
+> type Brand<T, B extends string> = T | B;
+36c36
+< type Without<K extends string> = { readonly [P in K]?: never };
+---
+> type Without<K extends string> = { readonly [P in K]?: unknown };
+276c276
+< export type KeyStatus = { provider: Provider; registered: boolean; registeredAt: IsoDateTime | null };
+---
+> export type KeyStatus = { maskedKey: string; provider: Provider; registered: boolean; registeredAt: IsoDateTime | null };
+446c446
+<   onNotify(channel: Channel, cb: () => void): Unsubscribe;
+---
+>   onNotify(channel: Channel, cb: (hint?: unknown) => void): Unsubscribe;
