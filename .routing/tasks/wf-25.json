@@ -355,6 +355,10 @@
   {
    "id": "repair-1",
    "decision": "repair F-1 (blocking) + F-2 (destroy Graphics context), F-3 (gate /battle?fixture behind DEV_UI request-time check like /dev/ui, bound N), F-5 (attack arrow for adjacent attackers, pointercancel); F-4 measurement note only. Also merge #40 (shell.fullWidth for /battle) and rename patrol circle to observation range."
+  },
+  {
+   "id": "marker-colors",
+   "decision": "map marker colours from prototype differ from #40 theme side colours -> design follow-up, not blocking (listed)"
   }
  ],
  "inherited_risk_floor": null,
@@ -400,7 +404,15 @@
    "role_id": "implementer",
    "at_stage": "conditional_repair",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:pE"
+   "pane_id": "wN:pE",
+   "result": "RESULT_SUBMITTED @3ec8784"
+  },
+  {
+   "order_id": "WO-wf25-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "3ec8784"
   }
  ]
 }
