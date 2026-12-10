@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getGameApi, type BattleMap, type BattleSync, type Command, type CommandId, type ContactId, type ControlRequest, type Hex, type MatchId, type Speed, type UnitId, type UnitType } from "@/api";
 import { ableFor, commandsFor, type OrderKind, type Target } from "@/components/battle/orders";
 import { createOutbox, queueOf } from "@/components/battle/outbox";
+import { Roster } from "@/components/battle/roster/Roster";
 import { SidePanel, useNow } from "@/components/battle/SidePanel";
 import { StatusBar, type Dialog, type PaceChange } from "@/components/battle/StatusBar";
 import { BattleMapView, type LabelMode, type MapMode } from "@/components/map/BattleMapView";
@@ -26,7 +27,7 @@ const blocked = (kind: OrderKind) => (kind in t.blocked ? t.blocked[kind as keyo
 type Loaded = { map: BattleMap; sync: BattleSync; unitTypes: UnitType[]; at: number };
 type View = { status: "loading" } | { status: "error" } | { status: "ended" } | { status: "waiting" } | ({ status: "battle" } & Loaded);
 
-// 전투 화면: 위 상태바 + 지도(아래에서 올라오는 부대 현황 서랍 자리) + 오른쪽 명령 패널.
+// 전투 화면: 위 상태바 + 지도(아래에서 올라오는 부대 현황 서랍) + 오른쪽 명령 패널.
 // 전장은 서버(sync)가 갖고, 화면은 선택·명령 모드와 아직 응답을 못 받은 보낸 명령만 갖는다.
 export function BattleView({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
@@ -178,6 +179,8 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
     control({ id: newId(), kind: "pace", ...p });
   };
 
+  const manual = (unitIds: UnitId[], on: boolean) => control({ id: newId(), kind: "manual", unitIds, manual: on });
+
   const clear = () => {
     setSelection([]);
     setContactId(null);
@@ -254,19 +257,25 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
               <EnemyAge sync={sync} at={at} />
               <span>{t.queued(queue.count)}</span>
             </div>
-            <div className={styles.legend}>
-              <MapLegend />
+            <div className={styles.dock}>
+              <div className={styles.legend}>
+                <MapLegend />
+              </div>
+              <Roster
+                open={drawer}
+                sync={sync}
+                selection={selection}
+                onClose={() => setDrawer(false)}
+                onSelect={(ids) => {
+                  setContactId(null);
+                  setSelection(ids);
+                }}
+                onFocus={(hex) => setFocus({ hex })}
+                onManual={manual}
+                onPace={pace}
+              />
             </div>
           </div>
-          {drawer && (
-            <section aria-label={t.roster} className={styles.drawer}>
-              <div className={styles.head}>
-                <h2>{t.roster}</h2>
-                <Button onClick={() => setDrawer(false)}>{t.close}</Button>
-              </div>
-              <p className={styles.dim}>{t.later}</p>
-            </section>
-          )}
         </div>
         <SidePanel
           sync={sync}
@@ -279,7 +288,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
           note={note}
           queue={queue}
           onOrder={order}
-          onManual={(unitIds, manual) => control({ id: newId(), kind: "manual", unitIds, manual })}
+          onManual={manual}
           onSelect={(ids, add) => {
             setContactId(null);
             setSelection((s) => (add ? [...new Set([...s, ...ids])] : ids));

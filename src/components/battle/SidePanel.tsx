@@ -225,7 +225,7 @@ function Groups({ units, onSelect }: { units: OwnUnit[]; onSelect: Props["onSele
   );
 }
 
-function orderText(u: OwnUnit) {
+export function orderText(u: OwnUnit) {
   const o = u.order;
   return o.type === "move" ? `${t.orders.move} ${t.at(o.to.q, o.to.r)}` : o.type === "fire" ? `${t.orders.fire} ${t.at(o.at.q, o.at.r)}` : t.orders[o.type];
 }
