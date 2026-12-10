@@ -41,8 +41,10 @@ const GHOST_MIN = 90;
 // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
 export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   const next = new Map<UnitId, EnemyContact>();
-  for (const [id, level] of t.seen[side]) {
-    const u = t.units.find((x) => x.id === id)!;
+  const seen = [...t.seen[side]].map(([id, level]) => ({ u: t.units.find((x) => x.id === id)!, level }));
+  seen.sort((a, b) => byPlace(a.u, b.u)); // 한 경계에서 새로 생긴 번호가 적의 편성 순서를 드러내지 않게
+  for (const { u, level } of seen) {
+    const id = u.id;
     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
     const hex = { ...u.hex };
     next.set(
