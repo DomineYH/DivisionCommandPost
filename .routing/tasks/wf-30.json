@@ -343,6 +343,10 @@
   {
    "id": "repair1",
    "decision": "F-1 capacity-neutral full-room copy; F-3 1-person rooms forced private, no invite panel; F-2 hide leave for non-members; F-4 unmount guards; F-5 assert map name, clipboard guard"
+  },
+  {
+   "id": "naming",
+   "decision": "room type naming: lobby keeps #30 spec names; result screen (#33) shows board names; align wording in final fix list"
   }
  ],
  "inherited_risk_floor": null,
@@ -389,7 +393,15 @@
    "at_stage": "conditional_repair",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:p0",
-   "repair_cycle": 1
+   "repair_cycle": 1,
+   "result": "RESULT_SUBMITTED @6fd13fc"
+  },
+  {
+   "order_id": "WO-wf30-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "6fd13fc"
   }
  ]
 }
