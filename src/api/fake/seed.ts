@@ -2,7 +2,7 @@ import type { GameApi, MatchId, MatchKind, UnitTypeId, UserId } from "@/api/type
 import { startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { demoMap } from "@/api/fake/data";
-import { createMatch, createRoom } from "@/api/fake/rooms";
+import { createMatch, createRoom, enterQueue, joinRoom, setReady } from "@/api/fake/rooms";
 import { demoScenario } from "@/api/fake/script";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
@@ -11,6 +11,8 @@ import { ScriptedSim, type BattleSim } from "@/api/fake/sim";
 // 처음 열었을 때의 가짜 서버 상태. 새로 고치면 다시 이 상태로 돌아간다.
 export const DEV_USER = GOOGLE_USER; // 자동 로그인하면 가짜 구글 로그인 사용자로 시작한다
 const DEV_NAME = "칠곡의밤";
+// 두 명이 이미 찬 공개 방의 코드. 생성 코드(4자)와 겹치지 않게 6자로 둔다
+export const SEED_FULL_ROOM_CODE = "CHEOLW";
 
 // 각본 전투 하나를 지금 시작한다. 편성·배치를 건너뛴다.
 export function seedDemoMatch(
@@ -44,18 +46,24 @@ export function seed(srv: FakeServer) {
     ["user-seed-1", "백마고지"],
     ["user-seed-2", "다부동"],
   ] as const;
-  for (const [id, name] of hosts) {
+  const settings = { kind: "friendly", mapId: demoMap.id, season: "autumn", speed: 2, credits: 100, sides: "random", public: true } as const;
+  const rooms = hosts.map(([id, name]) => {
     srv.user(id as UserId).displayName = name;
-    createRoom(srv, id as UserId, {
-      kind: "friendly",
-      mapId: demoMap.id,
-      season: "autumn",
-      speed: 2,
-      credits: 100,
-      sides: "random",
-      public: true,
-    });
-  }
+    return createRoom(srv, id as UserId, settings);
+  });
+  // 첫 방의 방장은 준비를 마쳐 두었다: 들어간 사람이 준비하면 바로 시작한다
+  setReady(srv, rooms[0].hostId, rooms[0].id, true);
+
+  const [a, b, q] = (["철원1952", "횡성", "압록강"] as const).map((name, i) => {
+    const id = `user-seed-${i + 3}` as UserId;
+    srv.user(id).displayName = name;
+    return id;
+  });
+  const full = createRoom(srv, a, { ...settings, kind: "ranked", season: "winter" });
+  joinRoom(srv, b, full.code);
+  full.code = SEED_FULL_ROOM_CODE;
+  // 자동 매칭 대기열에서 기다리는 상대 하나
+  enterQueue(srv, q);
   srv.user(DEV_USER);
   seedDemoMatch(srv, { id: "demo" as MatchId, kind: "solo", attacker: DEV_USER, defender: null });
 }
