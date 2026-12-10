@@ -122,6 +122,34 @@ export const DECISIONS: Patch[] = [
     find: "let s = (e.t.t === 'art' ? 1.3 : e.t.arm ? 0.5 : 1) * (g.seen[S].get(e.id) === 2 ? 1 : 0.7) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1), adj = false;",
     replace: "let s = g.seen[S].get(e.id) === 2 ? (e.t.t === 'art' ? 1.3 : e.t.arm ? 0.5 : 1) * (1 - 0.1 * Math.floor(e.ent)) * (moving(e) ? 0.7 : 1) : 0.7, adj = false;",
   },
+  // O1(·O2): 장부 항목은 관측 순간의 사본이고, 내장 AI는 식별 수준이 허락하는 값(병과·대략 병력·진지 여부·이동 여부)만 판단에 쓴다.
+  // 자동 사격 점수와 붙은 적의 판정(철수·대전차 공격·인접 공격)이 실제 부대 대신 사본을 읽는다. 원본 문장에 걸리게 C2와 따로 쓴다.
+  {
+    id: "O1-snap-spot",
+    decision: "O1",
+    find: "function spotNow(g, S, e) { if (!g.seen[S].has(e.id)) { g.seen[S].set(e.id, 2); g.mem[S].set(e.id, { idx: e.idx, t: g.t, lv: 2 });",
+    replace: "function snap(g, e, lv) { return lv === 2 ? { idx: e.idx, t: g.t, lv, br: e.t.t, ap: Math.max(50, Math.round(WG.men(e) / 100) * 100), en: e.ent >= 2, mv: moving(e) } : { idx: e.idx, t: g.t, lv }; }\n  function spotNow(g, S, e) { if (!g.seen[S].has(e.id)) { g.seen[S].set(e.id, 2); g.mem[S].set(e.id, snap(g, e, 2));",
+  },
+  { id: "O1-snap-vision", decision: "O1", find: "mem.set(e.id, { idx: e.idx, t: g.t, lv }); }", replace: "mem.set(e.id, snap(g, e, lv)); }" },
+  { id: "O1-pick-br", decision: "O1", find: "(e.t.t === 'art' ? 1.3 : e.t.arm ? 0.5 : 1)", replace: "(g.mem[S].get(e.id).br === 'art' ? 1.3 : g.mem[S].get(e.id).br === 'arm' ? 0.5 : 1)" },
+  { id: "O1-pick-ent", decision: "O1", find: "(1 - 0.1 * Math.floor(e.ent))", replace: "(1 - 0.1 * (g.mem[S].get(e.id).en ? 2 : 0))" },
+  { id: "O1-pick-mv", decision: "O1", find: "(moving(e) ? 0.7 : 1)", replace: "(g.mem[S].get(e.id).mv ? 0.7 : 1)" },
+  {
+    id: "O1-seen",
+    decision: "O1",
+    find: "  function goTo(g, u, tgt) {",
+    replace: "  function seenAs(g, S, e) { const c = g.mem[S].get(e.id), t = g.sides[S === 'B' ? 'R' : 'B'].N.items.find(x => x.t === c.br); return { t, idx: c.idx, str: Math.min(100, c.ap / t.men * 100), org: 100, ent: c.en ? 2 : 0 }; }\n  function goTo(g, u, tgt) {",
+  },
+  { id: "O1-break", decision: "O1", find: "WG.estimate(g, u, e).r < thr * 0.5", replace: "WG.estimate(g, u, seenAs(g, S, e)).r < thr * 0.5" },
+  { id: "O1-armor", decision: "O1", find: "WG.estimate(g, u, ar).r >= 1.1", replace: "WG.estimate(g, u, seenAs(g, S, ar)).r >= 1.1" },
+  { id: "O1-adjacent", decision: "O1", find: "const r = WG.estimate(g, u, e).r * (m.objIdx", replace: "const r = WG.estimate(g, u, seenAs(g, S, e)).r * (m.objIdx" },
+  // R2-F2: 내장 AI의 goTo는 목표 칸의 적을 실제 위치·생사 대신 장부로 찾는다(분 첫머리 관측 직후라 값은 같다).
+  {
+    id: "R2F2-goTo",
+    decision: "R2F2",
+    find: "for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === tgt && g.seen[u.side].has(e.id)) {",
+    replace: "for (const e of g.units) if (g.mem[u.side].has(e.id) && g.mem[u.side].get(e.id).idx === tgt) {",
+  },
 ];
 
 // 결정 하나만 건 패치 묶음(결정별 첫 차이 표).

@@ -8,9 +8,11 @@ import type { Game, Unit } from "./types";
 import { byN, hurt, kill, MANEUVER, nationOf, own, setIdx } from "./units";
 import { spotNow } from "./vision";
 
-const eff = (u: Unit) => (u.str / 100) * (0.45 + 0.55 * u.org / 100);
+const eff = (u: Pick<Unit, "str" | "org">) => (u.str / 100) * (0.45 + 0.55 * u.org / 100);
 
-export function estimate(g: Game, a: Unit, d: Unit) {
+// d는 실제 부대이거나, 내장 AI의 판단이면 장부로 그린 사본(ai.ts seenAs)이다.
+export type Defender = Pick<Unit, "t" | "idx" | "str" | "org" | "ent">;
+export function estimate(g: Game, a: Unit, d: Defender) {
   const m = g.map, Na = nationOf(g, a.side); let A = (d.t.arm ? a.t.ha * (d.t.arm === 2 ? 0.75 : 1) : a.t.sa) * eff(a);
   if (g.night) A *= Na.night; if (g.wx.k === "storm" || g.wx.k === "snow") A *= 0.9;
   const td = m.terA[d.idx]; if (a.t.arm && td >= 1) A *= 0.8;

@@ -2,8 +2,8 @@
 import { WX } from "./data/scenarios";
 import { dist, los } from "./hex";
 import { clamp } from "./num";
-import { SIDES, type Game, type Side, type Unit } from "./types";
-import { foe, moving, nationOf, own } from "./units";
+import { SIDES, type Game, type Mem, type Side, type Unit } from "./types";
+import { foe, men, moving, nationOf, own } from "./units";
 
 export function baseRange(g: Game, o: Unit) { return Math.max(1, Math.round(o.t.spot * (g.night ? 0.5 : 1) * WX[g.wx.k].spot)); }
 function conceal(g: Game, e: Unit) { const m = g.map; return (m.terA[e.idx] === 2 ? 1 : 0) + (m.townA[e.idx] ? 1 : 0) + nationOf(g, e.side).stealth + (e.ent >= 2 && !moving(e) ? 1 : 0); }
@@ -27,7 +27,7 @@ export function updateVision(g: Game) {
         const ef = baseRange(g, o) + clamp(Math.floor((m.elA[o.idx] - m.elA[e.idx]) / 100), 0, 2) - conceal(g, e) + expose(g, e);
         if (d <= ef && los(m, o.idx, e.idx)) { const l = (o.t.t === "rec" || d <= Math.ceil(ef / 2)) ? 2 : 1; if (l > lv) lv = l; }
       }
-      if (lv > 0) { const pm = mem.get(e.n); if (pm && pm.idx === e.idx && pm.lv > lv) lv = pm.lv; seen.set(e.n, lv); mem.set(e.n, { idx: e.idx, t: g.t, lv }); }
+      if (lv > 0) { const pm = mem.get(e.n); if (pm && pm.idx === e.idx && pm.lv > lv) lv = pm.lv; seen.set(e.n, lv); mem.set(e.n, snap(g, e, lv)); }
     }
     for (const [n, c] of mem) if (!seen.has(n)) { g.ghosts[S].push({ idx: c.idx, t: c.t }); mem.delete(n); }
     g.ghosts[S] = g.ghosts[S].filter((x) => g.t - x.t <= 90 && !vis[x.idx]);
@@ -35,7 +35,12 @@ export function updateVision(g: Game) {
   }
 }
 
+// 관측한 순간의 장부 항목(O2). 식별이면 계약이 허락하는 값만 [api IdentifiedContact].
+function snap(g: Game, e: Unit, lv: number): Mem {
+  return lv === 2 ? { idx: e.idx, t: g.t, lv, br: e.t.t, ap: Math.max(50, Math.round(men(e) / 100) * 100), en: e.ent >= 2, mv: moving(e) } : { idx: e.idx, t: g.t, lv };
+}
+
 // 붙은 적은 늘 식별된다.
-export function spotNow(g: Game, S: Side, e: Unit) { if (!g.seen[S].has(e.n)) { g.seen[S].set(e.n, 2); g.mem[S].set(e.n, { idx: e.idx, t: g.t, lv: 2 }); } e.idUntil = Math.max(e.idUntil, g.t + 3); }
+export function spotNow(g: Game, S: Side, e: Unit) { if (!g.seen[S].has(e.n)) { g.seen[S].set(e.n, 2); g.mem[S].set(e.n, snap(g, e, 2)); } e.idUntil = Math.max(e.idUntil, g.t + 3); }
 
 export function hexObserved(g: Game, S: Side, idx: number) { if (g.vis[S][idx]) return true; for (const c of g.mem[S].values()) if (c.idx === idx) return true; return false; }

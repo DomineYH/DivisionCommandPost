@@ -1,12 +1,12 @@
 // 내장 AI: 30분마다 진영 전략 배정, 부대마다 10분에 한 번 전술 판단. 데모 [Demo:730–800].
 // 판단 지점마다 사유 코드를 aiLog에 남긴다. 상태와 난수에는 영향이 없다.
-import { estimate } from "./combat";
+import { estimate, type Defender } from "./combat";
 import { dist, ix } from "./hex";
 import { passable, pathTo } from "./move";
 import { fireCheck, orderAttack, orderFire, orderMove, orderPatrol, orderStop } from "./orders";
 import { rand } from "./rng";
 import type { AiOrder, AiReason, Game, Side, Unit } from "./types";
-import { byN, foesAdj, moving, nationOf, own } from "./units";
+import { foe, moving, nationOf, own } from "./units";
 
 function note(g: Game, u: Unit, reason: AiReason, kind: AiOrder["kind"], to: number, ok: boolean) { if (ok) g.aiLog.push({ minute: g.minute, n: u.n, reason, kind, to }); }
 
@@ -34,8 +34,15 @@ export function aiAssign(g: Game, S: Side) {
   }
 }
 
+// 식별된 접촉을 장부의 사본으로만 그린 판단용 적(O1): 그 나라 편제에서 같은 병과의 첫 항목, 대략 병력, 사기는 알 수 없으니 100, 진지는 있음(2)/없음(0).
+function seenAs(g: Game, S: Side, n: number): Defender {
+  const c = g.mem[S].get(n)!, t = nationOf(g, foe(S)).items.find((x) => x.t === c.br)!;
+  return { t, idx: c.idx, str: Math.min(100, (c.ap! / t.men) * 100), org: 100, ent: c.en ? 2 : 0 };
+}
+
+// 목표 칸에 장부의 적이 있으면 공격, 없으면 이동(R2-F2: 실제 위치·생사 대신 장부).
 function goTo(g: Game, u: Unit, tgt: number, reason: AiReason) {
-  for (const e of g.units) if (e.alive && e.side !== u.side && e.idx === tgt && g.seen[u.side].has(e.n)) { if (!(u.order && u.order.k === "attack" && u.order.tid === e.n)) note(g, u, reason, "attack", e.n, orderAttack(g, u, e, tgt, true)); return; }
+  for (const e of g.units) if (g.mem[u.side].get(e.n)?.idx === tgt) { if (!(u.order && u.order.k === "attack" && u.order.tid === e.n)) note(g, u, reason, "attack", e.n, orderAttack(g, u, e, tgt, true)); return; }
   if (!(u.order && u.order.k === "move" && u.order.dest === tgt)) note(g, u, reason, "move", tgt, orderMove(g, u, tgt));
 }
 function fallBack(g: Game, u: Unit, rows: number, reason: AiReason) { const m = g.map, back = u.side === "attacker" ? -rows : rows, j = freeNear(g, u, ix(m, u.q, u.r + back)); if (j >= 0) note(g, u, reason, "move", j, orderMove(g, u, j)); }
@@ -65,13 +72,14 @@ export function aiThink(g: Game, u: Unit) {
     return;
   }
   // 기동 부대
-  const adj = foesAdj(g, u).filter((e) => g.seen[S].has(e.n));
-  if (u.order && u.order.k === "attack") { const e = byN(g, u.order.tid); if (e.alive && dist(m, u.idx, e.idx) === 1 && estimate(g, u, e).r < thr * 0.5 && u.org < 45) { orderStop(u); u.wait = 0; note(g, u, "break_off", "stop", -1, true); } return; }
+  // 붙은 적은 장부에서(편성 순서). 붙은 접촉은 늘 식별이다
+  const adj = g.units.filter((e) => { const c = g.mem[S].get(e.n); return c && c.lv === 2 && dist(m, u.idx, c.idx) === 1; });
+  if (u.order && u.order.k === "attack") { const c = g.mem[S].get(u.order.tid); if (c && dist(m, u.idx, c.idx) === 1 && estimate(g, u, seenAs(g, S, u.order.tid)).r < thr * 0.5 && u.org < 45) { orderStop(u); u.wait = 0; note(g, u, "break_off", "stop", -1, true); } return; }
   if ((u.str < 32 || u.org < 24) && ne && nd <= 2) { if (!mv) { if (!atk && u.post >= 0 && dist(m, u.post, ne.idx) > 2) note(g, u, "withdraw", "move", u.post, orderMove(g, u, u.post)); else fallBack(g, u, 3, "withdraw"); } return; }
-  if (t === "at") { if (atk && !mv) { const lead = own(g, S).filter((x) => x.t.t === "inf").sort((a, b) => dist(m, u.idx, a.idx) - dist(m, u.idx, b.idx))[0]; if (lead && dist(m, u.idx, lead.idx) > 3) { const j = freeNear(g, u, lead.idx); if (j >= 0) note(g, u, "follow_infantry", "move", j, orderMove(g, u, j)); } } const ar = adj.find((e) => e.t.arm); if (ar && estimate(g, u, ar).r >= 1.1) note(g, u, "attack_armor", "attack", ar.n, orderAttack(g, u, ar, ar.idx, true)); return; }
+  if (t === "at") { if (atk && !mv) { const lead = own(g, S).filter((x) => x.t.t === "inf").sort((a, b) => dist(m, u.idx, a.idx) - dist(m, u.idx, b.idx))[0]; if (lead && dist(m, u.idx, lead.idx) > 3) { const j = freeNear(g, u, lead.idx); if (j >= 0) note(g, u, "follow_infantry", "move", j, orderMove(g, u, j)); } } const ar = adj.find((e) => g.mem[S].get(e.n)!.br === "arm"); if (ar && estimate(g, u, seenAs(g, S, ar.n)).r >= 1.1) note(g, u, "attack_armor", "attack", ar.n, orderAttack(g, u, ar, g.mem[S].get(ar.n)!.idx, true)); return; }
   if (adj.length) {
-    let best: Unit | null = null, br = 0; for (const e of adj) { const r = estimate(g, u, e).r * (m.objIdx.includes(e.idx) ? 1.15 : 1); if (r > br) { br = r; best = e; } }
-    if (best && br >= thr) { note(g, u, "attack_adjacent", "attack", best.n, orderAttack(g, u, best, best.idx, true)); u.wait = 0; return; }
+    let best: Unit | null = null, br = 0; for (const e of adj) { const d = seenAs(g, S, e.n), r = estimate(g, u, d).r * (m.objIdx.includes(d.idx) ? 1.15 : 1); if (r > br) { br = r; best = e; } }
+    if (best && br >= thr) { note(g, u, "attack_adjacent", "attack", best.n, orderAttack(g, u, best, g.mem[S].get(best.n)!.idx, true)); u.wait = 0; return; }
     u.wait++;
   } else u.wait = 0;
   const tgt = g.aiTgt[S][u.n];

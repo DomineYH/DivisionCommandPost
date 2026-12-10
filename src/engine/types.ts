@@ -42,7 +42,8 @@ export type EngineMap = RawMap & {
 export type Order = { k: "move"; dest: number } | { k: "attack"; tid: number; since: number; on?: boolean; toward: number; ai: boolean };
 export type Mission = { idx: number; delay: number; left: number; started: boolean; fpf: boolean; men: number; obs: boolean; hit: Record<number, number> };
 export type Patrol = { idx: number; from: number; t0: number; eta: number };
-export type Mem = { idx: number; t: number; lv: number };
+// 접촉 장부 항목: 관측한 순간의 사본(O2). 식별(lv 2)이면 병과·대략 병력(ap, 명)·진지 여부(en: ent ≥ 2)·이동 여부도. 식별이 이어지는 동안 관측마다 새로 쓴다.
+export type Mem = { idx: number; t: number; lv: number; br?: UnitKind; ap?: number; en?: boolean; mv?: boolean };
 export type Ghost = { idx: number; t: number };
 
 export type Unit = {
