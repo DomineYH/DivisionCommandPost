@@ -7,7 +7,8 @@ import { Table } from "@/components/ui/Table";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextInput } from "@/components/ui/TextInput";
 import { ko } from "@/messages/ko";
-import { colors } from "@/styles/tokens";
+import { contrastRatio } from "@/styles/contrast";
+import { colors, forbiddenPairs } from "@/styles/tokens";
 import { Overlays } from "./Overlays";
 import styles from "./page.module.css";
 
@@ -36,6 +37,17 @@ export default function DevUiPage() {
             </div>
           ))}
         </div>
+        <h3 className={styles.subhead}>{t.forbidden}</h3>
+        <ul className={styles.forbidden}>
+          {forbiddenPairs.map(({ fg, bg }) => (
+            <li
+              key={`${fg}-${bg}`}
+              style={{ color: `var(--color-${kebab(fg)})`, background: `var(--color-${kebab(bg)})` }}
+            >
+              {fg} / {bg} · {contrastRatio(colors[fg], colors[bg]).toFixed(2)}:1
+            </li>
+          ))}
+        </ul>
       </Panel>
 
       <Panel title={t.typeScale}>

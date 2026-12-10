@@ -43,6 +43,7 @@ export const ko = {
   devUi: {
     title: "UI 견본",
     colors: "색",
+    forbidden: "글자로 쓰지 않는 조합 (WCAG AA 4.5:1 미달)",
     typeScale: "글자 크기",
     typeSample: "사단 지휘소 1950",
     spacing: "간격",

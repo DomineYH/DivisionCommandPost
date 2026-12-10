@@ -30,14 +30,20 @@ export const colors = {
 
 export type ColorToken = keyof typeof colors;
 
-// 글자색/배경색으로 함께 쓰는 쌍. large는 큰 글자(18.66px 굵게 또는 24px 이상)에만 쓰는 쌍.
-export const textPairs: readonly { fg: ColorToken; bg: ColorToken; large?: true }[] = [
-  ...(["ink", "dim", "accent", "sideBlue", "sideRed", "success", "warning", "danger"] as const).flatMap((fg) =>
-    (["bg", "bar", "panel"] as const).map((bg) => ({ fg, bg })),
-  ),
-  { fg: "ink", bg: "panel2" },
-  { fg: "dim", bg: "panel2" },
-  { fg: "accent", bg: "panel2" },
+type Pair = { fg: ColorToken; bg: ColorToken };
+
+// 글자색 토큰과 바탕 토큰. 두 목록의 모든 조합이 AA(4.5:1) 이상이어야 한다, forbiddenPairs만 빼고.
+export const textColors = ["ink", "dim", "accent", "sideBlue", "sideRed", "success", "warning", "danger"] as const;
+export const surfaces = ["bg", "bar", "panel", "panel2"] as const;
+
+// AA 미달이라 글자로 쓰지 않는 조합. /dev/ui에 표시한다.
+export const forbiddenPairs: readonly Pair[] = [
+  { fg: "sideRed", bg: "panel2" },
+  { fg: "danger", bg: "panel2" },
+];
+
+// 위 조합 밖에서 함께 쓰는 쌍(배지·버튼 등).
+export const textPairs: readonly Pair[] = [
   { fg: "onAccent", bg: "accent" },
   { fg: "onAccent", bg: "danger" },
   { fg: "successInk", bg: "successBg" },

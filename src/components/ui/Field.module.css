@@ -16,6 +16,10 @@
   background: var(--color-bar);
 }
 
+.control::placeholder {
+  color: var(--color-dim);
+}
+
 .control:disabled {
   opacity: 0.4;
 }

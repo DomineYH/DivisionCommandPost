@@ -37,6 +37,23 @@
   font-family: var(--font-mono);
 }
 
+.subhead {
+  margin-top: var(--space-5);
+}
+
+.forbidden {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forbidden li {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
 .space {
   height: 12px;
   background: var(--color-accent);
