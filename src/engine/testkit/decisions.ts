@@ -66,6 +66,19 @@ export const DECISIONS: Patch[] = [
     replace: "      if (o.ai) { if (!g.seen[u.side].has(e.id)) { loseTarget(g, u); continue; } o.toward = g.mem[u.side].get(e.id).idx; }\n      const d = e.alive ? dist(m, u.idx, e.idx) : 99;",
   },
   { id: "D2-replan", decision: "D2", find: "if (!planAttack(g, u, e)) u.order = null;", replace: "if (!planAttack(g, u, o.toward)) u.order = null;" },
+  // D2b·U3: 후퇴 칸 점수는 진영이 포착 중인 적의 관측한 칸만 쓴다(같은 분의 다른 후퇴로 옮겨 간 실제 칸이 아니다). 적이 실제로 있는 칸은 그대로 막힌다.
+  {
+    id: "D2b-known",
+    decision: "D2b",
+    find: "const m = g.map, en = g.units.filter(e => e.alive && e.side !== d.side && e.idx >= 0); let best = -1, bs = -1e9;",
+    replace: "const m = g.map, en = g.units.filter(e => e.alive && e.side !== d.side && e.idx >= 0), kn = [...g.mem[d.side]].filter(([id]) => g.seen[d.side].has(id)).map(([, x]) => x); let best = -1, bs = -1e9;",
+  },
+  {
+    id: "D2b-score",
+    decision: "D2b",
+    find: "for (const e of en) { const dd = dist(m, j, e.idx); if (dd === 0) { bad = true; break; } if (dd < md) md = dd; if (dd === 1) adj++; }",
+    replace: "for (const e of en) if (e.idx === j) { bad = true; break; } for (const x of kn) { const dd = dist(m, j, x.idx); if (dd < md) md = dd; if (dd === 1) adj++; }",
+  },
 ];
 
 // 결정 하나만 건 패치 묶음(결정별 첫 차이 표).

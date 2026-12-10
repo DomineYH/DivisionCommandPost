@@ -164,3 +164,19 @@ test("D2: 내장 AI의 공격은 분마다 자기 진영 seen으로 toward를 �
   b.step();
   expect(b.save().units[0].order).toEqual({ k: "move", dest: hex(24, 12) });
 });
+
+test("D2b·U3: 후퇴 방향은 진영이 아는 적으로만 정한다. 보이지 않는 적의 자리만 다른 두 판에서 같은 칸으로 물러난다", () => {
+  const retreatTo = (hidden: [number, number]) => {
+    // 안개(관측 1칸): 방어측 u2는 붙은 u1만 보고 2칸 뒤의 u3은 못 본다
+    const b = mini([["attacker", "reg", 24, 10], ["defender", "reg", 24, 11], ["attacker", "reg", ...hidden], ...KEEP]);
+    edit(b, (s) => { s.weather = s.weather.map((w) => ({ ...w, k: "fog" })); s.wx = s.weather[0]; s.units[1].org = 10; });
+    b.step();
+    expect(b.save().seen.defender.has(3)).toBe(false);
+    expect(b.apply("attacker", "u1", attack("u2", hex(24, 11)))).toBeNull();
+    b.step();
+    const d = b.save().units[1];
+    expect(d.retreatAt).toBe(2);
+    return d.idx;
+  };
+  expect(retreatTo([24, 13])).toBe(retreatTo([2, 4]));
+});
