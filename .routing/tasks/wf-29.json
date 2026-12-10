@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "IN_PROGRESS (order ① merged; order ② settings+keys next)",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "high",
@@ -231,7 +231,34 @@
    }
   ]
  },
- "verification_results": [],
+ "verification_results": [
+  {
+   "check": "order① five checks",
+   "result": "pass except known load timeouts (wf-tt)",
+   "evidence": [
+    ".routing/evidence/WO-wf29-impl-r1.json"
+   ]
+  },
+  {
+   "check": "order① e2e E1-E5, N",
+   "result": "pass",
+   "evidence": [
+    "e2e/account.spec.ts",
+    "WO-wf29-rev-r1.json"
+   ]
+  },
+  {
+   "check": "order① independent review",
+   "result": "PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf29-rev-r1.json"
+   ]
+  },
+  {
+   "check": "risk_specific_verification (host)",
+   "result": "reconciled: safety fact level=ran (SSR HTML of protected routes shows only '로그인 확인 중'; getGameApi throws on server); gate unit table + generation-number ordering tests present"
+  }
+ ],
  "not_run_with_reasons": [],
  "unresolved_blockers": [],
  "repair_cycles": 0,
@@ -267,6 +294,10 @@
   {
    "id": "adv-adopt",
    "decision": "advisor (나) adopted; per-order changes listed in host-decisions"
+  },
+  {
+   "id": "rev1-nb",
+   "decision": "F-2 (DisplayNameForm busy not reset on success) and F-3 (unhandled rejections in confirm/signOut) carried into order ②; F-1 (router.push without unmount guard) carried into order ② as a guard."
   }
  ],
  "inherited_risk_floor": null,
@@ -312,6 +343,14 @@
    "workspace": "~/wt/DivisionCommandPost/wf29 (m1/29-account)",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pQ"
+  },
+  {
+   "order_id": "WO-wf29-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pS",
+   "result": "PASS @6d75fbf (3 non-blocking)"
   }
  ]
 }

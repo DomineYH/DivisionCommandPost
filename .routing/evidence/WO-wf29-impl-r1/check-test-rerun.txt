@@ -1,0 +1,50 @@
+npm notice run test
+npm notice run vitest run src
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/api/fake/fog.e2e.test.ts (3 tests | 1 failed) 11000ms
+   × every sync response of both sides shows only what that side may see (L=0) 7690ms
+ ❯ src/api/boundary.test.ts (10 tests | 1 failed) 12869ms
+   × app/battle/page.tsx may not import @/api/fake/server 12110ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/boundary.test.ts > app/battle/page.tsx may not import @/api/fake/server
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/boundary.test.ts:14:82
+     12| const fakeImports = ["@/api/fake/server", "../../src/api/fake/server",…
+     13|
+     14| test.each(outside.flatMap((file) => fakeImports.map((source) => [file,…
+       |                                                                                  ^
+     15|   "%s may not import %s",
+     16|   async (file, source) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/fake/fog.e2e.test.ts:14:18
+     12| type Seen = { unidentified: boolean; identified: boolean; ghost: boole…
+     13|
+     14| test.each([0, 1])("every sync response of both sides shows only what t…
+       |                  ^
+     15|   const { clock, sim, atk, def, matchId } = demoBattle(L);
+     16|   const api: Record<Side, GameApi> = { attacker: atk, defender: def };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 13 passed (15)
+      Tests  2 failed | 91 passed (93)
+   Start at  13:22:44
+   Duration  16.05s (tests 83%, import 13%, transform 2%, worker 2%)
+
+    Isolate  15 workers spawned · ~1.62s startup each (spawn + environment, per file)
+             at least ~1.85s faster with isolate: false — reuses workers across files instead of one per file
+
