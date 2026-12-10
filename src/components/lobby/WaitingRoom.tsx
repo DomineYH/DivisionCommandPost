@@ -125,16 +125,16 @@ export function WaitingRoom({ roomId }: { roomId: RoomId }) {
               ))}
             </tbody>
           </Table>
-          <div className={styles.actions}>
-            {mine && (
+          {mine && (
+            <div className={styles.actions}>
               <Button variant="primary" disabled={busy} onClick={() => void act(() => getGameApi().setReady(room.id, !mine.ready).then(setRoom))}>
                 {mine.ready ? r.unsetReady : r.setReady}
               </Button>
-            )}
-            <Button disabled={busy} onClick={() => void act(async () => (await getGameApi().leaveRoom(room.id), router.push("/lobby")))}>
-              {r.leave}
-            </Button>
-          </div>
+              <Button disabled={busy} onClick={() => void act(async () => (await getGameApi().leaveRoom(room.id), router.push("/lobby")))}>
+                {r.leave}
+              </Button>
+            </div>
+          )}
           {alert}
         </Panel>
         <div className={styles.side}>
@@ -156,19 +156,21 @@ export function WaitingRoom({ roomId }: { roomId: RoomId }) {
               <dd>{t.sideOptions[s.sides]}</dd>
             </dl>
           </Panel>
-          <Panel title={r.invite}>
-            <dl className={styles.facts}>
-              <dt>{t.code}</dt>
-              <dd className={styles.code}>{room.code}</dd>
-              <dt>{r.invite}</dt>
-              <dd className={styles.link}>{invite}</dd>
-            </dl>
-            <div className={styles.actions}>
-              <Button onClick={() => copy(room.code)}>{r.copyCode}</Button>
-              <Button onClick={() => copy(invite)}>{r.copyLink}</Button>
-            </div>
-            {notice && <Toast tone={notice.ok ? "success" : "warning"}>{notice.text}</Toast>}
-          </Panel>
+          {capacity(s.kind) > 1 && (
+            <Panel title={r.invite}>
+              <dl className={styles.facts}>
+                <dt>{t.code}</dt>
+                <dd className={styles.code}>{room.code}</dd>
+                <dt>{r.invite}</dt>
+                <dd className={styles.link}>{invite}</dd>
+              </dl>
+              <div className={styles.actions}>
+                <Button onClick={() => copy(room.code)}>{r.copyCode}</Button>
+                <Button onClick={() => copy(invite)}>{r.copyLink}</Button>
+              </div>
+              {notice && <Toast tone={notice.ok ? "success" : "warning"}>{notice.text}</Toast>}
+            </Panel>
+          )}
         </div>
       </div>
     </>
