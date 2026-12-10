@@ -33,3 +33,14 @@ test("거부된 명령은 apply해도 상태를 바꾸지 않는다(공격의 �
   expect(b.apply("defender", "u2", { kind: "move", to: at(20, 8) })).toBe("not_own");
   expect(b.hash()).toBe(h);
 });
+
+test("내장 AI가 낸 명령은 사유 코드와 함께 한 번만 걷히고, 걷어도 해시가 같다", () => {
+  const setup = portSetup({ map: "dabu", attacker: "rok", defender: "kpa", seed: 1, credits: 100, commanders: { attacker: "builtin", defender: "builtin" }, minutes: 0 });
+  const a = createBattle(setup), b = createBattle(setup), taken = [];
+  for (let m = 0; m < 30; m++) { a.step(); b.step(); taken.push(...a.takeAiOrders()); }
+  expect(taken.length).toBeGreaterThan(0);
+  expect(new Set(taken.map((o) => o.reason))).toContain("go_to_objective");
+  for (const o of taken) expect(o.minute).toBeGreaterThan(0);
+  expect(a.takeAiOrders()).toEqual([]);
+  expect(a.hash()).toBe(b.hash());
+});
