@@ -1,0 +1,16 @@
+# 07fd7ca(A2 이전)에서 A2~A5 테스트
+   × C8: one regiment becomes three battalions and the HQ; the second battalion's order survives a JSON round trip 14ms
+   × C8: catalog ids from before the engine are refused, never swapped for a new one 6ms
+   × a solo opponent takes the built-in AI's loadout for its credits (aiPick) 1ms
+ FAIL  src/api/fake/engineSim.test.ts [ src/api/fake/engineSim.test.ts ]
+Error: Cannot find package '@/api/fake/engineSim' imported from /tmp/claude-1000/s/696801972944/scratchpad/wt-red/src/api/fake/engineSim.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/fake/rooms.test.ts > C8: one regiment becomes three battalions and the HQ; the second battalion's order survives a JSON round trip
+ApiError: invalid_loadout
+    217|     if (!t || t.faction !== req.faction) throw new ApiError("invalid_l…
+ FAIL  src/api/fake/rooms.test.ts > C8: catalog ids from before the engine are refused, never swapped for a new one
+AssertionError: expected null to deeply equal [ 'invalid_loadout', 'unknown_unit' ]
+ FAIL  src/api/fake/rooms.test.ts > a solo opponent takes the built-in AI's loadout for its credits (aiPick)
+ApiError: invalid_request
+    105|   if (!validSettings(settings)) throw new ApiError("invalid_request");
+      Tests  3 failed (3)

@@ -1,0 +1,45 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts:211 e2e/battle-map.spec.ts:32 e2e/results.spec.ts:14 e2e/ui.spec.ts:22 e2e/units.spec.ts:25 --workers=1
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3145 -H 127.0.0.1
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/army.spec.ts:211:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress (4.4s)
+  ✓  2 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (26.2s)
+  ✓  3 [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link (2.9s)
+  ✓  4 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (5.4s)
+  ✘  5 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (10.9s)
+
+
+  1) [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('XX 규모')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('XX 규모') with timeout 5000ms
+      - waiting for getByText('XX 규모')
+
+
+      32 |   await expect(page.getByRole("heading", { level: 2, name: "사단 본부" })).toBeVisible();
+      33 |   await expect(page.getByText("사단장과 참모부. 10헥스(5km) 안의 부대는 사기를 더 빨리 회복한다.")).toBeVisible();
+    > 34 |   await expect(page.getByText("XX 규모")).toBeVisible();
+         |                                         ^
+      35 |   for (const key of Object.keys(t.stats) as StatKey[]) {
+      36 |     const row = statRow(page, key);
+      37 |     await expect(row).toHaveCount(1);
+        at /home/dominelinux/wt/DivisionCommandPost/wf24/e2e/units.spec.ts:34:41
+
+    Error Context: test-results/units-OR-5-a-unit-entry-sh-8e1db-ats-description-and-sources-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources 
+  4 passed (1.3m)
+rerun exit 1

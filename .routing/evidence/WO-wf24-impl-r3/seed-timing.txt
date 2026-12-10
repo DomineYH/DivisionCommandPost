@@ -1,0 +1,4 @@
+# seed 한 번(FakeServer + seed) 시간, node, vitest 안, ms
+past-1을 seed 때 끝까지 돌림(81fec35): 2211,1032,804,439,355
+past-1을 처음 읽을 때 따라잡음: 114,26,30,39,26
+부하: load average 5~14(다른 작업 병행)

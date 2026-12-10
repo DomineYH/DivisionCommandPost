@@ -1,0 +1,24 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/units.spec.ts e2e/army.spec.ts --workers=1
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3145 -H 127.0.0.1
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit (7.5s)
+  ✓   2 [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed (4.6s)
+  ✓   3 [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings (4.3s)
+  ✓   4 [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why (4.1s)
+  ✓   5 [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval (4.3s)
+  ✓   6 [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped (9.0s)
+  ✓   7 [chromium] › e2e/army.spec.ts:211:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress (7.9s)
+  ✓   8 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.5s)
+  ✓   9 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (2.6s)
+  ✓  10 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (2.4s)
+  ✓  11 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (2.1s)
+  ✓  12 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (4.3s)
+
+  12 passed (1.9m)
+exit 0

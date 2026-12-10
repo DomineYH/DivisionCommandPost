@@ -1,0 +1,146 @@
+# PARITY_LONG=1 npx vitest run src/engine/parity.test.ts src/engine/parity.long.test.ts --silent=false — 엔진 head 65a20b8(그 뒤 엔진 변경 없음), node v24.21.0, 2026-12-10T16:20:12+09:00
+npm notice run npx
+npm notice run 'vitest' run src/engine/parity.test.ts src/engine/parity.long.test.ts --silent=false --testTimeout=1800000
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 12345
+dabu rok:kpa 시드 12345 | 비교한 분 2160 | 종료 end | 점수 14:5 | 손실 2999.5/4629.1 | 데모 14352ms 이식 6029ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 2024
+dabu rok:kpa 시드 2024 | 비교한 분 2160 | 종료 end | 점수 17:3 | 손실 3129.8/5170.7 | 데모 7013ms 이식 8322ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > dabu rok:kpa 시드 77
+dabu rok:kpa 시드 77 | 비교한 분 2160 | 종료 end | 점수 13:7 | 손실 3886.1/4485.1 | 데모 7743ms 이식 8398ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 12345
+baek rok:pva 시드 12345 | 비교한 분 2160 | 종료 end | 점수 14:7 | 손실 2972.8/6670.1 | 데모 14889ms 이식 9426ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 2024
+baek rok:pva 시드 2024 | 비교한 분 2160 | 종료 end | 점수 14:7 | 손실 2636.2/6487.9 | 데모 16629ms 이식 12201ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > baek rok:pva 시드 77
+baek rok:pva 시드 77 | 비교한 분 2160 | 종료 end | 점수 14:8 | 손실 3814.7/6552.6 | 데모 6481ms 이식 4637ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 12345
+hoeng pva:rok 시드 12345 | 비교한 분 2160 | 종료 end | 점수 6:12 | 손실 6117.5/3598.4 | 데모 4305ms 이식 3703ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 2024
+hoeng pva:rok 시드 2024 | 비교한 분 2160 | 종료 end | 점수 6:11 | 손실 5338.3/3729.8 | 데모 3720ms 이식 7989ms | 불일치 없음
+
+stdout | src/engine/parity.long.test.ts > 전 구간 대조 > hoeng pva:rok 시드 77
+hoeng pva:rok 시드 77 | 비교한 분 2160 | 종료 end | 점수 8:10 | 손실 6815.1/2755.3 | 데모 8032ms 이식 5909ms | 불일치 없음
+
+stdout | src/engine/parity.test.ts > 결정별 첫 차이 > 표
+| 각본 | 결정 | 원본 ↔ 그 패치만 | 그 패치만 ↔ 이식 엔진 |
+| --- | --- | --- | --- |
+| 명령 A(baek 7, 수동 180분) | (전부) | 원본 ↔ 이식: 3분.mem.defender.0.4: 데모 null / 이식 "arm" | 결정 패치 전부 ↔ 이식: 같음 |
+| 명령 A(baek 7, 수동 180분) | D3 | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | D1 | 71분.mem.attacker.1: 데모 [40,374,70,2,null,null,null,null] / 이식 undefined | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | U1 | 같음 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | D2 | 71분 부대 n=21 path.0: 데모 undefined / 이식 340 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | D2b | 같음 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | C3 | 같음 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | C2 | 같음 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | O1 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 |
+| 명령 A(baek 7, 수동 180분) | R2F2 | 같음 | 3분.mem.defender.0.4: 데모 null / 이식 "arm" |
+| 명령 A(baek 7, 수동 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 ["23",505] / 이식 undefined | — |
+| 명령 B(dabu 11, 수동→전환 180분) | (전부) | 원본 ↔ 이식: 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 명령 B(dabu 11, 수동→전환 180분) | D3 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | D1 | 22분.mem.defender.9: 데모 [14,119,21,2,null,null,null,null] / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | U1 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | D2 | 52분 부대 n=8 order.toward: 데모 null / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | D2b | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | C3 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | C2 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | O1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | R2F2 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 명령 B(dabu 11, 수동→전환 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 ["23",598] / 이식 undefined | — |
+| 기본 dabu 12345(내장 240분) | (전부) | 원본 ↔ 이식: 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 dabu 12345(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1,null,null,null,null] / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | D2b | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | C2 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | O1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | R2F2 | 106분 부대 n=4 path.0: 데모 243 / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 dabu 2024(내장 240분) | (전부) | 원본 ↔ 이식: 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 dabu 2024(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | D1 | 35분.mem.defender.8.0: 데모 12 / 이식 3 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | U1 | 166분.seen.defender.4.1: 데모 2 / 이식 1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | D2b | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | C3 | 201분 부대 n=4 path.0: 데모 375 / 이식 376 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | C2 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | O1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | R2F2 | 106분 부대 n=4 path.0: 데모 243 / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 기본 dabu 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 baek 12345(내장 240분) | (전부) | 원본 ↔ 이식: 0분.mem.attacker.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 baek 12345(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | D1 | 22분.mem.attacker.1.0: 데모 32 / 이식 35 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | U1 | 같음 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | D2b | 같음 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | C3 | 117분 부대 n=11 mission: 데모 null / 이식 {"idx":330,"delay":3,"left":5,"started":false,"fpf":false,"men":0,"obs":true,"hit":[]} | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 144 / 이식 165 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | O1 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" | 5분 부대 n=9 lost: 데모 0 / 이식 10.357460516850875 |
+| 기본 baek 12345(내장 240분) | R2F2 | 75분 부대 n=5 path.0: 데모 374 / 이식 undefined | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 baek 2024(내장 240분) | (전부) | 원본 ↔ 이식: 0분.mem.attacker.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 baek 2024(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | D1 | 24분.mem.defender.4.0: 데모 13 / 이식 21 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | U1 | 194분.seen.attacker.7.1: 데모 2 / 이식 1 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | D2b | 같음 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | C3 | 113분 부대 n=11 mission: 데모 null / 이식 {"idx":330,"delay":3,"left":5,"started":false,"fpf":false,"men":0,"obs":true,"hit":[]} | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 69 / 이식 165 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | O1 | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" | 5분 부대 n=9 lost: 데모 0 / 이식 12.802073917200788 |
+| 기본 baek 2024(내장 240분) | R2F2 | 75분 부대 n=5 path.0: 데모 374 / 이식 undefined | 0분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 baek 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 hoeng 12345(내장 240분) | (전부) | 원본 ↔ 이식: 86분.mem.attacker.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 hoeng 12345(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 7.122132649519445 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | D1 | 130분.mem.defender.0.0: 데모 16 / 이식 15 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | U1 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | D2b | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | C3 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | O1 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | R2F2 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 hoeng 2024(내장 240분) | (전부) | 원본 ↔ 이식: 86분.mem.attacker.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 hoeng 2024(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 9.260822403699162 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | D1 | 108분.mem.defender.1.0: 데모 16 / 이식 15 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | U1 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | D2b | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | C3 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | O1 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | R2F2 | 같음 | 86분.mem.attacker.0.4: 데모 null / 이식 "inf" |
+| 기본 hoeng 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 야간 dabu 12345(내장 960분) | (전부) | 원본 ↔ 이식: 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 결정 패치 전부 ↔ 이식: 같음 |
+| 야간 dabu 12345(내장 960분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1,null,null,null,null] / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | D2b | 923분.sides.attacker.lost: 데모 2191.6094146306855 / 이식 2179.5368326649855 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | C2 | 같음 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | O1 | 0분.mem.defender.0.4: 데모 null / 이식 "inf" | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | R2F2 | 106분 부대 n=4 path.0: 데모 243 / 이식 undefined | 0분.mem.defender.0.4: 데모 null / 이식 "inf" |
+| 야간 dabu 12345(내장 960분) | D5(하네스 R.human) | 같음 | — |
+
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  16:20:15
+   Duration  206.79s (tests 100%)
+
+exit 0
