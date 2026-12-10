@@ -1,0 +1,63 @@
+{
+  "task_id": "wf-25",
+  "order_id": "WO-wf25-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "77bb73cd9f7243f84ce09d20743e3c1f5e0ad76d",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": true,
+      "summary": "BattleMapView가 동적 import(\"@/components/map/scene\") 완료 전에 언마운트되면 dead·host.current를 확인하지 않고 MapScene.create(null!, ...)를 호출해 미처리 TypeError가 발생하고, 이미 초기화된 Pixi Application(WebGL 컨텍스트·Ticker 루프)이 파괴되지 않고 누수된다.",
+      "proof": "src/components/map/BattleMapView.tsx:32-39는 MapScene.create 완료 뒤에만 if (dead) return s.destroy()를 검사하고 호출 전 if (dead || !host.current) return 가드가 없다. node_modules/pixi.js/lib/app/Application.mjs:49-56에서 app.init({ resizeTo: null, ... })은 예외 없이 autoDetectRenderer와 TickerPlugin을 초기화·시작하며, 이어 src/components/map/scene.ts:85의 host.appendChild(app.canvas)가 TypeError를 던져 scene.ts:90(app.ticker.remove)과 BattleMapView.tsx:39(s.destroy())가 실행되지 않는다. 프로덕션 빌드(next start -p 3147) Chromium에서 /tmp/wf25-rev-mut/probe-unmount2.mjs로 MapScene 청크 응답을 보류한 채 /battle?fixture=20에서 BattleMapView 마운트 후 '로비' 링크로 이탈하고 청크를 해제하자 pageerror: Cannot read properties of null (reading 'appendChild') 및 unhandledrejection: TypeError: Cannot read properties of null (reading 'appendChild')가 100% 재현됐다(검토 항목 3: 언마운트 때 Application·리스너 정리).",
+      "file_line": "src/components/map/BattleMapView.tsx:30-42"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "destroy({ children: true })가 PixiJS v8 Graphics 분기 조건 때문에 Graphics._ownedContext.destroy()를 즉시 호출하지 않아, 전투 중 사라진 표지·라벨의 GraphicsContext 해제가 Pixi GC 주기에 의존한다.",
+      "proof": "node_modules/pixi.js/lib/scene/graphics/shared/Graphics.mjs:145-150은 if (this._ownedContext && !options) 또는 else if (options === true || options?.context === true)일 때만 _context.destroy()를 호출한다. scene.ts:97,195-196,215가 넘기는 { children: true }는 둘 다 거짓이므로 GraphicsContext가 즉시 파괴되지 않는다. 다만 AbstractGraphicsContextSystem.mjs:53,143-146이 GCManagedHash로 관리해 언마운트 시 renderer.destroy(true)에서 일괄 정리되고 실행 중에도 GC로 회수되므로 영구 누수는 아니다({ children: true, context: true } 또는 true 전달로 즉시 해제 가능).",
+      "file_line": "src/components/map/scene.ts:195-196"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "제품 라우트에 남은 /battle?fixture=N&night=1&mode=...는 가짜 정적 자료만 동적 import해 운영 데이터·보안상 무해하나, 소수/과대 N에서 클라이언트 예외가 나며 운영 배포 전에는 환경 플래그로 제한하는 편이 안전하다.",
+      "proof": "src/components/map/fixture.ts는 '@/api' 타입만 import하고 getGameApi()·세션·다른 사용자 자료를 전혀 쓰지 않으며, app/battle/page.tsx:25-26이 n > 0일 때만 동적 import하므로 일반 /battle 사용자는 fixture 청크를 받지 않는다. 다만 fixture.ts:108-117이 contacts[0], contacts[1], myUnits[1], myUnits[2]를 고정 인덱스로 참조해 프로덕션 빌드 /battle?fixture=1 접속 시 pageerror: Cannot read properties of undefined (reading 'hex')가 발생함을 실측했다. 의견: M1 개발·e2e(e2e/battle-map.spec.ts:16,47) 동안 유지해도 보안·데이터 위험은 없으나, #26 전투 화면 통합 또는 운영 출시 전에는 DEV_UI처럼 환경 플래그로 막거나 테스트 전용 경로로 분리하고 N 범위를 보정하는 것을 권장한다.",
+      "file_line": "app/battle/page.tsx:23-31"
+    },
+    {
+      "id": "F-4",
+      "blocking": false,
+      "summary": "FPS 측정 스크립트는 실 GPU에서 의미 있는 rAF 지표를 내지만, fixtureSync가 일시정지 상태이고 드래그 단계 사이 유휴 rAF 프레임(~40%)이 섞여 mainThreadP50ms가 낮게 희석된다.",
+      "proof": "e2e/battle-map.spec.ts:73-87은 회차당 70회(휠 확대 15 + 드래그 20×2 + 휠 축소 15) 카메라를 움직이고 .routing/evidence/WO-wf25-impl-r1/fps-measure.txt:16에서 over20ms는 70·73·69건인 반면 전체 frames는 122·117·116건이다. fixture.ts:104,116-117의 pace.paused: true와 5초 pending 만료 이후에는 카메라 변화가 없는 프레임에서 scene.ts:248이 false를 반환해 w.__busy의 약 40%가 ~0ms 유휴 프레임이 된다. 다만 mainThreadP95ms(9.6~16.5ms)는 상위 5%로 실제 렌더·라벨 재배치 프레임의 JS 몫을 포착하므로 보고서의 inferred 근거는 타당하다.",
+      "file_line": "e2e/battle-map.spec.ts:36-105"
+    },
+    {
+      "id": "F-5",
+      "blocking": false,
+      "summary": "공격 명령이면서 이동 경로(path)가 빈 인접 공격 부대는 빨강 공격 화살표가 생략되며, 드래그 중 pointercancel 이벤트 처리가 없다.",
+      "proof": "src/components/map/overlays.ts:44가 if (!u.path.length) continue;로 먼저 건너뛰므로 대상과 인접해 path가 빈 공격 부대는 46-52줄의 targetOf(u) 공격 화살표를 그리지 않는다. 또한 src/components/map/scene.ts:353-377은 pointerdown/pointermove/pointerup만 등록해 포인터 캡처 중 pointercancel이 발생하면 this.drag가 해제되지 않는다.",
+      "file_line": "src/components/map/overlays.ts:43-53"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 src/api/fake/fog.ts:45-74(refresh)가 연속 포착 동안만 contactId를 유지하고 시야 이탈 시 폐기하며 재포착에 새 번호를 발급하므로 motion.ts:17-24(updateTracks)의 contactId 기반 0.3초 보간이 끊긴 적의 재포착 동일성이나 시야 밖 이동을 누설할 수 없다. 또한 fog.ts:187(battleView)이 visibleHexes를 오름차순 정렬해 내려주므로 scene.ts:114-115의 join(',') 안개 캐시 키가 순서 흔들림으로 불필요하게 깨지지 않는다. 아울러 eslint.config.mjs:9-23과 src/api/boundary.test.ts가 src/components/map/**·app/battle/page.tsx의 가짜 서버 직접 import를 차단하고, app/layout.tsx:20의 RouteGate(src/components/session/RouteGate.tsx:14,30-31)가 /battle을 signedIn으로 보호하며 사용자 변경 시 key=userId로 BattlePage를 새로 마운트한다.",
+    "level": "ran",
+    "ref": "src/api/fake/fog.ts:45-74,187, eslint.config.mjs:9-23, src/api/boundary.test.ts:14-22, src/components/session/RouteGate.tsx:14,30-31; npm run lint(exit 0), npm run test(17 files, 103 passed, fog.e2e.test.ts·boundary.test.ts 포함), npm run e2e(15 passed, 1 skipped)"
+  },
+  "cleared": [
+    "이슈 #25 요소 전부 및 좌표계 일치: terrain.ts(평지·구릉·산악·강·바다·고도/경사 음영·격자·하천·도로·마을·안개·밤), scene.ts:214-234·259-262(목표 지점 진영 색 원+★점수+이름, objLayer를 world 밖에 두어 확대 무관 고정 크기), symbols.ts(아군 사각형+8개 병과 부호+I/II/XX 크기+병력/사기 막대+선택 테두리, 적 식별·미식별·잔상 3종), labels.ts·scene.ts(요약·상세·끔 3단계, 겹침 회피, 지시선), overlays.ts·scene.ts:287-311(이동·공격 경로 화살표, 전송 중 명령 점선+남은 초, 탄착 5분 페이드, 정찰대, 사거리·정찰 범위 원), hex.ts(odd-r·pointy-top 좌표와 이웃 배열이 Demo/사단지휘소.html:900-902 hc/nbs 및 src/api/fake/sim.ts:86 cube와 수학적으로 동일, motion.ts gameNow 배속 공식이 src/api/fake/battle.ts:25-27과 일치)를 코드·증거 스크린숏 7장·라이브 1440×900 브라우저 프로브로 확인",
+    "안개 정직성: src/components/map/** 전체에서 getGameApi() 호출 및 런타임 '@/api' import 0건(타입 import만 존재). motion.ts:17-24는 같은 contactId의 직전·현재 두 hex만 보간하고 새 접촉은 제자리 시작·사라진 접촉은 즉시 폐기. 미식별 적(scene.ts:186, symbols.ts:76-78)은 옅은 마름모+?+'미식별'만 그리며 병과·병력을 참조하지 않음. 잔상(scene.ts:191)은 sync.gameTime - g.lastSeenAt 값만 사용. 안개(terrain.ts:54-58)는 visibleHexes 밖 칸만 alpha 0.6으로 어둡혀 지형을 비쳐 보이게 함",
+    "라벨 겹침 회피 단위 테스트 변이 검출력(/tmp/wf25-rev-mut 독립 재현): 원본 labels-orig.test.ts 4/4 passed(exit 0) 대비 ① 회피 비활성화(mut-a, 항상 후보 0 선택) 3/4 failed(exit 1: 마커 겹침·군집 겹침·경쟁 라벨 분리 실패), ② 기배치 라벨 격자 등록 제거(mut-b) 2/4 failed(exit 1: 라벨 간 겹침·경쟁 라벨 분리 실패), ③ 마커 장애물 등록 제거(mut-c) 2/4 failed(exit 1: 마커 겹침 2건 실패)를 모두 확인",
+    "상태 소유·Pixi 객체 재사용·정상 언마운트 정리: 카메라(cam)는 MapScene 내부 소유, selection·mode·labels는 app/battle/page.tsx 소유. scene.ts:142-199는 u:/c:/g: 키로 Container/Graphics/Text를 재사용하고 marker 시그니처나 텍스트가 바뀔 때만 다시 그리며, pendingTexts도 command.id별 재사용 후 만료 시 destroy(). 정상 마운트 후 SPA 이탈(/battle→/lobby→/battle) 시 canvas 수 1→0→1 및 콘솔/페이지 오류 0건, scene.ts:95-98이 5개 캔버스 리스너·ResizePlugin·TickerPlugin·CanvasTextPipe·WebGL renderer를 정리함을 확인(단, 동적 import 중 조기 언마운트 경합은 F-1 차단 지적)",
+    "FPS 측정 방법 검증(환경 한계 감안): e2e/battle-map.spec.ts:32-106은 1440×900 뷰포트, /battle?fixture=200(200 표지), 상세 라벨에서 커서 기준 휠 확대 15프레임·마우스 드래그 2구간·휠 축소 15프레임 동안 rAF 타임스탬프 간격과 rAF 콜백 메인 스레드 시간을 3회 수집해 실 GPU 크롬에서 유효한 측정 방식이며, SwiftShader 환경의 5.1~6.8fps를 통과로 속이지 않고 fail + inferred(mainThreadP95 9.6~16.5ms)로 정직하게 기록함",
+    "범위·의존성·문구·용어: git diff m1/integration..77bb73c에서 src/api/**, package.json, package-lock.json 변경 0건(ac60674..77bb73c의 src/api 테스트 2파일은 m1/integration의 wf-tt 병합분). 제품 컴포넌트(src/components/map/*.ts(x) 중 fixture.ts 제외, app/battle/page.tsx)에 하드코딩된 한국어 UI 문구 0건, 모든 지도 문구를 src/messages/ko.ts의 ko.map에 분리하고 src/routes.ts ScreenKey Exclude에 'map' 추가(routes.test.ts 통과). GLOSSARY.md 금지어 0건",
+    "다섯 검사 독립 재실행(커밋 77bb73c): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 17 files / 103 passed), npm run engines(exit 0, native = wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), npm run e2e(exit 0, 포트 3100 단독 실행 15 passed / 1 skipped)"
+  ],
+  "not_reviewed": [
+    "하드웨어 가속 GPU가 있는 데스크톱 크롬에서의 60fps 실측(이 환경은 SwiftShader 소프트웨어 렌더링만 가능해 host가 사용자에게 실측 요청 예정)",
+    "적 0.3초 보간과 아군 매 프레임 보간의 실제 브라우저 프레임별 시각 검증(motion.test.ts 단위 테스트와 scene.ts 호출 경로 코드 검토로만 확인)",
+    "향후 #26(전투 화면 틀·명령 패널), #32(배치 화면), #34(리플레이), #40(공통 셸·스타일)과 통합된 뒤의 전체 레이아웃 및 실제 명령 전송 연동"
+  ]
+}

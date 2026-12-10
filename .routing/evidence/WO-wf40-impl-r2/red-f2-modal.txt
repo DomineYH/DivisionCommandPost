@@ -1,0 +1,46 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/ui.spec.ts
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3143 -H 127.0.0.1
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (1.3s)
+  ✓  2 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (1.1s)
+  ✓  3 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (1.3s)
+  ✘  4 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (6.0s)
+  ✓  5 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (816ms)
+
+
+  1) [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('dialog', { name: '전투 포기' }).getByRole('button', { name: '항복' })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('dialog', { name: '전투 포기' }).getByRole('button', { name: '항복' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: '전투 포기' }).getByRole('button', { name: '항복' })
+        14 × locator resolved to <button type="button" class="_8RiFmG_button _8RiFmG_danger">항복</button>
+           - unexpected value "inactive"
+
+
+      79 |     await dialog.getByText(t.modalText).click();
+      80 |     await page.keyboard.press(key);
+    > 81 |     await expect(dialog.getByRole("button", { name })).toBeFocused();
+         |                                                        ^
+      82 |   }
+      83 |   await dialog.getByRole("button", { name: ko.ui.close }).click();
+      84 |   await expect(dialog).toBeHidden();
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/ui.spec.ts:81:56
+
+    Error Context: test-results/ui-modal-keeps-focus-insid-8202c--the-close-button-closes-it-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it 
+  4 passed (34.8s)

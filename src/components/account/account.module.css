@@ -1,0 +1,29 @@
+.box {
+  max-width: 420px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.or {
+  margin: 0;
+}
+
+.or,
+.note {
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger);
+}

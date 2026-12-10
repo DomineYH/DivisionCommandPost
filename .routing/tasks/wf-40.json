@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS",
+ "status": "DONE (merged 0e4061f; issue closes with PR #39)",
  "task_type": "ui_ux",
  "mode": "delivery",
  "risk": "standard",
@@ -218,7 +218,30 @@
    }
   ]
  },
- "verification_results": [],
+ "verification_results": [
+  {
+   "check": "five checks",
+   "result": "pass (e2e on E2E_PORT)",
+   "evidence": [
+    ".routing/evidence/WO-wf40-impl-r2.json"
+   ]
+  },
+  {
+   "check": "contrast unit test (all text x background pairs, forbidden list)",
+   "result": "pass",
+   "evidence": [
+    "src/styles/*.test.ts"
+   ]
+  },
+  {
+   "check": "independent review r1, r2",
+   "result": "PASS, PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf40-rev-r1.json",
+    ".routing/evidence/WO-wf40-rev-r2.json"
+   ]
+  }
+ ],
  "not_run_with_reasons": [],
  "unresolved_blockers": [],
  "repair_cycles": 0,
@@ -304,6 +327,14 @@
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pK",
    "note": "order revision (not a repair cycle): merge conflict with #29 in src/routes.ts + 4 non-blocking findings (F-3 placeholder contrast below AA)"
+  },
+  {
+   "order_id": "WO-wf40-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pY",
+   "result": "PASS @950ea49 (1 non-blocking: Firefox placeholder opacity -> final fix list)"
   }
  ]
 }

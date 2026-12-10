@@ -5,7 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ApiErrorCode } from "@/api";
 import { errorText } from "@/components/account/errors";
 import { useSession } from "@/components/session/SessionProvider";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
+import { TextInput } from "@/components/ui/TextInput";
 import { ko } from "@/messages/ko";
+import styles from "./account.module.css";
 
 const t = ko.account.signIn;
 
@@ -52,45 +56,58 @@ export function SignInPanel() {
       return ok;
     });
 
-  const message = error && <p role="alert">{error}</p>;
+  const message = error && (
+    <p role="alert" className={styles.error}>
+      {error}
+    </p>
+  );
 
   if (sentTo !== null)
     return (
-      <section aria-labelledby="sign-in-title">
-        <h2 id="sign-in-title">{t.sentTitle}</h2>
-        <p>
-          {t.sentTo} <strong>{sentTo}</strong>
-        </p>
-        <p>{t.sentNote}</p>
-        <button type="button" onClick={confirmed} disabled={busy}>
-          {t.confirm}
-        </button>
-        <button type="button" onClick={() => (setSentTo(null), setError(null))} disabled={busy}>
-          {t.otherEmail}
-        </button>
-        {message}
-      </section>
+      <div className={styles.box}>
+        <Panel title={t.sentTitle}>
+          <p>
+            {t.sentTo} <strong>{sentTo}</strong>
+          </p>
+          <p className={styles.note}>{t.sentNote}</p>
+          <div className={styles.actions}>
+            <Button variant="primary" onClick={confirmed} disabled={busy}>
+              {t.confirm}
+            </Button>
+            <Button onClick={() => (setSentTo(null), setError(null))} disabled={busy}>
+              {t.otherEmail}
+            </Button>
+          </div>
+          {message}
+        </Panel>
+      </div>
     );
 
   return (
-    <section aria-labelledby="sign-in-title">
-      <h2 id="sign-in-title">{t.title}</h2>
-      <button type="button" onClick={google} disabled={busy}>
-        {t.google}
-      </button>
-      <p>{t.or}</p>
-      {/* 형식 검사는 서버가 한다: 브라우저 기본 검사를 끈다 */}
-      <form onSubmit={sendLink} noValidate>
-        <label>
-          {t.email}
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <button type="submit" disabled={busy}>
-          {t.emailSubmit}
-        </button>
-      </form>
-      {message}
-      <p>{t.firstTime}</p>
-    </section>
+    <div className={styles.box}>
+      <Panel title={t.title}>
+        <div className={styles.form}>
+          <Button variant="primary" onClick={google} disabled={busy}>
+            {t.google}
+          </Button>
+          <p className={styles.or}>{t.or}</p>
+          {/* 형식 검사는 서버가 한다: 브라우저 기본 검사를 끈다 */}
+          <form onSubmit={sendLink} noValidate className={styles.form}>
+            <TextInput
+              label={t.email}
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Button type="submit" disabled={busy}>
+              {t.emailSubmit}
+            </Button>
+          </form>
+          {message}
+          <p className={styles.note}>{t.firstTime}</p>
+        </div>
+      </Panel>
+    </div>
   );
 }

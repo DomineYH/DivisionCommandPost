@@ -1,0 +1,376 @@
+{
+  "task_id": "wf-40",
+  "order_id": "WO-wf40-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "6797866",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 화면 공통 스타일(#40): 디자인 토큰, 레이아웃 셸, 기본 컴포넌트, 개발용 견본 화면 /dev/ui, 통합 브랜치 화면(부대 도감 #35)에 적용.",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/styles/tokens.ts",
+      "what": "색 토큰의 원천(TS)과 함께 쓰는 글자색/배경색 쌍 목록(textPairs)"
+    },
+    {
+      "path": "src/styles/contrast.ts",
+      "what": "WCAG 2.x 상대 휘도·대비율 직접 구현(의존성 없음)"
+    },
+    {
+      "path": "src/styles/tokens.test.ts",
+      "what": "공식 검증(21:1, 1:1, #777/#fff 4.48, #767676/#fff 4.54), textPairs 전부 AA(4.5, large만 3), globals.css의 --color-* 가 tokens.ts와 정확히 같음"
+    },
+    {
+      "path": "app/globals.css",
+      "what": ":root 토큰(색 26개, 글꼴, 글자 크기 7단계, 간격 7단계, 테두리·반경, 초점 링, 상단 바 높이, 340px 측면 패널 폭)과 기본 요소 스타일, :focus-visible 2px 강조색 외곽선"
+    },
+    {
+      "path": "src/styles/shell.module.css, app/layout.tsx",
+      "what": "셸: 상단 바(앱 이름·화면 이동·오른쪽 로그인 상태 자리 div — 내용은 #29) + 본문. 본문 직계 자식이 shell.fullWidth면 :has()로 여백·최대 폭 없이 전체 폭"
+    },
+    {
+      "path": "src/components/Nav.tsx, Nav.module.css",
+      "what": "클라이언트 컴포넌트로 바꾸고 usePathname으로 현재 화면 링크에 aria-current=page와 강조 밑줄"
+    },
+    {
+      "path": "src/components/ui/*",
+      "what": "Button(primary/secondary/danger, disabled), TextInput·Select(라벨 포함, Field.module.css 공유), Tabs(화살표·Home·End, 로빙 tabindex), Table, Badge(gradeA/B/C·success/warning/danger·neutral), Panel(제목 있으면 이름 붙은 region), Modal(<dialog>.showModal, Esc, 처음·끝 Tab 순환으로 초점 가두기, 닫기 버튼), Toast(role=status)"
+    },
+    {
+      "path": "app/dev/ui/*",
+      "what": "견본 화면: 색 견본·글자 크기·간격·컴포넌트 전부. 내비게이션에 없음. NODE_ENV=production이고 DEV_UI!=='1'이면 notFound()"
+    },
+    {
+      "path": "playwright.config.ts",
+      "what": "webServer에 env: { DEV_UI: \"1\" } 한 줄(host 승인한 그 한 줄만)"
+    },
+    {
+      "path": "e2e/ui.spec.ts",
+      "what": "Tab으로 각 기본 컴포넌트에 초점이 가고 외곽선(2px 이상)이 보임, 비활성 버튼은 초점 제외, 탭 화살표·End·순환, 모달 초점 가두기(Tab·Shift+Tab 각 3회)·Esc 닫기·여는 버튼으로 초점 복귀, 토스트 role=status"
+    },
+    {
+      "path": "app/battle/page.tsx",
+      "what": "자리표시 화면을 shell.fullWidth로 감쌈(전체 폭 경로 확인용; #25가 실제 화면으로 바꿀 때 이 래퍼를 유지하면 됨)"
+    },
+    {
+      "path": "src/components/units/UnitCodex.tsx, StatValue.tsx, *.module.css",
+      "what": "#35 부대 도감에 셸·공통 컴포넌트 적용: 상세·등급 안내를 Panel, 능력치 표를 Table, 신뢰 등급·추정·출처 미확인을 Badge로. 역할·이름·문구는 그대로(units.spec.ts 5건 통과). '(출처 미확인)' 괄호는 배지로 바꾸며 뺌, <mark>는 경고 배지로"
+    },
+    {
+      "path": "src/messages/ko.ts, src/routes.ts",
+      "what": "새 키 ui.close, devUi.*; ScreenKey Exclude에 \"ui\" | \"devUi\" 추가"
+    },
+    {
+      "path": "playwright.config.ts",
+      "what": "host 추가 지시: const port = Number(process.env.E2E_PORT ?? 3100) 한 줄만 바꿈(기본값 3100 유지)"
+    }
+  ],
+  "units": [
+    {
+      "unit": "토큰과 대비 단위 테스트",
+      "commit": "4d234b4",
+      "checks": [
+        {
+          "check": "npx vitest run src/styles (globals.css 없이)",
+          "result": "1 failed — 빨강, 기대대로",
+          "ref": "measured"
+        },
+        {
+          "check": "npx vitest run src/styles",
+          "result": "38 passed",
+          "ref": "measured"
+        },
+        {
+          "check": "변이: CSS dim 값 1자리 바꿈 → 일치 테스트 실패; dim을 #5a5a50으로 → 대비 테스트 4건 실패; 되돌린 뒤 38 passed",
+          "result": "테스트가 어긋남과 낮은 대비를 잡음",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "레이아웃 셸과 현재 화면 표시 내비게이션",
+      "commit": "75896cf",
+      "checks": [
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        },
+        {
+          "check": "npm run e2e (navigation 2건)",
+          "result": "2 passed",
+          "ref": "measured"
+        },
+        {
+          "check": "next dev에서 /lobby 1440×900 스크린숏을 프로토타입 02-lobby와 비교",
+          "result": "상단 바·강조색·밑줄 톤 일치",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "기본 컴포넌트와 /dev/ui",
+      "commit": "d4dacce",
+      "checks": [
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        },
+        {
+          "check": "next dev에서 /dev/ui 전체 스크린숏",
+          "result": "모든 컴포넌트 렌더",
+          "ref": "measured"
+        },
+        {
+          "check": "npx playwright test e2e/ui.spec.ts (dev 서버 대상 임시 설정, 커밋 안 함)",
+          "result": "모달 테스트가 처음엔 실패(네이티브 dialog는 마지막 요소 뒤 Tab이 브라우저 UI로 나감) → Tab 순환 추가 후 4 passed",
+          "ref": "measured"
+        },
+        {
+          "check": "변이: globals.css :focus-visible outline을 none으로 → 초점 e2e 실패",
+          "result": "e2e가 초점 표시 없음을 잡음",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "/dev/ui 운영 빌드 게이트(host 결정 A)와 e2e",
+      "commit": "97a8e30",
+      "checks": [
+        {
+          "check": "npm run e2e",
+          "result": "6 passed",
+          "ref": "measured"
+        },
+        {
+          "check": "env -u DEV_UI npm run build && next start → GET /dev/ui, /lobby",
+          "result": "/dev/ui 404, /lobby 200",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/prod-404.txt"
+        }
+      ]
+    },
+    {
+      "unit": "git merge m1/integration(#35 부대 도감 포함)",
+      "commit": "1859e18",
+      "checks": [
+        {
+          "check": "충돌",
+          "result": "없음",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "부대 도감에 셸·공통 컴포넌트 적용",
+      "commit": "a4b37df",
+      "checks": [
+        {
+          "check": "다섯 검사",
+          "result": "typecheck·lint·engines pass, e2e 11 passed(포트 경합 재시도 후), test는 기존 src/api 시간 초과 1~2건(아래 verification)",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/check-*.txt"
+        },
+        {
+          "check": "next dev에서 /units?unit=rok-inf 스크린숏을 프로토타입 08-codex와 비교",
+          "result": "진영 탭형 링크·왼쪽 목록·패널 상세 톤 일치",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/03-units.png"
+        }
+      ]
+    },
+    {
+      "unit": "선택한 부대 표시가 초점 외곽선을 덮지 않게(자기 검토에서 발견)",
+      "commit": "6797866",
+      "checks": [
+        {
+          "check": "npm run e2e",
+          "result": "11 passed",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e.txt"
+        },
+        {
+          "check": "npm run lint",
+          "result": "pass",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "e2e 포트를 E2E_PORT로 바꿀 수 있게(host 추가 지시)",
+      "commit": "41c0a62",
+      "checks": [
+        {
+          "check": "E2E_PORT=3141 npm run e2e",
+          "result": "11 passed, 서버가 -p 3141로 뜸",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e-port-3141.txt"
+        },
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        }
+      ]
+    }
+  ],
+  "reproduction": null,
+  "verification": [
+    {
+      "id": "V1-typecheck",
+      "command": "npm run typecheck",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-typecheck.txt"
+    },
+    {
+      "id": "V1-lint",
+      "command": "npm run lint",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-lint.txt"
+    },
+    {
+      "id": "V1-engines",
+      "command": "npm run engines (PATH·링커 지시서대로)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-engines.txt"
+    },
+    {
+      "id": "V1-e2e",
+      "command": "npm run e2e",
+      "result": "pass — 11 passed (navigation 2, ui 4, units 5)",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e.txt",
+      "notes": "앞의 세 번은 다른 worktree와 공유하는 포트 3100 경합으로 실패(EADDRINUSE, 다른 서버에 붙었다가 ERR_CONNECTION_REFUSED). 코드 실패 아님. 포트가 30초 비어 있을 때 다시 돌려 통과. 로그: check-e2e-run1-port-busy.txt, run2/run3-port-race.txt"
+    },
+    {
+      "id": "V1-test",
+      "command": "npm run test",
+      "result": "fail — 115개 중 113 통과, 실패 2건은 바꾸지 않은 src/api 테스트의 5초 시간 초과(부하 평균 12~14)",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-test.txt",
+      "notes": "재현: 부하 평균 13 이상에서 `npm run test` → src/api/boundary.test.ts 'app/battle/page.tsx may not import @/api/fake/server'(첫 ESLint 호출 콜드 스타트) TestTimeoutError 5000ms, 가끔 src/api/fake/fog.e2e.test.ts 'every sync response … (L=0)'도. 같은 코드에서 한 번은 통과(boundary 단독 10 passed, 4.25s), 한 번은 실패(7.01s). 기준 커밋 289be64를 임시 worktree에서 돌려도 같은 boundary 실패 → 이번 변경과 무관(src/api·eslint·vitest 설정 diff 없음). host 지시대로 고치지 않음. 로그: flaky-api-tests.txt, check-test-run1-timeouts.txt"
+    },
+    {
+      "id": "V2-contrast",
+      "command": "npx vitest run src/styles",
+      "result": "pass — 38 passed (공식 4건 + 쌍 36건 + CSS 일치 1건)",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-test.txt"
+    },
+    {
+      "id": "V2-focus-e2e",
+      "command": "npm run e2e (e2e/ui.spec.ts)",
+      "result": "pass — 4 passed",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e.txt"
+    },
+    {
+      "id": "V3-running-app",
+      "command": "DEV_UI=1 next start(운영 빌드) + Playwright 1440×900, deviceScaleFactor 1280/1440로 폭 1280px 저장",
+      "result": "pass — 셸·로비·부대 도감·전투(전체 폭)·/dev/ui·탭 초점·모달 초점 확인",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/01-home-shell.png … 07-modal-focus.png"
+    },
+    {
+      "id": "AC1-prod-404",
+      "command": "env -u DEV_UI npm run build && env -u DEV_UI next start -p 3141; curl /dev/ui, /lobby",
+      "result": "pass — 404 / 200",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/prod-404.txt"
+    },
+    {
+      "id": "E2E_PORT",
+      "command": "E2E_PORT=3141 npm run e2e",
+      "result": "pass — 11 passed",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e-port-3141.txt"
+    }
+  ],
+  "acceptance": [
+    {
+      "criterion": "1. 토큰·기본 컴포넌트를 한곳에서: /dev/ui, 내비게이션에 없음, 운영 빌드 notFound",
+      "checks": [
+        "V3-running-app (05-dev-ui.png)",
+        "AC1-prod-404",
+        "src/routes.ts에 /dev/ui 없음(routes.test.ts 통과)"
+      ],
+      "result": "pass"
+    },
+    {
+      "criterion": "2. 1440×900 셸·기존 화면이 프로토타입 톤",
+      "checks": [
+        "V3-running-app 01~05 스크린숏, 프로토타입 shots/02-lobby·08-codex와 나란히 비교"
+      ],
+      "result": "pass (사람 눈 비교; 자동 판정 없음)"
+    },
+    {
+      "criterion": "3. 대비 단위 테스트 + 초점 e2e",
+      "checks": [
+        "V2-contrast",
+        "V2-focus-e2e"
+      ],
+      "result": "pass"
+    },
+    {
+      "criterion": "4. 다섯 검사",
+      "checks": [
+        "V1-*"
+      ],
+      "result": "typecheck·lint·engines·e2e pass; test는 기존 src/api 시간 초과 2건으로 이 기계에서 fail(기준 커밋도 같음) — CI에서 확인 필요"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "m1/integration 대비 diff 전체(.routing 제외 37개 파일)를 다시 읽음: 설명조·잔여 주석 없음(남긴 주석은 이유만: 토큰 원천, 셸 로그인 자리, 전체 폭, 모달 초점 가두기, Panel region, e2e 초점 판정)",
+      "디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음(grep console/TODO/FIXME/debugger 0건)",
+      "추측성 추상화 없음: 배럴 파일·className 병합·제어형 Tabs·Toast 자동 사라짐 없음. 불필요한 방어 코드 없음",
+      "관계없는 수정 없음: prettier가 UnitCodex의 getGameApi() 줄을 바꾼 것은 되돌림. next dev가 AGENTS.md를 다시 써서 매번 git checkout으로 되돌림(커밋에 없음)",
+      "이름·구조는 주변 코드를 따름(@/ 경로, 함수 컴포넌트, ko 문구, CSS Module)"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "토큰 글자색/배경색 36쌍 모두 WCAG AA 4.5:1 이상",
+      "evidence": ".routing/evidence/WO-wf40-impl-r1/check-test.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "globals.css와 tokens.ts 색이 어긋나면 단위 테스트가 실패",
+      "evidence": "units[0] 변이 검사",
+      "label": "measured"
+    },
+    {
+      "claim": "기본 컴포넌트에 키보드 초점이 가면 2px 강조색 외곽선이 보이고, 없애면 e2e가 실패",
+      "evidence": ".routing/evidence/WO-wf40-impl-r1/check-e2e.txt, units[2] 변이 검사",
+      "label": "measured"
+    },
+    {
+      "claim": "운영 빌드에서 DEV_UI 없이 /dev/ui는 404",
+      "evidence": ".routing/evidence/WO-wf40-impl-r1/prod-404.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "부대 도감 동작·테스트는 바뀌지 않음(units.spec 5건 그대로 통과)",
+      "evidence": ".routing/evidence/WO-wf40-impl-r1/check-e2e.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "src/api 단위 테스트 시간 초과는 이번 변경과 무관",
+      "evidence": ".routing/evidence/WO-wf40-impl-r1/flaky-api-tests.txt",
+      "label": "measured"
+    }
+  ],
+  "local_choices": [
+    "프로토타입 빨강 #d0705f는 패널 위 글자 대비 4.19라 AA 미달 → 진영 빨강·위험을 #da7b6a(패널 4.78)로, 파랑 #6f9bd1은 panel2 4.32라 #77a3d6으로 조금 밝힘. 나머지는 proto-flow 값 그대로",
+    "TS→CSS 생성 대신 손으로 쓴 globals.css + 일치 테스트(설계 노트가 허용한 둘 중 하나). 빌드 단계·인라인 style 없이 단순",
+    "TextInput·Select는 같은 Field.module.css를 공유(설계는 '각자 CSS Module'이지만 같은 스타일 복제를 피함)",
+    "전체 폭은 레이아웃 그룹 대신 shell.fullWidth 클래스 + .main:has(> .fullWidth): app/battle을 옮기지 않아 #25와 파일 충돌이 작음",
+    "Modal은 네이티브 dialog만으로는 Tab이 브라우저 UI로 빠져 설계의 '초점 가두기'를 못 채워 처음·끝 순환을 직접 넣음",
+    "Panel에 제목이 있으면 aria-labelledby로 이름 붙은 region이 되게 함(부대 도감 등급 안내가 region 역할로 테스트되어 필요)",
+    "Nav를 클라이언트 컴포넌트로 바꿔 현재 화면 표시(프로토타입의 강조 밑줄)",
+    "스크린숏은 1440×900 뷰포트를 deviceScaleFactor 1280/1440으로 찍어 폭 1280px"
+  ],
+  "out_of_scope_findings": [
+    "src/api/boundary.test.ts 첫 케이스가 ESLint 콜드 스타트로 부하 시 vitest 기본 5초를 넘김(기준 커밋에서도 재현). 테스트 timeout 상향 또는 beforeAll에서 미리 초기화 필요",
+    "next dev 실행 시 Next 16.5가 AGENTS.md에 에이전트 규칙을 덧붙임(next.config의 agentRules: false로 끌 수 있다고 출력). 작업자가 실수로 커밋할 위험",
+    "next dev는 127.0.0.1 출처의 개발 리소스를 막아(allowedDevOrigins) 127.0.0.1로 열면 하이드레이션이 안 됨 — localhost로 열어야 함",
+    "부대 도감 범위 쓰기: 지시서 쓰기 범위는 app/*/page.tsx 표현 부분이지만 #35 화면의 마크업이 src/components/units/에 있어 그 파일들의 표현 부분을 고침(host 지시 '셸·공통 컴포넌트 적용' 수행에 필요)",
+    "포트 3100 공유 문제는 E2E_PORT로 해소 가능해짐(host 추가 지시로 반영). 작업자 지시서에 작업자별 E2E_PORT를 정해 주면 경합이 없어짐"
+  ],
+  "open_decisions": [
+    "app/battle/page.tsx의 shell.fullWidth 래퍼: #25가 병합될 때 전투 화면 최상위 요소에 shell.fullWidth를 유지해야 전체 폭이 된다(병합하는 쪽이 확인)",
+    "다섯 검사 중 test는 이 기계 부하에서 기존 src/api 시간 초과로 실패 — CI 결과로 최종 판정 필요"
+  ],
+  "not_run": [
+    "CI(push 금지)"
+  ]
+}
