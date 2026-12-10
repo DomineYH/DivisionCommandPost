@@ -1,0 +1,76 @@
+{
+  "task_id": "wf-35",
+  "order_id": "WO-wf35-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "f160615",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 부대 도감 화면(#35): 진영별 부대 목록과 상세(능력치·설명·편제), 능력치 값마다 출처·신뢰 등급·추정 표시, /units?unit=<UnitTypeId> 바로 열기.",
+  "playbook_id": "feature",
+  "changes": [
+    {"path": "app/units/page.tsx", "what": "클라이언트 컴포넌트. h1 + Suspense 안의 UnitCodex (useSearchParams는 프로덕션 빌드에서 Suspense 경계가 필요)"},
+    {"path": "src/components/units/UnitCodex.tsx", "what": "getGameApi().catalog()로 카탈로그를 읽고 진영 링크·부대 목록 링크·상세(설명/편제/비용/보유 상한/능력치 표)·등급 정의 안내를 그린다. 선택 상태는 URL 쿼리(unit, faction)만 소유"},
+    {"path": "src/components/units/StatValue.tsx", "what": "Stat 하나를 값 + 추정 표시(mark) + 출처 목록(등급 abbr에 PRD 5.5 정의 title + 인용 + 쪽) 또는 '(출처 미확인)'으로 그린다. 모든 능력치가 이것 하나로 그려진다"},
+    {"path": "src/components/units/selection.ts", "what": "selectEntry(catalog, unit, faction): unit 쿼리가 우선, 없거나 모르면 faction의 첫 부대, 그것도 모르면 첫 진영의 첫 부대"},
+    {"path": "src/messages/ko.ts", "what": "units 아래 새 키(라벨, 능력치 이름, 등급 정의, 추정 안내, 출처 미확인 등). 최상위 키는 그대로라 routes.ts의 ScreenKey Exclude는 바꿀 필요 없음"},
+    {"path": "src/components/units/selection.test.ts", "what": "선택 규칙 단위 테스트 4건(인라인 카탈로그)"},
+    {"path": "e2e/units.spec.ts", "what": "수용 기준 1·2·3·4·5 e2e 5건"}
+  ],
+  "units": [
+    {"unit": "테스트 먼저(빨강): e2e 5건 + 단위 4건 + 문구 키, selection은 throw 스텁", "commit": "2ef06de", "checks": [
+      {"check": "npx vitest run src/components/units", "result": "4 failed (빨강, 기대대로)", "ref": ".routing/evidence/WO-wf35-impl-r1/red-unit.txt"},
+      {"check": "npx playwright test e2e/units.spec.ts", "result": "5 failed (빨강, 기대대로)", "ref": ".routing/evidence/WO-wf35-impl-r1/red-e2e.txt"}]},
+    {"unit": "구현 + 테스트를 린트 규칙에 맞게 고침", "commit": "ac3f0fc", "checks": [
+      {"check": "npm run lint / typecheck", "result": "pass", "ref": "measured (터미널 출력, 아래 최종 검사 로그로 재확인)"},
+      {"check": "npx vitest run src/components/units", "result": "4 passed", "ref": "measured"},
+      {"check": "npx playwright test e2e/units.spec.ts", "result": "5 passed", "ref": "measured"}]},
+    {"unit": "실행 중인 앱에서 확인 후 값·추정·출처 미확인 사이 띄어쓰기", "commit": "f160615", "checks": [
+      {"check": "npx playwright test e2e/units.spec.ts", "result": "5 passed", "ref": "measured"},
+      {"check": "next start + Playwright 1440×900 직접 조작(북한군 → 포병대대 클릭, ?unit=rok-inf)", "result": "pass", "ref": ".routing/evidence/WO-wf35-impl-r1/01-list-detail-kpa-art.png, .routing/evidence/WO-wf35-impl-r1/02-multi-source-rok-inf.png"}]},
+    {"unit": "git merge m1/integration (Already up to date) 후 다섯 검사", "commit": "f160615", "checks": [
+      {"check": "npm run typecheck", "result": "pass", "ref": ".routing/evidence/WO-wf35-impl-r1/check-typecheck.txt"},
+      {"check": "npm run lint", "result": "pass", "ref": ".routing/evidence/WO-wf35-impl-r1/check-lint.txt"},
+      {"check": "npm run test", "result": "pass (13 files, 77 tests)", "ref": ".routing/evidence/WO-wf35-impl-r1/check-test.txt"},
+      {"check": "npm run engines", "result": "pass (native = wasm hash)", "ref": ".routing/evidence/WO-wf35-impl-r1/check-engines.txt"},
+      {"check": "npm run e2e", "result": "pass (7 passed)", "ref": ".routing/evidence/WO-wf35-impl-r1/check-e2e.txt"}]}
+  ],
+  "reproduction": null,
+  "verification": [
+    {"id": "V1", "criterion": "AC6 다섯 검사", "result": "pass", "ref": ".routing/evidence/WO-wf35-impl-r1/check-*.txt"},
+    {"id": "V2-AC1", "criterion": "OR-5(PRD 6장: 부대 도감에서 각 부대의 능력치, 설명, 출처를 본다) 화면 요소", "check": "e2e 'OR-5: a unit entry shows its stats, description and sources'", "result": "pass (빨강→초록)", "ref": ".routing/evidence/WO-wf35-impl-r1/red-e2e.txt → check-e2e.txt"},
+    {"id": "V2-AC2", "criterion": "값 하나에 출처 여러 개 + 등급 + 추정", "check": "e2e 'one value shows several sources with grades and the estimate mark' (rok-inf 병력: A·C 두 출처, 추정)", "result": "pass (빨강→초록)", "ref": "check-e2e.txt"},
+    {"id": "V2-AC3", "criterion": "출처 없는 값은 '출처 미확인'", "check": "e2e 'a value without sources says the source is unconfirmed'", "result": "pass (빨강→초록)", "ref": "check-e2e.txt"},
+    {"id": "V2-AC4", "criterion": "등급 정의 PRD 5.5, 추정은 등급과 따로, 화면에 정의 안내", "check": "e2e 'the screen explains the grades and the estimate mark'", "result": "pass (빨강→초록)", "ref": "check-e2e.txt; 01-list-detail-kpa-art.png 하단"},
+    {"id": "V2-AC5", "criterion": "/units?unit=<UnitTypeId> 바로 열기", "check": "e2e '/units?unit=<id> opens that entry and the list keeps the URL in step' + 단위 테스트 selectEntry 4건", "result": "pass (빨강→초록)", "ref": "check-e2e.txt, red-unit.txt → check-test.txt"},
+    {"id": "V3", "criterion": "실행 중인 앱 1440×900에서 /units 직접 확인, 스크린숏 2장(폭 1280)", "result": "pass", "ref": ".routing/evidence/WO-wf35-impl-r1/01-list-detail-kpa-art.png, .routing/evidence/WO-wf35-impl-r1/02-multi-source-rok-inf.png"}
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 289be64..f160615 전체를 다시 읽음: 설명조·잔여 주석 없음(주석은 selection.ts 규칙 한 줄, e2e 기대값 출처 한 줄뿐)",
+      "디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음 (빨강 단계의 throw 스텁은 구현 커밋에서 교체됨)",
+      "추측성 추상화·불필요한 방어 코드 없음: 카탈로그 로드 실패만 role=alert 한 줄로 처리(없으면 '불러오는 중'에 영원히 멈춘다)",
+      "관계없는 수정·포맷 변경 없음: 계약 types.ts, 가짜 서버, data.ts, routes.ts 손대지 않음",
+      "이름과 구조는 주변 코드를 따름: @/ 경로, ko 문구 파일, 화면은 @/api의 getGameApi만 import"
+    ]
+  },
+  "claims": [
+    {"claim": "가짜 카탈로그 수정이 필요 없었다: rok-inf 병력이 이미 A·C 출처 두 개 + 추정이고, 나머지 값은 출처가 없다", "evidence": "src/api/fake/data.ts:37-55 (읽음), e2e 통과", "label": "measured"},
+    {"claim": "화면은 GameApi 인터페이스만 부른다", "evidence": "UnitCodex.tsx import는 @/api 뿐, npm run lint의 no-restricted-imports 통과", "label": "measured"},
+    {"claim": "ScreenKey Exclude는 바꿀 필요 없다(새 키는 모두 units 아래)", "evidence": "npm run typecheck pass", "label": "measured"},
+    {"claim": "테스트를 린트 규칙에 맞게 고친 뒤의 판(가짜 데이터 import 대신 값을 직접 적음)은 스텁에 대해 다시 빨강을 돌리지 않았다. 단언은 빨강 판과 같은 동작을 본다", "evidence": "git diff 2ef06de ac3f0fc -- e2e src/components/units/selection.test.ts", "label": "inferred"}
+  ],
+  "local_choices": [
+    "진영 '탭'은 ARIA tablist 대신 링크 목록(nav, aria-current)으로 했다: 탭 선택도 URL(?faction=)에 남아 새로 고침·공유가 되고 코드가 가장 짧다",
+    "링크는 둘 중 하나의 쿼리만 쓴다(?unit= 또는 ?faction=). 둘 다 있으면 unit이 이긴다(단위 테스트로 고정)",
+    "e2e·단위 테스트는 eslint no-restricted-imports(가짜 서버 import 금지, src/api 밖 전부)에 걸려 가짜 카탈로그를 import하지 못한다. 단위 테스트는 인라인 카탈로그, e2e는 가짜 카탈로그 값을 상수로 적었다(M2에서 data.ts가 바뀌면 e2e 상수도 바꿔야 한다)",
+    "등급 글자는 abbr에 PRD 5.5 정의를 title로 달았다. 정의 전체는 화면 아래 '신뢰 등급' 영역에 늘 보인다",
+    "탄약이 null인 부대는 '해당 없음'으로 표시했다(계약상 Stat | null)",
+    "branch·size는 따로 표시하지 않았다: organization('XX 규모')이 편제를 보여 주고, 이슈의 상세 항목(능력치, 설명, 편제)을 채운다"
+  ],
+  "out_of_scope_findings": [
+    "앱 전체에 CSS가 없어 화면이 기본 HTML 모양이다(다른 화면도 같음). 스타일은 이 지시서 범위 밖",
+    "eslint의 가짜 서버 import 금지가 e2e·테스트 파일에도 걸린다. 테스트가 가짜 데이터를 참조하려면 eslint.config.mjs에 e2e/**·*.test.ts 예외가 필요하다(여기서는 바꾸지 않음)",
+    "가짜 카탈로그에 B 등급 출처는 없다(A·C만). 등급 섞임 기준은 충족하지만 B 배지 표시를 실제로 보고 싶으면 data.ts에 B 하나를 더할 수 있다"
+  ],
+  "open_decisions": []
+}
