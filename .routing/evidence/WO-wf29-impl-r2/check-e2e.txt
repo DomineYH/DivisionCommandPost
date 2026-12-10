@@ -1,0 +1,40 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3147 -H 127.0.0.1
+
+Running 28 tests using 4 workers
+
+  -   1 [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+  ✓   2 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (3.2s)
+  ✓   3 [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby (4.0s)
+  ✓   5 [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step (4.9s)
+  ✓   4 [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name (7.8s)
+  ✓   7 [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards (4.2s)
+  ✓   6 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (5.8s)
+  ✓   8 [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays (3.9s)
+  ✓  10 [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in (3.6s)
+  ✓  12 [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date (3.5s)
+  ✓  11 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (4.1s)
+  ✓  13 [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works (3.4s)
+  ✓  15 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (2.6s)
+  ✓   9 [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting (8.6s)
+  ✓  14 [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it (3.6s)
+  ✓  16 [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name (2.4s)
+  ✓  18 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.2s)
+  ✓  17 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (2.8s)
+  ✓  19 [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered (2.3s)
+  ✓  20 [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too (2.3s)
+  ✓  21 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (2.1s)
+  ✓  23 [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration (2.7s)
+  ✓  22 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (3.1s)
+  ✓  24 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (1.9s)
+  ✓  25 [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice (1.7s)
+  ✓  26 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (2.2s)
+  ✓  27 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.7s)
+  ✓  28 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (1.8s)
+
+  1 skipped
+  27 passed (1.0m)

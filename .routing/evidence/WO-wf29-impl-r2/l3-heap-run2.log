@@ -1,0 +1,17 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/key-heap.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3147 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+  1 passed (1.4m)

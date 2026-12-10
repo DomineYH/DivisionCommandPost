@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS (order ① merged; order ② settings+keys next)",
+ "status": "merged",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "high",
@@ -308,6 +308,10 @@
   {
    "id": "V8",
    "decision": "real Chrome password-save prompt check (V8/U7) not runnable here (headless) -> #36 checklist."
+  },
+  {
+   "id": "accept-order2",
+   "decision": "merged. nb F-1 (leak assertions before check() print synthetic marker in failure log) -> final fix list; nb F-2 (unauthenticated on putKey/deleteKey should call useSession().confirm()) -> final fix list (manifests only with M3 real session expiry)."
   }
  ],
  "inherited_risk_floor": null,
@@ -332,6 +336,10 @@
   "before_order2": {
    "advisor_triggers": [],
    "note": "advisor already consulted for the whole plan (WO-wf29-adv-r1); order ② carries its (a)-(d) items"
+  },
+  "after_review2": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS; reviewer ran mutations (a) sessionStorage (b) React state (c) error copy, all caught; no conflicting evidence"
   }
  },
  "work_orders": [
@@ -380,7 +388,13 @@
    "role_id": "task-verifier",
    "at_stage": "independent_review_and_ci",
    "launch_channel": "herdr_pane",
-   "target": "040d63f"
+   "target": "040d63f",
+   "result": "PASS (2 nb) @040d63f"
   }
- ]
+ ],
+ "risk_specific_verification": {
+  "by": "host",
+  "level": "inspected",
+  "statement": "key plaintext exists only as local const key in KeyRow.save() (src/components/account/ApiKeys.tsx:67), input cleared before first await (:68), state holds mode/busy/error/attempt/returned only; reviewer safety_fact level ran (L1 T0-T7, L2 22 surfaces, L3 heap normal 0/10 vs kept 10/10, Vitest)."
+ }
 }
