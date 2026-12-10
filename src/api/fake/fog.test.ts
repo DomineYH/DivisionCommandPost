@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import type { Hex, Side, UnitId } from "@/api/types";
 import { createFog, recordEvents, refresh } from "@/api/fake/fog";
-import { makeUnit, scriptType } from "@/api/fake/scripted";
+import { ledgerOf, makeUnit, scriptType } from "@/api/fake/scripted";
 import type { Level, SimUnit, Truth } from "@/api/fake/sim";
 
 const W = 44;
@@ -21,6 +21,7 @@ function truth(time: number, e: SimUnit, level: Level | 0, visible: Hex[] = []):
     width: W,
     units: [mine, e],
     seen,
+    ledger: { attacker: ledgerOf([mine, e], seen.attacker), defender: new Map() },
     visible: { attacker: new Set(visible.map(idx)), defender: new Set() },
     objectives: [],
     lost: { attacker: 0, defender: 0 },

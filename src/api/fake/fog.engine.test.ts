@@ -1,6 +1,6 @@
 // 엔진 위의 안개 검사(계획 7장 K2): 불변식, 두 세계, 추격. 각본 대역 테스트(fog.e2e·leaks)는 서버의 걸러내기를, 이 파일은 실제 규칙 위에서 같은 성질을 본다.
 import { expect, test, vi } from "vitest";
-import type { BattleSync, CommandId, GameApi, MatchId, Side, SyncResponse, UnitId, UserId } from "@/api/types";
+import type { BattleSync, CommandId, EnemyContact, GameApi, MatchId, Side, SyncResponse, UnitId, UserId } from "@/api/types";
 import { EngineSim } from "@/api/fake/engineSim";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
@@ -11,7 +11,6 @@ import type { BattleSetup } from "@/engine";
 vi.setConfig({ testTimeout: 120_000 });
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
-const same = (a: { q: number; r: number }, b: { q: number; r: number }) => a.q === b.q && a.r === b.r;
 
 test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs built-in) shows each side only what it may see (L=%i)", async (L) => {
   const { srv, clock, atk, def, matchId } = await roomMatch("friendly", L);
@@ -37,9 +36,14 @@ test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs 
     const t = sim.history[res.enemy.asOf], now = sim.truth();
     expect(res.contacts).toHaveLength(t.seen[side].size);
     for (const c of res.contacts) {
-      const u = t.units.find((e) => e.side === other(side) && same(e.hex, c.hex) && t.seen[side].has(e.id));
-      expect(u, `contact at ${c.hex.q},${c.hex.r} (${res.enemy.asOf})`).toBeDefined();
-      expect(t.seen[side].get(u!.id)).toBe(c.level === "unidentified" ? 1 : 2);
+      // 접촉은 그 경계의 진영 장부(관측 순간의 칸·값)와 같다. 실제 부대의 지금 칸·병력이 아니다(C3·O2)
+      // (장부의 두 사본이 한 칸일 수 있다: 옛 사본과 새 사본. 값까지 같은 것을 찾는다)
+      const shown: Partial<EnemyContact> = { ...c };
+      delete shown.contactId;
+      delete shown.level;
+      const [id] = [...t.ledger[side]].find(([, x]) => JSON.stringify(x) === JSON.stringify(shown)) ?? [];
+      expect(id, `contact at ${c.hex.q},${c.hex.r} (${res.enemy.asOf})`).toBeDefined();
+      expect(t.seen[side].get(id!)).toBe(c.level === "unidentified" ? 1 : 2);
       expect(Object.keys(c).sort()).toEqual(
         c.level === "unidentified" ? ["contactId", "hex", "level"] : ["branch", "contactId", "entrenched", "hex", "level", "moving", "strengthApprox"],
       );

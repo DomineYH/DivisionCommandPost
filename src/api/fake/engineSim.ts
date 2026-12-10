@@ -17,7 +17,7 @@ import {
   type State,
   type UnitItem,
 } from "@/engine";
-import type { BattleSim, CommanderMode, Level, RawEvent, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
+import type { BattleSim, CommanderMode, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
 
 // 규칙 엔진(src/engine)을 BattleSim으로 감싼다: 칸 번호 ↔ 좌표, 엔진 상태 → Truth, 엔진 사건 → 전투 사건, 입력 기록.
 // 기록(inputs)은 바깥에서 엔진에 넣은 것 전부다: 엔진의 apply·aim·setCommander·setManual을 부른 순서 그대로(리플레이 C5).
@@ -110,7 +110,7 @@ export class EngineSim implements BattleSim {
   private event(s: State, e: EngineEvent, at: number): RawEvent {
     switch (e.k) {
       case "assault":
-        return { at, kind: "engagement", hex: this.hex(s.units[e.tid - 1].idx), units: [this.id(e.n), this.id(e.tid)] };
+        return { at, kind: "engagement", hex: this.hex(e.idx), units: [this.id(e.n), this.id(e.tid)] };
       case "ambush":
         return { at, kind: "engagement", hex: this.hex(e.idx), units: [this.id(e.n), this.id(e.tid)] };
       case "fire":
@@ -296,12 +296,20 @@ export class EngineSim implements BattleSim {
     };
     const alive = (n: number) => s.units[n - 1].alive; // 그 분에 와해된 부대는 접촉에서 뺀다(F8)
     const seen = (side: Side) => new Map([...s.seen[side]].filter(([n]) => alive(n)).map(([n, lv]) => [this.id(n), lv as Level]));
+    const ledger = (side: Side) =>
+      new Map(
+        [...s.mem[side]].filter(([n]) => s.seen[side].has(n) && alive(n)).map(([n, c]): [UnitId, Sighting] => [
+          this.id(n),
+          c.br === undefined ? { hex: this.hex(c.idx) } : { hex: this.hex(c.idx), branch: c.br, strengthApprox: c.ap, entrenched: c.en, moving: c.mv },
+        ]),
+      );
     const visible = (side: Side) => new Set(Array.from(s.vis[side].keys()).filter((i) => s.vis[side][i]));
     const t: Truth = {
       time: s.minute,
       width: m.cols,
       units: s.units.map(unit),
       seen: { attacker: seen("attacker"), defender: seen("defender") },
+      ledger: { attacker: ledger("attacker"), defender: ledger("defender") },
       visible: { attacker: visible("attacker"), defender: visible("defender") },
       objectives: s.objOwner.map((owner, i) => ({ id: `obj${i + 1}`, owner })),
       lost: { attacker: s.sides.attacker.lost, defender: s.sides.defender.lost },

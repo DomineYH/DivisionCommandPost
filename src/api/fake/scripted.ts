@@ -1,5 +1,5 @@
 import type { Branch, CommandRejectReason, EndReason, FactionId, GameMinute, Hex, ObjectiveState, ReplayInput, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
-import type { BattleSim, Level, RawEvent, SimAiOrder, SimCommand, SimUnit, Truth } from "@/api/fake/sim";
+import type { BattleSim, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimUnit, Truth } from "@/api/fake/sim";
 
 // 테스트 대역: 정확히 짠 전환(몇 분에 미식별, 몇 분에 식별…)으로 안개·지연·누설을 시험한다(계획 7장 K2).
 // 운영 경로(rooms.ts, seed.ts)는 import하지 않는다(boundary.test.ts). 부대 종류도 대역 전용이다(병력 2400 보병 등).
@@ -233,6 +233,7 @@ export class ScriptedSim implements BattleSim {
   }
 
   truth(): Truth {
+    const units = this.units.map((u) => ({ ...u, hex: { ...u.hex }, path: u.path.map((h) => ({ ...h })), manual: this.manual.has(u.id), lost: u.strengthMax - u.strength }));
     const alive = this.units.filter((u) => u.status !== "destroyed");
     const seen = { attacker: new Map<UnitId, Level>(), defender: new Map<UnitId, Level>() };
     const visible = { attacker: new Set<number>(), defender: new Set<number>() };
@@ -252,8 +253,9 @@ export class ScriptedSim implements BattleSim {
     return {
       time: this.time,
       width: this.s.width,
-      units: this.units.map((u) => ({ ...u, hex: { ...u.hex }, path: u.path.map((h) => ({ ...h })), manual: this.manual.has(u.id), lost: u.strengthMax - u.strength })),
+      units,
       seen,
+      ledger: { attacker: ledgerOf(units, seen.attacker), defender: ledgerOf(units, seen.defender) },
       visible,
       objectives: this.objectives.map((o) => ({ ...o })),
       lost: { attacker: lostBy("attacker"), defender: lostBy("defender") },
@@ -264,4 +266,15 @@ export class ScriptedSim implements BattleSim {
   ended() {
     return this.end;
   }
+}
+
+// 대역의 장부: 대역은 갱신 경계마다 지금 상태를 관측한 것으로 본다(관측 순간 = 지금).
+export function ledgerOf(units: readonly SimUnit[], seen: Map<UnitId, Level>): Map<UnitId, Sighting> {
+  return new Map(
+    [...seen].map(([id, lv]) => {
+      const u = units.find((x) => x.id === id)!;
+      const hex = { ...u.hex };
+      return [id, lv === 1 ? { hex } : { hex, branch: u.branch, strengthApprox: Math.max(50, Math.round(u.strength / 100) * 100), entrenched: u.entrench >= 2, moving: u.moving }];
+    }),
+  );
 }

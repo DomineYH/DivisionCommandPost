@@ -44,25 +44,17 @@ const GHOST_MIN = 90;
 // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
 export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   const next = new Map<UnitId, EnemyContact>();
-  const seen = [...t.seen[side]].map(([id, level]) => ({ u: t.units.find((x) => x.id === id)!, level }));
-  seen.sort((a, b) => byPlace(a.u, b.u)); // 한 경계에서 새로 생긴 번호가 적의 편성 순서를 드러내지 않게
-  for (const { u, level } of seen) {
-    const id = u.id;
+  // 접촉은 진영 장부(관측 순간의 사본)로만 만든다: 그 뒤 옮겨 간 칸·교전 뒤 병력·진지를 읽지 않는다(C3·O2)
+  const seen = [...t.ledger[side]].map(([id, c]) => ({ id, c, hex: c.hex }));
+  seen.sort(byPlace); // 한 경계에서 새로 생긴 번호가 적의 편성 순서를 드러내지 않게
+  for (const { id, c } of seen) {
     const contactId = fog.ledger.get(id)?.contactId ?? (`c${++fog.issued}` as ContactId);
-    const hex = { ...u.hex };
+    const hex = { ...c.hex };
     next.set(
       id,
-      level === 1
+      c.branch === undefined
         ? { level: "unidentified", contactId, hex }
-        : {
-            level: "identified",
-            contactId,
-            hex,
-            branch: u.branch,
-            strengthApprox: Math.max(50, Math.round(u.strength / 100) * 100),
-            entrenched: u.entrench >= 2,
-            moving: u.moving,
-          },
+        : { level: "identified", contactId, hex, branch: c.branch, strengthApprox: c.strengthApprox!, entrenched: c.entrenched!, moving: c.moving! },
     );
   }
   for (const [id, c] of fog.ledger) if (!next.has(id)) fog.ghosts.push({ hex: c.hex, lastSeenAt: fog.asOf });

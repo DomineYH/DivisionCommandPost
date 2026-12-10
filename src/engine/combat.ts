@@ -41,7 +41,7 @@ function seize(g: Game, a: Unit, idx: number) { if (!a.alive || !MANEUVER.includ
 
 function assault(g: Game, a: Unit, d: Unit) {
   const e = estimate(g, a, d), r = e.r, k = (0.8 + rand(g) * 0.4) / 60, from = d.idx;
-  if (a.order?.k === "attack" && !a.order.on) { a.order.on = true; g.log.push({ k: "assault", n: a.n, tid: d.n }); }
+  if (a.order?.k === "attack" && !a.order.on) { a.order.on = true; g.log.push({ k: "assault", n: a.n, tid: d.n, idx: from }); }
   // 최후방어사격: 방어 측 포병이 돌격 대형을 때린다(포병마다 20분에 한 번)
   for (const p of own(g, d.side)) if (p.t.rng && !p.mission && g.t - p.fpfAt >= 20 && !fireCheck(g, p, a.idx)) { p.fpfAt = g.t; orderFire(g, p, a.idx, true); break; }
   hurt(g, d, clamp(7 * pow(r, 0.9), 1, 35) * k * 0.6, (10 + 12 * Math.min(3, r)) * k); // 병력 손실보다 사기 붕괴가 먼저 승패를 가른다

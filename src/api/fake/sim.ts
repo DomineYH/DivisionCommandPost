@@ -56,11 +56,14 @@ export type Truth = {
   width: number;
   units: readonly SimUnit[];
   seen: Record<Side, Map<UnitId, Level>>;
+  // 진영 장부: 관측 순간의 칸과 식별 수준이 허락한 값의 사본(C3·O2). 접촉·aim은 이것으로만 만든다. 실제 부대 상태를 읽지 않는다.
+  ledger: Record<Side, Map<UnitId, Sighting>>;
   visible: Record<Side, Set<number>>;
   objectives: ObjectiveState[];
   lost: Record<Side, number>; // 잃은 병력(명)
   env: { weather: Weather; night: boolean; sunsetAt: GameMinute };
 };
+export type Sighting = { hex: Hex; branch?: SimUnit["branch"]; strengthApprox?: number; entrenched?: boolean; moving?: boolean };
 export type CommanderMode = SideCommandSetup["mode"];
 // 내장 AI가 낸 명령. reason은 사유 코드(문장은 commander.ts가 붙인다). hex: 이동·사격·정찰의 칸, 공격은 그때 아는 대상의 칸.
 export type SimAiOrder = { at: GameMinute; side: Side; unitId: UnitId; command: Command["type"]; hex: Hex | null; target?: UnitId; reason: string };
