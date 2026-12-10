@@ -303,6 +303,7 @@ export class EngineSim implements BattleSim {
           c.br === undefined ? { hex: this.hex(c.idx) } : { hex: this.hex(c.idx), branch: c.br, strengthApprox: c.ap, entrenched: c.en, moving: c.mv },
         ]),
       );
+    const observed = (side: Side) => new Set([...s.seen[side].keys()].map(this.id));
     const visible = (side: Side) => new Set(Array.from(s.vis[side].keys()).filter((i) => s.vis[side][i]));
     const t: Truth = {
       time: s.minute,
@@ -310,6 +311,7 @@ export class EngineSim implements BattleSim {
       units: s.units.map(unit),
       seen: { attacker: seen("attacker"), defender: seen("defender") },
       ledger: { attacker: ledger("attacker"), defender: ledger("defender") },
+      observed: { attacker: observed("attacker"), defender: observed("defender") },
       visible: { attacker: visible("attacker"), defender: visible("defender") },
       objectives: s.objOwner.map((owner, i) => ({ id: `obj${i + 1}`, owner })),
       lost: { attacker: s.sides.attacker.lost, defender: s.sides.defender.lost },

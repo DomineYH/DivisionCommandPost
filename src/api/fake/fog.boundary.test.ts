@@ -1,4 +1,5 @@
-// 엔진 → 가짜 서버 경계의 안개(검토 WO-wf24-rev-r3 F-1). 접촉·aim·교전 사건은 엔진 장부(관측 순간의 사본)만 쓴다(C3·O2).
+// 엔진 → 가짜 서버 경계의 안개(검토 WO-wf24-rev-r3 F-1·F-2). 접촉·aim·교전 사건은 엔진 장부(관측 순간의 사본)만 쓰고,
+// 손실은 그 분에 그 부대를 관측하던 진영에만 귀속한다(C3·C4·O2).
 import { expect, test } from "vitest";
 import type { BattleSync, CommandId, MatchId, Side, UnitId, UserId } from "@/api/types";
 import { EngineSim } from "@/api/fake/engineSim";
@@ -66,4 +67,48 @@ test("F-1: an enemy that retreats out of sight in the minute of the assault is s
   expect(JSON.stringify(b)).not.toContain(JSON.stringify(hexOf(u2.idx)));
   expect(w.sim.truth().units[2].order).toMatchObject({ type: "attack", toward: { q: 24, r: 11 } }); // u3의 aim은 장부 칸
   expect(b.events.filter((e) => e.kind === "engagement")).toEqual([expect.objectContaining({ at: 1, hex: { q: 24, r: 11 }, unitId: "u1" })]);
+});
+
+// C4 799+1 짝: 적 손실 799명을 이미 본 상태에서 1명이 점수 1점을 가른다.
+const preset = (w: ReturnType<typeof world>) => {
+  const fog = w.srv.matches.get(w.matchId)!.sides.attacker.fog;
+  fog.seenLoss = fog.enemyLoss = 799;
+};
+
+test("F-2 (C4): a hit on an enemy that left my sight this minute does not reach my score", async () => {
+  // 0분에 u1이 옆의 u2를 본다. 1분 앞에 u2를 시야 밖 (24,13)으로 옮기고, 공격측 포병 u3이 그 칸을 관측 없이 친다.
+  const w = world([["attacker", "reg", 24, 10], ["defender", "reg", 24, 11], ["attacker", "m3", 24, 5], ...KEEP], () => {});
+  const b0 = (await w.atk.sync(w.matchId)) as BattleSync;
+  expect(b0.contacts).toHaveLength(1);
+  preset(w);
+  change(w.sim0, (s) => {
+    Object.assign(s.units[1], { idx: at(24, 13), q: 24, r: 13 });
+    Object.assign(s.units[2], { emplaced: true, mission: { idx: at(24, 13), delay: 0, left: 5, started: false, fpf: false, men: 0, obs: false, hit: [] } });
+  });
+  const lostBefore = w.sim0.save().state.units[1].lost;
+
+  const b = await w.next();
+  const s = w.sim0.save().state;
+  expect(s.units[1].lost).toBeGreaterThan(lostBefore); // 헛돌지 않음: 그 분에 맞았다
+  expect(s.seen.attacker.has(2)).toBe(false); // 그 분에는 보지 못했다
+  expect(b.score.mine.enemyLosses).toBe(0);
+});
+
+test("F-2 (C4): an enemy first spotted and broken in the same minute counts toward my score", async () => {
+  // 0분에 u2는 시야 밖 (24,13). 1분 앞에 u1 옆 (24,11)로 옮기고 병력을 와해 직전으로, u1에 그 부대 공격 명령을 건다.
+  const w = world([["attacker", "reg", 24, 10], ["defender", "reg", 24, 13], ...KEEP], () => {});
+  const b0 = (await w.atk.sync(w.matchId)) as BattleSync;
+  expect(b0.contacts).toHaveLength(0);
+  preset(w);
+  change(w.sim0, (s) => {
+    Object.assign(s.units[1], { idx: at(24, 11), q: 24, r: 11, str: 12.01, org: 30, ent: 0 });
+    s.units[0].order = { k: "attack", tid: 2, since: 0, toward: at(24, 11), ai: false };
+  });
+
+  const b = await w.next();
+  const s = w.sim0.save().state;
+  expect(s.units[1].alive).toBe(false); // 헛돌지 않음: 그 분에 와해됐다
+  expect(s.seen.attacker.has(2)).toBe(true); // 그 분 첫머리에 포착했다
+  expect(b.contacts).toHaveLength(0); // 와해된 부대는 접촉에서 빠진다(F8)
+  expect(b.score.mine.enemyLosses).toBe(1);
 });

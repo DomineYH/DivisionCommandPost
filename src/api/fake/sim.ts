@@ -58,6 +58,8 @@ export type Truth = {
   seen: Record<Side, Map<UnitId, Level>>;
   // 진영 장부: 관측 순간의 칸과 식별 수준이 허락한 값의 사본(C3·O2). 접촉·aim은 이것으로만 만든다. 실제 부대 상태를 읽지 않는다.
   ledger: Record<Side, Map<UnitId, Sighting>>;
+  // 그 분에 관측하던 적(그 분에 와해된 부대 포함). 손실 귀속(C4)에만 쓴다.
+  observed: Record<Side, Set<UnitId>>;
   visible: Record<Side, Set<number>>;
   objectives: ObjectiveState[];
   lost: Record<Side, number>; // 잃은 병력(명)

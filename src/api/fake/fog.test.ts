@@ -22,6 +22,7 @@ function truth(time: number, e: SimUnit, level: Level | 0, visible: Hex[] = []):
     units: [mine, e],
     seen,
     ledger: { attacker: ledgerOf([mine, e], seen.attacker), defender: new Map() },
+    observed: { attacker: new Set(seen.attacker.keys()), defender: new Set() },
     visible: { attacker: new Set(visible.map(idx)), defender: new Set() },
     objectives: [],
     lost: { attacker: 0, defender: 0 },

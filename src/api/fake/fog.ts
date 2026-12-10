@@ -93,12 +93,13 @@ export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Sid
   }
 }
 
-// 게임 1분 동안의 적 손실(엔진의 부대별 lost 증가분, 와해 가산 포함) 중 그 분 앞이나 뒤에 내가 포착하고 있던 부대의 것만 센다.
+// 게임 1분 동안의 적 손실(엔진의 부대별 lost 증가분, 와해 가산 포함) 중 그 분에 내가 관측하던 부대의 것만 센다(C4).
+// 그 분에 와해된 부대도 그 분의 관측에 든다(접촉에서는 빠진다).
 export function recordLosses(fog: FogState, before: Truth, after: Truth, side: Side) {
   for (const u of after.units) {
     if (u.side === side) continue;
     const drop = u.lost - (before.units.find((x) => x.id === u.id)?.lost ?? u.lost);
-    if (drop > 0 && (before.seen[side].has(u.id) || after.seen[side].has(u.id))) fog.seenLoss += drop;
+    if (drop > 0 && after.observed[side].has(u.id)) fog.seenLoss += drop;
   }
 }
 

@@ -237,10 +237,12 @@ export class ScriptedSim implements BattleSim {
     const alive = this.units.filter((u) => u.status !== "destroyed");
     const seen = { attacker: new Map<UnitId, Level>(), defender: new Map<UnitId, Level>() };
     const visible = { attacker: new Set<number>(), defender: new Set<number>() };
+    const observed = { attacker: new Set<UnitId>(), defender: new Set<UnitId>() }; // 손실 귀속(C4): 시야 안의 적, 와해된 부대 포함
     for (const o of alive) {
       const R = spot(o.branch);
       for (let r = 0; r < this.s.height; r++)
         for (let q = 0; q < this.s.width; q++) if (dist(o.hex, { q, r }) <= R) visible[o.side].add(r * this.s.width + q);
+      for (const e of this.units) if (e.side !== o.side && dist(o.hex, e.hex) <= R) observed[o.side].add(e.id);
       for (const e of alive) {
         if (e.side === o.side) continue;
         const d = dist(o.hex, e.hex);
@@ -256,6 +258,7 @@ export class ScriptedSim implements BattleSim {
       units,
       seen,
       ledger: { attacker: ledgerOf(units, seen.attacker), defender: ledgerOf(units, seen.defender) },
+      observed,
       visible,
       objectives: this.objectives.map((o) => ({ ...o })),
       lost: { attacker: lostBy("attacker"), defender: lostBy("defender") },
