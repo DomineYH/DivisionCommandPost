@@ -5,7 +5,7 @@
  "policy_version": "2.5.7-draft",
  "router_requested_model": "jev-1.13.0",
  "router_actual_model": "jev-1.13.0",
- "status": "IN_PROGRESS (conditional_repair 1/2)",
+ "status": "DONE (merged 1151f00; issue closes with PR #39)",
  "task_type": "feature",
  "mode": "delivery",
  "risk": "high",
@@ -262,7 +262,49 @@
    }
   ]
  },
- "verification_results": [],
+ "verification_results": [
+  {
+   "check": "V1 five checks",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf23-repair-r1.json",
+    "reviewer r2 re-ran"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "V2-V5 acceptance+risk",
+   "result": "pass",
+   "evidence": [
+    "src/api/fake/*.test.ts (73 tests)",
+    "WO-wf23-rev-r2.json"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "V6 independent review",
+   "result": "r1 FAIL (5 blocking) -> repair 1 -> r2 PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf23-rev-r1.json",
+    ".routing/evidence/WO-wf23-rev-r2.json"
+   ]
+  },
+  {
+   "check": "V7 CI",
+   "result": "pass",
+   "evidence": [
+    "gh run 48463752011 (push e0aa7bd)"
+   ],
+   "label": "newly_executed (CI)"
+  },
+  {
+   "check": "host local",
+   "result": "pass",
+   "evidence": [
+    "integration worktree: typecheck ok, vitest 73 passed"
+   ]
+  }
+ ],
  "not_run_with_reasons": [],
  "unresolved_blockers": [],
  "repair_cycles": 1,
@@ -306,6 +348,10 @@
   {
    "id": "review-1",
    "decision": "Accept all 5 blocking findings (host confirmed F-3 at fog.ts:81 and F-4 at fog.ts:44-46 by reading). Repair also cheap non-blocking F-6/F-7/F-8. ADV evaluation before repair: ADV-1 false (repair_cycles was 0), ADV-2 false (no finding disputed or left unrepaired)."
+  },
+  {
+   "id": "Q-2-score",
+   "decision": "implementer NEEDS_DECISION: in-battle score.enemyLosses leaked unseen losses. Host approved: count only losses observed within own detection, published at refresh boundary; exact value in result. BT-3 (P0) precedence. Same-hex tie numbering accepted as residual risk."
   }
  ],
  "inherited_risk_floor": null,
@@ -335,6 +381,10 @@
   "before_repair_1": {
    "advisor_triggers": [],
    "note": "ADV-1/ADV-2 do not hold"
+  },
+  "after_review_2": {
+   "advisor_triggers": [],
+   "note": "PASS, no findings"
   }
  },
  "work_orders": [
@@ -386,6 +436,14 @@
    "at_stage": "conditional_repair",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pC"
+  },
+  {
+   "order_id": "WO-wf23-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pD",
+   "result": "PASS @20d831a"
   }
  ]
 }
