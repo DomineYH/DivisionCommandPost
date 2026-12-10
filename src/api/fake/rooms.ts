@@ -235,14 +235,16 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
 
 // ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 자동 배치 ──
 function toDeploy(srv: FakeServer, m: Match, now: number) {
-  const roster = SIDES.flatMap((side) =>
-    m.sides[side].loadout!.flatMap((line) => {
+  // 부대 id는 진영마다 따로 센다: 상대 편성의 크기·순서가 내 id에 드러나지 않게
+  const roster = SIDES.flatMap((side) => {
+    let n = 0;
+    return m.sides[side].loadout!.flatMap((line) => {
       const t = typeOf(line.typeId)!;
       return Array.from({ length: line.count }, (_, k) =>
-        makeUnit(srv.nextId("unit") as UnitId, side, t, `${t.name} ${k + 1}`, t.name, { q: 0, r: 0 }),
+        makeUnit(`${side}-${++n}` as UnitId, side, t, `${t.name} ${k + 1}`, t.name, { q: 0, r: 0 }),
       );
-    }),
-  );
+    });
+  });
   m.phase = "deploy";
   m.deploy = { turn: "defender", turnStart: now, roster, placed: new Map() };
   if (!m.sides.defender.userId) passTurn(srv, m, now);
