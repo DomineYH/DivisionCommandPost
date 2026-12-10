@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { createBattle, type Battle, type EngineOrder } from "./battle";
 import { MAPS } from "./data/maps";
 import { dist } from "./hex";
+import { portSetup } from "./testkit/demo";
 import type { Commander, Side, State } from "./types";
 
 const COLS = 44;
@@ -260,4 +261,31 @@ test("C2 두 세계: 미식별 접촉 둘 가운데 하나의 병과만 다른 �
   for (const { b } of [inf, art]) expect([...b.save().seen.attacker]).toEqual([[4, 1], [5, 1]]);
   expect(art.log).toEqual(inf.log);
   expect(attackerView(inf.b).units.find((u) => u.n === 3)?.mission?.idx).toBe(hex(24, 10)); // 같은 점수면 편성 순서가 앞선 접촉
+});
+
+test("D5: 양 진영이 각자 지휘 방식을 고른다. 내장 AI는 builtin 진영의 수동 지정 아닌 부대만, 자동 사격은 수동이 아닌 진영의 수동 지정 아닌 포병만", () => {
+  const run = (commanders: Record<Side, Commander>, manual: string[] = []) => {
+    const b = createBattle(portSetup({ map: "dabu", attacker: "rok", defender: "kpa", seed: 12345, credits: 100, commanders, minutes: 0 }));
+    for (const id of manual) b.setManual(id, true);
+    const orders = [];
+    for (let m = 0; m < 30; m++) { b.step(); orders.push(...b.takeAiOrders()); }
+    const s = b.save(), side = (n: number) => s.units[n - 1].side;
+    const auto = (x: Side) => s.units.filter((u) => u.side === x && u.t.rng).map((u) => u.auto);
+    return { by: (x: Side) => orders.filter((o) => side(o.n) === x), units: orders.map((o) => o.n), auto, s };
+  };
+  const a = run({ attacker: "manual", defender: "builtin" });
+  expect(a.by("attacker")).toEqual([]);
+  expect(a.by("defender").length).toBeGreaterThan(0);
+  expect(a.auto("attacker").every((x) => !x)).toBe(true);
+  expect(a.auto("defender").every((x) => x)).toBe(true);
+
+  const b = run({ attacker: "builtin", defender: "external" });
+  expect(b.by("attacker").length).toBeGreaterThan(0);
+  expect(b.by("defender")).toEqual([]); // 외부 AI 진영에서 내장 AI는 쉰다
+  expect(b.auto("defender").every((x) => x)).toBe(true);
+
+  const firstAtk = b.by("attacker")[0].n;
+  const c = run({ attacker: "builtin", defender: "external" }, [`u${firstAtk}`, "u11"]);
+  expect(c.units).not.toContain(firstAtk);
+  expect(c.s.units[10].t.rng && c.s.units[10].auto).toBe(false); // 수동 지정 포병은 자동 사격을 끈다
 });
