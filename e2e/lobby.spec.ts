@@ -52,12 +52,13 @@ test("MM-1: room kinds show their leaderboard and allowed speeds; the created ro
   await speed.selectOption("5");
   await page.getByLabel(t.credits).selectOption("130");
   await page.getByLabel(t.sides).selectOption({ label: t.sideOptions.host_defender });
+  const mapName = (await page.getByLabel(t.map).locator("option:checked").textContent())!;
   await page.getByRole("button", { name: t.create, exact: true }).click();
 
   await expect(page).toHaveURL(/\/lobby\/room\/[^/]+$/);
   await expect(h1(page)).toHaveText(r.title);
   const settings = page.getByRole("region", { name: r.settings });
-  for (const text of [`${t.kinds.ranked} · ${t.boardOf} ${t.boards.pvp}`, t.seasons.winter, "×5", "130", t.sideOptions.host_defender])
+  for (const text of [`${t.kinds.ranked} · ${t.boardOf} ${t.boards.pvp}`, mapName, t.seasons.winter, "×5", "130", t.sideOptions.host_defender])
     await expect(settings).toContainText(text);
   const me = row(page, "칠곡의밤");
   await expect(me).toContainText(r.host);
@@ -187,4 +188,12 @@ test("someone who is not in a public room can look at it but gets no ready or le
   await expect(row(page, "다부동")).toContainText(r.host);
   await expect(page.getByRole("button", { name: r.setReady, exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: r.leave })).toHaveCount(0);
+});
+
+test("without a clipboard (an insecure page) copying says it failed instead of breaking (F-5)", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto("/lobby");
+  await page.getByRole("button", { name: t.create, exact: true }).click();
+  await page.getByRole("button", { name: r.copyCode }).click();
+  await expect(page.getByRole("status").filter({ hasText: r.copyFailed })).toBeVisible();
 });

@@ -59,11 +59,14 @@ export function WaitingRoom({ roomId }: { roomId: RoomId }) {
     setBusy(false);
   }
 
+  // 보안 맥락이 아니면 navigator.clipboard가 없다: 그 예외도 실패 안내로 보낸다
   function copy(text: string) {
-    navigator.clipboard.writeText(text).then(
-      () => setNotice({ ok: true, text: r.copied }),
-      () => setNotice({ ok: false, text: r.copyFailed }),
-    );
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(text))
+      .then(
+        () => setNotice({ ok: true, text: r.copied }),
+        () => setNotice({ ok: false, text: r.copyFailed }),
+      );
   }
 
   const alert = error && (
