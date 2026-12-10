@@ -1,5 +1,5 @@
 import type { FactionId, GameApi, MatchId, MatchKind, Side, SideCommandSetup, UnitTypeId, UserId } from "@/api/types";
-import { catchUp, creditsFor, SIDES, startBattle } from "@/api/fake/battle";
+import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
 import { autoBattle } from "@/api/fake/engineSim";
@@ -27,6 +27,7 @@ export function seedDemoMatch(
     factions?: Record<Side, FactionId>;
     commanders?: Record<Side, SideCommandSetup>;
     seed?: number;
+    startedAt?: number;
   },
 ): MatchId {
   const m = createMatch(srv, {
@@ -57,7 +58,7 @@ export function seedDemoMatch(
     const sides = Object.fromEntries(SIDES.map((s) => [s, { faction: factions[s], loadout: m.sides[s].loadout! }])) as Record<Side, { faction: FactionId; loadout: NonNullable<typeof m.sides.attacker.loadout> }>;
     sim = autoBattle({ mapId: m.mapId, seed: m.seed, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode }, sides });
   }
-  startBattle(srv, m, sim, srv.clock.now());
+  startBattle(srv, m, sim, o.startedAt ?? srv.clock.now());
   return m.id;
 }
 
@@ -94,12 +95,13 @@ export function seed(srv: FakeServer) {
   seedPastMatch(srv);
 }
 
-// 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(북한군)에게 이긴 순위전. 양측 내장 AI로 180분을 끝까지 돌린다.
+// 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(북한군)에게 이긴 순위전. 양측 내장 AI의 180분 전투를 전투 길이만큼 전에 시작해 둔다.
+// seed 때 돌리지 않는다(화면을 열 때마다 seed한다): 처음 읽을 때 끝까지 따라잡는다.
 // 시드는 개발 사용자가 "승"(결정적 승이 아닌)이 되는 것으로 골랐다: 내 전적(data.ts)의 판정과 맞아야 한다.
 export const PAST_SEED = 0;
 function seedPastMatch(srv: FakeServer) {
   const builtin = { mode: "builtin" } as const;
-  const id = seedDemoMatch(srv, {
+  seedDemoMatch(srv, {
     id: "past-1" as MatchId,
     kind: "ranked",
     attacker: "user-seed-2" as UserId,
@@ -107,9 +109,8 @@ function seedPastMatch(srv: FakeServer) {
     factions: { attacker: "kpa", defender: "rok" },
     commanders: { attacker: builtin, defender: builtin },
     seed: PAST_SEED,
+    startedAt: srv.clock.now() - 180 * 1000,
   });
-  const m = srv.matches.get(id)!;
-  catchUp(srv, m, m.pace.anchorReal + m.duration * 1000);
 }
 
 let dev: FakeServer | null = null;
