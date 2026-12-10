@@ -318,7 +318,11 @@
    "WO-wf29-adv-r1"
   ],
   "skipped": [],
-  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued"
+  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued",
+  "before_order2": {
+   "advisor_triggers": [],
+   "note": "advisor already consulted for the whole plan (WO-wf29-adv-r1); order ② carries its (a)-(d) items"
+  }
  },
  "work_orders": [
   {
@@ -351,6 +355,14 @@
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pS",
    "result": "PASS @6d75fbf (3 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf29-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pQ",
+   "note": "order ② settings+keys; builds on merged ① and #40"
   }
  ]
 }
