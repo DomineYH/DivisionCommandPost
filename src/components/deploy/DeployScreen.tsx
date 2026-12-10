@@ -1,0 +1,214 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type UnitId, type UnitType } from "@/api";
+import { BattleMapView } from "@/components/map/BattleMapView";
+import { BattleScreen } from "@/components/map/BattleScreen";
+import { clock, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
+import { ko } from "@/messages/ko";
+import styles from "./deploy.module.css";
+
+const t = ko.deploy;
+type Loaded = { sync: DeploySync; map: BattleMap; unitTypes: UnitType[]; at: number };
+type View = { status: "loading" } | { status: "error" } | { status: "other" } | ({ status: "deploy" } & Loaded);
+
+function deployError(e: unknown): string {
+  if (!(e instanceof ApiError)) return t.errors.generic;
+  const key = e.code === "invalid_deploy" ? e.detail : e.code;
+  return key && key in t.errors ? t.errors[key as keyof typeof t.errors] : t.errors.generic;
+}
+
+// /battle?match=: 배치 단계면 배치 화면, 그 밖의 단계는 전투 화면(#26). 서버가 차례를 바꾸면 알림으로, 화면에 돌아오면 다시 읽는다
+export function MatchScreen({ matchId }: { matchId: MatchId }) {
+  const [view, setView] = useState<View>({ status: "loading" });
+  const [reload, setReload] = useState(0);
+  const pull = useRef<() => void>(() => {});
+  const refresh = useCallback(() => pull.current(), []);
+
+  useEffect(() => {
+    const api = getGameApi();
+    let dead = false, map: BattleMap | null = null, unitTypes: UnitType[] = [];
+    const revs: Record<string, number> = {};
+    const offs: (() => void)[] = [];
+    const stop = () => offs.splice(0).forEach((off) => off());
+    const read = async (): Promise<DeploySync | null> => {
+      try {
+        let s = await api.sync(matchId);
+        // 연습전은 한 사용자가 양 진영을 갖는다: 지금 차례인 진영으로 본다
+        if (s.kind === "practice" && s.phase === "deploy" && s.turn !== s.mySide) s = await api.sync(matchId, { as: s.turn });
+        if (dead || s.rev < (revs[s.mySide] ?? -1)) return null;
+        revs[s.mySide] = s.rev;
+        if (s.phase !== "deploy") {
+          stop();
+          setView({ status: "other" });
+          return null;
+        }
+        map ??= await api.map(s.mapId);
+        if (!unitTypes.length) unitTypes = (await api.catalog()).unitTypes;
+        if (!dead) setView({ status: "deploy", sync: s, map, unitTypes, at: Date.now() });
+        return s;
+      } catch {
+        if (!dead) setView((v) => (v.status === "deploy" ? v : { status: "error" }));
+        return null;
+      }
+    };
+    pull.current = () => void read();
+    void read().then((s) => {
+      if (dead || !s) return;
+      offs.push(api.onNotify({ kind: "match", matchId }, pull.current));
+      if (s.kind === "practice") offs.push(api.onNotify({ kind: "match", matchId, side: s.mySide === "attacker" ? "defender" : "attacker" }, pull.current));
+      const back = () => document.visibilityState === "visible" && pull.current();
+      document.addEventListener("visibilitychange", back);
+      offs.push(() => document.removeEventListener("visibilitychange", back));
+    });
+    return () => {
+      dead = true;
+      stop();
+    };
+  }, [matchId, reload]);
+
+  if (view.status === "other") return <BattleScreen fixture={null} />;
+  if (view.status === "loading") return <p role="status">{t.loading}</p>;
+  if (view.status === "error")
+    return (
+      <>
+        <p role="alert">{t.loadError}</p>
+        <Button onClick={() => setReload((n) => n + 1)}>{t.retry}</Button>
+      </>
+    );
+  return <Deploy key={`${view.sync.mySide}:${view.sync.turn}`} {...view} matchId={matchId} refresh={refresh} />;
+}
+
+// 한 진영의 한 차례. 차례나 진영이 바뀌면 새로 마운트해 놓은 자리를 서버 상태에서 다시 시작한다
+function Deploy({ matchId, sync: s, map, unitTypes, at, refresh }: Loaded & { matchId: MatchId; refresh: () => void }) {
+  const [placed, setPlaced] = useState<Placed>(() => serverPlaced(s));
+  const [picked, setPicked] = useState<UnitId | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [now, setNow] = useState(at);
+  const live = useRef(true);
+  const note = notice(s, submitted);
+  const mine = s.turn === s.mySide && note === null;
+  const left = s.remainingMs - (now - at);
+
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+
+  // 남은 시간 표시만 지역 타이머. 0이 되면 한 번 다시 읽어 서버가 넘긴 차례(자동 배치)를 받는다
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [at]);
+  const expired = left <= 0;
+  useEffect(() => {
+    if (expired) refresh();
+  }, [expired, refresh, at]);
+
+  const mapSync = useMemo(() => mapInput(s, mine ? placed : serverPlaced(s), map.width), [s, mine, placed, map.width]);
+  const unplaced = s.myUnits.filter((u) => !placed[u.id]);
+  const onBoard = s.myUnits.filter((u) => placed[u.id]);
+  const name = (id: UnitId) => s.myUnits.find((u) => u.id === id)?.name ?? "";
+
+  function put(hex: Hex) {
+    const id = picked ?? unplaced[0]?.id;
+    if (!mine || !id) return;
+    const next = place(placed, s.zone, id, hex);
+    if (typeof next === "string") return setError(t.errors[next]);
+    setPlaced(next);
+    setPicked(null);
+    setError(null);
+  }
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    try {
+      const placements = s.myUnits.flatMap((u) => (placed[u.id] ? [{ unitId: u.id, hex: placed[u.id]! }] : []));
+      await getGameApi().submitDeploy(matchId, { placements });
+      if (!live.current) return;
+      setSubmitted(true);
+      refresh();
+    } catch (e) {
+      if (live.current) setError(deployError(e));
+    }
+    if (live.current) setBusy(false);
+  }
+
+  return (
+    <div className={styles.screen}>
+      <div className={styles.toolbar}>
+        <h1>{t.sideTitle(t.sides[s.mySide])}</h1>
+        <Badge tone={s.turn === s.mySide ? "success" : "neutral"}>{s.turn === s.mySide ? t.myTurn : t.theirTurn}</Badge>
+        <p className={styles.time}>
+          {t.remaining} <output aria-label={t.remaining}>{clock(left)}</output>
+        </p>
+      </div>
+      <div className={styles.body}>
+        <div className={styles.map}>
+          <BattleMapView
+            map={map}
+            sync={mapSync}
+            unitTypes={unitTypes}
+            selection={picked ? [picked] : []}
+            mode="select"
+            labels="summary"
+            onHexClick={put}
+            onUnitClick={(id) => mine && setPicked(id)}
+          />
+        </div>
+        <aside className={styles.side}>
+          {note && <p role="status">{t.notices[note]}</p>}
+          {s.turn !== s.mySide && <p>{t.waitNote}</p>}
+          {s.mySide === "defender" && <p className={styles.note}>{t.defenderNote}</p>}
+          <p className={styles.note}>{t.timeNote}</p>
+          {mine && (
+            <>
+              <p className={styles.note}>{t.zoneNote}</p>
+              {picked && <p>{t.picked(name(picked))}</p>}
+              <Panel title={t.unplaced}>
+                {unplaced.length === 0 && <p>{t.none}</p>}
+                <ul className={styles.list}>
+                  {unplaced.map((u) => (
+                    <li key={u.id}>
+                      <Button variant={picked === u.id ? "primary" : "secondary"} aria-pressed={picked === u.id} onClick={() => setPicked(u.id)}>
+                        {u.name}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+              <Panel title={t.placed}>
+                {onBoard.length === 0 && <p>{t.none}</p>}
+                <ul className={styles.list}>
+                  {onBoard.map((u) => (
+                    <li key={u.id}>
+                      <Button variant={picked === u.id ? "primary" : "secondary"} aria-pressed={picked === u.id} onClick={() => setPicked(u.id)}>
+                        {u.name} {t.at(placed[u.id]!.q, placed[u.id]!.r)}
+                      </Button>
+                      <Button aria-label={`${u.name} ${t.takeBack}`} onClick={() => setPlaced(remove(placed, u.id))}>
+                        {t.takeBack}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+              {unplaced.length > 0 && <p className={styles.note}>{t.leftAuto(unplaced.length)}</p>}
+              <Button variant="primary" disabled={busy} onClick={() => void submit()}>
+                {t.submit}
+              </Button>
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </aside>
+      </div>
+    </div>
+  );
+}
