@@ -314,7 +314,7 @@
  "unresolved_blockers": [
   "60fps real-GPU measurement -> #36 checklist (user)"
  ],
- "repair_cycles": 0,
+ "repair_cycles": 1,
  "rollout_status": "not_performed",
  "testing_mode": "test_with_change",
  "testing_decision": {
@@ -351,6 +351,10 @@
   {
    "id": "fixture-param",
    "decision": "pending reviewer opinion on /battle?fixture= in product route"
+  },
+  {
+   "id": "repair-1",
+   "decision": "repair F-1 (blocking) + F-2 (destroy Graphics context), F-3 (gate /battle?fixture behind DEV_UI request-time check like /dev/ui, bound N), F-5 (attack arrow for adjacent attackers, pointercancel); F-4 measurement note only. Also merge #40 (shell.fullWidth for /battle) and rename patrol circle to observation range."
   }
  ],
  "inherited_risk_floor": null,
@@ -366,7 +370,11 @@
  "consultations_evaluated": {
   "advisor_triggers": [],
   "issued": [],
-  "skipped": []
+  "skipped": [],
+  "before_repair_1": {
+   "advisor_triggers": [],
+   "skip_reason": "ADV-1..5 not triggered: single blocking finding with executed proof and an obvious fix (guard before MapScene.create, destroy on init failure); no design ambiguity, first repair"
+  }
  },
  "work_orders": [
   {
@@ -384,7 +392,8 @@
    "at_stage": "independent_review_and_ci",
    "launch_channel": "herdr_pane",
    "pane_id": "wN:pX",
-   "target": "77bb73c"
+   "target": "77bb73c",
+   "result": "FAIL @77bb73c (1 blocking F-1 unmount race leak, 4 non-blocking)"
   }
  ]
 }
