@@ -1,5 +1,5 @@
-import type { GameApi, MatchId, MatchKind, UnitTypeId, UserId } from "@/api/types";
-import { startBattle } from "@/api/fake/battle";
+import type { GameApi, MatchId, MatchKind, UnitId, UnitTypeId, UserId } from "@/api/types";
+import { finish, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { demoMap } from "@/api/fake/data";
 import { createMatch, createRoom } from "@/api/fake/rooms";
@@ -58,6 +58,28 @@ export function seed(srv: FakeServer) {
   }
   srv.user(DEV_USER);
   seedDemoMatch(srv, { id: "demo" as MatchId, kind: "solo", attacker: DEV_USER, defender: null });
+  seedPastMatch(srv);
+}
+
+// 내 전적의 지난 전투(past-1): 개발 사용자가 방어측으로 다부동에게 이긴 순위전. 각본을 끝까지 돌려 끝낸다.
+function seedPastMatch(srv: FakeServer) {
+  const s = demoScenario();
+  const atk1 = "atk-1" as UnitId;
+  const sim = new ScriptedSim({
+    ...s,
+    paths: { ...s.paths, [atk1]: s.paths[atk1].slice(0, 3) }, // 갈림길에 닿지 않는다
+    events: [
+      { at: 50, unitId: atk1, kind: "strength", value: 1600 },
+      { at: 55, unitId: "def-2" as UnitId, kind: "strength", value: 1600 },
+      { at: 60, unitId: "atk-3" as UnitId, kind: "destroy" },
+    ],
+  });
+  const id = seedDemoMatch(srv, { id: "past-1" as MatchId, kind: "ranked", attacker: "user-seed-2" as UserId, defender: DEV_USER, sim });
+  const m = srv.matches.get(id)!;
+  m.sides.attacker.faction = "kpa";
+  m.sides.defender.faction = "rok";
+  while (!sim.ended()) sim.step();
+  finish(srv, m, sim.ended()!, null);
 }
 
 let dev: FakeServer | null = null;
