@@ -1,8 +1,11 @@
 // 안개 테스트(이슈 #23 수용 기준 2, 계획 5장 1~10): 각본 전투를 끝까지 돌리며 두 진영의 매 sync 응답을 검사한다.
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, ContactId, DeploySync, EnemyContact, GameApi, Side, SyncResponse, UnitId } from "@/api/types";
 import type { SimUnit } from "@/api/fake/sim";
 import { demoBattle, line, roomMatch, START } from "@/api/fake/testkit";
+
+// 각본 전투 전체를 도는 테스트라 부하가 큰 기계에서 5초를 넘긴다(CI는 통과).
+vi.setConfig({ testTimeout: 30_000 });
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 const same = (a: { q: number; r: number }, b: { q: number; r: number }) => a.q === b.q && a.r === b.r;
