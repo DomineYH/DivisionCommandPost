@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type MapSummary, type MatchKind, type RoomSettings } from "@/api";
-import { BOARD_OF, DEFAULT_SPEED, KINDS, boardText, lobbyError, speedsFor } from "@/components/lobby/rules";
+import { BOARD_OF, DEFAULT_SPEED, KINDS, boardText, capacity, lobbyError, speedsFor } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ko } from "@/messages/ko";
@@ -47,7 +47,9 @@ export function CreateRoom() {
     setBusy(true);
     setError(null);
     try {
-      const room = await getGameApi().createRoom({ ...form, mapId: form.mapId as RoomSettings["mapId"] });
+      // 1인 방에는 남이 들어올 수 없으니 공개 대기실에 올리지 않는다
+      const open = form.public && capacity(form.kind) > 1;
+      const room = await getGameApi().createRoom({ ...form, mapId: form.mapId as RoomSettings["mapId"], public: open });
       router.push(`/lobby/room/${room.id}`);
     } catch (err) {
       setError(lobbyError(err));
@@ -112,10 +114,12 @@ export function CreateRoom() {
         </Select>
       </div>
       <p className={styles.note}>{t.speedNote}</p>
-      <label className={styles.check}>
-        <input type="checkbox" checked={form.public} onChange={(e) => set("public", e.target.checked)} />
-        {t.public}
-      </label>
+      {capacity(form.kind) > 1 && (
+        <label className={styles.check}>
+          <input type="checkbox" checked={form.public} onChange={(e) => set("public", e.target.checked)} />
+          {t.public}
+        </label>
+      )}
       <div className={styles.actions}>
         <Button variant="primary" type="submit" disabled={busy}>
           {t.create}

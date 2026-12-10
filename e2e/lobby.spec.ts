@@ -162,3 +162,29 @@ test("MM-5: a third person cannot enter a full room and the screen says why", as
   await page.goto(`/lobby/join/${full}`);
   await expect(alert(page)).toHaveText(t.errors.room_full);
 });
+
+test("a one-person room (solo practice) is never public and shows no invite link or room code (F-3)", async ({ page }) => {
+  await page.goto("/lobby");
+  await expect(page.getByRole("checkbox", { name: t.public })).toBeChecked();
+  await kind(page, "solo").check();
+  await expect(page.getByRole("checkbox", { name: t.public })).toHaveCount(0);
+  await page.getByRole("button", { name: t.create, exact: true }).click();
+  await expect(page.getByRole("region", { name: r.settings })).toContainText(t.kinds.solo);
+  await expect(page.getByRole("region", { name: r.invite })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: r.copyCode })).toHaveCount(0);
+
+  await page.getByRole("navigation", { name: ko.nav.label }).getByRole("link", { name: t.title, exact: true }).click();
+  await tab(page, t.tabs.open);
+  await expect(row(page, "백마고지")).toBeVisible();
+  await expect(row(page, t.kinds.solo)).toHaveCount(0);
+});
+
+test("someone who is not in a public room can look at it but gets no ready or leave button (F-2)", async ({ page }) => {
+  await page.goto("/lobby");
+  await tab(page, t.tabs.open);
+  await expect(row(page, "다부동")).toBeVisible();
+  await page.goto("/lobby/room/room-2");
+  await expect(row(page, "다부동")).toContainText(r.host);
+  await expect(page.getByRole("button", { name: r.setReady, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: r.leave })).toHaveCount(0);
+});
