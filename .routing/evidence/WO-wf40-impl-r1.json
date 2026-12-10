@@ -58,6 +58,10 @@
     {
       "path": "src/messages/ko.ts, src/routes.ts",
       "what": "새 키 ui.close, devUi.*; ScreenKey Exclude에 \"ui\" | \"devUi\" 추가"
+    },
+    {
+      "path": "playwright.config.ts",
+      "what": "host 추가 지시: const port = Number(process.env.E2E_PORT ?? 3100) 한 줄만 바꿈(기본값 3100 유지)"
     }
   ],
   "units": [
@@ -187,6 +191,22 @@
           "ref": "measured"
         }
       ]
+    },
+    {
+      "unit": "e2e 포트를 E2E_PORT로 바꿀 수 있게(host 추가 지시)",
+      "commit": "41c0a62",
+      "checks": [
+        {
+          "check": "E2E_PORT=3141 npm run e2e",
+          "result": "11 passed, 서버가 -p 3141로 뜸",
+          "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e-port-3141.txt"
+        },
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        }
+      ]
     }
   ],
   "reproduction": null,
@@ -246,6 +266,12 @@
       "command": "env -u DEV_UI npm run build && env -u DEV_UI next start -p 3141; curl /dev/ui, /lobby",
       "result": "pass — 404 / 200",
       "ref": ".routing/evidence/WO-wf40-impl-r1/prod-404.txt"
+    },
+    {
+      "id": "E2E_PORT",
+      "command": "E2E_PORT=3141 npm run e2e",
+      "result": "pass — 11 passed",
+      "ref": ".routing/evidence/WO-wf40-impl-r1/check-e2e-port-3141.txt"
     }
   ],
   "acceptance": [
@@ -334,11 +360,11 @@
     "스크린숏은 1440×900 뷰포트를 deviceScaleFactor 1280/1440으로 찍어 폭 1280px"
   ],
   "out_of_scope_findings": [
-    "playwright.config.ts의 포트 3100이 모든 worktree에서 같아 병렬 작업자의 e2e가 서로 부딪힘(EADDRINUSE / 남의 서버에 붙음). 작업자별 포트(예: 환경변수) 필요",
     "src/api/boundary.test.ts 첫 케이스가 ESLint 콜드 스타트로 부하 시 vitest 기본 5초를 넘김(기준 커밋에서도 재현). 테스트 timeout 상향 또는 beforeAll에서 미리 초기화 필요",
     "next dev 실행 시 Next 16.5가 AGENTS.md에 에이전트 규칙을 덧붙임(next.config의 agentRules: false로 끌 수 있다고 출력). 작업자가 실수로 커밋할 위험",
     "next dev는 127.0.0.1 출처의 개발 리소스를 막아(allowedDevOrigins) 127.0.0.1로 열면 하이드레이션이 안 됨 — localhost로 열어야 함",
-    "부대 도감 범위 쓰기: 지시서 쓰기 범위는 app/*/page.tsx 표현 부분이지만 #35 화면의 마크업이 src/components/units/에 있어 그 파일들의 표현 부분을 고침(host 지시 '셸·공통 컴포넌트 적용' 수행에 필요)"
+    "부대 도감 범위 쓰기: 지시서 쓰기 범위는 app/*/page.tsx 표현 부분이지만 #35 화면의 마크업이 src/components/units/에 있어 그 파일들의 표현 부분을 고침(host 지시 '셸·공통 컴포넌트 적용' 수행에 필요)",
+    "포트 3100 공유 문제는 E2E_PORT로 해소 가능해짐(host 추가 지시로 반영). 작업자 지시서에 작업자별 E2E_PORT를 정해 주면 경합이 없어짐"
   ],
   "open_decisions": [
     "app/battle/page.tsx의 shell.fullWidth 래퍼: #25가 병합될 때 전투 화면 최상위 요소에 shell.fullWidth를 유지해야 전체 폭이 된다(병합하는 쪽이 확인)",
