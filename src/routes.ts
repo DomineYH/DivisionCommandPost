@@ -1,6 +1,6 @@
 import type { ko } from "@/messages/ko";
 
-export type ScreenKey = Exclude<keyof typeof ko, "app" | "nav">;
+export type ScreenKey = Exclude<keyof typeof ko, "app" | "nav" | "account">;
 
 export type Access = "public" | "signedIn";
 
