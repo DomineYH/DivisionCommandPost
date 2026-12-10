@@ -1,0 +1,198 @@
+{
+  "task_id": "wf-31",
+  "order_id": "WO-wf31-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "5805646",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 편성 화면(#31): 진영 선택, 부대 구매(크레딧·보유 상한), 지휘 방식 선택, 편성 저장·불러오기, 리그전 표준 편성 보기, 부대 → 도감 열기",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/components/army/budget.ts",
+      "what": "크레딧 사용액·보유 상한·추가 가능 판정 순수 함수(화면 미리 막기용; 최종 판정은 서버)"
+    },
+    {
+      "path": "src/components/army/rules.ts",
+      "what": "서버 거부(invalid_loadout 사유, external_ai_not_allowed, wrong_phase 등)를 고정 문구로 매핑"
+    },
+    {
+      "path": "src/components/army/Army.tsx",
+      "what": "편성 화면: ?match 읽기, sync로 방 유형·내 진영·크레딧(서버 값 그대로), 연습전은 양 진영 차례로(as), 편성 완료 때 keyStatus() 등록 여부로 외부 AI 막기 + /settings 링크, submitLoadout 뒤 /battle?match= 이동"
+    },
+    {
+      "path": "src/components/army/Purchase.tsx",
+      "what": "진영 선택(4개 진영, 기준 시점), 부대 표(−/+; 상한·크레딧에서 + 잠금; 리그전은 보기만), 부대 이름 → /units?unit=<id> 새 탭"
+    },
+    {
+      "path": "src/components/army/CommandSetup.tsx",
+      "what": "지휘 방식(수동·내장 AI·외부 AI), 순위전은 외부 AI 비활성+이유, 외부 AI는 제공사·모델·effort·구간(리그전 30분 고정)·호출/토큰 상한"
+    },
+    {
+      "path": "src/components/army/SavedLoadouts.tsx",
+      "what": "savedLoadouts/saveLoadout으로 저장·불러오기(불러오면 진영도 바뀜)"
+    },
+    {
+      "path": "src/components/army/army.module.css",
+      "what": "#40 토큰만 쓰는 배치"
+    },
+    {
+      "path": "app/army/page.tsx",
+      "what": "Suspense로 Army 감싸기(useSearchParams)"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "army 문구 추가"
+    },
+    {
+      "path": "src/api/fake/seed.ts",
+      "what": "가짜 자료만: 준비를 마친 공개 리그전 방(방장 '장진호') 하나 추가"
+    },
+    {
+      "path": "e2e/army.spec.ts",
+      "what": "OR-1, OR-2, AI-1, AI-8(순위전), 리그전, 연습전, 도감 새 탭 e2e 7건"
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "commit": "d736648",
+      "what": "budget.ts + Vitest",
+      "check": "npx vitest run src/components/army",
+      "result": "pass (4 tests)"
+    },
+    {
+      "id": "U2",
+      "commit": "a78ec97",
+      "what": "ko.army 문구 + rules.ts(armyError) + Vitest",
+      "check": "npx vitest run src/components/army; npx eslint src/components/army src/messages",
+      "result": "pass (6 tests), lint 0"
+    },
+    {
+      "id": "U3",
+      "commit": "e5b9bf9",
+      "what": "화면 컴포넌트·page·seed 리그전 방·e2e/army.spec.ts·스크린숏",
+      "check": "npx tsc --noEmit; npx eslint app/army src/components/army e2e/army.spec.ts; npx vitest run src/api; E2E_PORT=3157 npx playwright test e2e/army.spec.ts",
+      "result": "pass (tsc 0, lint 0, src/api 75 tests, army e2e 7 passed)"
+    },
+    {
+      "id": "U4",
+      "commit": "adbb598",
+      "what": "외부 AI 칸 위 간격(CSS)",
+      "check": "다섯 검사 전체(아래 verification)",
+      "result": "e2e 1회차에서 account E1 실패 → U5로 수리"
+    },
+    {
+      "id": "U5",
+      "commit": "5805646",
+      "what": "seed 리그전 방장 이름 '낙동강'이 E1이 정하는 표시 이름과 겹쳐 name_taken → '장진호'로",
+      "check": "npx vitest run src/api; npm run e2e (E2E_PORT=3157); npm run typecheck/lint/test 재실행",
+      "result": "pass (e2e 54 passed 2 skipped)"
+    }
+  ],
+  "verification": [
+    {
+      "id": "AC-1",
+      "criterion": "OR-1, OR-2, AI-1 흐름 e2e",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r1/check-e2e.txt (army.spec: 'OR-1: pick a faction and buy…', 'OR-2: a saved loadout loads back…', 'AI-1: each side picks manual, built-in or external AI…')"
+    },
+    {
+      "id": "AC-2",
+      "criterion": "크레딧 초과·보유 상한 초과를 화면이 먼저 막고 가짜 서버도 거부",
+      "result": "pass",
+      "ref": "화면: .routing/evidence/WO-wf31-impl-r1/check-e2e.txt (OR-1: 상한 6에서 + 잠금, 남은 4에서 수색중대(6) + 잠금; OR-2: 130 편성을 100 전투에 불러오면 경고·편성 완료 비활성, 줄이면 풀림) + 스크린숏 03·05; 판정 함수: src/components/army/budget.test.ts; 서버 거부(강제 요청): 기존 src/api/fake/server.test.ts:42-46 (credit_exceeded, cap_exceeded) — .routing/evidence/WO-wf31-impl-r1/check-test.txt"
+    },
+    {
+      "id": "AC-3",
+      "criterion": "외부 AI + 키 미등록이면 편성 완료 단계에서 막고 /settings 안내; 순위전은 외부 AI 비활성+이유",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r1/check-e2e.txt (AI-1: 편성 완료 → 경고+'설정에서 키 등록' 링크, URL은 /army 유지 → 설정에서 키 등록 → 뒤로 → 외부 AI로 제출 → /battle; AI-8: 자동 매칭 순위전에서 외부 AI 라디오 disabled + 문구) + 스크린숏 06·08"
+    },
+    {
+      "id": "AC-4",
+      "criterion": "리그전은 catalog().standardLoadouts 진영별 고정 편성을 보기만",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r1/check-e2e.txt ('league: the standard loadout is shown read-only…': 버튼 0개, 저장·불러오기 없음, 일본군 보병대대 4, 제출 → /battle) + 스크린숏 07"
+    },
+    {
+      "id": "AC-5",
+      "criterion": "다섯 검사(e2e E2E_PORT=3157)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf31-impl-r1/check-typecheck.txt, check-lint.txt, check-test.txt (290 passed, 9 skipped), check-engines.txt (native=wasm hash), check-e2e.txt (54 passed, 2 skipped)"
+    }
+  ],
+  "not_run": [],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "diff 89f86aa..HEAD 전체를 다시 읽음: 설명조·잔여 주석 없음 / console·debugger·주석 처리 코드·담당자 없는 TODO 없음 / 추측성 추상화·불필요 방어 코드 없음 / 관계없는 수정·포맷 변경 없음 / 이름과 구조는 lobby·units 컴포넌트를 따름(rules.ts의 armyError는 lobbyError와 같은 모양). 새 ko.army 키는 모두 쓰임. src/components/session/**·src/api/types.ts·가짜 서버 로직·의존성 변경 없음. useSession()은 쓰지 않음: RouteGate가 /army를 signedIn으로 막고 이 화면은 세션 값을 읽을 필요가 없다."
+  },
+  "claims": [
+    {
+      "claim": "화면은 GameApi(@/api)만 부르고 가짜 서버를 import하지 않는다",
+      "evidence": ".routing/evidence/WO-wf31-impl-r1/check-lint.txt (no-restricted-imports 통과)",
+      "label": "measured"
+    },
+    {
+      "claim": "공격측 크레딧은 서버 값(130)을 그대로 보이고 화면이 다시 곱하지 않는다",
+      "evidence": ".routing/evidence/WO-wf31-impl-r1/check-e2e.txt (OR-1 마지막 단계: host_attacker 100 → 남은 크레딧 130)",
+      "label": "measured"
+    },
+    {
+      "claim": "키 값은 이 화면에 오지 않는다: keyStatus()의 registered만 읽는다",
+      "evidence": "src/components/army/Army.tsx submit()",
+      "label": "inferred"
+    },
+    {
+      "claim": "1440×900 레이아웃에서 확인, 스크린숏은 deviceScaleFactor 1280/1440로 1280×800",
+      "evidence": ".routing/evidence/WO-wf31-impl-r1/01..08*.png",
+      "label": "measured"
+    },
+    {
+      "claim": "key-leak L2가 전체 e2e 2회차에서 한 번 실패(CDP Network.getResponseBody 'No resource with given identifier')했고 단독 재실행·3회차 전체 실행에서 통과 — 이 변경과 무관한 불안정으로 판단",
+      "evidence": ".routing/evidence/WO-wf31-impl-r1/check-e2e.txt (3회차 통과)",
+      "label": "inferred"
+    }
+  ],
+  "choices": [
+    {
+      "choice": "부대 이름 → 도감은 새 탭(target=_blank)으로 연다",
+      "why": "같은 탭 이동은 제출 전 지역 상태(구매 목록)를 잃는다. /units는 공개 화면이고 카탈로그는 고정이라 새 문서여도 같은 항목을 연다"
+    },
+    {
+      "choice": "키 확인은 편성 완료를 누를 때 keyStatus()를 새로 읽는다",
+      "why": "설정에서 등록하고 돌아온 경우를 바로 반영하고, 미리 읽은 값이 낡을 일이 없다. 서버의 key_missing 거부도 같은 안내로 그린다"
+    },
+    {
+      "choice": "연습전은 한 화면에서 공격측 → 방어측 차례로 편성(as 사용)",
+      "why": "연습전은 한 사용자가 양 진영을 가진다. 한쪽만 내면 전투가 시작되지 않는다"
+    },
+    {
+      "choice": "외부 AI의 호출·토큰 상한을 입력 칸으로 보이고 기본 72회·400000",
+      "why": "SideCommandSetup이 요구하는 값이고 AA-4가 사용자가 정한다고 한다. 72회는 30분 구간으로 한 판(2160분)을 채우는 횟수(#16), 400000은 프로토타입 값"
+    },
+    {
+      "choice": "?match 없이 /army를 열면 안내와 로비 링크만",
+      "why": "크레딧·방 유형은 전투에서 온다. 전투 없는 편성·저장은 범위 밖"
+    },
+    {
+      "choice": "부대를 하나도 사지 않으면 편성 완료 비활성",
+      "why": "빈 편성은 서버가 받지만 배치·전투가 성립하지 않는다"
+    },
+    {
+      "choice": "seed에 준비를 마친 공개 리그전 방(장진호) 추가",
+      "why": "리그전은 두 사람이 필요하고 seed에 리그전 수단이 없었다(가짜 자료만). 이름은 E1이 정하는 '낙동강'과 겹치지 않게"
+    },
+    {
+      "choice": "화면 판정과 서버 판정의 교차 테스트는 두지 않음",
+      "why": "src/components/** 테스트는 lint(no-restricted-imports)로 가짜 서버를 import할 수 없다. 서버 거부는 기존 server.test.ts가, 화면 막기는 e2e가 확인한다"
+    }
+  ],
+  "out_of_scope_findings": [
+    "e2e/key-leak.spec.ts L2가 가끔 CDP Network.getResponseBody 오류로 실패한다(이번 3회 중 1회). 응답 본문 수집이 탐색 뒤 사라진 응답을 읽으려는 경쟁으로 보인다 — 별도 확인 필요",
+    "deleteLoadout은 계약에 있으나 화면에 삭제 버튼을 두지 않았다(이슈 #31은 저장·불러오기만)"
+  ],
+  "open_decisions": [
+    "리그전·연습전(AI 대 AI, AA-1·AA-2)에서 지휘 방식을 외부 AI로만 제한할지: 지금은 순위전만 외부 AI를 막고 나머지는 세 가지 모두 고를 수 있다(이슈 #31 문구를 따름). 가짜 서버도 제한하지 않는다",
+    "외부 AI 호출·토큰 상한의 기본값·검증 범위(지금은 72회·400000, 1 이상 정수만 브라우저 검증)"
+  ]
+}
