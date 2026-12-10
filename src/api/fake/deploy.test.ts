@@ -14,8 +14,8 @@ const asText = async (call: Promise<unknown>) => {
 
 test("while the attacker deploys, its sync and deploy responses carry no defender unit id, hex or type", async () => {
   const { atk, def, matchId } = await roomMatch();
-  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-inf", 2), line("kpa-rec", 1)], command: { mode: "manual" } });
-  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-inf", 2)], command: { mode: "manual" } });
+  await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1), line("kpa-rec", 1)], command: { mode: "manual" } });
+  await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "manual" } });
 
   const d = (await def.sync(matchId)) as DeploySync;
   const spots: Hex[] = d.zone.slice(0, d.myUnits.length);

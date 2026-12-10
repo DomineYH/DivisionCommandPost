@@ -6,7 +6,8 @@ import { ko } from "@/messages/ko";
 const t = ko.deploy;
 const l = ko.lobby;
 
-// 가짜 지도 44×30과 배치 구역(공격측 q ≤ 4, 방어측 q ≥ 39) — src/api/fake/data.ts. 화면은 구역을 sync에서만 받는다
+// 다부동 지도 44×30과 배치 구역(엔진 규칙: 공격측 r ≤ 3, 방어측 r ≥ 7, 바다·강 제외) — src/api/fake/data.ts. 화면은 구역을 sync에서만 받는다
+// 국군 보병연대 하나 = 사단 본부·대대 셋. 고른 칸은 평지·구릉이다(산지는 차량 부대가 못 선다)
 const MAP = { width: 44, height: 30 };
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const side = (page: Page) => page.getByRole("complementary");
@@ -33,7 +34,7 @@ async function soloToDeploy(page: Page, sides: "host_attacker" | "host_defender"
   await page.getByRole("button", { name: l.create, exact: true }).click();
   await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
   await expect(page).toHaveURL(/\/army\?match=/);
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: ko.army.more("보병대대") }).click();
+  await page.getByRole("button", { name: ko.army.more("보병연대 (3개 대대)") }).click();
   await page.getByRole("button", { name: ko.army.submit }).click();
   await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
 }
@@ -45,30 +46,30 @@ test("OR-3: the defender places, moves and takes back units only inside its zone
   await expect(page.getByText(t.myTurn)).toBeVisible();
   await expect(side(page).getByText(t.defenderNote)).toBeVisible();
   await expect(remaining(page)).toHaveText(/^[45]:\d\d$/);
-  await expect(unplaced(page)).toHaveCount(3);
+  await expect(unplaced(page)).toHaveCount(4);
 
-  await clickHex(page, { q: 20, r: 10 });
+  await clickHex(page, { q: 20, r: 5 });
   await expect(side(page).getByRole("alert")).toHaveText(t.errors.out_of_zone);
-  await expect(unplaced(page)).toHaveCount(3);
+  await expect(unplaced(page)).toHaveCount(4);
 
-  const [a, b] = [{ q: 39, r: 6 }, { q: 41, r: 6 }];
+  const [a, b] = [{ q: 20, r: 20 }, { q: 22, r: 20 }];
   await clickHex(page, a); // 고른 것이 없으면 남은 부대의 첫째를 놓는다
-  await expect(placed(page)).toHaveText([`보병대대 1 ${t.at(a.q, a.r)}${t.takeBack}`]);
+  await expect(placed(page)).toHaveText([`제1보병사단 본부 ${t.at(a.q, a.r)}${t.takeBack}`]);
   await expect(side(page).getByRole("alert")).toHaveCount(0);
 
-  await placed(page).getByRole("button", { name: /보병대대 1 \(/ }).click();
-  await expect(side(page).getByText(t.picked("보병대대 1"))).toBeVisible();
+  await placed(page).getByRole("button", { name: /제1보병사단 본부 \(/ }).click();
+  await expect(side(page).getByText(t.picked("제1보병사단 본부"))).toBeVisible();
   await clickHex(page, b);
-  await expect(placed(page)).toHaveText([`보병대대 1 ${t.at(b.q, b.r)}${t.takeBack}`]);
+  await expect(placed(page)).toHaveText([`제1보병사단 본부 ${t.at(b.q, b.r)}${t.takeBack}`]);
 
-  await page.getByRole("button", { name: `보병대대 1 ${t.takeBack}` }).click();
+  await page.getByRole("button", { name: `제1보병사단 본부 ${t.takeBack}` }).click();
   await expect(placed(page)).toHaveCount(0);
-  await expect(unplaced(page)).toHaveCount(3);
+  await expect(unplaced(page)).toHaveCount(4);
 
-  await unplaced(page).getByRole("button", { name: "보병대대 2" }).click();
+  await unplaced(page).getByRole("button", { name: "제11연대 2대대" }).click();
   await clickHex(page, a);
-  await expect(placed(page)).toHaveText([`보병대대 2 ${t.at(a.q, a.r)}${t.takeBack}`]);
-  await expect(side(page).getByText(t.leftAuto(2))).toBeVisible();
+  await expect(placed(page)).toHaveText([`제11연대 2대대 ${t.at(a.q, a.r)}${t.takeBack}`]);
+  await expect(side(page).getByText(t.leftAuto(3))).toBeVisible();
   // 내장 AI 공격측은 바로 배치하므로 확정하면 전투 단계다
   await page.getByRole("button", { name: t.submit }).click();
   await expect(h1(page)).toHaveText(ko.battle.title);
@@ -87,9 +88,9 @@ test("OR-3: against a human defender the attacker waits, and its turn opens afte
   await page.clock.fastForward("05:01");
   await expect(page.getByText(t.myTurn)).toBeVisible();
   await expect(remaining(page)).toHaveText(/^[45]:\d\d$/);
-  await expect(unplaced(page)).toHaveCount(4);
+  await expect(unplaced(page)).toHaveCount(5);
   await expect(side(page).getByText(t.defenderNote)).toHaveCount(0);
-  await clickHex(page, { q: 2, r: 12 });
+  await clickHex(page, { q: 2, r: 2 });
   await expect(placed(page)).toHaveCount(1);
   await page.getByRole("button", { name: t.submit }).click();
   await expect(h1(page)).toHaveText(ko.battle.title);
@@ -99,7 +100,7 @@ test("OR-4: when my five minutes run out the server places my units and the scre
   await page.clock.install();
   await page.goto("/battle?match=deploy-def");
   await expect(page.getByText(t.myTurn)).toBeVisible();
-  await clickHex(page, { q: 40, r: 8 });
+  await clickHex(page, { q: 38, r: 10 });
   await expect(placed(page)).toHaveCount(1);
 
   await page.clock.fastForward("05:01");
@@ -112,7 +113,7 @@ test("OR-4: when my five minutes run out the server places my units and the scre
 test("OR-3: after confirming, the defender waits for the attacker with its own placement shown", async ({ page }) => {
   await page.goto("/battle?match=deploy-def");
   await expect(page.getByText(t.myTurn)).toBeVisible();
-  await clickHex(page, { q: 40, r: 8 });
+  await clickHex(page, { q: 38, r: 10 });
   await expect(placed(page)).toHaveCount(1);
   await page.getByRole("button", { name: t.submit }).click();
   await expect(page.getByText(t.theirTurn)).toBeVisible();
