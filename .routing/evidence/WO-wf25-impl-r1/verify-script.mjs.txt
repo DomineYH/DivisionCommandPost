@@ -1,0 +1,65 @@
+import { chromium } from "~/wt/DivisionCommandPost/wf25/node_modules/playwright/index.mjs";
+import { fixtureSync } from "~/wt/DivisionCommandPost/wf25/src/components/map/fixture.ts";
+const E = "~/wt/DivisionCommandPost/wf25/.routing/evidence/WO-wf25-impl-r1", base = "http://127.0.0.1:3217";
+const SQ3 = Math.sqrt(3), R = 16, HS = SQ3 * R;
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] } });
+const p = await ctx.newPage();
+const errors = [];
+p.on("pageerror", (e) => errors.push(e.message));
+p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+async function open(url) {
+  await p.goto(base + url);
+  const c = p.getByRole("img", { name: "전투 지도" }).locator("canvas");
+  await c.waitFor();
+  await p.evaluate(() => window.scrollTo(0, document.querySelector("canvas").getBoundingClientRect().top + window.scrollY - 40));
+  await p.waitForTimeout(1200);
+  const box = await c.boundingBox();
+  const w = HS * 44.5, h = R * (1.5 * 29 + 2), s = Math.min(Math.max(Math.min(box.width / w, box.height / h), 0.6), 5);
+  const ox = (box.width - w * s) / 2, oy = (box.height - h * s) / 2;
+  return { c, box, at: (hex) => ({ x: ox + (HS * (hex.q + 0.5 * (hex.r & 1)) + HS / 2) * s, y: oy + (1.5 * R * hex.r + R) * s }) };
+}
+const out = (name) => p.screenshot({ path: E + "/" + name });
+const log = [];
+
+// 1. 고정 자료 200개: 범례, 적 세 가지, 안개, 탄착, 전송 중 명령, 경로
+let m = await open("/battle?fixture=200");
+await out("01-fixture200-summary-legend.png");
+// 2. 상세 라벨 + 커서 기준 휠 확대 (붐비는 곳) → 지시선
+await p.getByRole("button", { name: "상세" }).click();
+for (let i = 0; i < 6; i++) await m.c.dispatchEvent("wheel", { deltaY: -120, clientX: m.box.x + m.box.width * 0.6, clientY: m.box.y + m.box.height * 0.5 });
+await p.waitForTimeout(600);
+await out("02-fixture200-detail-zoomed.png");
+// 드래그 이동 후 전체 보기
+await p.mouse.move(m.box.x + 600, m.box.y + 300); await p.mouse.down(); await p.mouse.move(m.box.x + 300, m.box.y + 200, { steps: 10 }); await p.mouse.up();
+await p.waitForTimeout(400);
+await out("03-fixture200-after-drag.png");
+await p.getByRole("button", { name: "전체 보기" }).click();
+// 3. 밤
+m = await open("/battle?fixture=200&night=1");
+await out("04-fixture200-night.png");
+// 4. 정찰 모드: 정찰 부대(u4) 클릭 → 선택 + 정찰 범위 원 + 정찰대 이동선. 우클릭 → 칸 이벤트
+const sync = fixtureSync(40);
+const rec = sync.myUnits.find((u) => u.id === "u4");
+m = await open("/battle?fixture=40&mode=patrol");
+await m.c.click({ position: m.at(rec.hex) });
+await p.waitForTimeout(300);
+const tgt = { q: rec.hex.q + 2, r: rec.hex.r + 1 };
+await m.c.click({ position: m.at(tgt), button: "right" });
+log.push("patrol-mode right-click → " + await p.locator("output").textContent() + " (expected " + tgt.q + ", " + tgt.r + ")");
+await out("05-fixture40-patrol-mode-selected.png");
+// 5. 각본 전투: 포병(atk-4, 2,28) 클릭 → 선택 + 사거리 원. 칸 클릭·우클릭
+m = await open("/battle");
+await m.c.click({ position: m.at({ q: 2, r: 28 }) });
+await p.waitForTimeout(500);
+await out("06-demo-artillery-selected-range.png");
+await m.c.click({ position: m.at({ q: 20, r: 5 }) });
+log.push("demo click → " + await p.locator("output").textContent() + " (expected 20, 5)");
+await m.c.click({ position: m.at({ q: 25, r: 12 }), button: "right" });
+log.push("demo right-click → " + await p.locator("output").textContent() + " (expected 25, 12)");
+await p.getByRole("button", { name: "확대" }).click(); await p.getByRole("button", { name: "확대" }).click();
+await p.waitForTimeout(400);
+await out("07-demo-zoom-buttons.png");
+console.log(log.join("\n"));
+console.log("errors:", JSON.stringify(errors));
+await b.close();

@@ -1,0 +1,254 @@
+{
+ "task_id": "wf-25",
+ "order_id": "WO-wf25-impl-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "4827472",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 전투 지도 렌더러(#25): PixiJS로 육각 지도와 부대 표지를 그리는 React 컴포넌트",
+ "playbook_id": "feature",
+ "changes": [
+  {
+   "path": "src/components/map/hex.ts",
+   "what": "odd-r·pointy-top 좌표(데모 hc·sim.ts dist와 같음), 칸 중심·모서리·칸 찾기·이웃"
+  },
+  {
+   "path": "src/components/map/labels.ts",
+   "what": "순수 라벨 배치: 후보 10곳 중 겹침 최소, 뒤 4곳이면 leader(지시선), 64px 격자로 근처만 비교"
+  },
+  {
+   "path": "src/components/map/motion.ts",
+   "what": "적: contactId별 앞뒤 두 칸 0.3초 보간. 아군: 칸 진입 시각~nextHexAt 동안 path[0]으로 매 프레임 보간. gameNow(배속·일시정지)"
+  },
+  {
+   "path": "src/components/map/scene.ts",
+   "what": "MapScene: Pixi Application 하나, id별 표지·라벨 재사용, 카메라(0.6~5배, 커서 기준 휠, 드래그, 전체 보기), 입력 판정과 콜백, 바뀐 것이 없으면 그리지 않음"
+  },
+  {
+   "path": "src/components/map/terrain.ts",
+   "what": "지형 색+고도+경사 음영, 격자, 강(streams)·도로·마을, 안개(visibleHexes 밖), 밤 푸른 덮개"
+  },
+  {
+   "path": "src/components/map/symbols.ts",
+   "what": "아군 사각형+병과 부호+크기(I/II/XX 획)+병력·사기 막대+선택 테두리, 적 식별(채운 마름모+병과)·미식별(옅은 마름모+?)·잔상(점선 마름모)"
+  },
+  {
+   "path": "src/components/map/overlays.ts, draw.ts",
+   "what": "경로 화살표(이동 파랑·공격 빨강), 전송 중 명령(점선+남은 초), 탄착(shelling 사건, 게임 5분 동안 흐려짐), 정찰대(patrol), 사거리·정찰 범위 원, 명령 모드의 칸 강조, 점선 도우미"
+  },
+  {
+   "path": "src/components/map/BattleMapView.tsx",
+   "what": "공개 컴포넌트. props {map, sync, unitTypes, selection, mode, labels, onHexClick, onUnitClick, onContactClick, onContextMenu}. Pixi는 useEffect에서 동적 import, +/−/전체 보기 버튼"
+  },
+  {
+   "path": "src/components/map/MapLegend.tsx",
+   "what": "범례: 아군, 적 식별·미식별·잔상, 관측 밖, 밤 (symbols.ts 색 공유)"
+  },
+  {
+   "path": "src/components/map/fixture.ts",
+   "what": "측정·스크린숏 전용 고정 자료(지형 섞인 44×30 지도, 표지 n개: 아군 60%·식별 25%·미식별 10%·잔상 5%)"
+  },
+  {
+   "path": "app/battle/page.tsx",
+   "what": "클라이언트 페이지: getGameApi().sync('demo') 1초마다+onNotify, rev 역행 버림, map·catalog 1회. 라벨 단계 토글, 선택(Shift 다중), 마지막 클릭/우클릭 칸 표시, 범례. ?fixture=N(&night=1&mode=…)은 고정 자료"
+  },
+  {
+   "path": "src/messages/ko.ts, src/routes.ts",
+   "what": "ko.map 문구 추가, ScreenKey Exclude에 'map' 추가(통합 쪽 'account'와 함께)"
+  },
+  {
+   "path": "src/components/map/labels.test.ts, motion.test.ts, e2e/battle-map.spec.ts",
+   "what": "라벨 겹침 회피·지시선, 좌표·보간 단위 테스트; 지도+범례, 클릭·우클릭·라벨 토글 e2e; MEASURE_FPS=1일 때만 도는 프레임 측정"
+  }
+ ],
+ "units": [
+  {
+   "id": "U1",
+   "commit": "c260478",
+   "what": "순수 함수(hex·labels·motion)와 테스트",
+   "check": "npx vitest run src/components/map (10 passed), eslint, tsc",
+   "result": "pass"
+  },
+  {
+   "id": "U2",
+   "commit": "01ac0a2",
+   "what": "Pixi 렌더러·범례·페이지·e2e, 다시 그리기 최소화",
+   "check": "typecheck·lint 0, npm test 83 passed, npm run e2e 4 passed 1 skipped, 실행 중 앱 스크린숏",
+   "result": "pass"
+  },
+  {
+   "id": "U3",
+   "commit": "4d6138b",
+   "what": "목표 지점을 라벨 장애물에 넣음",
+   "check": "실행 중 앱 재확인(06 스크린숏: 적 라벨이 목표를 피해 지시선)",
+   "result": "pass"
+  },
+  {
+   "id": "U4",
+   "commit": "507385c",
+   "what": "m1/integration(#29 세션) 병합, ko.ts·routes.ts 충돌 해결(map·account 둘 다 유지)",
+   "check": "다섯 검사: e2e 1건 캔버스 5초 대기 초과 → U5",
+   "result": "partial"
+  },
+  {
+   "id": "U5",
+   "commit": "f9b5127",
+   "what": "e2e 캔버스 대기 15초(세션 확인·sync·Pixi 청크 뒤에 생김)",
+   "check": "npm run e2e 두 번 15 passed 1 skipped",
+   "result": "pass"
+  },
+  {
+   "id": "U6",
+   "commit": "b4533dd",
+   "what": "쓰지 않는 hexIndex·ko.map.shelling·내보내기 정리",
+   "check": "typecheck·lint 0, vitest map+routes 12 passed",
+   "result": "pass"
+  },
+  {
+   "id": "U7",
+   "commit": "4827472",
+   "what": "m1/integration(wf-tt 테스트 시간 제한) 병합",
+   "check": "다섯 검사 모두 exit 0",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf25-impl-r1/check-typecheck.txt",
+    ".routing/evidence/WO-wf25-impl-r1/check-lint.txt",
+    ".routing/evidence/WO-wf25-impl-r1/check-test.txt",
+    ".routing/evidence/WO-wf25-impl-r1/check-engines.txt",
+    ".routing/evidence/WO-wf25-impl-r1/check-e2e.txt"
+   ]
+  }
+ ],
+ "verification": [
+  {
+   "id": "AC-1",
+   "criterion": "이슈 #25 요소 전부",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-impl-r1/01~07 스크린숏, check-e2e.txt, labels.test.ts·motion.test.ts",
+   "notes": "실행 중 앱에서 직접 확인: 지형 음영·강·도로·마을·격자(01), 목표 지점 고정 크기 원+★점수+이름(01·06·07), 안개(01·06), 밤(04), 아군·적 세 가지(01·02), 라벨 요약(01)·상세(02)·끔(토글), 겹침 회피·지시선(02·06), 경로·전송 중 명령·탄착·정찰대(01·05), 사거리 원(06 포병 선택)·정찰 범위 원(05 정찰 모드), 커서 휠 확대(02)·드래그(03)·+/−/전체 보기(07), 클릭·우클릭 칸 좌표가 기대값과 일치(검증 스크립트 출력: (20,5)·(25,12)·(22,2)), 부대 클릭으로 선택 테두리(05·06). 적 0.3초 보간·아군 매 프레임 보간은 단위 테스트로 확인하고 화면으로는 따로 재지 않았다."
+  },
+  {
+   "id": "AC-2",
+   "criterion": "1440×900, 표지 200개, 라벨 상세, 확대·이동 중 60fps",
+   "result": "fail (측정값 그대로; 이 환경엔 하드웨어 GPU 경로 없음)",
+   "ref": ".routing/evidence/WO-wf25-impl-r1/fps-measure.txt",
+   "method": "e2e/battle-map.spec.ts 'frame rate…' (MEASURE_FPS=1 npx playwright test battle-map -g 'frame rate'). Playwright Chromium headless, 1440×900, /battle?fixture=200, 라벨 상세. 한 회차 = 커서 자리 휠 15프레임 확대 → 실제 마우스 드래그 2구간(20단계씩) → 휠 15프레임 축소. requestAnimationFrame 타임스탬프 간격 수집 + rAF 콜백(Pixi ticker 포함) 메인 스레드 시간. 3회.",
+   "values": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) — 소프트웨어 렌더링, 하드웨어 가속 없음",
+    "runs": [
+     {
+      "fps": 5.1,
+      "p95_frame_gap_ms": 599.9,
+      "main_thread_p50_ms": 5.2,
+      "main_thread_p95_ms": 16.5
+     },
+     {
+      "fps": 5.3,
+      "p95_frame_gap_ms": 500.0,
+      "main_thread_p50_ms": 5.8,
+      "main_thread_p95_ms": 12.7
+     },
+     {
+      "fps": 6.8,
+      "p95_frame_gap_ms": 383.3,
+      "main_thread_p50_ms": 4.9,
+      "main_thread_p95_ms": 9.6
+     }
+    ]
+   },
+   "notes": "WebGL이 SwiftShader(소프트웨어)여서 프레임 간격은 GPU 래스터 몫이 대부분이다. 같은 측정에서 메인 스레드 JS는 프레임당 p50 4.9~5.8ms, p95 9.6~16.5ms라 16.7ms 예산 안이지만, 이것은 하드웨어 가속 크롬 60fps의 증거가 아니라 추정 근거(inferred)다. llvmpipe(--use-angle=vulkan)도 6~8fps. WSL의 /dev/dxg(D3D12)는 Linux 크롬에서 잡히지 않았다(headless·headed, GALLIUM_DRIVER=d3d12 시도). 측정 중 부하 평균 10~12(다른 작업자 동시 실행). 하드웨어 가속 데스크톱 크롬 측정은 open_decisions."
+  },
+  {
+   "id": "AC-3",
+   "criterion": "적 세 가지와 안개가 범례와 함께 보인다(스크린숏)",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-impl-r1/01-fixture200-summary-legend.png, 04-fixture200-night.png, 06-demo-artillery-selected-range.png; e2e 'battle map draws with the legend…'"
+  },
+  {
+   "id": "AC-4",
+   "criterion": "라벨 겹침 회피 단위 테스트(순수 배치 함수)",
+   "result": "pass",
+   "ref": "src/components/map/labels.test.ts (4 tests) — .routing/evidence/WO-wf25-impl-r1/check-test.txt"
+  },
+  {
+   "id": "AC-5",
+   "criterion": "다섯 검사 통과",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf25-impl-r1/check-*.txt (head에서 typecheck·lint·test 103 passed·engines·e2e 15 passed 1 skipped)"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": "diff 전체를 다시 읽음: 설명조·잔여 주석 없음(주석은 왜만), console.log·debugger·주석 처리 코드·담당자 없는 TODO 없음, 추측성 추상화·불필요한 방어 코드 없음(쓰지 않는 hexIndex·문구·내보내기는 U6에서 지움), 관계없는 수정·포맷 변경 없음(next dev가 바꾼 AGENTS.md는 되돌림), 이름과 구조는 주변(src/components, ko.ts 문구) 관례를 따름. scene.ts는 약 390줄로 300줄 신호를 넘지만 카메라·표지·라벨·입력이 같은 Pixi 상태를 공유해 나누면 경계가 오히려 늘어 그대로 둠(그리기 조각은 terrain/symbols/overlays/draw로 이미 분리)."
+ },
+ "claims": [
+  {
+   "claim": "좌표계가 데모·가짜 서버와 같다(odd-r, pointy-top)",
+   "evidence": "src/components/map/motion.test.ts 'hex grid…', Demo/사단지휘소.html buildMap hc(), src/api/fake/sim.ts cube()",
+   "label": "measured"
+  },
+  {
+   "claim": "클릭·우클릭이 정확한 칸 좌표로 밖에 전달된다",
+   "evidence": ".routing/evidence/WO-wf25-impl-r1/verify-script.mjs.txt 출력(기대값과 일치), e2e 'map clicks…'",
+   "label": "measured"
+  },
+  {
+   "claim": "멈춘 장면(일시정지·전송 중 명령 없음)은 다시 그리지 않아 rAF 60을 유지한다",
+   "evidence": "scratch 측정: /battle?fixture=200 7초 뒤 rAF 60.0fps(렌더 없음). 증거 파일은 남기지 않음",
+   "label": "measured"
+  },
+  {
+   "claim": "하드웨어 가속 크롬에서 60fps가 나올 것이다",
+   "evidence": "메인 스레드 p95 ≤16.5ms (fps-measure.txt)",
+   "label": "inferred"
+  },
+  {
+   "claim": "컴포넌트 안에서 getGameApi()를 부르지 않는다",
+   "evidence": "src/components/map/* grep: getGameApi 없음; app/battle/page.tsx만 부름",
+   "label": "measured"
+  }
+ ],
+ "choices": [
+  {
+   "choice": "props에 unitTypes(도감 UnitType[]) 추가",
+   "why": "OwnUnit에 크기(I/II/XX)·사거리·관측 거리가 없어 표지 크기 표시와 사거리 원을 그릴 수 없다. 페이지가 getGameApi().catalog()로 한 번 받아 넘긴다(공개 읽기 자료). 설계 노트의 상태 소유·경계는 그대로."
+  },
+  {
+   "choice": "정찰 범위 원 반지름 = stats.detection.value",
+   "why": "계약에 정찰대 파견 거리가 없다(가짜 서버 sim.ts의 patrolRange는 규칙 내부). open_decisions 참고."
+  },
+  {
+   "choice": "적 표지 선택 표시 없음, onContactClick만 넘김",
+   "why": "설계 노트 selection은 UnitId[]뿐."
+  },
+  {
+   "choice": "바뀐 것이 없으면 그리지 않음(게임 시각이 흐르거나 0.3초 보간 중이거나 남은 전송 중 명령이 있으면 매 프레임)",
+   "why": "CI·소프트웨어 GL에서 멈춘 장면이 계속 GPU를 쓰면 페이지와 e2e가 느려졌다. 하드웨어에서도 배터리·발열에 이롭다."
+  },
+  {
+   "choice": "라벨 재배치는 데이터·라벨 단계 변경 때 즉시, 카메라·표지 움직임 중엔 100ms마다. 사이에는 표지에 붙은 오프셋 유지",
+   "why": "확대·이동 중 매 프레임 배치를 피해 프레임 시간을 줄임"
+  },
+  {
+   "choice": "클릭 e2e는 ?fixture=20(멈춘 장면)으로",
+   "why": "각본 전투는 게임 시각이 흘러 소프트웨어 GL에서 매 프레임 느리게 그려지고, 입력 경로는 같은 컴포넌트라 결과가 같다. 각본 전투 화면은 범례 e2e와 수동 확인(06·07)으로 덮음."
+  },
+  {
+   "choice": "측정 경로를 제품 라우트에 둠: /battle?fixture=N(&night=1&mode=…)",
+   "why": "새 라우트 금지. fixture 모듈은 쿼리가 있을 때만 동적 import"
+  },
+  {
+   "choice": "점선은 직접 잘라 그림(draw.ts dashed)",
+   "why": "Pixi v8에 점선 stroke가 없고 새 의존성 금지"
+  }
+ ],
+ "out_of_scope_findings": [
+  "next dev를 처음 띄우면 Next 16.5가 AGENTS.md를 다시 써 작업 트리를 더럽힌다(next.config의 agentRules:false로 끌 수 있다고 안내). 이번엔 되돌리기만 함.",
+  "레이아웃의 내비게이션 ul이 스타일 없이 세로로 길어 1440×900에서 전투 지도가 화면 아래로 밀린다. 화면 틀은 #26/#40 몫이라 지도 높이는 640px 고정으로 둠.",
+  "wf-tt 병합 전에는 src/api/boundary.test.ts·fog.e2e.test.ts가 부하 평균 10 이상에서 5초 제한을 넘겨 실패했다(m1/integration에서도 재현). wf-tt 병합 뒤 103 passed."
+ ],
+ "open_decisions": [
+  "AC-2: 하드웨어 가속 데스크톱 크롬에서 1440×900·200개·상세 라벨 60fps 측정이 남음. 이 환경(WSL)에서는 Playwright Chromium이 SwiftShader/llvmpipe만 써서 5~7fps. 권장안: GPU가 있는 데스크톱에서 `MEASURE_FPS=1 npx playwright test battle-map -g 'frame rate'`(필요하면 headed + --enable-gpu)를 돌려 값을 이슈 #25에 남긴다.",
+  "정찰 범위 원의 반지름: 계약에 정찰대 파견 거리가 없어 관측 거리(stats.detection)로 그림. 가짜 서버 규칙(rec 8, inf 4)과 다름. 권장안: UnitType 또는 OwnUnit에 정찰대 파견 거리 필드를 두는 계약 변경을 #23 쪽에서 정하거나, 이 원을 관측 범위 원으로 이름을 바꾼다.",
+  "이슈 #25 수용 기준 1은 '측정 방법과 값을 이슈에 남긴다'인데 이슈 댓글은 쓰지 않았다(외부 게시 권한 없음). host가 위 값을 옮길지 정한다."
+ ]
+}
