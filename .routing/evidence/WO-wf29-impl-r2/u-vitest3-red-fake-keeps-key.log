@@ -1,0 +1,38 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts -t key handling
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/api/fake/server.test.ts (11 tests | 1 failed | 10 skipped) 51ms
+   × key handling: success returns nothing, status rows are exact, and no response, error or server state holds the key 43ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > key handling: success returns nothing, status rows are exact, and no response, error or server state holds the key
+AssertionError: sk-ant-LEAKTEST-Zq7Wm2Kp9Rt4Vx8Yb3Nc6Hd1Jf5Lg0S: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/api/fake/server.test.ts:234:98
+    232|
+    233|   const hay = [JSON.stringify(seen), stateStrings(srv)].join("\n");
+    234|   for (const needle of [marker, short, ...windows(secret)]) expect(hay…
+       |                                                                                                  ^
+    235|
+    236|   await api.deleteKey("anthropic");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  14:10:16
+   Duration  829ms (transform 58%, import 23%, tests 13%, worker 5%)
+

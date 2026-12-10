@@ -1,0 +1,81 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts e2e/settings.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3147 -H 127.0.0.1
+
+
+Running 9 tests using 2 workers
+
+[1/9] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[2/9] [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step
+[3/9] [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays
+[4/9] [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+[5/9] [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date
+  1) [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: surfaces holding the key at T1 registered
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "sessionStorage",
+    + ]
+
+       99 |   const both = [...one, ...needles(second.full, second.secret)];
+      100 |   const check = async (when: string, ns: string[], allowed: string[] = []) =>
+    > 101 |     expect(scan(await rec.snapshot(page, context), ns), `surfaces holding the key at ${when}`).toEqual(allowed);
+          |                                                                                                ^
+      102 |
+      103 |   await page.goto("/settings");
+      104 |   const row = keyRow(page);
+        at check (/home/dominelinux/wt/DivisionCommandPost/wf29/e2e/key-leak.spec.ts:101:96)
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/key-leak.spec.ts:111:3
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  2) [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByLabel('Anthropic 키 붙여넣기')
+    Expected: "password"
+    Received: "text"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByLabel('Anthropic 키 붙여넣기') with timeout 5000ms
+      - waiting for getByLabel('Anthropic 키 붙여넣기')
+        13 × locator resolved to <input type="text" maxlength="512" autocorrect="off" autocomplete="off" spellcheck="false" autocapitalize="off" data-lpignore="true" data-bwignore="true" data-1p-ignore="true" data-form-type="other" class="bfn3sa_control"/>
+           - unexpected value "text"
+
+
+      69 |   const input = keyInput(page);
+      70 |   await expect(input).toBeFocused();
+    > 71 |   await expect(input).toHaveAttribute("type", "password");
+         |                       ^
+      72 |   await expect(input).toHaveAttribute("autocomplete", "off");
+      73 |   await expect(input).toHaveAttribute("spellcheck", "false");
+      74 |   await expect(input).not.toHaveAttribute("name");
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/settings.spec.ts:71:23
+
+    Error Context: test-results/settings-E7-registering-a--5a532--only-the-registration-date-chromium/error-context.md
+
+
+[6/9] [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it
+[7/9] [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered
+[8/9] [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration
+[9/9] [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice
+  2 failed
+    [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+    [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date 
+  7 passed (1.1m)
