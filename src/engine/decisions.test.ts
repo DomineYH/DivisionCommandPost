@@ -5,7 +5,7 @@ import { createBattle, type Battle, type EngineOrder } from "./battle";
 import { MAPS } from "./data/maps";
 import { dist } from "./hex";
 import { portSetup } from "./testkit/demo";
-import type { Commander, Side, State } from "./types";
+import type { AiOrder, Commander, Side, State } from "./types";
 
 const COLS = 44;
 const hex = (q: number, r: number) => r * COLS + q;
@@ -267,7 +267,7 @@ test("D5: 양 진영이 각자 지휘 방식을 고른다. 내장 AI는 builtin 
   const run = (commanders: Record<Side, Commander>, manual: string[] = []) => {
     const b = createBattle(portSetup({ map: "dabu", attacker: "rok", defender: "kpa", seed: 12345, credits: 100, commanders, minutes: 0 }));
     for (const id of manual) b.setManual(id, true);
-    const orders = [];
+    const orders: AiOrder[] = [];
     for (let m = 0; m < 30; m++) { b.step(); orders.push(...b.takeAiOrders()); }
     const s = b.save(), side = (n: number) => s.units[n - 1].side;
     const auto = (x: Side) => s.units.filter((u) => u.side === x && u.t.rng).map((u) => u.auto);

@@ -1,6 +1,6 @@
 // 데모와의 대조(수용 기준 2): 같은 각본을 결정 패치한 데모 HTML(오라클)과 이식 엔진에 돌려 매 분 추적을 값 그대로 비교한다.
 import { describe, expect, test, vi } from "vitest";
-import { DECISIONS } from "./testkit/decisions";
+import { DECISIONS, decisionOnly } from "./testkit/decisions";
 import { firstDiff, loadDemo, runDemo, runPort, type Cmd, type Script } from "./testkit/demo";
 import type { MapId, NationId } from "./types";
 
@@ -91,4 +91,27 @@ describe("기본: 내장 AI 대 내장 AI 240분", () => {
 describe("야간", () => {
   test("다부동 0→960분(일몰 20시를 지난다)", () =>
     parity({ map: "dabu", attacker: "rok", defender: "kpa", seed: 12345, credits: 100, commanders: both("builtin"), minutes: 960 }));
+});
+
+// 결정별 첫 차이(이슈 대조 기록 3번 표의 원본): 원본 데모 ↔ 그 결정 패치만 건 데모 ↔ 이식 엔진. PARITY_LONG=1일 때만.
+// 칸의 문장은 firstDiff 그대로라 "데모"는 왼쪽, "이식"은 오른쪽 열의 값이다.
+describe.skipIf(!process.env.PARITY_LONG)("결정별 첫 차이", () => {
+  test("표", () => {
+    const scripts: [string, Script][] = [
+      ["명령 A(baek 7, 수동 180분)", { map: "baek", attacker: "rok", defender: "pva", seed: 7, credits: 100, commanders: both("manual"), minutes: 180, commands: A }],
+      ["명령 B(dabu 11, 수동→전환 180분)", { map: "dabu", attacker: "rok", defender: "kpa", seed: 11, credits: 100, commanders: both("manual"), minutes: 180, commands: B }],
+      ...MATCHUPS.flatMap(([map, attacker, defender]) => [12345, 2024].map((seed): [string, Script] => [`기본 ${map} ${seed}(내장 240분)`, { map, attacker, defender, seed, credits: 100, commanders: both("builtin"), minutes: 240 }])),
+      ["야간 dabu 12345(내장 960분)", { map: "dabu", attacker: "rok", defender: "kpa", seed: 12345, credits: 100, commanders: both("builtin"), minutes: 960 }],
+    ];
+    const ids = [...new Set(DECISIONS.map((p) => p.decision))], original = loadDemo();
+    const only = Object.fromEntries(ids.map((d) => [d, loadDemo(decisionOnly(d))]));
+    const rows = ["| 각본 | 결정 | 원본 ↔ 그 패치만 | 그 패치만 ↔ 이식 엔진 |", "| --- | --- | --- | --- |"];
+    for (const [name, s] of scripts) {
+      const port = runPort(s), orig = runDemo(s, original);
+      rows.push(`| ${name} | (전부) | 원본 ↔ 이식: ${firstDiff(orig, port) ?? "같음"} | 결정 패치 전부 ↔ 이식: ${firstDiff(runDemo(s, demo), port) ?? "같음"} |`);
+      for (const d of ids) { const o = runDemo(s, only[d]); rows.push(`| ${name} | ${d} | ${firstDiff(orig, o) ?? "같음"} | ${firstDiff(o, port) ?? "같음"} |`); }
+      rows.push(`| ${name} | D5(하네스 R.human) | ${firstDiff(runDemo(s, original, false), orig) ?? "같음"} | — |`);
+    }
+    console.log(rows.join("\n"));
+  }, 900_000);
 });

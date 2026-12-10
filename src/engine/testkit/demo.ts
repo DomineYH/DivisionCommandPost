@@ -120,12 +120,13 @@ export type Trace = ReturnType<typeof traceOf>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 데모 g와 이식 State를 같은 이름으로 읽는다
 export const knownAt = <T>(g: any, k: string, n: number, or: T): number | T => (g.seen[k].has(n) ? g.mem[k].get(n).idx : or);
 
-export function runDemo(script: Script, demo: Demo = loadDemo()): Trace[] {
+// defenderHuman = false면 데모 원래대로 R 진영은 늘 내장 AI다(D5 이전). 대조 묶음은 늘 true다.
+export function runDemo(script: Script, demo: Demo = loadDemo(), defenderHuman = true): Trace[] {
   const { WG } = demo;
   // 화면처럼 전장은 한 번만 준비한다(시야선 메모를 판끼리 나눈다).
   demo.prepared[script.map] ??= WG.prepMap(demo.maps.find((m) => m.id === script.map));
   const g = WG.newGame(demo.prepared[script.map], { player: script.attacker, enemy: script.defender, role: "atk", credits: script.credits, seed: script.seed });
-  g.sides.R.human = true;
+  if (defenderHuman) g.sides.R.human = true;
   WG.addForce(g, "B", WG.aiPick(script.attacker, g.sides.B.credits));
   WG.addForce(g, "R", WG.aiPick(script.defender, g.sides.R.credits));
   WG.autoDeploy(g, "R"); WG.autoDeploy(g, "B");
