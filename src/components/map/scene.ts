@@ -50,6 +50,14 @@ type View = {
   place: Placement | null;
 };
 
+// 지울 때 Graphics의 그리기 자료(GraphicsContext)도 바로 푼다. 기본값은 Pixi GC가 나중에 거둔다.
+const DROP = { children: true, context: true } as const;
+
+export function dropView(v: Pick<View, "root" | "label">) {
+  v.root.destroy(DROP);
+  v.label.destroy(DROP);
+}
+
 export class MapScene {
   private input: SceneInput | null = null;
   private readonly world = new Container();
@@ -99,7 +107,7 @@ export class MapScene {
 
   destroy() {
     for (const f of this.off) f();
-    this.app.destroy(true, { children: true });
+    this.app.destroy(true, DROP);
   }
 
   update(next: SceneInput) {
@@ -197,8 +205,7 @@ export class MapScene {
     }
     for (const [key, v] of this.views) {
       if (keep.has(key)) continue;
-      v.root.destroy({ children: true });
-      v.label.destroy({ children: true });
+      dropView(v);
       this.views.delete(key);
     }
   }
@@ -217,7 +224,7 @@ export class MapScene {
 
   // 목표 지점: 확대와 무관하게 같은 화면 크기.
   private buildObjectives({ map }: SceneInput) {
-    this.objLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.objLayer.removeChildren().forEach((c) => c.destroy(DROP));
     this.objectives = map.objectives.map((o) => {
       const root = new Container(), ring = new Graphics(), text = new Text({ text: `★${o.points} ${o.name}`, style: { ...TEXT, fontWeight: "bold", fill: 0xffe08a } });
       const bg = new Graphics().rect(-text.width / 2 - 4, 17, text.width + 8, 15).fill({ color: 0x141414, alpha: 0.75 });
