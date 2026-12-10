@@ -1,0 +1,61 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/outbox.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf26
+
+ ❯ src/components/battle/outbox.test.ts (6 tests | 1 failed) 420ms
+   × the queue counts a command once when the server already holds it 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/outbox.test.ts > the queue counts a command once when the server already holds it
+AssertionError: expected { sending: [ …(2) ], …(2) } to deeply equal { Object (sending, pending, ...) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "count": 2,
++   "count": 3,
+    "pending": [
+      {
+        "appliesInMs": 2000,
+        "command": {
+          "id": "a",
+@@ -9,10 +9,15 @@
+          "unitId": "u1",
+        },
+      },
+    ],
+    "sending": [
++     {
++       "id": "a",
++       "type": "stop",
++       "unitId": "u1",
++     },
+      {
+        "id": "b",
+        "type": "stop",
+        "unitId": "u1",
+      },
+
+ ❯ src/components/battle/outbox.test.ts:91:47
+     89|   const cmd = (id: string): Command => ({ id: id as CommandId, unitId:…
+     90|   const held: PendingCommand[] = [{ command: cmd("a"), appliesInMs: 20…
+     91|   expect(queueOf([cmd("a"), cmd("b")], held)).toEqual({ sending: [cmd(…
+       |                                               ^
+     92|   expect(queueOf([], [])).toEqual({ sending: [], pending: [], count: 0…
+     93| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:01:35
+   Duration  653ms (tests 85%, transform 9%, import 4%, worker 1%)
+

@@ -1,0 +1,78 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/outbox.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf26
+
+ ❯ src/components/battle/outbox.test.ts (6 tests | 5 failed) 379ms
+   × with a 1 s delay a command applies exactly once when the first response is lost 168ms
+   × with a 1 s delay a command applies exactly once when the first request never reaches the server 50ms
+   × with a 3 s delay a command applies exactly once when the first response is lost 53ms
+   × with a 3 s delay a command applies exactly once when the first request never reaches the server 46ms
+   × overlapping syncs report a rejected command once and keep later commands 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/outbox.test.ts > with a 1 s delay a command applies exactly once when the first response is lost
+ FAIL  src/components/battle/outbox.test.ts > with a 1 s delay a command applies exactly once when the first request never reaches the server
+ FAIL  src/components/battle/outbox.test.ts > with a 3 s delay a command applies exactly once when the first response is lost
+ FAIL  src/components/battle/outbox.test.ts > with a 3 s delay a command applies exactly once when the first request never reaches the server
+AssertionError: expected [ { id: 'cmd-1-retry', …(3) } ] to deeply equal [ { id: 'cmd-1', …(3) } ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "id": "cmd-1",
++     "id": "cmd-1-retry",
+      "to": {
+        "q": 26,
+        "r": 2,
+      },
+      "type": "move",
+
+ ❯ src/components/battle/outbox.test.ts:48:24
+     46|   };
+     47|   await expect(box.sync(broken)).rejects.toThrow("network");
+     48|   expect(box.commands).toEqual([move]);
+       |                        ^
+     49|
+     50|   vi.advanceTimersByTime(500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/battle/outbox.test.ts > overlapping syncs report a rejected command once and keep later commands
+AssertionError: expected [ { id: 'cmd-bad-retry', …(2) } ] to deeply equal [ { id: 'cmd-bad', …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "accepted": false,
+-     "id": "cmd-bad",
++     "id": "cmd-bad-retry",
+      "reason": "wrong_branch",
+    },
+  ]
+
+ ❯ src/components/battle/outbox.test.ts:75:27
+     73|   // 알림과 폴링이 겹쳐 두 sync가 같은 명령을 싣고 간다: 두 응답 모두 같은 거부 ack를 가져온다
+     74|   const [a, b] = await Promise.all([box.sync(send), box.sync(send)]);
+     75|   expect(a.response.acks).toEqual([{ id: bad.id, accepted: false, reas…
+       |                           ^
+     76|   expect(b.response.acks).toEqual(a.response.acks);
+     77|   expect([...a.rejected, ...b.rejected]).toEqual([{ command: bad, reas…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  23:01:32
+   Duration  566ms (tests 88%, transform 8%, import 3%, worker 1%)
+
