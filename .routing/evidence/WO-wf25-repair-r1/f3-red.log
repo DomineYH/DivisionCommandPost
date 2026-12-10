@@ -1,0 +1,101 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/fixture.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf25
+
+ ❯ src/components/map/fixture.test.ts (4 tests | 4 failed) 73ms
+   ❯ /battle?fixture=N is a development tool only (4)
+     × in production it is ignored unless DEV_UI=1 at request time 33ms
+     × N outside 1..1000, or not a whole number, falls back to the real battle 5ms
+     × night and a known command mode are read; an unknown mode means select 6ms
+     × every allowed N builds without errors and has exactly N markers 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/fixture.test.ts > /battle?fixture=N is a development tool only > in production it is ignored unless DEV_UI=1 at request time
+AssertionError: expected null to deeply equal { Object (n, night, ...) }
+
+- Expected:
+{
+  "mode": "select",
+  "n": 200,
+  "night": false,
+}
+
++ Received:
+null
+
+ ❯ src/components/map/fixture.test.ts:10:72
+      8|   test("in production it is ignored unless DEV_UI=1 at request time", …
+      9|     expect(fixtureQuery({ fixture: "200" }, prod)).toBeNull();
+     10|     expect(fixtureQuery({ fixture: "200" }, { ...prod, DEV_UI: "1" }))…
+       |                                                                        ^
+     11|     expect(fixtureQuery({ fixture: "200" }, { NODE_ENV: "development" …
+     12|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/components/map/fixture.test.ts > /battle?fixture=N is a development tool only > N outside 1..1000, or not a whole number, falls back to the real battle
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+undefined
+
+ ❯ src/components/map/fixture.test.ts:17:52
+     15|     const dev = { NODE_ENV: "development" };
+     16|     for (const n of ["0", "-3", "1001", "2.5", "abc", undefined]) expe…
+     17|     expect(fixtureQuery({ fixture: "1" }, dev)?.n).toBe(1);
+       |                                                    ^
+     18|     expect(fixtureQuery({ fixture: "1000" }, dev)?.n).toBe(1000);
+     19|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/map/fixture.test.ts > /battle?fixture=N is a development tool only > night and a known command mode are read; an unknown mode means select
+AssertionError: expected null to deeply equal { n: 5, night: true, mode: 'patrol' }
+
+- Expected:
+{
+  "mode": "patrol",
+  "n": 5,
+  "night": true,
+}
+
++ Received:
+null
+
+ ❯ src/components/map/fixture.test.ts:23:77
+     21|   test("night and a known command mode are read; an unknown mode means…
+     22|     const dev = { NODE_ENV: "development" };
+     23|     expect(fixtureQuery({ fixture: "5", night: "1", mode: "patrol" }, …
+       |                                                                             ^
+     24|     expect(fixtureQuery({ fixture: "5", mode: "nuke" }, dev)?.mode).to…
+     25|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/map/fixture.test.ts > /battle?fixture=N is a development tool only > every allowed N builds without errors and has exactly N markers
+TypeError: Cannot read properties of undefined (reading 'hex')
+ ❯ fixtureSync src/components/map/fixture.ts:108:60
+    106|     contacts, ghosts, enemy: { asOf: 60, ageMs: 0, refreshMs: 2000 },
+    107|     events: [
+    108|       { seq: 1, at: 59, kind: "shelling", hex: contacts[0].hex, by: "m…
+       |                                                            ^
+    109|       { seq: 2, at: 58, kind: "shelling", hex: myUnits[1].hex, by: "en…
+    110|     ],
+ ❯ src/components/map/fixture.test.ts:29:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  14:11:54
+   Duration  945ms (transform 58%, tests 19%, import 17%, worker 5%)
+

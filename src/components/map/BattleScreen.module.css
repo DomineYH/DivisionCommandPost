@@ -1,0 +1,43 @@
+/* 셸 막대 아래 높이를 다 쓴다(.fullWidth 안) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--bar-height));
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+}
+
+.toolbar h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.map {
+  flex: 1;
+  min-width: 0;
+}
+
+.side {
+  width: 280px;
+  padding: var(--space-4);
+  overflow: auto;
+  border-left: var(--border);
+}

@@ -1,0 +1,35 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3146 -H 127.0.0.1
+
+Running 23 tests using 4 workers
+
+  ✓   2 [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby (3.3s)
+  ✓   4 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (4.0s)
+  ✓   1 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (6.1s)
+  ✓   5 [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards (3.5s)
+  ✓   7 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (2.5s)
+  ✓   6 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (5.1s)
+  ✓   8 [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in (2.9s)
+  ✓   9 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (3.7s)
+  ✓  10 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (3.2s)
+  ✓  11 [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works (3.3s)
+  ✓   3 [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog (15.2s)
+  ✓  13 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (2.5s)
+  ✓  12 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (3.1s)
+  ✓  14 [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name (2.9s)
+  ✓  16 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (2.5s)
+  ✓  17 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (3.3s)
+  ✓  18 [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too (3.2s)
+  ✓  19 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.8s)
+  ✓  20 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (2.9s)
+  ✓  15 [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle (11.2s)
+  ✓  21 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (28.4s)
+  ✓  22 [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing (8.2s)
+  -  23 [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+
+  1 skipped
+  22 passed (1.4m)

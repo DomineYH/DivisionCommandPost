@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts -g leaks nothing --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3146 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/battle-map.spec.ts:32:1 › leaving the battle screen while the map module is still loading leaks nothing
+  1) [chromium] › e2e/battle-map.spec.ts:32:1 › leaving the battle screen while the map module is still loading leaks nothing 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "Cannot read properties of null (reading 'appendChild')",
+    +   "Cannot read properties of null (reading 'appendChild')",
+    + ]
+
+      59 |   }
+      60 |   await page.waitForTimeout(5000);
+    > 61 |   expect(errors).toEqual([]);
+         |                  ^
+      62 |   const live = await page.evaluate(() => (window as unknown as { __gl: WebGLRenderingContext[] }).__gl.filter((g) => !g.isContextLost()).length);
+      63 |   expect(live).toBe(0);
+      64 |   await expect(page.locator("canvas")).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wf25/e2e/battle-map.spec.ts:61:18
+
+    Error Context: test-results/battle-map-leaving-the-bat-10d4f-still-loading-leaks-nothing-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/battle-map.spec.ts:32:1 › leaving the battle screen while the map module is still loading leaks nothing 
