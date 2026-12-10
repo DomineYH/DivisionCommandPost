@@ -59,6 +59,25 @@ test("RK-3: an ended battle opens from its result and replays from its record, w
   await expect(score.getByRole("definition")).toHaveText(["3", "8"]);
 });
 
+test("F-2: playing to the end stops, and moving the bar back afterwards does not start playing again", async ({ page }) => {
+  await page.goto("/replay?match=past-1");
+  await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+  const bar = page.getByRole("slider", { name: t.timeline });
+  await bar.fill("170");
+  await page.getByRole("group", { name: t.speed }).getByRole("button", { name: t.speedLabel(60) }).click();
+  await page.getByRole("button", { name: t.play }).click();
+  await expect(clock(page)).toHaveText(t.clock(180, 180));
+  // 끝에서는 재생이 꺼진다: 늦게 처리된 클릭이 0분부터 다시 돌리지 않는다(F-1)
+  await expect(page.getByRole("button", { name: t.play })).toBeDisabled();
+  await bar.fill("100");
+  // 다시 돌기 시작했다면 1.5초 안에 ×60으로 시각이 움직이거나 버튼이 '멈춤'으로 바뀐다
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(300);
+    expect(await clock(page).textContent()).toBe(t.clock(100, 180));
+    expect(await page.getByRole("button", { name: t.pause }).count()).toBe(0);
+  }
+});
+
 test("a battle still in progress has no replay yet", async ({ page }) => {
   await page.goto("/replay?match=demo");
   await expect(page.getByRole("alert").filter({ hasText: t.notReady })).toBeVisible();
