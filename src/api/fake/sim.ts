@@ -63,7 +63,7 @@ export type Truth = {
 };
 export type CommanderMode = SideCommandSetup["mode"];
 // 내장 AI가 낸 명령. reason은 사유 코드(문장은 commander.ts가 붙인다). hex: 이동·사격·정찰의 칸, 공격은 그때 아는 대상의 칸.
-export type SimAiOrder = { at: GameMinute; side: Side; unitId: UnitId; command: Command["type"]; hex: Hex | null; reason: string };
+export type SimAiOrder = { at: GameMinute; side: Side; unitId: UnitId; command: Command["type"]; hex: Hex | null; target?: UnitId; reason: string };
 
 export interface BattleSim {
   readonly time: GameMinute;

@@ -9,6 +9,7 @@ import type {
   UserId,
 } from "@/api/types";
 import { ApiError } from "@/api/errors";
+import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
 import { deployZone, mapOf } from "@/api/fake/data";
 import { battleView, commandFailed, deployUnits, matchResult, recordEvents, recordLosses, refresh, resolveContact, type FogState } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
@@ -81,8 +82,10 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
     const t = Math.min(tStep, tCmd, tFog);
     if (t > now) return;
     if (t === tStep) {
+      commandTick(ctx, m, t, (q) => (q.applyAt <= t ? applyQueued(m, q) : m.queue.push(q)));
       const before = sim.truth();
       const raw = sim.step();
+      collectAi(m);
       const truth = sim.truth();
       for (const side of SIDES) {
         recordEvents(m.sides[side].fog, raw, truth, side);
@@ -126,16 +129,16 @@ function applyQueued(m: Match, q: Queued) {
     if (r.kind === "manual") for (const id of r.unitIds) m.sim!.setManual(id, r.manual);
     return;
   }
-  const sim = m.sim!, c = q.command, order = toOrder(s.fog, c);
+  const sim = m.sim!, c = q.command, order = toOrder(s.fog, c), external = q.by === "external";
+  // 가짜 외부 AI는 그 사이 수동 지정된 부대를 건너뛴다 [Demo:858]. 거부된 AI 명령은 사건으로 알리지 않는다
+  if (external && sim.truth().units.find((u) => u.id === c.unitId)?.manual) return;
   const reason = order ? sim.apply(q.side, c.unitId, order) : "target_not_visible";
-  if (reason) return commandFailed(s.fog, sim.time, c.id, reason);
+  if (reason) return external ? undefined : commandFailed(s.fog, sim.time, c.id, reason);
   if (c.type === "attack") s.attackContacts.set(c.unitId, c.target);
   else if (c.type !== "patrol") s.attackContacts.delete(c.unitId);
   // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
-  if (s.setup.mode !== "manual" && !sim.truth().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
-  const nth = m.replay.filter((x) => x.at === sim.time).length;
-  const command = order!.type === "attack" ? { type: "attack" as const, target: order!.target } : order!;
-  m.replay.push({ at: sim.time, order: nth, side: q.side, unitId: c.unitId, issuer: "human", command });
+  if (!external && s.setup.mode !== "manual" && !sim.truth().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
+  showCommand(m, q.side, c.unitId, external ? "external_ai" : "human", order!.type === "attack" ? { type: "attack", target: order!.target } : order!);
 }
 
 const isHex = (h: unknown) =>
@@ -262,7 +265,7 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
     weather: { ...truth.env.weather },
     night: truth.env.night,
     sunsetAt: truth.env.sunsetAt,
-    command: { setup: s.setup, usage: s.setup.mode === "external" ? { calls: 0, tokens: 0, fallbacks: 0 } : null },
+    command: { setup: s.setup, usage: usageOf(m, side) },
     pending: m.queue.flatMap((q) => (q.side === side && q.kind === "command" ? [{ command: q.command, appliesInMs: q.applyAt - now }] : [])),
   };
 }

@@ -21,6 +21,7 @@ import type {
 import { ApiError } from "@/api/errors";
 import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } from "@/api/fake/battle";
 import { aiLoadout, catalog, DEFAULT_MAP, deployZone, engineMap, itemKey, mapOf, typeOf } from "@/api/fake/data";
+import { newAi } from "@/api/fake/commander";
 import { EngineSim } from "@/api/fake/engineSim";
 import { createFog } from "@/api/fake/fog";
 import type { Match, RoomState } from "@/api/fake/model";
@@ -45,6 +46,7 @@ export function createMatch(
     setup: userId ? { mode: "manual" as const } : { mode: "builtin" as const },
     attackContacts: new Map(),
     fog: createFog(),
+    ai: newAi(),
     rev: 0,
   });
   const m: Match = {

@@ -27,6 +27,7 @@ import type {
 } from "@/api/types";
 import type { Clock } from "@/api/fake/clock";
 import type { FogState } from "@/api/fake/fog";
+import type { AiState } from "@/api/fake/commander";
 import type { Notifier } from "@/api/fake/notifier";
 import type { BattleSim, SimUnit } from "@/api/fake/sim";
 
@@ -55,11 +56,12 @@ export type SideState = {
   setup: SideCommandSetup;
   attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시용)
   fog: FogState;
+  ai: AiState; // 내장·외부 AI 기록과 사용량(commander.ts)
   rev: number;
 };
 
 export type Queued = { side: Side; applyAt: number; seq: number } & (
-  | { kind: "command"; command: Command }
+  | { kind: "command"; command: Command; by?: "external" } // by: 가짜 외부 AI의 명령
   | { kind: "control"; req: ControlRequest }
 );
 

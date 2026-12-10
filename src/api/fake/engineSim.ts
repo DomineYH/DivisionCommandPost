@@ -74,7 +74,7 @@ export class EngineSim implements BattleSim {
   private aiOrder(s: State, o: AiOrder): SimAiOrder {
     const u = s.units[o.n - 1], ord = u.order;
     const hex = o.kind === "stop" ? null : o.kind === "attack" ? (ord?.k === "attack" ? this.hex(ord.toward) : null) : this.hex(o.to);
-    return { at: this.time, side: u.side, unitId: this.id(o.n), command: o.kind, hex, reason: o.reason };
+    return { at: this.time, side: u.side, unitId: this.id(o.n), command: o.kind, hex, ...(o.kind === "attack" && { target: this.id(o.to) }), reason: o.reason };
   }
 
   private toEngine(order: SimCommand): EngineOrder | null {

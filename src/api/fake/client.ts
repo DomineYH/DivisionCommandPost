@@ -1,5 +1,6 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
+import { aiLog } from "@/api/fake/commander";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
 import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
@@ -171,13 +172,7 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
     },
     aiLog(matchId) {
       const { m, side } = matchFor(matchId);
-      const first = m.deployment[side][0];
-      return {
-        entries: first
-          ? [{ at: 0, commander: "builtin", unitId: first.unitId, command: "move", hex: first.hex, reason: "가짜 기록: 목표 지점 방향으로 전진" }]
-          : [],
-        summary: { calls: 0, avgResponseMs: null, fallbacks: 0, tokens: 0 },
-      };
+      return aiLog(m, side);
     },
 
     maps: () => maps.map((m) => ({ id: m.id, name: m.name, subtitle: m.subtitle })),
