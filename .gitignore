@@ -3,3 +3,11 @@
 .routing/tasks/*.json
 .routing/evidence/*.json
 .routing/hook_log.jsonl
+# build outputs
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+target/
+test-results/
+playwright-report/
