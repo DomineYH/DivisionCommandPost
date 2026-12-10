@@ -11,5 +11,6 @@ export default defineConfig({
     command: `npm run build && npm run start -- -p ${port} -H 127.0.0.1`,
     url: `http://127.0.0.1:${port}`,
     timeout: 180_000,
+    env: { DEV_UI: "1" },
   },
 });

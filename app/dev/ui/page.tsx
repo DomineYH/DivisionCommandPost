@@ -18,7 +18,7 @@ const spaces = [1, 2, 3, 4, 5, 6, 7];
 const statusTone = { 확인됨: "success", 추정: "warning", "출처 미확인": "danger" } as const;
 
 export default function DevUiPage() {
-  if (process.env.NODE_ENV === "production") notFound();
+  if (process.env.NODE_ENV === "production" && process.env.DEV_UI !== "1") notFound();
   return (
     <div className={styles.page}>
       <h1>{t.title}</h1>
