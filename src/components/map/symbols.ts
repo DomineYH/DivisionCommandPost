@@ -5,7 +5,7 @@ import { dashed } from "@/components/map/draw";
 // 부대 표지를 기준 높이 BASE로 원점 중심에 그린다. 화면 크기는 장면이 scale로 맞춘다.
 export const BASE = 22;
 export const COLOR = {
-  mine: 0x5b9be0, enemy: 0xe0675c, select: 0xffd866,
+  mine: 0x5b9be0, enemy: 0xe0675c, select: 0xffd866, fireRange: 0xffb347, observeRange: 0x6cc08b,
   ownFill: 0xa9cdf0, ownLine: 0x0d2138, idFill: 0xf0a093, unFill: 0xf3d3ce, enemyLine: 0x3d0d08, ghostLine: 0xf4b4aa,
 };
 

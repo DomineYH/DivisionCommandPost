@@ -53,6 +53,8 @@ export const ko = {
       ghost: "잔상 (마지막 위치)",
       fog: "관측 밖 (지형만 보임)",
       night: "밤",
+      fireRange: "사거리 (선택 부대)",
+      observeRange: "관측 범위 (선택 부대, 정찰대 파견 모드)",
     },
     branch: { inf: "보병", art: "포병", mor: "박격포", arm: "기갑", rec: "정찰", eng: "공병", at: "대전차", hq: "본부" },
     unknown: "?",

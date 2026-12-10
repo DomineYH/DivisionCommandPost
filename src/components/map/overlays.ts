@@ -3,6 +3,7 @@ import type { BattleSync, Hex, OwnUnit, UnitType } from "@/api";
 import { arrowHead, circlePoints, dashed, polyline } from "@/components/map/draw";
 import { center, corners, HEX_STEP, R, type Point } from "@/components/map/hex";
 import type { MapMode } from "@/components/map/scene";
+import { COLOR } from "@/components/map/symbols";
 
 const SHELL_FADE_MIN = 5; // 탄착 표시를 게임 몇 분 동안 남길지
 
@@ -19,7 +20,7 @@ export type OverlayCtx = {
   scale: number;
 };
 
-// 경로·전송 중 명령·탄착·정찰대·사거리 원·지정 칸. 매 프레임 화면 좌표로 다시 그린다.
+// 경로·전송 중 명령·탄착·정찰대·사거리 원·관측 범위 원·지정 칸. 매 프레임 화면 좌표로 다시 그린다.
 export function drawOverlays(g: Graphics, c: OverlayCtx) {
   g.clear();
   const hexPt = (h: Hex) => c.toScreen(center(h));
@@ -33,11 +34,12 @@ export function drawOverlays(g: Graphics, c: OverlayCtx) {
     const range = type?.stats.range.value ?? 0;
     if (range > 0) {
       dashed(g, circlePoints(p, range * HEX_STEP * c.scale), 6, 4);
-      g.stroke({ width: c.mode === "fire" ? 2 : 1, color: 0xffb347, alpha: c.mode === "fire" ? 1 : 0.55 });
+      g.stroke({ width: c.mode === "fire" ? 2 : 1, color: COLOR.fireRange, alpha: c.mode === "fire" ? 1 : 0.55 });
     }
+    // 관측 범위(stats.detection). 정찰대 파견 거리는 API에 없어 그리지 않는다(#26 이후).
     if (c.mode === "patrol" && type) {
       dashed(g, circlePoints(p, type.stats.detection.value * HEX_STEP * c.scale), 4, 4);
-      g.stroke({ width: 1.5, color: 0x6cc08b, alpha: 0.85 });
+      g.stroke({ width: 1.5, color: COLOR.observeRange, alpha: 0.85 });
     }
   }
   for (const u of c.sync.myUnits) {

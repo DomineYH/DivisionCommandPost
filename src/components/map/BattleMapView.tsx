@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { ContactId, Hex, UnitId } from "@/api";
+import { Button } from "@/components/ui/Button";
 import { ko } from "@/messages/ko";
+import styles from "./BattleMapView.module.css";
 import type { ContextTarget, MapScene, SceneInput } from "@/components/map/scene";
 
 export type { ContextTarget, LabelMode, MapMode } from "@/components/map/scene";
@@ -53,12 +55,12 @@ export function BattleMapView(props: BattleMapViewProps) {
   }, [map, sync, unitTypes, selection, mode, labels]);
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <div ref={host} role="img" aria-label={ko.map.label} style={{ position: "absolute", inset: 0, cursor: mode === "select" ? "default" : "crosshair" }} />
-      <div style={{ position: "absolute", top: 8, right: 8, display: "flex", gap: 4 }}>
-        <button type="button" aria-label={ko.map.zoomIn} onClick={() => scene.current?.zoomBy(ZOOM_STEP)}>+</button>
-        <button type="button" aria-label={ko.map.zoomOut} onClick={() => scene.current?.zoomBy(1 / ZOOM_STEP)}>−</button>
-        <button type="button" onClick={() => scene.current?.fit()}>{ko.map.fit}</button>
+    <div className={styles.view}>
+      <div ref={host} role="img" aria-label={ko.map.label} className={styles.canvas} data-mode={mode} />
+      <div className={styles.zoom}>
+        <Button aria-label={ko.map.zoomIn} onClick={() => scene.current?.zoomBy(ZOOM_STEP)}>+</Button>
+        <Button aria-label={ko.map.zoomOut} onClick={() => scene.current?.zoomBy(1 / ZOOM_STEP)}>−</Button>
+        <Button onClick={() => scene.current?.fit()}>{ko.map.fit}</Button>
       </div>
     </div>
   );

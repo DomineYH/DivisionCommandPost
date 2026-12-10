@@ -5,7 +5,9 @@ import { getGameApi, type BattleMap, type BattleSync, type Hex, type MatchId, ty
 import { BattleMapView, type LabelMode, type MapMode } from "@/components/map/BattleMapView";
 import type { FixtureQuery } from "@/components/map/fixtureQuery";
 import { MapLegend } from "@/components/map/MapLegend";
+import { Button } from "@/components/ui/Button";
 import { ko } from "@/messages/ko";
+import styles from "./BattleScreen.module.css";
 
 const MATCH = "demo" as MatchId;
 const POLL_MS = 1000;
@@ -48,19 +50,21 @@ export function BattleScreen({ fixture }: { fixture: FixtureQuery | null }) {
   }, [fixture]);
 
   return (
-    <>
-      <h1>{ko.battle.title}</h1>
-      <div role="group" aria-label={ko.map.labels.title}>
-        {ko.map.labels.title}{" "}
-        {(["summary", "detail", "off"] as const).map((l) => (
-          <button key={l} type="button" aria-pressed={labels === l} onClick={() => setLabels(l)}>
-            {ko.map.labels[l]}
-          </button>
-        ))}{" "}
+    <div className={styles.screen}>
+      <div className={styles.toolbar}>
+        <h1>{ko.battle.title}</h1>
+        <div role="group" aria-label={ko.map.labels.title} className={styles.group}>
+          <span>{ko.map.labels.title}</span>
+          {(["summary", "detail", "off"] as const).map((l) => (
+            <Button key={l} variant={labels === l ? "primary" : "secondary"} aria-pressed={labels === l} onClick={() => setLabels(l)}>
+              {ko.map.labels[l]}
+            </Button>
+          ))}
+        </div>
         <output>{lastHex && ko.map.lastHex(lastHex.hex.q, lastHex.hex.r, lastHex.right)}</output>
       </div>
-      <div style={{ display: "flex", gap: 12 }}>
-        <div style={{ flex: 1, height: 640 }}>
+      <div className={styles.body}>
+        <div className={styles.map}>
           {data && (
             <BattleMapView
               {...data}
@@ -76,8 +80,10 @@ export function BattleScreen({ fixture }: { fixture: FixtureQuery | null }) {
             />
           )}
         </div>
-        <MapLegend />
+        <aside className={styles.side}>
+          <MapLegend />
+        </aside>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { ko } from "@/messages/ko";
 import { COLOR as C } from "@/components/map/symbols";
+import { Panel } from "@/components/ui/Panel";
+import styles from "./MapLegend.module.css";
 
 // 지도 표지와 같은 색·모양(symbols.ts)을 SVG로 옮긴 범례.
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -31,20 +33,21 @@ const ITEMS: [ReactNode, string][] = [
   [<polygon key="gh" points={diamond} fill="none" stroke={hex(C.ghostLine)} strokeWidth="1.4" strokeDasharray="3 2" />, ko.map.legend.ghost],
   [<rect key="fog" x="2" y="4" width="30" height="16" fill="rgba(8,11,18,.6)" stroke="#444" />, ko.map.legend.fog],
   [<rect key="night" x="2" y="4" width="30" height="16" fill="rgba(15,25,70,.6)" stroke="#444" />, ko.map.legend.night],
+  [<circle key="fire" cx="17" cy="12" r="9" fill="none" stroke={hex(C.fireRange)} strokeWidth="1.5" strokeDasharray="4 3" />, ko.map.legend.fireRange],
+  [<circle key="obs" cx="17" cy="12" r="9" fill="none" stroke={hex(C.observeRange)} strokeWidth="1.5" strokeDasharray="3 3" />, ko.map.legend.observeRange],
 ];
 
 export function MapLegend() {
   return (
-    <section aria-label={ko.map.legend.title}>
-      <h2>{ko.map.legend.title}</h2>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 8px", alignItems: "center" }}>
+    <Panel title={ko.map.legend.title}>
+      <ul className={styles.list}>
         {ITEMS.map(([icon, text]) => (
-          <li key={text} style={{ display: "contents" }}>
+          <li key={text}>
             <svg width="34" height="24" aria-hidden="true">{icon}</svg>
             <span>{text}</span>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

@@ -88,7 +88,7 @@ export class MapScene {
 
   static async create(host: HTMLElement, on: SceneHandlers) {
     const app = new Application();
-    await app.init({ resizeTo: host, antialias: true, background: 0x0c0f12, resolution: devicePixelRatio, autoDensity: true });
+    await app.init({ resizeTo: host, antialias: true, background: 0x14170f /* --color-map-bg */, resolution: devicePixelRatio, autoDensity: true });
     const scene = new MapScene(app, on);
     try {
       host.appendChild(app.canvas);
