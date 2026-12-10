@@ -86,6 +86,10 @@
   font-size: var(--text-xs);
 }
 
+.orders [aria-pressed="true"] kbd {
+  color: inherit;
+}
+
 .body {
   display: flex;
   flex: 1;

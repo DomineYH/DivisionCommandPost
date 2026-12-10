@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Hex } from "@/api";
 import { center, mapSize } from "@/components/map/hex";
+import { ENEMY_TWEEN_MS } from "@/components/map/motion";
 import { ko } from "@/messages/ko";
 
 const t = ko.battle;
@@ -64,6 +65,17 @@ test("BT-8: a solo battle has pace buttons, and Space and number keys pause and 
 });
 
 // 멈춰 둔다: 부대가 제자리에 있다
+// 적 표지는 캔버스에만 그려진다: 화면이 받은 sync(아군 시야 안의 표지만)를 지도 컴포넌트의 props에서 읽는다
+async function contactHexes(page: Page): Promise<Hex[]> {
+  return page.getByRole("img", { name: ko.map.label }).evaluate((el) => {
+    const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"))!;
+    type Fiber = { memoizedProps?: { sync?: { contacts: { hex: { q: number; r: number } }[] } }; return: Fiber | null };
+    let f: Fiber | null = (el as unknown as Record<string, Fiber>)[key];
+    while (f && !f.memoizedProps?.sync) f = f.return;
+    return f ? f.memoizedProps!.sync!.contacts.map((c) => c.hex) : [];
+  });
+}
+
 async function openPaused(page: Page) {
   await open(page, "/battle");
   await page.keyboard.press("Space");
@@ -140,6 +152,48 @@ test("BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, at
   await expect(selection(page).getByText(new RegExp(`^${t.current} ${t.orders.fire} \\(${gun.q},${gun.r + 5}\\)$`))).toBeVisible({ timeout: 5_000 });
 });
 
+test("BT-1: a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "/battle");
+  // 보병연대 셋을 가운데로 보내고 ×10에서 시계를 1초씩 넘겨 적 표지가 보이면 멈춘다(부하와 무관하게 같은 판)
+  await group(page, INF).click();
+  for (const g of ["제12연대", "제15연대"]) await group(page, g).click({ modifiers: ["Shift"] });
+  await page.keyboard.press("m");
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000);
+  await clickHex(page, { q: 22, r: 13 });
+  await page.keyboard.press("4");
+  await expect(page.getByRole("group", { name: t.pace }).getByRole("button", { name: t.speed(10), exact: true })).toHaveAttribute("aria-pressed", "true");
+  for (let s = 0; s < 15 && (await contactHexes(page)).length === 0; s++) await page.clock.fastForward(1_000);
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("group", { name: t.pace }).getByRole("button", { name: t.pause })).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(ENEMY_TWEEN_MS + 100); // 표지가 제자리에 그려져야 누를 수 있다
+  const [enemy] = await contactHexes(page);
+  expect(enemy).toBeDefined();
+  const attacking = new RegExp(`^${t.current} ${t.orders.attack}$`);
+
+  // 공격(A) 다음 적 표지 좌클릭
+  await pick(page, "제15연대", /대대만 고르기$/);
+  await page.keyboard.press("a");
+  await clickHex(page, enemy);
+  await page.clock.fastForward(1_500);
+  await expect(selection(page).getByText(attacking)).toBeVisible();
+
+  // 고른 부대로 적 표지 우클릭
+  await group(page, "제12연대").click();
+  await only(page, /대대만 고르기$/).nth(1).click();
+  await clickHex(page, enemy, "right");
+  await page.clock.fastForward(1_500);
+  await expect(selection(page).getByText(attacking)).toBeVisible();
+
+  // 빈 칸 우클릭은 이동
+  const pos = await pick(page, DIRECT, /^공병대.*만 고르기$/);
+  const to = { q: pos.q, r: pos.r + 2 };
+  await clickHex(page, to, "right");
+  await page.clock.fastForward(1_500);
+  await expect(selection(page).getByText(`${t.current} ${t.orders.move} ${t.at(to.q, to.r)}`)).toBeVisible();
+  await expect(panel(page).getByText(/명령이 반영되지 못했다/)).toHaveCount(0);
+});
+
 test("versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice", async ({ page }) => {
   await open(page, "/battle?match=versus");
   await expect(status(page).getByText(t.fixed(1))).toBeVisible();
@@ -188,10 +242,10 @@ test("with a 3 s delay commands wait 3 s in the queue, then apply once and leave
   const bars = pending(page).getByRole("progressbar");
   await expect(bars).toHaveCount(3);
   await expect(page.getByText(t.queued(3))).toBeVisible();
-  await page.clock.runFor(2_000);
+  await page.clock.fastForward(2_000);
   await expect(bars).toHaveCount(3);
   await expect(pending(page).getByText(/^[01]\.\d초$/)).toHaveCount(3);
-  await page.clock.runFor(1_500);
+  await page.clock.fastForward(2_000); // 앞으로 건너뛰면 밀린 폴링이 한 번 돈다: 반영 시각이 지난 뒤의 sync
   await expect(pending(page).getByText(t.noPending)).toBeVisible();
   await expect(page.getByText(t.queued(0))).toBeVisible();
   for (const name of await only(page, /만 고르기$/).allTextContents()) {
