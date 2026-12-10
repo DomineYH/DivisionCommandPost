@@ -100,8 +100,8 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
     <div className={styles.player}>
       <div className={styles.toolbar}>
         <h1 className={styles.title}>{t.title}</h1>
-        <Button variant="primary" disabled={!running && at >= duration} onClick={() => dispatch({ type: running ? "pause" : "play" })}>
-          {running ? t.pause : t.play}
+        <Button variant="primary" disabled={at >= duration} onClick={() => dispatch({ type: pb.playing ? "pause" : "play" })}>
+          {pb.playing ? t.pause : t.play}
         </Button>
         <div role="group" aria-label={t.speed} className={styles.group}>
           <span>{t.speed}</span>

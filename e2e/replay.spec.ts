@@ -78,6 +78,33 @@ test("F-2: playing to the end stops, and moving the bar back afterwards does not
   }
 });
 
+// rev-r2 F-1: 재생 중에 막대로 끝까지 가도(End 키, 끝까지 끌어 놓기) 재생이 끝나고, 뒤로 옮겨도 다시 돌지 않는다
+for (const how of ["End key", "drag"] as const)
+  test(`F-2: moving the bar to the end while playing (${how}) stops, and moving it back stays stopped`, async ({ page }) => {
+    await page.goto("/replay?match=past-1");
+    await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+    const bar = page.getByRole("slider", { name: t.timeline });
+    await page.getByRole("group", { name: t.speed }).getByRole("button", { name: t.speedLabel(5) }).click();
+    await page.getByRole("button", { name: t.play }).click();
+    await expect.poll(() => minute(page)).toBeGreaterThan(0);
+    if (how === "End key") await bar.press("End");
+    else {
+      const box = (await bar.boundingBox())!;
+      await page.mouse.move(box.x + 4, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width + 20, box.y + box.height / 2, { steps: 5 });
+      await page.mouse.up();
+    }
+    await expect(clock(page)).toHaveText(t.clock(180, 180));
+    await expect(page.getByRole("button", { name: t.play })).toBeDisabled();
+    await bar.fill("100");
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(300);
+      expect(await clock(page).textContent()).toBe(t.clock(100, 180));
+      expect(await page.getByRole("button", { name: t.pause }).count()).toBe(0);
+    }
+  });
+
 test("a battle still in progress has no replay yet", async ({ page }) => {
   await page.goto("/replay?match=demo");
   await expect(page.getByRole("alert").filter({ hasText: t.notReady })).toBeVisible();
