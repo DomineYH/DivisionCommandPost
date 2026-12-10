@@ -81,7 +81,7 @@ const push = (fog: FogState, e: Unnumbered<BattleEvent>) => fog.events.push({ se
 // 사건이 일어난 순간의 내 시야로 고른다. 적 부대 id·병과는 싣지 않는다.
 export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Side) {
   const seenHex = (h: Hex) =>
-    t.visible[side].has(h.r * t.width + h.q) || t.units.some((u) => u.side === side && u.hex.q === h.q && u.hex.r === h.r);
+    t.visible[side].has(h.r * t.width + h.q) || t.units.some((u) => u.side === side && u.status !== "destroyed" && u.hex.q === h.q && u.hex.r === h.r);
   for (const e of raw) {
     if (e.kind === "engagement") {
       const own = e.units.find((id) => t.units.find((u) => u.id === id)?.side === side);
