@@ -6,10 +6,10 @@ const t = ko.units;
 export function StatValue({ stat }: { stat: Stat<number | string> }) {
   return (
     <>
-      <span>{stat.value}</span>
-      {stat.estimated && <mark>{t.estimated}</mark>}
+      <span>{stat.value}</span>{" "}
+      {stat.estimated && <mark>{t.estimated}</mark>}{" "}
       {stat.sources.length === 0 ? (
-        <span>{t.unsourced}</span>
+        <span>({t.unsourced})</span>
       ) : (
         <ul>
           {stat.sources.map((c, i) => (
