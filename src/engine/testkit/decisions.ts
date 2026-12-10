@@ -143,7 +143,8 @@ export const DECISIONS: Patch[] = [
   { id: "O1-break", decision: "O1", find: "WG.estimate(g, u, e).r < thr * 0.5", replace: "WG.estimate(g, u, seenAs(g, S, e)).r < thr * 0.5" },
   { id: "O1-armor", decision: "O1", find: "WG.estimate(g, u, ar).r >= 1.1", replace: "WG.estimate(g, u, seenAs(g, S, ar)).r >= 1.1" },
   { id: "O1-adjacent", decision: "O1", find: "const r = WG.estimate(g, u, e).r * (m.objIdx", replace: "const r = WG.estimate(g, u, seenAs(g, S, e)).r * (m.objIdx" },
-  // R2-F2: 내장 AI의 goTo는 목표 칸의 적을 실제 위치·생사 대신 장부로 찾는다(분 첫머리 관측 직후라 값은 같다).
+  // R2-F2: 내장 AI의 goTo는 목표 칸의 적을 실제 위치·생사 대신 장부로 찾는다. D1과 함께면(장부 = 연속 포착, 분 첫머리 관측 직후) 값이 같다.
+  // 원본 데모에 이것만 걸면 옛 장부 항목 때문에 갈라진다(결정별 첫 차이 표: dabu 106분, baek 75분).
   {
     id: "R2F2-goTo",
     decision: "R2F2",
