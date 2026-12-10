@@ -53,6 +53,11 @@ export function seed(srv: FakeServer) {
   });
   // 첫 방의 방장은 준비를 마쳐 두었다: 들어간 사람이 준비하면 바로 시작한다
   setReady(srv, rooms[0].hostId, rooms[0].id, true);
+  // 준비를 마친 리그전 방: 들어가 준비하면 표준 편성 단계가 열린다
+  const leagueHost = "user-seed-6" as UserId;
+  srv.user(leagueHost).displayName = "낙동강";
+  const league = createRoom(srv, leagueHost, { ...settings, kind: "league" });
+  setReady(srv, leagueHost, league.id, true);
 
   const [a, b, q] = (["철원1952", "횡성", "압록강"] as const).map((name, i) => {
     const id = `user-seed-${i + 3}` as UserId;

@@ -1,0 +1,148 @@
+.subtitle {
+  margin-top: 0;
+  color: var(--color-dim);
+}
+
+.army {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.note {
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.factions,
+.choices {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.factions {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.choices {
+  grid-template-columns: repeat(3, max-content);
+}
+
+.factions legend,
+.choices legend {
+  margin-bottom: var(--space-2);
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.faction,
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.faction {
+  flex-direction: column;
+}
+
+.faction input,
+.choice input {
+  margin: 0;
+}
+
+.faction input {
+  align-self: flex-start;
+}
+
+.faction:has(input:checked),
+.choice:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.choice:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stepper button {
+  width: 24px;
+  height: 24px;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bar);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper output {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.remaining {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.big {
+  color: var(--color-accent);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.saved h3 {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.row > label {
+  flex: 1;
+}
