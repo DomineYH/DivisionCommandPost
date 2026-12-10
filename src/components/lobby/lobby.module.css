@@ -45,6 +45,11 @@
   cursor: pointer;
 }
 
+.kind input {
+  align-self: flex-start;
+  margin: 0;
+}
+
 .kind:has(input:checked) {
   border-color: var(--color-accent);
 }
