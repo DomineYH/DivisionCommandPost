@@ -1,0 +1,489 @@
+{
+ "task_id": "wf-22",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "MERGED to m1/integration; CI pending",
+ "task_type": "feature",
+ "mode": "delivery",
+ "risk": "standard",
+ "provisional_risk": false,
+ "workflow_id": "standard",
+ "decision_rule_ids": [
+  "CLS-2b(call1 shared_core 0.11; cleared in call2 at 0.07)",
+  "CLS-4",
+  "CLS-7",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "mixed",
+    "confidence": 0.7,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.16,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.12,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.72,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.02
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.11
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.03
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.48
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.62
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.93
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.88
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.17
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.64,
+    "probabilities": {
+     "checks_only": 0.02,
+     "preserve_behavior": 0.0,
+     "test_first": 0.25,
+     "test_with_change": 0.71,
+     "needs_context": 0.02
+    }
+   }
+  },
+  "call2": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 0.61,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.64,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.19,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.16,
+     "other": 0.01
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.06
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.02
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.07
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.03
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.46
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.59
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.92
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.87
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.13
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.57,
+    "probabilities": {
+     "checks_only": 0.02,
+     "preserve_behavior": 0.0,
+     "test_first": 0.3,
+     "test_with_change": 0.66,
+     "needs_context": 0.02
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": false,
+  "production_impact": false,
+  "touches_ui": true,
+  "changes_user_flow": true,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "needs_context": null,
+  "minor_scope_verified": false,
+  "evidence_packet": {
+   "scope_id": "issue#22",
+   "scope_snapshot": "m1/integration@efe8213 (clean)",
+   "change_kind": "change_behavior",
+   "targets": [
+    "package.json",
+    "app/**",
+    "src/**",
+    "crates/core/**",
+    ".github/workflows/ci.yml",
+    ".routing/repo_checks.json"
+   ],
+   "behavior": {
+    "spec_status": "clear",
+    "expected_examples": [
+     "engines: native hash == wasm hash",
+     "10 routes open and link"
+    ]
+   },
+   "test_seam": {
+    "status": "greenfield",
+    "boundary": "five npm scripts",
+    "setup_observation": "no app code, no tests, no CI (git ls-files)"
+   },
+   "existing_checks": {
+    "commands": [],
+    "last_result": "absent",
+    "result_ref": null
+   },
+   "source_refs": [
+    "gh issue 22",
+    "PRD ch.8, ch.12",
+    "research/wasm-determinism README",
+    "gh issue 14 last comment",
+    "npm view / cargo search 2026-12-10"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "implementer": {
+   "harness": "models.roles.implementer",
+   "model": "models.roles.implementer",
+   "effort": "models.roles.implementer"
+  },
+  "task-verifier": {
+   "harness": "models.roles.task-verifier",
+   "model": "models.roles.task-verifier",
+   "effort": "models.roles.task-verifier"
+  }
+ },
+ "adapter_preflight": {
+  "implementer": "pass (resolve_models.py static)",
+  "task-verifier": "pass (resolve_models.py static)"
+ },
+ "authorized_actions": [
+  "push m1/integration and open draft PR closing #21 and sub-issues (user 2026-12-10)",
+  "no merge to main",
+  "manual determination after 2 Jev calls when risk low (user 2026-12-10)"
+ ],
+ "acceptance_criteria": [
+  "npm ci 뒤 다섯 스크립트 로컬 통과",
+  "CI 다섯 작업 통과",
+  "engines가 네이티브·WASM 해시 일치 확인",
+  "라우트 10개가 열리고 서로 오감"
+ ],
+ "verification_target": "m1/integration after merge of m1/22-skeleton",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [
+   "new app",
+   "crates/core"
+  ],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm ci && npm run typecheck && npm run lint && npm run test && npm run engines && npm run e2e",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance",
+    "command": "npm run engines (native == wasm hash)",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "ui_modifier",
+    "command": "drive 10 routes at 1440x900; screenshots",
+    "required_by": "modifier:ui_ux"
+   },
+   {
+    "id": "V4",
+    "family": "ci",
+    "command": "GitHub Actions ci.yml five jobs on pushed m1/integration",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V5",
+    "family": "independent_review",
+    "command": "task-verifier review of fixed diff",
+    "required_by": "repository (require_review) / WF-3"
+   }
+  ]
+ },
+ "verification_results": [
+  {
+   "check": "V1/V2/V3/V4",
+   "result": "pass",
+   "source": "implementer report",
+   "evidence": [
+    ".routing/evidence/WO-wf22-impl-r1.json"
+   ],
+   "label": "newly_executed by implementer @44dbdbb"
+  },
+  {
+   "check": "V5 independent review",
+   "result": "PASS (0 blocking, 3 non-blocking)",
+   "evidence": [
+    ".routing/evidence/WO-wf22-rev-r1.json"
+   ],
+   "label": "newly_executed by task-verifier @3411dcb; reviewer re-ran all five scripts in a clean worktree"
+  },
+  {
+   "check": "host inspection",
+   "result": "pass",
+   "evidence": [
+    "diff efe8213..3411dcb read (engines.sh, lib.rs, ci.yml, routes.ts, ko.ts, Nav.tsx)",
+    "screenshot 01-home.png",
+    "gh api: actions/checkout v7.0.1, setup-node v7.2.0, wasm-bindgen 0.2.130 musl asset exist"
+   ]
+  }
+ ],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 0,
+ "rollout_status": "not_performed",
+ "testing_mode": "test_with_change",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice, call2 p=0.66)",
+  "scope_id": "wf-22",
+  "scope_snapshot": "m1/integration@efe8213",
+  "probability": 0.66,
+  "confidence": 0.57,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "Jev 2회 모두 NEEDS_CONTEXT(needs_context 0.48/0.46, task_type·testing_mode 확률 미달). 위험 noul 2차 모두 ≤0.07. 사용자 허락(2026-12-10, M1 전체)에 따라 delivery/standard, task_type=feature(Jev 최다 0.64), testing_mode=test_with_change(Jev 최다 0.66)로 수동 판정."
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [
+    "INS-4"
+   ],
+   "skip_reason": "trigger_false_positive: targets>5 are all new files in a greenfield repo; no callers/consumers can exist",
+   "evidence_refs": [
+    "git ls-files @efe8213"
+   ]
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "researcher",
+   "trigger_ids": [
+    "RES-2"
+   ],
+   "skip_reason": "gap_already_closed_by_host_read: latest stable versions read from npm registry and crates.io",
+   "evidence_refs": [
+    "npm view next/react/pixi.js/... 2026-12-10",
+    "cargo search wasm-bindgen 0.2.130"
+   ]
+  },
+  {
+   "decision": "skip_consultation",
+   "role_id": "advisor",
+   "trigger_ids": [
+    "ADV-3"
+   ],
+   "skip_reason": "trigger_false_positive: wasm-bindgen vs raw ABI is decided by issue #14 (wasm-bindgen first, fallback only on build failure); the CI run is the discriminating check",
+   "evidence_refs": [
+    "gh issue 14 last comment"
+   ]
+  },
+  {
+   "id": "review-accept",
+   "decision": "Non-blocking F-1 (vitest config warning), F-2 (engines job npm ci / curl checksum), F-3 (evidence force-committed, matches prior practice) not repaired: no blocking finding, VER-11. ADV-2 not triggered (no blocking finding)."
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [
+   "INS-4"
+  ],
+  "researcher_triggers": [
+   "RES-2"
+  ],
+  "issued": [],
+  "skipped": [
+   {
+    "trigger": "INS-4",
+    "reason": "trigger_false_positive"
+   },
+   {
+    "trigger": "RES-2",
+    "reason": "gap_already_closed_by_host_read"
+   }
+  ]
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": "see work order WO-wf22-impl-r1 (~/wt/DivisionCommandPost/orders/WO-wf22-impl-r1.md §설계 노트): routes table src/routes.ts + strings src/messages/ko.ts single owners; crates/core smoke hash shared by native test and wasm-bindgen export; 10 fixed route paths.",
+ "consultations_evaluated": {
+  "advisor_triggers": [
+   "ADV-3"
+  ],
+  "issued": [],
+  "skipped": [
+   {
+    "trigger": "ADV-3",
+    "reason": "trigger_false_positive"
+   }
+  ],
+  "advisor_triggers_after_review": []
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf22-impl-r1",
+   "order_revision": 1,
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "order_file": "~/wt/DivisionCommandPost/orders/WO-wf22-impl-r1.md",
+   "workspace": "~/wt/DivisionCommandPost/wf22 (m1/22-skeleton)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p8"
+  },
+  {
+   "order_id": "WO-wf22-rev-r1",
+   "order_revision": 1,
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "order_file": "~/wt/DivisionCommandPost/orders/WO-wf22-rev-r1.md",
+   "workspace": "~/wt/DivisionCommandPost/wf22-rev (detached 3411dcb)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p9"
+  }
+ ]
+}
