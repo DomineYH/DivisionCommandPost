@@ -183,7 +183,7 @@ test("with a 3 s delay commands wait 3 s in the queue, then apply once and leave
   await group(page, INF).click();
   await page.keyboard.press("m");
   await expect(panel(page).getByText(t.aim.move)).toBeVisible();
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000); // 넉넉히 앞: 부하로 늦어도 과거가 되지 않게(게임은 멈춰 있다)
   await clickHex(page, { q: 21, r: 12 });
   const bars = pending(page).getByRole("progressbar");
   await expect(bars).toHaveCount(3);
