@@ -6,6 +6,7 @@ import { NameStep } from "@/components/account/DisplayName";
 import { SignInPanel } from "@/components/account/SignInPanel";
 import { gate } from "@/components/session/session";
 import { useSession } from "@/components/session/SessionProvider";
+import { Button } from "@/components/ui/Button";
 import { ko } from "@/messages/ko";
 import { accessFor } from "@/routes";
 
@@ -16,6 +17,8 @@ export function RouteGate({ children }: { children: ReactNode }) {
   switch (gate(access, state)) {
     case "wait":
       return <p role="status">{ko.account.checking}</p>;
+    case "retry":
+      return <SessionRetry />;
     case "signIn":
       return (
         <>
@@ -28,5 +31,20 @@ export function RouteGate({ children }: { children: ReactNode }) {
   }
   // 보호 화면은 사용자마다 새로 마운트한다. 옛 사용자의 화면 상태와 구독이 남지 않는다
   const key = access === "signedIn" && state.status === "signedIn" ? state.session.userId : "public";
-  return <Fragment key={key}>{children}</Fragment>;
+  return (
+    <>
+      {state.status === "error" && <SessionRetry />}
+      <Fragment key={key}>{children}</Fragment>
+    </>
+  );
+}
+
+function SessionRetry() {
+  const { load } = useSession();
+  return (
+    <>
+      <p role="alert">{ko.account.sessionFailed}</p>
+      <Button onClick={() => void load()}>{ko.account.retry}</Button>
+    </>
+  );
 }

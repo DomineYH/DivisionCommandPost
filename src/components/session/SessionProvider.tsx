@@ -11,7 +11,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: "loading" });
   const [actions] = useState(() => sessionActions(getGameApi, setState));
   // 앱이 뜰 때 한 번만 읽는다. 가짜 session()은 이메일 대기를 확정하므로 그 뒤에는 사용자의 행동으로만 읽는다
-  useEffect(() => void actions.confirm(), [actions]);
+  useEffect(() => void actions.load(), [actions]);
   const value = useMemo(() => ({ state, ...actions }), [state, actions]);
   return <SessionContext value={value}>{children}</SessionContext>;
 }

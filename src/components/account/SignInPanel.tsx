@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type { ApiErrorCode } from "@/api";
 import { errorText } from "@/components/account/errors";
 import { useSession } from "@/components/session/SessionProvider";
@@ -16,19 +16,18 @@ const t = ko.account.signIn;
 export function SignInPanel() {
   const { signIn, confirm } = useSession();
   const router = useRouter();
-  const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // signedIn이 되면 이 패널은 사라진다. 첫 화면에서 로그인했으면 로비로, 다른 주소면 그 자리에 그대로
+  // signedIn이 되면 이 패널은 사라진다. 끝난 때에도 첫 화면이면 로비로, 다른 주소면 그 자리에 그대로(요청 중 다른 화면으로 옮겼으면 옮기지 않는다)
   async function run(step: () => Promise<boolean>, known: Partial<Record<ApiErrorCode, string>> = {}) {
     setBusy(true);
     setError(null);
     try {
       if (await step()) {
-        if (pathname === "/") router.push("/lobby");
+        if (window.location.pathname === "/") router.push("/lobby");
         return;
       }
     } catch (e) {
