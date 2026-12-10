@@ -1,0 +1,56 @@
+{
+  "task_id": "wf-24",
+  "order_id": "WO-wf24-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "9f9a2ffea2b017140181e7b07b5f8618cf0e46aa",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "Battle.check()와 apply()가 fire·stop 명령에서 !u.alive를 검사하지 않아, 와해된 포병 부대에 fire를 넣으면 null(접수)을 반환하고 u.mission을 설정한다.",
+      "proof": "src/engine/battle.ts:108-110에서 fire는 fireCheck(g, u, o.to)만 호출하고 stop은 null을 반환하며, src/engine/orders.ts:21-24의 fireCheck도 u.alive를 확인하지 않는다. 이는 데모 WG.fireCheck(Demo:540-543)·WG.orderStop(Demo:538)과 동일하고 artyTick(src/engine/support.ts:24)이 !u.alive를 건너뛰므로 지시서 ①의 오라클 대조와 전투 결과에는 영향이 없다. 다만 지시서 ③에서 EngineSim이 Battle.check/apply를 외부 API에 연결할 때는 데모 applyOrders(Demo:857)처럼 와해 부대를 거부하도록 맞추는 편이 안전하다.",
+      "file_line": "src/engine/battle.ts:108-124"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "eslint.config.mjs의 엔진 import 경계가 node:* 접두사 없는 bare Node 내장 모듈('fs' 등)이나 상대 경로 상위 폴더 탈출('../components/...')은 패턴으로 막지 않는다.",
+      "proof": "eslint.config.mjs:41의 patterns.group은 [\"@/*\", \"@/**\", \"**/api\", \"**/api/**\", \"react\", \"react/**\", \"react-dom\", \"react-dom/**\", \"next\", \"next/**\", \"pixi.js\", \"node:*\"]이다. 현재 src/engine/**에는 해당 우회 import가 없고 계획 1.3이 지정한 규칙을 모두 구현했으므로 지시서 ①의 차단 사유는 아니며, 필요 시 후속에서 보강할 수 있다.",
+      "file_line": "eslint.config.mjs:41"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "일부 엔진 모듈(hex.ts, weather.ts, deploy.ts, rng.ts)의 머리 주석에 데모 줄 번호([Demo:N]) 표기가 빠져 있다.",
+      "proof": "units.ts·vision.ts·move.ts·orders.ts·combat.ts·support.ts·ai.ts·battle.ts는 모두 첫 줄에 [Demo:N] 범위를 적었으나 hex.ts:1, weather.ts:6, deploy.ts:1, rng.ts:1에는 줄 번호가 없다. 다만 함수 이름(prepMap, dist, los, ix, genWeather, setEnv, aiPick, autoDeploy, mulberry32 등)이 데모와 1:1로 일치해 추적 자체는 가능하다.",
+      "file_line": "src/engine/hex.ts:1"
+    },
+    {
+      "id": "F-4",
+      "blocking": false,
+      "summary": "hashState()의 JSON.stringify replacer가 k === \"t\" && typeof v === \"object\"에서 v !== null을 확인하지 않는다.",
+      "proof": "src/engine/battle.ts:132에서 k === \"t\" && typeof v === \"object\" ? v.id : v를 사용한다. 현재 State 안에서 키 t는 숫자(Game.t, Mem.t) 또는 UnitItem 객체(Unit.t)뿐이라 결함이 발생하지 않지만, 향후 t: null인 필드가 추가되면 TypeError가 날 수 있으므로 v !== null 가드를 두는 편이 안전하다.",
+      "file_line": "src/engine/battle.ts:132"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 런타임 진입점인 src/api/index.ts, src/api/fake/seed.ts, src/api/fake/battle.ts 및 app/**·src/components/** 전체가 여전히 ScriptedSim만 사용하고 src/engine/**를 어디에서도 import하거나 참조하지 않는다(eslint.config.mjs:11-31이 화면→엔진 import를 오류로 차단). 따라서 지시서 ①의 src/engine/** 추가는 실행 중인 앱의 동작·번들·API 계약에 어떤 변화도 일으키지 않는다.",
+    "level": "ran",
+    "ref": "src/api/fake/seed.ts:9,32, src/api/fake/battle.ts:15, src/api/index.ts:1-15; `git diff --stat 8c13a66..9f9a2ff`(src/api·app·src/components·Demo·package.json 변경 0건); `grep -rn \"engine\" app/ src/api/ src/components/`(0건); `npm run e2e` 13 passed (28.9s)"
+  },
+  "cleared": [
+    "오라클 진위 및 관측 훅 무영향 검증: loadDemo(src/engine/testkit/demo.ts:12,48-64)가 Demo/사단지휘소.html의 실제 sha256(117336413553c01a6d8aa84a09efe1dc25bfd1757426ab09c1766a3bda0c6cc2)을 고정 검사하고 applyPatches가 find 정확히 1회를 강제한다(0·1·2회 테스트 확인). /tmp 독립 스크립트로 RNG_PROBE와 내장 객체 지역 변수 래핑(BUILTINS)을 모두 뺀 생 원본 데모와 래핑·훅 적용 데모를 3개 전장(dabu 240분 시드 12345, baek 120분 시드 2024, hoeng 120분 시드 77)에서 매 분 전 필드 비교한 결과 diff=NONE(불일치 0)이었고, g.rng.state()가 실제 변하는 32비트 정수(allInt32=true, dabu 234/241 고유값)임을 확인했다.",
+    "비교 민감도(변이 실험 3건, /tmp 복사본): ① 사기 계산 상수 변이(src/engine/combat.ts:43, 12→12.1) → parity.test.ts가 '49분.sides.attacker.lost: 데모 107.02345634958817 / 이식 107.0234563296161'로 실패; ② 난수 호출 1회 추가(src/engine/support.ts:32, rand(g) 추가) → 명령 A에서 '7분.rng: 데모 -383647175 / 이식 1447918638'로 실패; ③ 진영 순회 순서 반전(src/engine/types.ts:4, SIDES를 defender→attacker로) → parity.test.ts 5/12 실패, '3분 부대 n=17 patrol.idx: 데모 425 / 이식 428'(baek 12345) 및 '6분 부대 n=34 patrol.idx: 데모 113 / 이식 115'(dabu 12345)를 정확히 짚었다.",
+    "추적 필드 완전성 및 방어측 명령: Demo/사단지휘소.html:174-880의 모든 g·sides·u·order·mission·patrol·seen·mem·vis·aiTgt 필드를 traceOf(src/engine/testkit/demo.ts:88-113) 및 보고서 trace_fields.excluded와 대조했다. 제외된 항목(log, fx, visVer, occ, credits, men0, lastAI, result, nid, byId, ghosts)은 모두 화면 전용·배치 전용·정적 색인·score 대체·② 범위(ghosts)로 미래 시뮬레이션 동작에 쓰이지 않음을 확인했다. rng 상태, mission 8필드, patrol 4필드, delay, aiTgt, vis 전체, seen/mem 삽입 순서와 수준, 타임스탬프 7필드, 명령 접수 여부(cmd)가 모두 Object.is로 비교된다. 각본 A·B에 방어측 이동·사격·정찰·공격·정지·수동 지정·지휘 방식 전환 명령이 포함돼 있고 순회·번호·시드 규약이 문서화되어 있다.",
+    "오라클-이식본 코드 비공유: runPort(demo.ts:162-183)는 src/engine/** TS 모듈만 호출하며 데모 코드나 vm을 쓰지 않는다. loadDemo는 scripts/extract-demo-data.mjs의 추출 JSON이 아니라 Demo/사단지휘소.html을 직접 읽어 vm으로 실행하고, data.test.ts가 추출 JSON(maps 각 11KB, hm·wm 제외)과 prepMap 결과를 오라클과 통째로 대조하므로 추출기 결함이 양쪽에 동시에 숨을 수 없는 구조다.",
+    "결정론·금지 의존·lint 경계: determinism.test.ts 6건(같은 시드·입력 2회 + JSON 왕복 3회 해시 일치, 시드 변경 분기, 시드 0==12345, 읽기 함수 무변이, save/restore 일치, Math.random·Date·performance 던지기 한 판)과 boundary.test.ts 32건 통과. 추가로 /tmp 복사본에서 실제 eslint CLI를 돌려 app/page.tsx→@/engine, src/engine/battle.ts→@/api/fake/sim·react·Math.random·Date·window가 모두 exit 1과 해당 규칙 오류를 냄을 직접 확인했다.",
+    "앱 동작 불변 및 코드 품질: 통합 병합분을 제외한 브랜치 순수 diff(git diff --stat 8c13a66..9f9a2ff)가 eslint.config.mjs·scripts/extract-demo-data.mjs·src/engine/**·.routing/evidence/WO-wf24-impl-r1*뿐이고 src/api·app·src/components·Demo·package.json 변경이 0건이다. 300줄을 넘는 소스 파일이 없고(최대 testkit/demo.ts 203줄, 엔진 본체 battle.ts 157줄), GLOSSARY.md 금지 용어 및 디버그 잔여물도 없다.",
+    "다섯 검사 및 선택 전 구간 대조: typecheck PASS(exit 0), lint PASS(exit 0), engines PASS(exit 0, native==wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), e2e PASS(exit 0, 13 passed, 28.9s), test는 204 passed / 9 skipped / 1 failed(알려진 부하 의존 5초 시간 초과인 src/api/boundary.test.ts 첫 ESLint 초기화 1건만 실패; parity.test.ts는 12/12 19.3초 통과로 30초 예산 안, src/api/boundary.test.ts 단독 실행은 10/10 2.08초 통과). 선택 PARITY_LONG=1 1시드(dabu rok:kpa 시드 12345, 2,160분) 독립 실행: 불일치 0, 점수 17:5, 손실 4022.7/5348.1(데모 3633ms / 이식 3920ms)."
+  ],
+  "not_reviewed": [
+    "PARITY_LONG=1의 나머지 8판(dabu 2024·77, baek 12345·2024·77, hoeng 12345·2024·77)은 시간 제약으로 독립 재실행하지 않았다(dabu 시드 12345 1판 2,160분만 독립 실행했고 구현자 기록 parity-long.txt의 9판 결과를 확인했다).",
+    "지시서 ②(D1~D5 결정 반영·오라클 결정 패치) 및 지시서 ③(EngineSim 어댑터, BattleSim 연결, 리플레이 재생기, 외부 AI 지휘자) 범위.",
+    "4b6607e 병합으로 m1/integration에서 유입된 타 작업(#29 계정/세션, #40 라우팅 기록 등)의 변경 내용."
+  ]
+}

@@ -230,7 +230,30 @@
    }
   ]
  },
- "verification_results": [],
+ "verification_results": [
+  {
+   "check": "order① parity 0 mismatches (basic/night/orders suites + PARITY_LONG 9x2160)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r1.json"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "order① determinism/forbidden deps",
+   "result": "pass",
+   "evidence": [
+    "src/engine/determinism.test.ts"
+   ]
+  },
+  {
+   "check": "order① independent review (mutation reproduction)",
+   "result": "PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf24-rev-r1.json"
+   ]
+  }
+ ],
  "not_run_with_reasons": [],
  "unresolved_blockers": [],
  "repair_cycles": 0,
@@ -266,6 +289,14 @@
   {
    "id": "adv-adopt",
    "decision": "advisor (나) adopted; per-order changes listed in host-decisions"
+  },
+  {
+   "id": "host-check-A",
+   "decision": "pass: parity 0 mismatches over 9 battles x 2160 min (19,440 min), trace includes rng state and defender commands; excluded fields listed; step() 1.0-1.9 ms; parity suite 17.2 s. decisions.test.ts timeout under parallel load noted (wf-tt covered only two files) -> handle in order ②."
+  },
+  {
+   "id": "rev1-nb",
+   "decision": "F-2 (engine lint gaps: bare node builtins, ../ escape), F-3 ([Demo:N] headers), F-4 (hashState null guard) -> order ②; F-1 (fire/stop accepted for dead units) -> order ③ EngineSim must reject like demo applyOrders."
   }
  ],
  "inherited_risk_floor": null,
@@ -310,7 +341,17 @@
    "at_stage": "implement_and_verify",
    "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine)",
    "launch_channel": "herdr_pane",
-   "pane_id": "wN:pP"
+   "pane_id": "wN:pP",
+   "result": "RESULT_SUBMITTED @9f9a2ff"
+  },
+  {
+   "order_id": "WO-wf24-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pW",
+   "target": "9f9a2ff",
+   "result": "PASS @9f9a2ff (4 non-blocking)"
   }
  ]
 }

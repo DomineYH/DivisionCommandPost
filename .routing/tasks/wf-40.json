@@ -258,6 +258,10 @@
   {
    "id": "post-pass",
    "decision": "host merge hit conflict in src/routes.ts (product code) -> aborted; host does not resolve product conflicts. Issued r2 to the same implementer incl. nb findings F-1..F-4; delta review follows."
+  },
+  {
+   "id": "ND-2 dev-ui status",
+   "decision": "/dev/ui without DEV_UI renders Next 404 page (noindex, no sample content) but HTTP 200 because RouteGate starts streaming first; accepted (b): goal is not serving sample content in production; no proxy.ts. AC-1 judged as 'sample content not served'."
   }
  ],
  "inherited_risk_floor": null,
