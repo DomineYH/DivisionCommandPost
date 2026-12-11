@@ -99,6 +99,15 @@ export function seed(srv: FakeServer) {
   seedAiMatches(srv);
   seedDeployMatch(srv, "deploy-atk" as MatchId, "attacker");
   seedDeployMatch(srv, "deploy-def" as MatchId, "defender");
+  seedDuel(srv);
+}
+
+// 상대가 편성을 먼저 낸 순위전(duel, 배속 ×5): 개발 사용자가 방어측, 상대(철원1952)는 배치하지 않는 사람.
+// 두 사용자의 방 흐름(M4) 대신 편성부터 결과까지 잇는다(#36 시나리오 2·3)
+function seedDuel(srv: FakeServer) {
+  const rival = "user-seed-3" as UserId;
+  const m = createMatch(srv, { id: "duel" as MatchId, kind: "ranked", mapId: DEFAULT_MAP, season: "summer", credits: 100, speed: 5, players: { attacker: rival, defender: DEV_USER } });
+  submitLoadout(srv, m, "attacker", rival, { faction: "kpa", units: [{ typeId: "kpa-reg" as UnitTypeId, count: 1 }], command: { mode: "manual" } });
 }
 
 // 지휘 방식 창(#28)의 경기 종류별 전투. ranked: 순위전(외부 AI 불가). practice: 연습전, 개발 사용자가 양 진영(외부 AI).

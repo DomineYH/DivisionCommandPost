@@ -155,6 +155,33 @@ test("AA-1: in practice both sides are mine, external AI only; each side's setup
   await expect(form(page, w.sides.attacker).getByLabel(c.effort)).toHaveValue("medium");
 });
 
+// 연습전은 1배속(게임 1분 = 현실 1초), 구간 30분. 호출 상한이 그대로(72회)면 첫 대체는 넷째 호출의 실패(90분)라 그때 호출 수는 4다
+test("AA-4: the user changes the call and token caps; the server keeps them, and past the call cap the side falls back to built-in AI", async ({ page }) => {
+  await slowApply(page);
+  await registerKey(page, "anthropic", "test-anthropic-key-0001");
+  await go(page, "/battle?match=practice");
+  await openWindow(page, "setup");
+  const atk = form(page, w.sides.attacker);
+  await atk.getByLabel(c.callCap).fill("1");
+  await atk.getByLabel(c.tokenCap).fill("5000");
+  await apply(atk);
+
+  // 다시 열면 서버에서 읽은 값: 입력과 이번 전투 사용량 줄 모두 바뀐 상한이다
+  await closeWindow(page);
+  await openWindow(page, "setup");
+  const again = form(page, w.sides.attacker);
+  await expect(again.getByLabel(c.callCap)).toHaveValue("1");
+  await expect(again.getByLabel(c.tokenCap)).toHaveValue("5000");
+  const usage = again.getByText(/^이번 전투 호출 \d+ \/ 1회 · 토큰 [\d,]+ \/ 5,000$/);
+  await expect(usage).toBeVisible();
+  const before = Number((await usage.innerText()).match(/호출 (\d+)/)![1]);
+
+  await dialog(page).getByRole("tab", { name: t.aiLog }).click();
+  const tile = (name: string) => dialog(page).locator("dl > div").filter({ has: page.getByText(name, { exact: true }) }).locator("dd");
+  await expect(tile(w.tiles.fallbacks)).toHaveText(/^[1-9]\d*$/, { timeout: 120_000 });
+  expect(Number(await tile(w.tiles.calls).innerText())).toBeLessThanOrEqual(Math.max(before, 1));
+});
+
 test("AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them", async ({ page }) => {
   await open(page, "/battle?match=league");
   await page.getByRole("complementary", { name: t.panel }).getByRole("group", { name: t.groups }).getByRole("button", { name: "제11연대", exact: true }).click();

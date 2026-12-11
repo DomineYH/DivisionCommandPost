@@ -1,0 +1,24 @@
+# WO-wf36-repair-r1 변이 기록. 복사본 /tmp/wf36-mut (git archive 26fc32a·586ccdc + node_modules 복사), E2E_PORT=3160, 변이마다 원복 후 다음 변이.
+
+M1 상한 입력이 서버에 전달되지 않음 — src/components/army/CommandSetup.tsx toSetup:
+  return mode === "external" ? { mode, ...ai, callCap: 72, tokenCap: 400_000 } : { mode };
+  npx playwright test e2e/command.spec.ts e2e/army.spec.ts -g "AA-4: the user|practice \(AA-1" --workers=2
+  → 2 failed
+    army.spec.ts:183 practice (AA-1·AA-4): Expected "12" Received "72" at army.spec.ts:215 (전투 창의 공격측 호출 상한)
+    command.spec.ts:159 AA-4: 적용 단추가 끝내 활성화되지 않음(보낼 값이 서버 값과 같다) — locator.click timeout 180000ms at command.spec.ts:67 (apply)
+
+M2 서버가 새 상한을 버리고 이전 상한을 유지 — src/api/fake/battle.ts control setup 반영:
+  s.setup = 이전도 외부 AI면 { ...r.setup, callCap: s.setup.callCap, tokenCap: s.setup.tokenCap } : r.setup
+  npx playwright test e2e/command.spec.ts -g "AA-4: the user"
+  → 1 failed: command.spec.ts:69 Expected "" Received "적용 대기 — 3초 뒤 반영" (서버 반영이 끝내 안 됨)
+
+M3 상한 검사 제거 — src/api/fake/commander.ts: const capped = false;
+  npx playwright test e2e/command.spec.ts -g "AA-4: the user"
+  → 1 failed: command.spec.ts:182 expect(호출 수 타일).toBeLessThanOrEqual(1) Received 4 (대체는 넷째 호출 실패에서만)
+
+M4 (BT-3) 포착과 무관하게 적 전부를 접촉으로 — src/api/fake/fog.ts refresh:
+  const seen = t.units.filter((u) => u.side !== side).map((u) => ({ id: u.id, c: { hex: u.hex }, hex: u.hex }));
+  npx playwright test e2e/battle.spec.ts -g "BT-3"
+  → 1 failed: battle.spec.ts:159 expect(contactHexes).toEqual([]) Received 58개
+
+원본(변이 없음): 같은 명령으로 command.spec AA-4·army practice 2 passed(46.1s, 1차 army 기대값 수정 뒤 army 단독 1 passed 11.8s), battle.spec BT-3 1 passed(15.7s)

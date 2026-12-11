@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf36
+
+
+ Test Files  51 passed | 2 skipped (53)
+      Tests  415 passed | 12 skipped (427)
+   Start at  18:39:00
+   Duration  14.75s (tests 87%, import 10%, transform 2%, worker 1%)
+
+    Isolate  53 workers spawned · ~250ms startup each (spawn + environment, per file)
+             at least ~1.64s faster with isolate: false — reuses workers across files instead of one per file
+

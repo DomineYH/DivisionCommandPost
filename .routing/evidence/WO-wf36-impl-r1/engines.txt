@@ -1,0 +1,5 @@
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+native hash: 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7
+wasm hash:   924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7

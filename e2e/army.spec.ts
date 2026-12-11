@@ -180,7 +180,7 @@ test("league: the standard loadout is shown read-only, command is external AI on
   await toBattle(page);
 });
 
-test("practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped", async ({ page }) => {
+test("practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped", async ({ page }) => {
   await page.goto("/settings");
   await registerAnthropicKey(page);
   await oneSeatMatch(page, { kind: "practice", sides: "host_attacker", fresh: false });
@@ -188,6 +188,8 @@ test("practice (AA-1): one user sets external AI for both sides in turn; a side 
   await expectExternalOnly(page);
   await expect(page.getByLabel(t.command.interval).locator("option")).toHaveText(["15분", "30분", "60분"]);
   await page.getByLabel(t.command.interval).selectOption("60");
+  await page.getByLabel(t.command.callCap).fill("12");
+  await page.getByLabel(t.command.tokenCap).fill("90000");
   await buy(page, REG, 1);
   await submit(page).click();
 
@@ -201,8 +203,21 @@ test("practice (AA-1): one user sets external AI for both sides in turn; a side 
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
 
   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+  await page.getByLabel(t.command.callCap).fill("7");
+  await page.getByLabel(t.command.tokenCap).fill("30000");
   await submit(page).click();
   await toBattle(page);
+  // AA-4: 진영마다 편성에서 정한 상한이 서버에 실려 전투의 지휘 방식 창에 그 값으로 열린다
+  const b = ko.battle;
+  await page.getByRole("region", { name: b.status }).getByRole("button", { name: new RegExp(`^${b.commandSetup}:`) }).click();
+  const win = page.getByRole("dialog", { name: b.window.title });
+  const side = (s: "attacker" | "defender") => win.getByRole("form", { name: b.window.sides[s] });
+  await expect(side("attacker").getByLabel(t.command.callCap)).toHaveValue("12");
+  await expect(side("attacker").getByLabel(t.command.tokenCap)).toHaveValue("90000");
+  await expect(side("defender").getByLabel(t.command.callCap)).toHaveValue("7");
+  await expect(side("defender").getByLabel(t.command.tokenCap)).toHaveValue("30000");
+  await win.getByRole("button", { name: ko.ui.close }).click();
+  await expect(win).toBeHidden();
   // 두 진영 모두 냈다: 편성 화면으로 돌아오면 더 낼 진영이 없다
   await page.goBack();
   await expect(page.getByText(t.done)).toBeVisible();
