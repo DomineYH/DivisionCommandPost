@@ -196,6 +196,10 @@ test("practice (AA-1·AA-4): one user sets external AI and the caps for both sid
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
   await expect(remaining(page)).toHaveText("100");
   await expectExternalOnly(page);
+  // 35: 수비 쪽 차례는 공격 쪽 설정을 넘겨받지 않고 기본값으로 시작한다
+  await expect(page.getByLabel(t.command.interval)).toHaveValue("30");
+  await expect(page.getByLabel(t.command.callCap)).toHaveValue("72");
+  await expect(page.getByLabel(t.command.tokenCap)).toHaveValue("400000");
   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.google });
   await buy(page, REG, 1);
   await submit(page).click();
