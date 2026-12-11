@@ -32,7 +32,7 @@
     "command": "npm run e2e",
     "critical_flows": [
       "첫 화면이 뜬다",
-      "공통 내비게이션으로 화면 라우트 10개를 오간다"
+      "공통 내비게이션으로 화면 라우트 9개를 오간다(배치는 /battle?match=의 한 단계)"
     ]
   },
   "unknowns": []
