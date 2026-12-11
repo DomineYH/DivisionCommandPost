@@ -123,20 +123,171 @@
   font-size: var(--text-sm);
 }
 
-.legend {
+/* 지도 아래쪽에 겹쳐 붙는 범례와 부대 현황 서랍. 지도 캔버스 크기는 그대로 두고(렌더러는 창 크기가 바뀔 때만 다시 잰다),
+   서랍이 덮지 않은 부분은 그대로 누르고 끌 수 있다 */
+.dock {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
 }
 
-/* 부대 현황 서랍 자리(#27이 채운다): 지도 아래에서 화면 높이 40%로 올라온다 */
+.dock > * {
+  pointer-events: auto;
+}
+
+.legend {
+  align-self: flex-end;
+  margin: var(--space-3);
+}
+
 .drawer {
-  flex: none;
-  height: 40%;
-  padding: var(--space-3) var(--space-4);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
   border-top: var(--border);
   background: var(--color-panel);
+  font-size: var(--text-sm);
+}
+
+.drawer > .head {
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+}
+
+.drawer > .head > .row {
+  margin-left: auto;
+}
+
+.grip {
+  flex: none;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.grip::after {
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 3px auto 0;
+  border-radius: 2px;
+  background: var(--color-line);
+  content: "";
+}
+
+.grip:hover::after,
+.grip:focus-visible::after {
+  background: var(--color-accent);
+}
+
+.drawerBody {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  overflow: auto;
+}
+
+.drawerBody > .row,
+dialog .row {
+  flex-wrap: wrap;
+  margin: var(--space-2) 0;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.tiles dt {
+  color: var(--color-dim);
+  font-size: var(--text-xs);
+}
+
+.tiles dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.drawer > .head .tiles {
+  gap: var(--space-4);
+}
+
+.drawer > .head .tiles > div {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.tiles [data-low="true"],
+.roster [data-low="true"] {
+  color: var(--color-danger);
+}
+
+.roster {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.roster th,
+.roster td {
+  padding: 3px var(--space-2);
+  border-bottom: var(--border);
+  text-align: left;
+}
+
+.roster thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-panel);
+  color: var(--color-dim);
+  font-weight: normal;
+}
+
+.roster tbody tr {
+  cursor: pointer;
+}
+
+.roster tbody tr:hover,
+.roster tr[data-picked="true"] {
+  background: var(--color-panel-2);
+}
+
+/* 와해된 부대: 흐리게, 사기 붉은색도 끈다 */
+.roster tr[data-gone="true"],
+.roster tr[data-gone="true"] [data-low="true"] {
+  color: var(--color-dim);
+}
+
+.groupRow th {
+  color: var(--color-accent);
+}
+
+.unitName {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cellBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cellBar .meter {
+  flex: none;
+  width: 60px;
 }
 
 .panel {

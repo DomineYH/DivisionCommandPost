@@ -1,0 +1,126 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/roster/rows.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/components/battle/roster/rows.test.ts (6 tests | 4 failed) 88ms
+   ❯ roster rows (BT-5) (4)
+     × by organization: a group head row first where the group first appears, then its units; destroyed units last in their group and not picked by the head row 50ms
+     × lowest morale first, destroyed units last 7ms
+     × fewest men first, ties keep the organization order, destroyed units last 9ms
+     × manual units first, each part in organization order, destroyed units last 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > by organization: a group head row first where the group first appears, then its units; destroyed units last in their group and not picked by the head row
+AssertionError: expected [ '[1연대]', 'a', 'b', 'd', '[]', 'c' ] to deeply equal [ '[1연대]', 'a', 'b', 'd', 'f', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "[1연대]",
+    "a",
+    "b",
+    "d",
+-   "f",
+    "[]",
+    "c",
+-   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:22:26
+     20| describe("roster rows (BT-5)", () => {
+     21|   test("by organization: a group head row first where the group first …
+     22|     expect(names("org")).toEqual(["[1연대]", "a", "b", "d", "f", "[]", "…
+       |                          ^
+     23|     expect(rows(units, "org")[0]).toMatchObject({ kind: "group", ids: …
+     24|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > lowest morale first, destroyed units last
+AssertionError: expected [ 'b', 'd', 'a', 'c' ] to deeply equal [ 'b', 'd', 'a', 'c', 'f', 'e' ]
+
+- Expected
++ Received
+
+  [
+    "b",
+    "d",
+    "a",
+    "c",
+-   "f",
+-   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:27:29
+     25|
+     26|   test("lowest morale first, destroyed units last", () => {
+     27|     expect(names("morale")).toEqual(["b", "d", "a", "c", "f", "e"]);
+       |                             ^
+     28|   });
+     29|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > fewest men first, ties keep the organization order, destroyed units last
+AssertionError: expected [ 'b', 'd', 'c', 'a' ] to deeply equal [ 'b', 'd', 'c', 'a', 'f', 'e' ]
+
+- Expected
++ Received
+
+  [
+    "b",
+    "d",
+    "c",
+    "a",
+-   "f",
+-   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:31:31
+     29|
+     30|   test("fewest men first, ties keep the organization order, destroyed …
+     31|     expect(names("strength")).toEqual(["b", "d", "c", "a", "f", "e"]);
+       |                               ^
+     32|   });
+     33|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > manual units first, each part in organization order, destroyed units last
+AssertionError: expected [ 'a', 'd', 'b', 'c' ] to deeply equal [ 'a', 'd', 'b', 'c', 'f', 'e' ]
+
+- Expected
++ Received
+
+  [
+    "a",
+    "d",
+    "b",
+    "c",
+-   "f",
+-   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:35:29
+     33|
+     34|   test("manual units first, each part in organization order, destroyed…
+     35|     expect(names("manual")).toEqual(["a", "d", "b", "c", "f", "e"]);
+       |                             ^
+     36|   });
+     37| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  11:56:06
+   Duration  1.21s (import 39%, tests 31%, transform 22%, worker 8%)
+
+exit=1
