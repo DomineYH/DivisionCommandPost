@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
-import { clock, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { clock, confirmWith, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -88,13 +88,13 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
       matchId={matchId}
       refresh={refresh}
       submitted={submitted.includes(side)}
-      onSubmitted={() => setSubmitted((x) => [...x, side])}
+      onSubmitted={(on) => setSubmitted((x) => (on ? [...x, side] : x.filter((y) => y !== side)))}
     />
   );
 }
 
 // 한 진영의 한 차례. 차례나 진영이 바뀌면 새로 마운트해 놓은 자리를 서버 상태에서 다시 시작한다
-type DeployProps = Loaded & { matchId: MatchId; refresh: () => void; submitted: boolean; onSubmitted: () => void };
+type DeployProps = Loaded & { matchId: MatchId; refresh: () => void; submitted: boolean; onSubmitted: (on: boolean) => void };
 function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSubmitted }: DeployProps) {
   const [placed, setPlaced] = useState<Placed>(() => serverPlaced(s));
   const [picked, setPicked] = useState<UnitId | null>(null);
@@ -144,9 +144,8 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
     setError(null);
     try {
       const placements = s.myUnits.flatMap((u) => (placed[u.id] ? [{ unitId: u.id, hex: placed[u.id]! }] : []));
-      await getGameApi().submitDeploy(matchId, { placements });
+      await confirmWith(() => getGameApi().submitDeploy(matchId, { placements }), onSubmitted);
       if (!live.current) return;
-      onSubmitted();
       refresh();
     } catch (e) {
       if (live.current) setError(deployError(e));
