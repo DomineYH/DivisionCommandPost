@@ -415,6 +415,8 @@ export const ko = {
     tabsLabel: "순위표 종류",
     boards: { pvp: "사람 대 사람", ai_league: "AI 모델 리그", vs_builtin: "사람 대 내장 AI" },
     vs: (mine: string, theirs: string) => `${mine} 대 ${theirs}`,
+    mineSummary: (w: number, d: number, l: number) => `순위표 전적 합계 ${w}승 ${d}무 ${l}패`,
+    toBoards: "순위표에서 자세히 보기",
     season: "시즌",
     seasonLabel: (year: number, q: number) => `${year}년 ${q}분기`,
     empty: "아직 순위에 오른 사람이 없다.",
