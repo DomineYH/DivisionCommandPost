@@ -95,7 +95,6 @@ export function seed(srv: FakeServer) {
   // 진행 중인 친선전(versus): 배속 고정 대전. 개발 사용자 진영도 내장 AI가 지휘해 부대를 수동 지정으로 빼 볼 수 있다
   const builtin = { mode: "builtin" } as const;
   seedDemoMatch(srv, { id: "versus" as MatchId, kind: "friendly", attacker: DEV_USER, defender: "user-seed-2" as UserId, commanders: { attacker: builtin, defender: builtin } });
-  seedWornMatch(srv);
   seedPastMatch(srv);
   seedDeployMatch(srv, "deploy-atk" as MatchId, "attacker");
   seedDeployMatch(srv, "deploy-def" as MatchId, "defender");
@@ -130,22 +129,6 @@ function seedPastMatch(srv: FakeServer) {
     commanders: { attacker: builtin, defender: builtin },
     seed: PAST_SEED,
     startedAt: srv.clock.now() - 180 * 1000,
-  });
-}
-
-// 와해된 아군이 있는 친선전(worn): 개발 사용자(북한군)가 방어측, 양측 내장 AI의 전투를 120분 전에 시작해 둔다(배속 ×1 고정, 남은 60분).
-// 시드는 120분까지 개발 사용자 쪽 대대 하나(제19연대 1대대)가 와해되는 것으로 골랐다: 부대 현황의 와해 표시를 본다.
-export const WORN_SEED = 24;
-function seedWornMatch(srv: FakeServer) {
-  const builtin = { mode: "builtin" } as const;
-  seedDemoMatch(srv, {
-    id: "worn" as MatchId,
-    kind: "friendly",
-    attacker: "user-seed-2" as UserId,
-    defender: DEV_USER,
-    commanders: { attacker: builtin, defender: builtin },
-    seed: WORN_SEED,
-    startedAt: srv.clock.now() - 120 * 1000,
   });
 }
 
