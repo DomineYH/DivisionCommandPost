@@ -207,6 +207,7 @@ test("practice (AA-1·AA-4): one user sets external AI and the caps for both sid
   await expect(page.getByText(t.sideTitle(t.sides.defender, l.kinds.practice))).toBeVisible();
 
   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+  await expect(page.getByText(t.keyMissing(k.providers.google))).toHaveCount(0); // 16: 설정을 바꾸면 제출 전에 경고가 사라진다
   await page.getByLabel(t.command.callCap).fill("7");
   await page.getByLabel(t.command.tokenCap).fill("30000");
   await submit(page).click();
