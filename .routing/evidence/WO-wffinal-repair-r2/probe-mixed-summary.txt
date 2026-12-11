@@ -1,0 +1,169 @@
+Counter({'passed': 144})
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 5401)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 6901)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live False dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 399 tracks [('c1', 400)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1900)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  
+   after  

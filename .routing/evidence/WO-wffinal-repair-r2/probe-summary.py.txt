@@ -1,0 +1,23 @@
+import json,sys
+d=json.load(open(sys.argv[1]))
+rows=[]
+def walk(suite):
+    for sp in suite.get('specs',[]):
+        for t in sp['tests']:
+            for r in t['results']:
+                ann={a['type']:json.loads(a['description']) for a in t.get('annotations',[])+r.get('annotations',[]) if a['type'].startswith(('probe','after'))}
+                rows.append((r['status'],ann,r.get('errors',[{}])[0].get('message','')[:200] if r.get('errors') else ''))
+    for s in suite.get('suites',[]): walk(s)
+for s in d['suites']: walk(s)
+from collections import Counter
+print(Counter(st for st,_,_ in rows))
+def line(st,a,err):
+    for lab in ['probe A-click','probe right-click']:
+        p=a.get(lab)
+        if not p: continue
+        c=[x for x in p['contacts']]
+        off=[ (round(x['x']-p['click']['x'],1), round(x['y']-p['click']['y'],1)) for x in c]
+        print(st,lab,'near',p['near'],'contactOffsets',off,'now-recv',round(p['now']-p['receivedAt']),'tracks',[(t['k'],round(p['now']-t['start'])) for t in p['tracks']],'live',p['wasLive'],'dirty',p['dirty'],'paused',p['paused'])
+    print('   after',a.get('after A-click',{}).get('after','').replace('\n',' | ')[:150], err[:150].replace('\n',' '))
+for x in rows:
+    line(*x)

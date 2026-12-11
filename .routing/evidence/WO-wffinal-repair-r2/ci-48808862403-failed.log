@@ -1,0 +1,46 @@
+e2e	Run npm run e2e	﻿2026-12-11T15:02:35.1275432Z ##[group]Run npm run e2e
+e2e	Run npm run e2e	2026-12-11T15:02:35.1275878Z ^[[36;1mnpm run e2e^[[0m
+e2e	Run npm run e2e	2026-12-11T15:02:35.1307783Z shell: /usr/bin/bash -e {0}
+e2e	Run npm run e2e	2026-12-11T15:02:35.1307939Z env:
+e2e	Run npm run e2e	2026-12-11T15:02:35.1308055Z   HEAP_CHECK: 1
+e2e	Run npm run e2e	2026-12-11T15:02:35.1308180Z ##[endgroup]
+e2e	Run npm run e2e	2026-12-11T15:02:35.1972787Z 
+e2e	Run npm run e2e	2026-12-11T15:02:35.1973140Z > e2e
+e2e	Run npm run e2e	2026-12-11T15:02:35.1973351Z > playwright test
+e2e	Run npm run e2e	2026-12-11T15:02:35.1973444Z 
+e2e	Run npm run e2e	2026-12-11T15:02:44.2837042Z 
+e2e	Run npm run e2e	2026-12-11T15:02:44.2837721Z Running 110 tests using 2 workers
+e2e	Run npm run e2e	2026-12-11T15:04:05.1936797Z ······················°···F··········L3 heap runs=10 normal-found=0 kept-found=10
+e2e	Run npm run e2e	2026-12-11T15:04:53.8023641Z ···········································
+e2e	Run npm run e2e	2026-12-11T15:05:21.4181903Z ······························
+e2e	Run npm run e2e	2026-12-11T15:05:21.4187958Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4193378Z   1) [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4194035Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4194182Z     Error: expect(locator).toBeVisible() failed
+e2e	Run npm run e2e	2026-12-11T15:05:21.4194394Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4194679Z     Locator: getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/)
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195058Z     Expected: visible
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195252Z     Timeout: 5000ms
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195442Z     Error: element(s) not found
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195539Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195592Z     Call log:
+e2e	Run npm run e2e	2026-12-11T15:05:21.4195990Z       - Expect "toBeVisible" getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/) with timeout 5000ms
+e2e	Run npm run e2e	2026-12-11T15:05:21.4196636Z       - waiting for getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/)
+e2e	Run npm run e2e	2026-12-11T15:05:21.4196983Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4196987Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4197069Z       174 |   await clickHex(page, enemy);
+e2e	Run npm run e2e	2026-12-11T15:05:21.4197265Z       175 |   await page.clock.fastForward(1_500);
+e2e	Run npm run e2e	2026-12-11T15:05:21.4197528Z     > 176 |   await expect(selection(page).getByText(attacking)).toBeVisible();
+e2e	Run npm run e2e	2026-12-11T15:05:21.4197769Z           |                                                      ^
+e2e	Run npm run e2e	2026-12-11T15:05:21.4197929Z       177 |
+e2e	Run npm run e2e	2026-12-11T15:05:21.4198098Z       178 |   // 고른 부대로 적 표지 우클릭
+e2e	Run npm run e2e	2026-12-11T15:05:21.4198299Z       179 |   await group(page, "제12연대").click();
+e2e	Run npm run e2e	2026-12-11T15:05:21.4198731Z         at /home/runner/work/DivisionCommandPost/DivisionCommandPost/e2e/battle.spec.ts:176:54
+e2e	Run npm run e2e	2026-12-11T15:05:21.4199161Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4199435Z     Error Context: test-results/battle-BT-1-BT-3-no-enemy--f43b2-ck-on-an-empty-hex-moves-it-chromium/error-context.md
+e2e	Run npm run e2e	2026-12-11T15:05:21.4199685Z 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4199736Z   1 failed
+e2e	Run npm run e2e	2026-12-11T15:05:21.4200218Z     [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 
+e2e	Run npm run e2e	2026-12-11T15:05:21.4200615Z   1 skipped
+e2e	Run npm run e2e	2026-12-11T15:05:21.4200739Z   108 passed (2.8m)
+e2e	Run npm run e2e	2026-12-11T15:05:21.4414045Z ##[error]Process completed with exit code 1.

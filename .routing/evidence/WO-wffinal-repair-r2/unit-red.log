@@ -1,0 +1,39 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/scene.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/components/map/scene.test.ts (8 tests | 1 failed) 98ms
+   ❯ the map draws only while something changes over time (7)
+     × the canvas lists enemy marks only where they are drawn and clickable: not before a frame draws a new sync, not while one slides 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > the canvas lists enemy marks only where they are drawn and clickable: not before a frame draws a new sync, not while one slides
+AssertionError: expected undefined to be '[{"id":"c1","q":8,"r":4,"level":"unid…' // Object.is equality
+
+- Expected:
+"[{\"id\":\"c1\",\"q\":8,\"r\":4,\"level\":\"unidentified\"}]"
+
++ Received:
+undefined
+
+ ❯ src/components/map/scene.test.ts:122:22
+    120|     expect(listed()).toBeUndefined(); // 받았지만 아직 그리지 않았다
+    121|     one(s, 0);
+    122|     expect(listed()).toBe(JSON.stringify([{ id: "c1", q: 8, r: 4, leve…
+       |                      ^
+    123|     clock.t = 1000;
+    124|     s.update(input(flowing({ contacts: [{ ...c, hex: { q: 9, r: 4 } }]…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:15:22
+   Duration  613ms (import 71%, tests 20%, transform 8%, worker 1%)
+
