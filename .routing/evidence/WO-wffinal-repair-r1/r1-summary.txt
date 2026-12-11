@@ -1,0 +1,7 @@
+typecheck exit 0
+lint exit 0
+test exit 0
+e2e exit 0
+LEAKTEST in e2e output: 0
+LEAKTEST in test-results: 0 files
+LEAKTEST in mutant logs: 0

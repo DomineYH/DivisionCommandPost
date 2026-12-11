@@ -1,0 +1,44 @@
+# control mutant (always throw): -      if (!r.request().failure()) throw e; +      throw e; 
+npm notice run npx
+npm notice run 'playwright' test e2e/leak.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/leak.spec.ts:20:1 › a response whose body cannot be read while its request did not fail is a collection failure, not an empty surface
+[2/2] [chromium] › e2e/leak.spec.ts:31:1 › a response whose request was aborted counts as an aborted body and is not a failure
+  1) [chromium] › e2e/leak.spec.ts:31:1 › a response whose request was aborted counts as an aborted body and is not a failure 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Error: Protocol error (Network.getResponseBody): No resource with given identifier found",
+    + ]
+
+      34 |   page.emit("response", lostBody({ errorText: "net::ERR_ABORTED" }));
+      35 |   await rec.settled();
+    > 36 |   expect(rec.failures).toEqual([]);
+         |                        ^
+      37 |   expect(rec.abortedBodies).toBe(1);
+      38 | });
+      39 |
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/leak.spec.ts:36:24
+
+    Error Context: test-results/leak-a-response-whose-requ-e1067-d-body-and-is-not-a-failure-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/leak.spec.ts:31:1 › a response whose request was aborted counts as an aborted body and is not a failure 
+  1 passed (6.6s)
+exit 1
