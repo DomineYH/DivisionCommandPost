@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ko } from "@/messages/ko";
-import { Recorder, marker, needles, scan } from "./leak";
+import { Recorder, ends, marker, needles, scan } from "./leak";
 
 const t = ko.battle;
 const w = t.window;
@@ -222,7 +222,32 @@ test("solo: the window pauses the battle while open and closing restores the pac
   await expect(pause).toHaveAttribute("aria-pressed", "true");
 });
 
-// 화면이 키를 받지 않는다: 설정에서 등록한 키가 두 탭을 연 뒤에도 DOM(글자·속성), 가짜 서버의 요청·응답(JSON), 네트워크·저장소 어디에도 없다
+// 창이 열린 채 전투 화면을 떠나도(설정 링크) 창이 건 일시정지는 풀린다. 이미 멈춰 있던 전투는 떠났다 와도 멈춘 채다
+test("solo: leaving the battle screen with the window open restores the pace it paused, and only that", async ({ page }) => {
+  await open(page, "/battle");
+  const pause = status(page).locator(`button[aria-label="${t.pause}"]`);
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await openWindow(page, "setup");
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  const mine = form(page, w.mySide(w.sides.attacker));
+  await mode(mine, "external").check();
+  await mine.getByRole("link", { name: w.toSettings }).click();
+  await expect(page).toHaveURL(/settings/);
+  await go(page, "/battle");
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await openWindow(page, "setup");
+  await mode(form(page, w.mySide(w.sides.attacker)), "external").check();
+  await form(page, w.mySide(w.sides.attacker)).getByRole("link", { name: w.toSettings }).click();
+  await expect(page).toHaveURL(/settings/);
+  await go(page, "/battle");
+  await page.waitForTimeout(1500);
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+});
+
+// 화면이 키를 받지 않는다: 설정에서 등록한 키(전체·Base64·무작위 부분 8자 창·전체 앞뒤 8자)가 두 탭을 연 뒤에도 DOM(글자·속성), 가짜 서버의 요청·응답(JSON), 네트워크·저장소 어디에도 없다
 test("key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used", async ({ page, context }) => {
   // 가짜 서버는 요청·응답을 JSON으로 왕복시킨다(client.ts): 그 문자열마다 바늘을 찾는다. 응답 전부를 쌓아 두면 화면이 느려져
   // 찾은 바늘의 번호만 적는다. 응답을 실제로 훑었는지는 키 상태·지휘 설정·AI 기록 응답의 표지로 확인한다
@@ -241,7 +266,7 @@ test("key leak: a registered key appears nowhere in the DOM, the fake server's r
   await slowApply(page);
   const rec = new Recorder(page);
   const key = marker();
-  const ns = needles(key.full, key.secret);
+  const ns = [...needles(key.full, key.secret), ...ends(key.full)];
   await registerKey(page, "anthropic", key.full);
   await page.evaluate((needles) => {
     const cover = { '"registered":true': false, '"mode":"external"': false, '"entries":': false };

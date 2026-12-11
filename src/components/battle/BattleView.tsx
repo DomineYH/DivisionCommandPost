@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getGameApi, type BattleMap, type BattleSync, type Command, type CommandId, type ContactId, type ControlRequest, type Hex, type MatchId, type Speed, type UnitId, type UnitType } from "@/api";
 import { ableFor, commandsFor, type OrderKind, type Target } from "@/components/battle/orders";
 import { CommandWindow } from "@/components/battle/command/CommandWindow";
+import { createSetupBox } from "@/components/battle/command/setupBox";
 import { createOutbox, queueOf } from "@/components/battle/outbox";
 import { SidePanel, useNow } from "@/components/battle/SidePanel";
 import { StatusBar, type Dialog, type PaceChange } from "@/components/battle/StatusBar";
@@ -146,7 +147,9 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   const [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const queue = queueOf(outbox, sync.pending);
-  const paused = useRef(false); // 1인 대전: 지휘 방식 창이 일시정지시켰다(닫을 때 원래대로)
+  const [hold, setHold] = useState(false); // 1인 대전: 지휘 방식 창이 일시정지시켰다
+  const [setups] = useState(() => createSetupBox(newId)); // 창·탭이 닫혀도 응답 못 받은 적용 명령을 지킨다
+  const ctl = useRef(control);
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
 
   const selected = sync.myUnits.filter((u) => selection.includes(u.id) && u.status !== "destroyed");
@@ -181,18 +184,24 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   };
 
   const openDialog = (d: Dialog) => {
-    if (!sync.pace.fixed && !sync.pace.paused) {
-      paused.current = true;
-      control({ id: newId(), kind: "pace", paused: true });
-    }
+    if (!sync.pace.fixed && !sync.pace.paused) setHold(true);
     setDialog(d);
   };
 
   const closeDialog = () => {
-    if (paused.current) control({ id: newId(), kind: "pace", paused: false });
-    paused.current = false;
+    setHold(false);
     setDialog(null);
   };
+
+  // 창이 건 일시정지는 여기서만 풀린다: 창을 닫든 전투 화면이 내려가든(다른 화면으로 이동) 정리 함수가 한 번 되돌린다
+  useEffect(() => {
+    ctl.current = control;
+  });
+  useEffect(() => {
+    if (!hold) return;
+    ctl.current({ id: newId(), kind: "pace", paused: true });
+    return () => ctl.current({ id: newId(), kind: "pace", paused: false });
+  }, [hold]);
 
   const clear = () => {
     setSelection([]);
@@ -304,7 +313,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
         />
       </div>
       <Modal open={dialog !== null} onClose={closeDialog} title={t.window.title}>
-        {dialog && <CommandWindow sync={sync} tab={dialog} onTab={setDialog} selection={selection} />}
+        {dialog && <CommandWindow sync={sync} tab={dialog} onTab={setDialog} selection={selection} setups={setups} />}
       </Modal>
     </div>
   );
