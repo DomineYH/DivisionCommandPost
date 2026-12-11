@@ -1,0 +1,391 @@
+{
+ "task_id": "wf-final",
+ "order_id": "WO-wffinal-impl-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "2acb19a (마지막 코드·문서 커밋. 이 보고서와 증거 폴더 커밋이 그 위에 하나 있다)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 M1 마지막 수정: 계획 WO-wffinal-plan-r1의 범위 항목(1, 2, 3, 7~17, 19~22, 24, 25, 27, 29, 30, 32~35, S-1, S-2, F-1)을 묶음 순서대로",
+ "playbook_id": "bug_fix",
+ "changes": [
+  {
+   "path": "src/components/map/{motion,scene,symbols,BattleMapView,BattleScreen,overlays}.ts(x)",
+   "what": "33: 시간에 따라 바뀌는 것이 있을 때만 매 프레임 그림(animated), 움직임이 끝난 첫 프레임 재배치. 25: ownAs로 리플레이 상대 시야 색 바꿈. 29: data-contacts. 27: BattleScreen은 fixture 전용"
+  },
+  {
+   "path": "src/api/replayPlayer.ts, src/api/types.ts, src/components/replay/*",
+   "what": "F-1: 진영 시야 점수는 그 진영이 본 손실(recordLosses), 전체 시야는 실제 점수, ko.replay.scoreSeen 안내. 25: ownAsFor"
+  },
+  {
+   "path": "src/components/battle/{pauseHold.ts,BattleView.tsx,roster/Roster.tsx}",
+   "what": "S-2: 모달 일시정지 소유를 usePauseHold 하나로. 30: 체크박스에 초점이 있어도 단축키(Space만 체크박스)"
+  },
+  {
+   "path": "src/components/deploy/{deploy.ts,DeployScreen.tsx}",
+   "what": "20: 확정 표시를 요청 전에(confirmWith). 21: 남은 시간 0이면 바로 한 번 뒤 2초마다. 34: 편성 단계면 대기 안내와 로비·편성 링크, 구독 유지"
+  },
+  {
+   "path": "src/components/army/{Army,CommandSetup}.tsx",
+   "what": "35: 다음 차례에 지휘 설정 기본값. 16: 설정을 바꾸면 키 경고 지움. 15: 빈 상한 입력은 NaN/빈 칸, required·min이 막음. 14: thenIfStillHere"
+  },
+  {
+   "path": "src/components/account/{errors.ts,ApiKeys.tsx}",
+   "what": "12: authLost, 로그인 끊김이면 catch에서 confirm(). 키 값 줄은 바뀌지 않음"
+  },
+  {
+   "path": "src/routes.ts, app/deploy/page.tsx(삭제)",
+   "what": "19: /deploy 자리 라우트와 메뉴 항목, ko.deploy.title 삭제"
+  },
+  {
+   "path": "src/components/result/*, src/components/leaderboard/*, app/settings/page.tsx",
+   "what": "10: 로비 이름 + 「순위표: …」, ko.result.kinds 삭제. 9: ko.leaderboard.vs. 3: 설정의 내 전적 한 줄 카드. 7: MatchResult 취소·matchId 맞춤. 8: 접힌 줄에 판당 평균 호출"
+  },
+  {
+   "path": "src/styles/shell.module.css, src/components/ui/Field.module.css, app/dev/ui/page.tsx",
+   "what": "2: 상단 띠 min-height·flex-wrap. 1: placeholder opacity 1. S-1: 행의 tone"
+  },
+  {
+   "path": "src/messages/ko.ts",
+   "what": "deploy.wait, replay.scoreSeen, leaderboard.vs·mineSummary·toBoards, result.board, devUi rows tone. 삭제: deploy.title, result.kinds"
+  },
+  {
+   "path": "e2e/*, src/**/*.test.ts",
+   "what": "13: leak.ts settled()·L2 networkidle. 11: 키 시험 단언을 참·거짓 꼴로, 누설 시 about:blank. 32: 시간 한도. 24·17: 변이를 잡는 시험. 그 밖 항목마다 실패 먼저 시험"
+  },
+  {
+   "path": "GLOSSARY.md, docs/checks/m1.md",
+   "what": "22: 사격 노출. 점검표: 줄 번호, 아홉 화면, F1 고침, 60fps 기준 사용자 확인(2026-12-11)"
+  }
+ ],
+ "units": [
+  {
+   "item": "33",
+   "commit": "b597709 → c52e78b, e8358e2",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u1-33-scene-fail.log (5 실패) → .routing/evidence/WO-wffinal-impl-r1/u1-33-map-pass.log (31/31)",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u1-33-mutants.log: 마지막 재배치 제거 → 1 실패, 끝난 뒤 한 프레임 더 그리기 제거 → 4 실패"
+  },
+  {
+   "item": "13",
+   "commit": "ac79af6",
+   "mode": "test_first(시험 신뢰성)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u2-13-L2-repeat40-taskset0-before.log (1코어 40회 중 4 실패) → .routing/evidence/WO-wffinal-impl-r1/u2-13-L2-repeat80-taskset0-after.log (80/80)",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u2-13-L2-repeat40-taskset0-after.log: settled()만 넣으면 1/40 실패, 원인은 로드 뒤 시작하는 메뉴 RSC 미리 가져오기(.routing/evidence/WO-wffinal-impl-r1/u2-13-L2-diagnose.log)"
+  },
+  {
+   "item": "32",
+   "commit": "2d50861",
+   "mode": "test_only(시간 한도)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u3-32-load.log: npm run test + yes 8개, 3회 모두 435 통과(36.9~40.2초)",
+   "mutation": "해당 없음(제품 코드 변경 없음)"
+  },
+  {
+   "item": "29",
+   "commit": "5a322f0",
+   "mode": "test_only",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u145-e2e.log (battle·replay 등 51 통과)",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u4-29-mutant-fog-leak.log: fog battleView가 안 보이는 적을 contacts에 넣으면 BT-3이 58개 더 많은 표지로 실패"
+  },
+  {
+   "item": "25",
+   "commit": "4755b96 → a53552e",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u4-25-fail.log (4755b96에서 2 실패) → .routing/evidence/WO-wffinal-impl-r1/u145-e2e.log, 스크린숏 .routing/evidence/WO-wffinal-impl-r1/u4-25-replay-{mine,theirs,all}.png",
+   "mutation": "실패 시험 자체가 변이 대조(고치기 전 코드에서 실패)"
+  },
+  {
+   "item": "F-1",
+   "commit": "53bb712 → 0238acc",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u5-F1-fail.log → .routing/evidence/WO-wffinal-impl-r1/u5-F1-pass.log",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u5-F1-mutant-no-recordLosses.log: 재생기 recordLosses 제거 → 실패"
+  },
+  {
+   "item": "S-2",
+   "commit": "dfd182b",
+   "mode": "refactor(안전망 먼저)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u6-S2-e2e.log (command·roster·battle 25/25)",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u6-S2-net-mutant-a.log(이미 멈춘 전투도 닫을 때 재개 → command 226·253, roster 140 실패), .routing/evidence/WO-wffinal-impl-r1/u6-S2-net-mutant-b.log(떠날 때 재개 안 함 → command 253, roster 140·177 실패)"
+  },
+  {
+   "item": "30",
+   "commit": "232543b → 0ce40da",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u6-30-fail.log (data-mode 'select') → .routing/evidence/WO-wffinal-impl-r1/u6-30-pass.log (26/26)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "20",
+   "commit": "b97c67b → 3154678",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u7-20-21-fail.log (함수 없음) → .routing/evidence/WO-wffinal-impl-r1/u14-test.log (deploy.test 7/7 포함)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "21",
+   "commit": "b97c67b → 614e430",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u7-20-21-fail.log → .routing/evidence/WO-wffinal-impl-r1/u14-test.log",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "34",
+   "commit": "cdb454b → 9936c58",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u7-34-fail.log ('아직 전투 단계가 아니다') → .routing/evidence/WO-wffinal-impl-r1/u7-e2e.log (deploy·lobby·army·scenarios 34/34)",
+   "mutation": "실패 시험이 변이 대조. 시나리오 2·3·5의 대기 단언을 새 안내로 바꿈"
+  },
+  {
+   "item": "35",
+   "commit": "09caee7 → 0f6869f",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u8-35-fail.log (간격 60) → .routing/evidence/WO-wffinal-impl-r1/u8-35-pass.log",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "16",
+   "commit": "a3ce25f → 208ecde",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u8-16-fail.log → .routing/evidence/WO-wffinal-impl-r1/u8-16-pass.log",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "15",
+   "commit": "8c85193 → 73607bb",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u8-15-fail.log ('0') → .routing/evidence/WO-wffinal-impl-r1/u8-e2e.log (army·command·scenarios 30/30)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "14",
+   "commit": "09c39da",
+   "mode": "checks_only(가짜 서버로 재현 불가)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u8-14-e2e.log (army·lobby·deploy 23/23)",
+   "mutation": "재현 불가 — M3에서 확인"
+  },
+  {
+   "item": "11",
+   "commit": "53c983f",
+   "mode": "test_change",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/mutants-round1/summary.txt (M1·M5·M6이 키를 출력, M8 산출물에 표지) → .routing/evidence/WO-wffinal-impl-r1/mutants-round2/summary.txt (M1·M5·M6 출력·산출물 LEAKTEST 0)",
+   "mutation": "키 누설 변이 9개 2회차: 잡힘 M1·M2·M3·M5·M6·M8·M9, 안 잡힘 M4(동등 변이)·M7(L2 탐침 본문이 정상이라)"
+  },
+  {
+   "item": "12",
+   "commit": "8f44527 → 0165ffe",
+   "mode": "test_first(단위) + checks_only(화면)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u9-12-fail.log (authLost 없음) → .routing/evidence/WO-wffinal-impl-r1/u9-12-e2e.log (settings·account·key-leak·key-heap 16/16, HEAP_CHECK=1)",
+   "mutation": "2회차 변이 M1·M9가 새 catch 줄 위에서도 잡힘. 화면 동작은 가짜 서버로 재현 불가 — M3에서 확인. hunk: .routing/evidence/WO-wffinal-impl-r1/u9-12-ApiKeys-hunks.diff"
+  },
+  {
+   "item": "24",
+   "commit": "debef69",
+   "mode": "mutation_first(시험만)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u10-24-mutant-M-NEW2.log",
+   "mutation": "M-NEW2(aiOrder가 대상의 실제 칸 기록) → 새 시험만 실패(1 failed / 13 passed), 되돌림 확인"
+  },
+  {
+   "item": "17",
+   "commit": "080e445, ab4e0f4",
+   "mode": "mutation_first(시험만)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u10-17-pass.log (시나리오 4, 2/2)",
+   "mutation": ".routing/evidence/WO-wffinal-impl-r1/u10-17-mutant-autoSide.log: autoSide가 외부 AI를 빼면 시나리오 4가 같은 길의 기존 단언(전투 제목, 243행)에서 실패. 새 단언(부대 현황)은 그 뒤라 닿지 않음"
+  },
+  {
+   "item": "19",
+   "commit": "7ca590f → 591deaf",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u11-19-fail.log → .routing/evidence/WO-wffinal-impl-r1/u11-19-e2e.log (navigation·session·deploy 7/7)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "27",
+   "commit": "011dfce",
+   "mode": "refactor(checks_only)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u11-27-e2e.log (battle-map·battle·navigation 15 통과, 1 건너뜀)",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "2",
+   "commit": "97c3c5c → 23d8069",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-2-fail.log (메뉴 아래 72 > 띠 48) → .routing/evidence/WO-wffinal-impl-r1/u12-2-pass.log (navigation·ui·results·replay 22/22), 스크린숏 .routing/evidence/WO-wffinal-impl-r1/u12-2-{before,after}-{375,1440}.png",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "1",
+   "commit": "e58c0f1",
+   "mode": "checks_only",
+   "fail_to_pass": "Chromium e2e로는 볼 수 없다. Firefox 확인은 하지 않았다",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "9",
+   "commit": "9459815",
+   "mode": "checks_only",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-9-e2e.log (results 6/6, AC-4가 ko.leaderboard.vs로)",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "10",
+   "commit": "2c91289 → b6a692a",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-10-fail.log → .routing/evidence/WO-wffinal-impl-r1/u12-10-e2e.log (results·scenarios 18/18)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "3",
+   "commit": "467cca2 → 6a25695",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-3-fail.log → .routing/evidence/WO-wffinal-impl-r1/u12-3-e2e.log (settings·key-leak L1·key-heap L3·results 17/17, HEAP_CHECK=1)",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "7",
+   "commit": "10b97b5",
+   "mode": "checks_only",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-7-e2e.log (results 6/6)",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "8",
+   "commit": "ff04901 → fe6b11a",
+   "mode": "test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-8-fail.log → .routing/evidence/WO-wffinal-impl-r1/u12-8-pass.log",
+   "mutation": "실패 시험이 변이 대조"
+  },
+  {
+   "item": "S-1",
+   "commit": "d92fe4f",
+   "mode": "refactor(checks_only)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-S1-e2e.log (ui 5/5)",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "22",
+   "commit": "774de6c",
+   "mode": "docs",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u12-22-forbidden-terms.txt (금지 용어 0건)",
+   "mutation": "해당 없음"
+  },
+  {
+   "item": "점검표",
+   "commit": "2acb19a",
+   "mode": "docs",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-impl-r1/u13-m1md-remap.txt, .routing/evidence/WO-wffinal-impl-r1/u13-m1md-refcheck.txt (e2e 줄 번호 91개 모두 시험 머리줄)",
+   "mutation": "해당 없음"
+  }
+ ],
+ "reproduction": "engines: export PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc; npm run engines. e2e: HEAP_CHECK=1 E2E_PORT=3162 npm run e2e",
+ "verification": [
+  {
+   "id": "V0",
+   "surface": "cli",
+   "result": "baseline",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/b0-*.log: bcc5c87에서 typecheck·lint·test·engines 통과, e2e(HEAP_CHECK=1) 101 통과 1 실패(roster.spec.ts:37 BT-5 grip.boundingBox 90초 초과) 1 건너뜀",
+   "label": "measured"
+  },
+  {
+   "id": "V1",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u14-summary.txt, u14-*.log: git merge m1/integration → Already up to date. typecheck exit 0, lint exit 0(첫 실행은 증거 폴더 탐침 .cjs 4개 때문에 exit 1 → .cjs.txt로 바꾸고 다시 0), test exit 0(53 파일 통과·2 건너뜀, 435 통과·12 건너뜀), engines exit 0(native==wasm 924e7efa…0be7), e2e HEAP_CHECK=1 exit 0(107 통과, 1 건너뜀, 5.5분)",
+   "label": "measured"
+  },
+  {
+   "id": "V2",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u14-e2e.log 73행: roster.spec.ts:37 BT-5가 전체 e2e에서 50.8초로 통과. 기준선의 시간 초과가 다시 나지 않아 단독 재실행은 하지 않았다",
+   "label": "measured"
+  },
+  {
+   "id": "V3",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u1-33-nav-repeat30-taskset0-3-R1.log: 4코어(taskset -c 0-3), R1, antialias 그대로, navigation.spec 30회 반복 60/60 통과 → host 결정 D",
+   "label": "measured"
+  },
+  {
+   "id": "V4",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u3-32-load.log: npm run test + yes 8개(8코어) 3회 모두 exit 0",
+   "label": "measured"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "bcc5c87..HEAD 전체 diff를 다시 읽었다(제품 코드 1037줄 diff 전체, leak.ts·key-leak.spec 전체, 나머지 시험 diff). console·debugger·.only·waitForTimeout·LEAKTEST·sk-ant 추가 줄 없음",
+   "보안 조건: ApiKeys.tsx 키 값 줄(옛 64-73)과 client.ts putKey 무변경, key 변수를 새로 넘기는 곳 없음, leak.ts scan/needles/ends와 `if (!r.request().failure()) throw e` 줄 무변경, L2가 심는 표면 21개+쿠키 목록 무변경",
+   "어긋남 하나: 12의 diff는 catch 블록 둘과 import 외에 KeyRow 머리에 `const { confirm } = useSession();` 한 줄이 더 있다. 훅은 catch 안에서 부를 수 없어 피할 수 없다. 키 값 줄은 내용 그대로 두 줄 아래로 밀렸을 뿐이다(u9-12-ApiKeys-hunks.diff). host 확인 바람",
+   "33의 시험에서 쓰지 않던 import(ENEMY_TWEEN_MS) 경고를 따로 커밋으로 고쳤다(e8358e2)",
+   "17의 첫 '배치 화면 없음' 단언(배치 제목 '배치')이 실제 배치 화면 제목('방어측 배치')과 달라 헛돌던 것을 ab4e0f4로 고쳤다",
+   "증거 폴더 탐침 스크립트(.cjs)가 lint에 걸려 .cjs.txt로 바꿨다(내용 무변경)",
+   "기능·결함·구조 변경을 커밋마다 나눴다(S-2·27·S-1은 refactor 단독 커밋)"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "범위 항목 30개 모두 커밋됨, 항목별 표는 units",
+   "evidence": "units, git log bcc5c87..HEAD",
+   "label": "measured"
+  },
+  {
+   "claim": "다섯 검사가 merge 뒤 모두 통과(e2e는 HEAP_CHECK=1)",
+   "evidence": "V1",
+   "label": "measured"
+  },
+  {
+   "claim": "33: R1만 두고 antialias는 바꾸지 않았다(host 결정 D)",
+   "evidence": "V3, .routing/evidence/WO-wffinal-impl-r1/u1-33-NEEDS_DECISION.md",
+   "label": "measured"
+  },
+  {
+   "claim": "33 후속 기록: 2코어(taskset 0,1)에서 navigation 30회 실패 전 7/30 → 후 3/30. 남은 비용은 그리기 한 번당 소프트웨어 GL(프로파일에서 JS는 작고 (program) 4.2초, 캔버스를 숨기면 0). antialias: false 실험은 비용을 반으로 줄이고 2코어 0/30이었으나 되돌렸다. 부록 A 6초 긴 작업 합: 8코어 5.7~6.1초 → 4.2~5.0초, 2코어 5.7~5.9초 → 4.5~4.9초",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u1-33-nav-repeat30-taskset01-before.log, u1-33-nav-repeat30-taskset01-after.log, u1-33-nav-repeat30-taskset01-R1-noAA-experiment.log, u1-33-experiments.log, u1-33-appendixA-before.log, u1-33-appendixA-after.log, probe-*.cjs.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "13: L2 흔들림의 원인은 로드 뒤 시작하는 메뉴 링크 RSC 미리 가져오기(/, /lobby, /army, /deploy)의 본문을 문서를 옮긴 뒤 읽으려 한 것. networkidle + settled()로 1코어 80/80",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/u2-13-L2-diagnose.log, u2-13-L2-repeat80-taskset0-after.log",
+   "label": "measured"
+  },
+  {
+   "claim": "11: 2회차 변이에서 실패해도 키·표지가 출력이나 test-results에 남지 않는다(M1·M5·M6; 1회차에는 M1이 출력 1·산출물 2, M5·M6이 출력에 남김). M8 산출물의 LEAKTEST 1건은 L2가 일부러 심은 가짜 대조 표지다(키가 아님)",
+   "evidence": ".routing/evidence/WO-wffinal-impl-r1/mutants-round1/summary.txt, mutants-round2/summary.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "F-1: ReplayFrame.score의 뜻(전체 시야 = 실제 점수, 진영 시야 = 그 진영이 본 점수, 지연 0)을 types.ts 주석에 적었다. M2 WASM 재생기도 같은 ReplayFrame.score 뜻을 구현해야 한다",
+   "evidence": "src/api/types.ts:283-284, src/api/replayScore.test.ts",
+   "label": "measured"
+  },
+  {
+   "claim": "32: 기준선 측정(부하 없음·동시 실행) 897ms·428ms",
+   "evidence": "작업 중 측정, 로그는 남기지 않았다",
+   "label": "measured"
+  },
+  {
+   "claim": "12·14는 가짜 서버로 화면 재현이 안 된다 — M3에서 확인",
+   "evidence": "plan §2 표(12: 화면 재현 불가, 14: 재현 불가)",
+   "label": "inferred"
+  },
+  {
+   "claim": "1: Firefox에서 placeholder 색은 확인하지 않았다",
+   "evidence": "Chromium만 있음",
+   "label": "measured"
+  }
+ ],
+ "out_of_scope_findings": [
+  "키 누설 변이 M4(입력 input.value='' 제거)는 잡히지 않는다: 실패 뒤 입력이 다시 마운트되고 성공 뒤 닫혀 관찰 가능한 동작이 같다(동등 변이). mutants-round1·2",
+  "키 누설 변이 M7(응답 본문 읽기 실패 삼키기)은 L2로 잡히지 않는다: L2 탐침 본문은 정상적으로 읽힌다. 이번 수정은 그 줄을 바꾸지 않았다(throw 줄 무변경)",
+  "17: 연습전은 양쪽이 외부 AI라 서버가 배치하므로 ko.deploy.notices.external(ko.ts의 deploy.notices, deploy.ts notice)은 M1에서 뜰 길이 없어 보인다 [inferred]. 지우지 않았다",
+  "2: 375px에서 로비의 방 유형 카드가 옆으로 넘친다(셸이 아니라 로비 본문). u12-2-after-375.png",
+  "2: 좁은 화면에서 띠가 두세 줄이 되면 calc(100vh - var(--bar-height))로 높이를 잡는 전투·배치·리플레이 화면이 그만큼 세로로 넘친다(넓은 화면은 한 줄이라 그대로)",
+  "host 몫: .routing/repo_checks.json의 critical_flows 문구(화면 라우트 10개)와 #22 수용 기준의 '10개'가 19 뒤로 아홉이다. 구현자는 .routing을 고치지 않았다"
+ ],
+ "open_decisions": [
+  "12의 diff에 catch·import 밖 한 줄(KeyRow 머리의 useSession 훅)이 있다. 받아들일지 host 판단"
+ ]
+}

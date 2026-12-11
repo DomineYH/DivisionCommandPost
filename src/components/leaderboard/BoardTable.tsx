@@ -31,7 +31,7 @@ export function BoardTable({ data }: { data: Leaderboard }) {
       </thead>
       <tbody>
         {data.rows.map((r) => {
-          const extra = [t.factions[r.mainFaction], ...(r.ai ? [t.providers[r.ai.provider], r.ai.model, t.efforts[r.ai.effort]] : [])];
+          const extra = [t.factions[r.mainFaction], ...(r.ai ? [t.providers[r.ai.provider], r.ai.model, t.efforts[r.ai.effort], `${c.avgCalls} ${r.ai.avgCalls}`] : [])];
           return (
             <tr key={r.rank}>
               <td>{r.rank}</td>

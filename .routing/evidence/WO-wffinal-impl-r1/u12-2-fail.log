@@ -1,0 +1,35 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/navigation.spec.ts -g 375px --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/navigation.spec.ts:22:1 › at 375px wide the common shell does not overflow sideways and every menu link stays on screen
+  1) [chromium] › e2e/navigation.spec.ts:22:1 › at 375px wide the common shell does not overflow sideways and every menu link stays on screen 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 48
+    Received:    72
+
+      30 |   for (const box of await Promise.all((await links.all()).map((l) => l.boundingBox()))) {
+      31 |     expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    > 32 |     expect(box!.y + box!.height).toBeLessThanOrEqual(bar.y + bar.height);
+         |                                  ^
+      33 |   }
+      34 |   const main = (await page.getByRole("main").boundingBox())!;
+      35 |   expect(main.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:32:34
+
+    Error Context: test-results/navigation-at-375px-wide-t-d1bb1-y-menu-link-stays-on-screen-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/navigation.spec.ts:22:1 › at 375px wide the common shell does not overflow sideways and every menu link stays on screen 

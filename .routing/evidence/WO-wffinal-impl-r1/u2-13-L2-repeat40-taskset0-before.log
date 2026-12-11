@@ -1,0 +1,147 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L2 --repeat-each=40 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 40 tests using 4 workers
+
+[1/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[2/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[3/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[4/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[5/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[6/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[7/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[8/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[9/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[10/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[11/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[12/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[13/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[14/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[15/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[16/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[17/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[18/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+  1) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "pageerror"
+    Received array: ["수집 실패: Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found"]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      78 |   // 수집이 실패하면 그 이유가 받은 값으로 보인다
+      79 |   const surfacesWith = (m: string) => rec.snapshot(page, context).then((s) => scan(s, [m]), (e: Error) => [e.message]);
+    > 80 |   await expect.poll(() => surfacesWith(planted.pageerror)).toContain("pageerror");
+         |                                                            ^
+      81 |
+      82 |   const snap = await rec.snapshot(page, context);
+      83 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/key-leak.spec.ts:80:60
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium-repeat13/error-context.md
+
+
+  2) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "pageerror"
+    Received array: ["수집 실패: Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found"]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      78 |   // 수집이 실패하면 그 이유가 받은 값으로 보인다
+      79 |   const surfacesWith = (m: string) => rec.snapshot(page, context).then((s) => scan(s, [m]), (e: Error) => [e.message]);
+    > 80 |   await expect.poll(() => surfacesWith(planted.pageerror)).toContain("pageerror");
+         |                                                            ^
+      81 |
+      82 |   const snap = await rec.snapshot(page, context);
+      83 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/key-leak.spec.ts:80:60
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium-repeat15/error-context.md
+
+
+  3) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "pageerror"
+    Received array: ["수집 실패: Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found"]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      78 |   // 수집이 실패하면 그 이유가 받은 값으로 보인다
+      79 |   const surfacesWith = (m: string) => rec.snapshot(page, context).then((s) => scan(s, [m]), (e: Error) => [e.message]);
+    > 80 |   await expect.poll(() => surfacesWith(planted.pageerror)).toContain("pageerror");
+         |                                                            ^
+      81 |
+      82 |   const snap = await rec.snapshot(page, context);
+      83 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/key-leak.spec.ts:80:60
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium-repeat12/error-context.md
+
+
+[19/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[20/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[21/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[22/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[23/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[24/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[25/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[26/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[27/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[28/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[29/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[30/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[31/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[32/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[33/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[34/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+  4) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "pageerror"
+    Received array: ["수집 실패: Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found | Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found"]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      78 |   // 수집이 실패하면 그 이유가 받은 값으로 보인다
+      79 |   const surfacesWith = (m: string) => rec.snapshot(page, context).then((s) => scan(s, [m]), (e: Error) => [e.message]);
+    > 80 |   await expect.poll(() => surfacesWith(planted.pageerror)).toContain("pageerror");
+         |                                                            ^
+      81 |
+      82 |   const snap = await rec.snapshot(page, context);
+      83 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/key-leak.spec.ts:80:60
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium-repeat30/error-context.md
+
+
+[35/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[36/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[37/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[38/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[39/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[40/40] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+  4 failed
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+  36 passed (1.9m)

@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts e2e/command.spec.ts e2e/scenarios.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 30 tests using 3 workers
+
+[1/30] [chromium] › e2e/command.spec.ts:78:1 › AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices
+[2/30] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 1s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 1s)
+[3/30] [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit
+[4/30] [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed
+[5/30] [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings
+[6/30] [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why
+[7/30] [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval
+[8/30] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 1s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 1s)
+[9/30] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped
+[10/30] [chromium] › e2e/command.spec.ts:104:1 › apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar
+[11/30] [chromium] › e2e/army.spec.ts:231:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress
+[12/30] [chromium] › e2e/army.spec.ts:241:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value
+[13/30] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 1s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 1s)
+[14/30] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s)
+[15/30] [chromium] › e2e/scenarios.spec.ts:258:5 › delay 1s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 1s)
+[16/30] [chromium] › e2e/command.spec.ts:122:1 › ranked: external AI is disabled with the reason shown; manual and built-in AI stay selectable
+[17/30] [chromium] › e2e/scenarios.spec.ts:290:5 › delay 1s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 1s)
+[18/30] [chromium] › e2e/command.spec.ts:133:1 › AA-1: in practice both sides are mine, external AI only; each side's setup is applied to that side
+[19/30] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 3s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 3s)
+[20/30] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 3s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 3s)
+[21/30] [chromium] › e2e/command.spec.ts:159:1 › AA-4: the user changes the call and token caps; the server keeps them, and past the call cap the side falls back to built-in AI
+[22/30] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 3s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 3s)
+[23/30] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s)
+[24/30] [chromium] › e2e/scenarios.spec.ts:258:5 › delay 3s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 3s)
+[25/30] [chromium] › e2e/scenarios.spec.ts:290:5 › delay 3s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 3s)
+[26/30] [chromium] › e2e/command.spec.ts:185:1 › AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them
+[27/30] [chromium] › e2e/command.spec.ts:215:1 › AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps
+[28/30] [chromium] › e2e/command.spec.ts:226:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused
+[29/30] [chromium] › e2e/command.spec.ts:253:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that
+[30/30] [chromium] › e2e/command.spec.ts:278:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  30 passed (3.5m)

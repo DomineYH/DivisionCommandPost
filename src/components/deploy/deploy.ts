@@ -62,3 +62,17 @@ export const clock = (ms: number) => {
   const sec = Math.ceil(Math.max(0, ms) / 1000);
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 };
+
+// 확정 표시는 요청을 보내기 전에 하고, 서버가 거절하면 지운다(응답보다 알림이 먼저 와도 "내가 냄"을 잃지 않게)
+export async function confirmWith(send: () => Promise<void>, mark: (on: boolean) => void) {
+  mark(true);
+  try {
+    await send();
+  } catch (e) {
+    mark(false);
+    throw e;
+  }
+}
+
+// 남은 시간 0에서 n번째 다시 읽기까지 기다릴 시간: 처음은 바로, 그 뒤 서버가 차례를 넘길 때까지 2초마다
+export const expiryPollDelay = (n: number) => (n === 0 ? 0 : 2000);

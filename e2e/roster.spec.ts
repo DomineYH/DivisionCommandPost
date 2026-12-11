@@ -230,3 +230,22 @@ test("AI-3: units are taken into manual and handed back to the built-in AI from 
   await d.getByRole("button", { name: t.toAi(ai) }).first().click();
   await expect(d.getByRole("definition").filter({ hasText: r.manualCount(0) })).toBeVisible({ timeout: 5_000 });
 });
+
+// 30: 체크박스에 초점이 있어도 전투 단축키는 먹는다. Space만 체크박스가 받는다(전투는 멈추지 않는다)
+test("with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox", async ({ page }) => {
+  await openRoster(page, "/battle");
+  await page.keyboard.press("Space");
+  const pauseButton = pace(page).getByRole("button", { name: t.pause });
+  await expect(pauseButton).toHaveAttribute("aria-pressed", "true");
+  const box = drawer(page).getByRole("checkbox", { name: r.pickUnit(B1) });
+  await box.check();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("m");
+  await expect(page.getByRole("img", { name: ko.map.label })).toHaveAttribute("data-mode", "move");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("img", { name: ko.map.label })).toHaveAttribute("data-mode", "select");
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(box).not.toBeChecked();
+  await expect(pauseButton).toHaveAttribute("aria-pressed", "true");
+});

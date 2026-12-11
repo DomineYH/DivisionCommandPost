@@ -13,7 +13,7 @@ export type CommandForm = {
   model: string;
   effort: Effort;
   intervalMin: 15 | 30 | 60;
-  callCap: number;
+  callCap: number; // 입력을 비운 동안은 NaN(빈 칸으로 보인다). required·min이 제출을 막는다
   tokenCap: number;
 };
 
@@ -110,8 +110,8 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
             min={1}
             step={1}
             required
-            value={value.callCap}
-            onChange={(e) => onChange({ ...value, callCap: Number(e.target.value) })}
+            value={Number.isNaN(value.callCap) ? "" : value.callCap}
+            onChange={(e) => onChange({ ...value, callCap: e.target.valueAsNumber })}
           />
           <TextInput
             label={t.tokenCap}
@@ -119,8 +119,8 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
             min={1}
             step={1}
             required
-            value={value.tokenCap}
-            onChange={(e) => onChange({ ...value, tokenCap: Number(e.target.value) })}
+            value={Number.isNaN(value.tokenCap) ? "" : value.tokenCap}
+            onChange={(e) => onChange({ ...value, tokenCap: e.target.valueAsNumber })}
           />
         </div>
       )}

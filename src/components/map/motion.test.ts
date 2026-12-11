@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import type { ContactId, EnemyContact, OwnUnit, UnitId } from "@/api";
+import type { BattleSync, CommandId, ContactId, EnemyContact, OwnUnit, UnitId } from "@/api";
 import { center, hexAt, HEX_STEP, neighbors } from "@/components/map/hex";
-import { trackPoint, unitPoint, updateSteps, updateTracks } from "@/components/map/motion";
+import { animated, trackPoint, unitPoint, updateSteps, updateTracks } from "@/components/map/motion";
 
 const contact = (id: string, q: number, r: number) =>
   ({ level: "unidentified", contactId: id as ContactId, hex: { q, r } }) as EnemyContact;
@@ -62,5 +62,37 @@ describe("own units move every frame along path / nextHexAt", () => {
     expect(unitPoint(unit(0, null, []), s0.get("u1" as UnitId)!, 99)).toEqual(center({ q: 0, r: 0 }));
     const s1 = updateSteps(s0, [unit(1, 16)], 13);
     expect(s1.get("u1" as UnitId)).toEqual({ hex: { q: 1, r: 0 }, start: 13 });
+  });
+});
+
+describe("animated: is anything on the map changing with time", () => {
+  const standing = { id: "u1" as UnitId, hex: { q: 0, r: 0 }, path: [], nextHexAt: null, status: "ok" } as unknown as OwnUnit;
+  const moving = { ...standing, path: [{ q: 1, r: 0 }], nextHexAt: 12 } as OwnUnit;
+  const sync = (o: Partial<BattleSync> = {}) =>
+    ({ gameTime: 10, pace: { speed: 1, paused: false, fixed: false }, myUnits: [standing], events: [], pending: [], ...o }) as BattleSync;
+  const none = new Map();
+
+  test("a flowing battle with standing units is still", () => expect(animated(sync(), none, 0, 500)).toBe(false));
+  test("a unit on its way to the next hex moves, until it gets there", () => {
+    expect(animated(sync({ myUnits: [moving] }), none, 0, 1900)).toBe(true);
+    expect(animated(sync({ myUnits: [moving] }), none, 0, 2000)).toBe(false);
+  });
+  test("a paused battle does not move its units", () =>
+    expect(animated(sync({ myUnits: [moving], pace: { speed: 1, paused: true, fixed: false } }), none, 0, 500)).toBe(false));
+  test("a pending command counts down until it applies, paused or not", () => {
+    const pending = [{ command: { id: "p" as CommandId, unitId: "u1" as UnitId, type: "stop" as const }, appliesInMs: 1000 }];
+    const paused = { speed: 1 as const, paused: true, fixed: false };
+    expect(animated(sync({ pending, pace: paused }), none, 0, 900)).toBe(true);
+    expect(animated(sync({ pending, pace: paused }), none, 0, 1000)).toBe(false);
+  });
+  test("an enemy marker is animated while it slides", () => {
+    const tracks = updateTracks(updateTracks(new Map(), [contact("c1", 2, 2)], 0), [contact("c1", 3, 2)], 1000);
+    expect(animated(sync(), tracks, 1000, 1299)).toBe(true);
+    expect(animated(sync(), tracks, 1000, 1300)).toBe(false);
+  });
+  test("a shell burst is animated while it fades", () => {
+    const events = [{ seq: 1, at: 6, kind: "shelling" as const, hex: { q: 0, r: 0 }, by: "mine" as const }];
+    expect(animated(sync({ events }), none, 0, 900)).toBe(true); // 게임 10.9분, 4.9분 지남
+    expect(animated(sync({ events }), none, 0, 1100)).toBe(false);
   });
 });

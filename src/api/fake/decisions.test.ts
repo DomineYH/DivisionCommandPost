@@ -79,8 +79,12 @@ async function eventsOf(withDefenderOnlyEvent: boolean) {
   const { clock, atk, def, matchId } = demoBattle(1);
   const all: Record<Side, BattleEvent[]> = { attacker: [], defender: [] };
   const cursor: Partial<Record<Side, string>> = {};
-  for (let ms = 500; ms <= 181_000; ms += 500) {
-    clock.advance(500);
+  // 2.5초마다 폴링한다(사건 번호는 폴링 빈도와 무관하다). 명령을 보내는 30.5초와 끝 181초는 꼭 들른다
+  const times = [...Array.from({ length: 72 }, (_, i) => (i + 1) * 2500), 30_500, 181_000].sort((a, b) => a - b);
+  let last = 0;
+  for (const ms of times) {
+    clock.advance(ms - last);
+    last = ms;
     for (const [side, api] of [["attacker", atk], ["defender", def]] as const) {
       const req: SyncRequest = { since: cursor[side] as never };
       if (side === "defender" && withDefenderOnlyEvent && ms === 30_500)

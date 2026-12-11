@@ -280,6 +280,8 @@ export type ReplayFrame = {
   weather: Weather;
   night: boolean;
   objectives: ObjectiveState[];
+  // 전체 시야는 실제 점수. 진영 시야는 그 진영이 본 점수(전투 중 점수와 같은 규칙, 지연 0으로 다시 만든다):
+  // 자기 몫의 적 손실은 그 진영이 관측하던 적의 손실만, 상대 몫과 목표 점수는 실제 값. M2 재생기도 같은 뜻을 구현한다.
   score: Record<Side, ScoreParts>;
 } & (
   | { view: "all"; units: ReplayUnit[] }

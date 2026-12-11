@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/deploy/deploy.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/components/deploy/deploy.test.ts (7 tests | 2 failed) 19ms
+   × confirming marks the side as submitted before the request goes out, and unmarks it if the server refuses 6ms
+   × at zero time left the screen reads once right away, then every 2 s 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/deploy/deploy.test.ts > confirming marks the side as submitted before the request goes out, and unmarks it if the server refuses
+TypeError: confirmWith is not a function
+ ❯ src/components/deploy/deploy.test.ts:59:14
+     57|   const marks: boolean[] = [];
+     58|   let answer!: () => void;
+     59|   const ok = confirmWith(() => new Promise<void>((r) => (answer = r)),…
+       |              ^
+     60|   expect(marks).toEqual([true]);
+     61|   answer();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/deploy/deploy.test.ts > at zero time left the screen reads once right away, then every 2 s
+TypeError: undefined is not a function
+ ❯ src/components/deploy/deploy.test.ts:71:24
+     69| // 21: 남은 시간이 0이면 바로 한 번 다시 읽고, 서버가 차례를 아직 안 넘겼으면 2초마다 다시 읽는다
+     70| test("at zero time left the screen reads once right away, then every 2…
+     71|   expect([0, 1, 2, 10].map(expiryPollDelay)).toEqual([0, 2000, 2000, 2…
+       |                        ^
+     72| });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  22:51:19
+   Duration  308ms (import 36%, tests 27%, transform 22%, worker 14%)
+

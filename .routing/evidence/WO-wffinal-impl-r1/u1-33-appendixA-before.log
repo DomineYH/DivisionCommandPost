@@ -1,0 +1,10 @@
+# before (bcc5c87 build), 8 cores, no throttle
+{"run":1,"rate":1,"longtask_sum_ms_in_6s":5910,"longtask_count":24,"longtask_median_ms":235,"click_to_result_ms":2660}
+{"run":2,"rate":1,"longtask_sum_ms_in_6s":6123,"longtask_count":24,"longtask_median_ms":262,"click_to_result_ms":3444}
+{"run":3,"rate":1,"longtask_sum_ms_in_6s":5684,"longtask_count":17,"longtask_median_ms":340,"click_to_result_ms":5551}
+# before, CPU 8x throttle
+{"run":1,"rate":8,"longtask_sum_ms_in_6s":5647,"longtask_count":17,"longtask_median_ms":333,"click_to_result_ms":4879}
+{"run":2,"rate":8,"longtask_sum_ms_in_6s":5335,"longtask_count":19,"longtask_median_ms":281,"click_to_result_ms":4861}
+# before, taskset -c 0,1
+{"run":1,"rate":1,"longtask_sum_ms_in_6s":5681,"longtask_count":14,"longtask_median_ms":407,"click_to_result_ms":8143}
+{"run":2,"rate":1,"longtask_sum_ms_in_6s":5866,"longtask_count":15,"longtask_median_ms":391,"click_to_result_ms":4267}

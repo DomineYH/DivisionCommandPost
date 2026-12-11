@@ -132,3 +132,14 @@ test("E11: the withdraw button is disabled and described by its notice", async (
   await expect(withdraw).toBeDisabled();
   await expect(withdraw).toHaveAccessibleDescription(t.accountCard.withdrawNote);
 });
+
+// 3: 설정에는 내 전적 한 줄과 순위표로 가는 길만 둔다(전체 표는 순위표 화면)
+test("settings shows my record as one summary line with a link to the leaderboards", async ({ page }) => {
+  const l = ko.leaderboard;
+  await page.goto("/settings");
+  const card = page.getByRole("region", { name: l.mine });
+  await expect(card).toContainText(l.mineSummary(3, 1, 1)); // 사람 대 사람 2·1·1 + 사람 대 내장 AI 1·0·0
+  await expect(card.getByRole("table")).toHaveCount(0);
+  await card.getByRole("link", { name: l.toBoards }).click();
+  await expect(h1(page)).toHaveText(l.title);
+});

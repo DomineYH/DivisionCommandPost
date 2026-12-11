@@ -3,9 +3,9 @@ import type { BattleMap, BattleSync, ContactId, Hex, OwnUnit, UnitId, UnitType }
 import { ko } from "@/messages/ko";
 import { center, hexAt, mapSize, type Point } from "@/components/map/hex";
 import { placeLabels, type Box, type Placement } from "@/components/map/labels";
-import { ENEMY_TWEEN_MS, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
+import { animated, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
 import { drawOverlays, drawPending, pendingTarget, type OverlayCtx } from "@/components/map/overlays";
-import { BASE, COLOR, drawMarker, type Marker } from "@/components/map/symbols";
+import { BASE, COLOR, drawMarker, markerColors, type Marker } from "@/components/map/symbols";
 import { drawFog, drawNight, drawTerrain } from "@/components/map/terrain";
 
 export type MapMode = "select" | "move" | "attack" | "fire" | "patrol";
@@ -17,6 +17,7 @@ export type SceneInput = {
   selection: UnitId[];
   mode: MapMode;
   labels: LabelMode;
+  ownAs?: "friend" | "foe"; // 기본 friend. foe면 myUnits를 적 색, contacts·ghosts를 아군 색으로 그린다(리플레이 상대 시야)
 };
 export type ContextTarget = { hex: Hex; unitId?: UnitId; contactId?: ContactId };
 export type SceneHandlers = {
@@ -80,6 +81,7 @@ export class MapScene {
   private cam = { s: 1, ox: 0, oy: 0 };
   private layout = { dirty: true, cam: this.cam, at: 0 };
   private drawn = { dirty: true, cam: this.cam, size: "" }; // 마지막으로 그린 상태. 바뀐 것이 없으면 그리지 않는다
+  private wasLive = false;
   private drag: { x: number; y: number; ox: number; oy: number; moved: boolean } | null = null;
   private hover: Hex | null = null;
   private readonly off: (() => void)[] = [];
@@ -119,7 +121,7 @@ export class MapScene {
       this.buildObjectives(next);
       this.fit();
     }
-    if (prev?.sync !== next.sync) {
+    if (prev?.sync !== next.sync || prev?.ownAs !== next.ownAs) {
       const now = performance.now();
       this.receivedAt = now;
       this.tracks = updateTracks(this.tracks, next.sync.contacts, now);
@@ -160,8 +162,9 @@ export class MapScene {
   private syncViews(inp: SceneInput) {
     const { sync, labels } = inp, sel = new Set<string>(inp.selection), types = new Map(inp.unitTypes.map((t) => [t.id as string, t]));
     const keep = new Set<string>();
-    const L = ko.map;
-    const put = (key: string, m: Marker, lines: string[], where: () => Point, hit: View["hit"]) => {
+    const L = ko.map, foe = inp.ownAs === "foe";
+    const put = (key: string, marker: Marker, lines: string[], where: () => Point, hit: View["hit"]) => {
+      const m: Marker = foe ? { ...marker, foe } : marker;
       keep.add(key);
       const v = this.views.get(key) ?? this.addView(key);
       const sig = JSON.stringify(m);
@@ -170,9 +173,10 @@ export class MapScene {
       v.where = where;
       v.hit = hit;
       v.ghost = m.kind === "ghost";
-      v.side = m.kind === "own" ? COLOR.mine : COLOR.enemy;
+      const side = markerColors(m).side;
       const text = labels === "off" ? "" : lines.join("\n");
-      if (text !== v.lines) {
+      if (text !== v.lines || side !== v.side) {
+        v.side = side;
         v.text.text = text;
         v.text.style.fill = v.ghost ? 0xb9a9a6 : 0xeef2f5;
         v.bg.clear().rect(0, 0, v.text.width + 8, v.text.height + 3).fill({ color: v.ghost ? 0x141414 : 0x0e1116, alpha: v.ghost ? 0.55 : 0.8 })
@@ -242,11 +246,12 @@ export class MapScene {
     });
   }
 
-  private colorObjectives({ map, sync }: SceneInput) {
+  private colorObjectives({ map, sync, ownAs }: SceneInput) {
     map.objectives.forEach((o, k) => {
       const owner = sync.objectives.find((x) => x.id === o.id)?.owner;
       const ring = this.objectives[k].root.children[0] as Graphics;
-      ring.clear().circle(0, 0, 15).stroke({ width: 2.5, color: owner === sync.mySide ? COLOR.mine : COLOR.enemy });
+      const mine = (owner === sync.mySide) !== (ownAs === "foe");
+      ring.clear().circle(0, 0, 15).stroke({ width: 2.5, color: mine ? COLOR.mine : COLOR.enemy });
     });
   }
 
@@ -255,13 +260,15 @@ export class MapScene {
   }
 
   // ── 매 프레임 ──
-  // 게임 시각이 흐르거나 적 표지가 옮겨지는 중이거나 전송 중 명령이 있으면 매 프레임, 아니면 바뀐 때만 그린다.
+  // 시간에 따라 바뀌는 것이 있으면 매 프레임, 아니면 바뀐 때만 그린다.
+  // 움직임이 끝난 첫 프레임은 최종 모습과 라벨 자리를 한 번 더 그린다.
   private frame() {
     const inp = this.input;
     if (!inp) return false;
     const now = performance.now(), size = `${this.app.screen.width}x${this.app.screen.height}`;
-    const live = !inp.sync.pace.paused || inp.sync.pending.some((p) => p.appliesInMs > now - this.receivedAt) ||
-      [...this.tracks.values()].some((t) => now - t.start < ENEMY_TWEEN_MS);
+    const live = animated(inp.sync, this.tracks, this.receivedAt, now);
+    if (this.wasLive && !live) this.drawn.dirty = this.layout.dirty = true;
+    this.wasLive = live;
     if (!live && !this.drawn.dirty && this.drawn.cam === this.cam && this.layout.cam === this.cam && this.drawn.size === size) return false;
     this.drawn = { dirty: false, cam: this.cam, size };
     const { s, ox, oy } = this.cam, gm = this.gameMinute();

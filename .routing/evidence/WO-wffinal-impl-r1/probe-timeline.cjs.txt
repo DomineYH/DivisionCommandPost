@@ -1,0 +1,21 @@
+const { chromium } = require(process.cwd() + "/node_modules/@playwright/test");
+(async () => {
+  const b = await chromium.launch(); const base = "http://127.0.0.1:3163";
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] } });
+  await ctx.addInitScript(() => { window.__long = []; new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => [e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] }); });
+  const p = await ctx.newPage();
+  await p.goto(base + "/battle"); await p.getByRole("heading", { level: 1 }).first().waitFor();
+  const t0 = await p.evaluate(() => performance.now());
+  const rows = [];
+  for (let i = 0; i < 20; i++) {
+    await p.waitForTimeout(1000);
+    rows.push(await p.evaluate(() => {
+      const el = document.querySelector('[role=img]'); if (!el) return null; const k = Object.keys(el).find((x) => x.startsWith("__reactFiber$"));
+      let f = el[k]; while (f && !(f.memoizedProps && f.memoizedProps.sync)) f = f.return; const s = f.memoizedProps.sync;
+      return { gt: s.gameTime, shells: s.events.filter((e) => e.kind === "shelling" && s.gameTime - e.at <= 5).map((e) => e.at), moving: s.myUnits.filter((u) => u.path.length && u.nextHexAt !== null && s.gameTime < u.nextHexAt).length, pending: s.pending.length };
+    }));
+  }
+  const long = await p.evaluate(() => window.__long);
+  rows.forEach((r, i) => { const a = t0 + i * 1000, z = a + 1000; const ms = long.filter(([s]) => s >= a && s < z).reduce((x, [, d]) => x + d, 0); console.log(`${i}-${i + 1}s longtask ${Math.round(ms)}ms`, JSON.stringify(r)); });
+  await b.close();
+})();

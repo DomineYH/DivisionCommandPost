@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/deploy.spec.ts -g waiting and links back --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby
+  1) [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "상대의 편성을 기다리는 중"
+    Received: "아직 전투 단계가 아니다"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status">아직 전투 단계가 아니다</p>
+           - unexpected value "아직 전투 단계가 아니다"
+
+
+      133 |   await page.getByRole("button", { name: ko.army.submit }).click();
+      134 |   await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+    > 135 |   await expect(page.getByRole("status")).toHaveText(t.wait.opponent);
+          |                                          ^
+      136 |   await page.getByRole("link", { name: t.wait.lobby }).click();
+      137 |   await expect(h1(page)).toHaveText(l.title);
+      138 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/deploy.spec.ts:135:42
+
+    Error Context: test-results/deploy-after-submitting-my-45eca-and-links-back-to-the-lobby-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby 

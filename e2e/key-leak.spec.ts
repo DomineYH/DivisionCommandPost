@@ -18,9 +18,11 @@ async function saved(page: Page) {
   const row = keyRow(page);
   await expect(row.getByRole("button", { name: k.replace })).toBeVisible();
   const text = (await row.innerText()).replace(/\s+/g, " ").trim();
-  expect(text, "row text is only the allowed labels").toMatch(
-    new RegExp(`^${k.providers.anthropic} ${k.registered} · \\d{4}-\\d{2}-\\d{2} ${k.registeredOn} ${k.replace} ${k.remove}$`),
-  );
+  // 실패해도 받은 글자를 찍지 않고, 실패 산출물에 남지 않게 페이지를 비운다(11)
+  const allowed = new RegExp(`^${k.providers.anthropic} ${k.registered} · \\d{4}-\\d{2}-\\d{2} ${k.registeredOn} ${k.replace} ${k.remove}$`);
+  const ok = allowed.test(text);
+  if (!ok) await page.goto("about:blank");
+  expect(ok, "row text is only the allowed labels").toBe(true);
 }
 
 test("L2: the scanner finds a planted marker on every surface it reads, under that surface's name", async ({ page, context }) => {
@@ -38,6 +40,9 @@ test("L2: the scanner finds a planted marker on every surface it reads, under th
 
   await page.route("**/leak-probe", (r) => r.fulfill({ headers: { "x-probe": planted["response.headers"] }, body: planted["response.body"] }));
   await page.goto(`/units?probe=${planted["navigation.url"]}`);
+  // 다음 문서로 옮기기 전에 앞 문서의 응답 본문을 다 읽는다(13). 메뉴 링크 미리 가져오기는 로드 뒤에 시작하므로 네트워크가 잠잠해질 때까지 먼저 기다린다
+  await page.waitForLoadState("networkidle");
+  await rec.settled();
   await page.goto("/settings");
   await expect(keyRow(page)).toBeVisible();
   await page.evaluate(async (p) => {
@@ -97,8 +102,12 @@ test("L1: a key typed into settings is found nowhere but its own input, and nowh
   const short = shortMarker();
   const one = needles(first.full, first.secret);
   const both = [...one, ...needles(second.full, second.secret)];
-  const check = async (when: string, ns: string[], allowed: string[] = []) =>
-    expect(scan(await rec.snapshot(page, context), ns), `surfaces holding the key at ${when}`).toEqual(allowed);
+  // 판정은 표면 이름만 내놓는다. 누설을 찾으면 페이지를 비운 뒤 실패한다: 실패 산출물(페이지 스냅숏)에 표지가 남지 않게(11)
+  const check = async (when: string, ns: string[], allowed: string[] = []) => {
+    const found = scan(await rec.snapshot(page, context), ns);
+    if (found.join() !== allowed.join()) await page.goto("about:blank");
+    expect(found, `surfaces holding the key at ${when}`).toEqual(allowed);
+  };
 
   await page.goto("/settings");
   const row = keyRow(page);
@@ -131,9 +140,11 @@ test("L1: a key typed into settings is found nowhere but its own input, and nowh
   await row.getByRole("button", { name: k.replace }).click();
   await keyInput(page).fill(short);
   await row.getByRole("button", { name: k.save }).click();
-  await expect(row.getByRole("alert")).toHaveText(k.invalid);
-  await expect(keyInput(page)).toHaveValue("");
-  await check("T5 malformed key", [...both, short]);
+  const alert = row.getByRole("alert");
+  await expect(alert).toBeVisible();
+  await check("T5 malformed key", [...both, short]); // UI 단언보다 먼저: 오류 문구에 키가 붙었으면 여기서 표면 이름으로 실패한다
+  expect((await alert.innerText()) === k.invalid, "fixed error text").toBe(true);
+  expect((await keyInput(page).inputValue()) === "", "input cleared").toBe(true);
   await row.getByRole("button", { name: k.cancel }).click();
   await saved(page);
 

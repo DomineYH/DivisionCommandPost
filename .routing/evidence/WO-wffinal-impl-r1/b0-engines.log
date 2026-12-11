@@ -1,0 +1,27 @@
+npm notice run engines
+npm notice run bash scripts/engines.sh
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling cfg-if v1.0.5
+   Compiling hybrid-array v0.4.16
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.3
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wffinal/crates/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.17s
+     Running unittests src/lib.rs (target/debug/build/rules-core/563558af485ca544/out/rules_core-563558af485ca544)
+
+running 1 test
+test tests::smoke_hash_is_stable_sha256_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests rules_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+native hash: 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7
+wasm hash:   924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7

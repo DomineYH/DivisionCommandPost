@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts -g practice --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped
+  1) [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('명령 구간 (게임 시간)')
+    Expected: "30"
+    Received: "60"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('명령 구간 (게임 시간)') with timeout 5000ms
+      - waiting for getByLabel('명령 구간 (게임 시간)')
+        14 × locator resolved to <select class="bfn3sa_control">…</select>
+           - unexpected value "60"
+
+
+      198 |   await expectExternalOnly(page);
+      199 |   // 35: 수비 쪽 차례는 공격 쪽 설정을 넘겨받지 않고 기본값으로 시작한다
+    > 200 |   await expect(page.getByLabel(t.command.interval)).toHaveValue("30");
+          |                                                     ^
+      201 |   await expect(page.getByLabel(t.command.callCap)).toHaveValue("72");
+      202 |   await expect(page.getByLabel(t.command.tokenCap)).toHaveValue("400000");
+      203 |   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.google });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/army.spec.ts:200:53
+
+    Error Context: test-results/army-practice-AA-1·AA-4-on-7e9e7-vider-has-no-key-is-stopped-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 

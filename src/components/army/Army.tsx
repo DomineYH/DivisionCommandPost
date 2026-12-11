@@ -9,6 +9,7 @@ import { FactionPicker, UnitTable } from "@/components/army/Purchase";
 import { SavedLoadouts } from "@/components/army/SavedLoadouts";
 import { problem, spent, toCounts, toLines, type Counts } from "@/components/army/budget";
 import { armyError } from "@/components/army/rules";
+import { thenIfStillHere } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { ko } from "@/messages/ko";
@@ -112,12 +113,14 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
       if (command.mode === "external" && !(await api.keyStatus()).some((k) => k.provider === command.provider && k.registered)) {
         setKeyMissing(command.provider);
       } else {
-        await api.submitLoadout(matchId, { faction, units: lines, command: toSetup(command), as: slot.as });
-        const next = await openSlot(api, matchId);
-        if (next) {
+        const sent = api.submitLoadout(matchId, { faction, units: lines, command: toSetup(command), as: slot.as }).then(() => openSlot(api, matchId));
+        // 요청 중 다른 화면으로 옮겼으면 응답이 와도 전투 화면으로 끌고 가지 않는다(14)
+        await thenIfStillHere(sent, (next) => {
+          if (!next) return router.push(`/battle?match=${matchId}`);
           setSlot(next);
           setCounts({});
-        } else router.push(`/battle?match=${matchId}`);
+          setCommand(defaultCommand(models, next.kind)); // 진영마다 따로 정한다(35)
+        });
       }
     } catch (err) {
       if (err instanceof ApiError && err.code === "key_missing") setKeyMissing(command.provider);
@@ -139,7 +142,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
             <UnitTable types={types} counts={army} credits={slot.credits} onChange={league ? undefined : setCounts} />
           </Panel>
           <Panel title={t.command.title}>
-            <CommandSetup kind={slot.kind} models={models} value={command} onChange={setCommand} />
+            <CommandSetup kind={slot.kind} models={models} value={command} onChange={(c) => (setCommand(c), setKeyMissing(null))} />
           </Panel>
         </form>
         <Panel title={t.ledger}>

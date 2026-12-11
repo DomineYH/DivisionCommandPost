@@ -19,7 +19,6 @@ const t = ko.devUi;
 const kebab = (name: string) => name.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`);
 const textSizes = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 const spaces = [1, 2, 3, 4, 5, 6, 7];
-const statusTone = { 확인됨: "success", 추정: "warning", "출처 미확인": "danger" } as const;
 
 export default function DevUiPage() {
   if (process.env.NODE_ENV === "production" && process.env.DEV_UI !== "1") notFound();
@@ -116,7 +115,7 @@ export default function DevUiPage() {
                   <Badge tone={`grade${r.grade}`}>{r.grade}</Badge>
                 </td>
                 <td>
-                  <Badge tone={statusTone[r.status]}>{r.status}</Badge>
+                  <Badge tone={r.tone}>{r.status}</Badge>
                 </td>
               </tr>
             ))}

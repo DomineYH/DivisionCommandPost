@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { MapId, MatchId, MatchResult } from "@/api";
+import type { MapId, MatchId, MatchKind, MatchResult } from "@/api";
 import { ResultView } from "@/components/result/ResultView";
 
 const base: MatchResult = {
@@ -11,12 +11,12 @@ const base: MatchResult = {
   losses: { mine: { strengthLost: 1940, unitsDestroyed: 2 }, enemy: { strengthLost: 2610, unitsDestroyed: 4 } },
   standing: { board: "pvp", pointsGained: 1, rankBefore: 14, rankAfter: 11, counted: true },
 };
-const render = (result: MatchResult) =>
+const render = (result: MatchResult, kind: MatchKind = "ranked") =>
   renderToStaticMarkup(
     createElement(ResultView, {
       ended: {
         matchId: "m-1" as MatchId,
-        kind: "ranked",
+        kind,
         mySide: "attacker",
         mapId: "dabu" as MapId,
         rev: 1,
@@ -52,6 +52,13 @@ describe("결과 화면", () => {
     const s = text(render({ ...base, standing: null }));
     expect(s).toContain("순위표에 반영되지 않는 전투다.");
     expect(s).not.toContain("순위 밖");
+  });
+
+  // 10: 방 유형은 로비와 같은 이름이고, 들어가는 순위표 이름은 따로 붙인다
+  test("방 유형은 로비 이름으로, 순위표는 「순위표: …」로 따로 보인다", () => {
+    expect(text(render(base))).toContain("다부동 · 순위전 · 순위표: 사람 대 사람 · 시간 종료");
+    expect(text(render({ ...base, standing: null }, "solo"))).toContain("· 혼자 연습 · 순위표: 사람 대 내장 AI ·");
+    expect(text(render({ ...base, standing: null }, "friendly"))).toContain("· 친선전 · 어느 순위표에도 들지 않는다 ·");
   });
 
   test("리플레이 보기는 이 전투의 리플레이로 간다", () => {

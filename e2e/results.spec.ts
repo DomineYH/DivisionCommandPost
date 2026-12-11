@@ -14,7 +14,7 @@ const row = (page: Page, table: string, header: string) =>
 test("BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link", async ({ page }) => {
   await page.goto("/result?match=past-1");
   await expect(h1(page)).toHaveText(r.title);
-  await expect(page.getByText(`다부동 · ${r.kinds.ranked} · ${r.endReasons.time}`)).toBeVisible();
+  await expect(page.getByText(`다부동 · ${ko.lobby.kinds.ranked} · ${r.board(l.boards.pvp)} · ${r.endReasons.time}`)).toBeVisible(); // 10: 로비 이름 + 순위표
   await expect(page.getByText(/^나 8\s*:\s*상대 3$/)).toBeVisible();
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);
 
@@ -88,7 +88,7 @@ test.describe("signed out", () => {
     // 접힌 AI 정보는 이름 아래 한 줄로 남는다
     await expect(page.getByRole("table", { name: l.boards.vs_builtin })).toBeVisible();
     await tabs.getByRole("tab", { name: l.boards.ai_league }).click();
-    await expect(page.getByText("국군 · Anthropic · claude-opus-5-5 · 높음")).toBeVisible();
+    await expect(page.getByText(`국군 · Anthropic · claude-opus-5-5 · 높음 · ${l.columns.avgCalls} 72`, { exact: true })).toBeVisible(); // 8: 판당 평균 호출도 접힌 줄에
   });
 });
 
@@ -100,7 +100,7 @@ test("AC-4: my record shows each board's standing and past battles that open the
 
   const past = mine.getByRole("table", { name: l.pastMatches }).getByRole("row").filter({ hasText: "다부동" });
   await expect(past).toContainText(r.verdicts.win);
-  await expect(past).toContainText(`${l.factions.rok} 대 ${l.factions.kpa}`);
+  await expect(past).toContainText(l.vs(l.factions.rok, l.factions.kpa));
   await past.getByRole("link", { name: l.open }).click();
   await expect(page).toHaveURL("/result?match=past-1");
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);

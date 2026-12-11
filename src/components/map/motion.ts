@@ -1,5 +1,6 @@
 import type { BattleSync, ContactId, EnemyContact, GameMinute, Hex, OwnUnit, UnitId } from "@/api";
 import { center, type Point } from "@/components/map/hex";
+import { SHELL_FADE_MIN } from "@/components/map/overlays";
 
 export const ENEMY_TWEEN_MS = 300;
 
@@ -41,4 +42,15 @@ export function unitPoint(u: OwnUnit, step: Step, now: GameMinute): Point {
   if (!u.path.length || u.nextHexAt === null) return center(u.hex);
   const span = u.nextHexAt - step.start;
   return lerp(center(u.hex), center(u.path[0]), span > 0 ? clamp01((now - step.start) / span) : 1);
+}
+
+// 시간에 따라 그림이 바뀌는 것이 있는가: 적 표지 보간, 전송 중 명령의 남은 초, 움직이는 아군, 흐려지는 탄착.
+// 시간에 기대는 그리기를 더하면 여기에도 더한다. 거짓이면 장면은 바뀐 때만 그린다.
+export function animated(s: BattleSync, tracks: Map<ContactId, Track>, receivedAt: number, now: number) {
+  const since = now - receivedAt, gm = gameNow(s, since);
+  return [...tracks.values()].some((t) => now - t.start < ENEMY_TWEEN_MS) ||
+    s.pending.some((p) => p.appliesInMs > since) ||
+    (!s.pace.paused && (
+      s.myUnits.some((u) => u.status !== "destroyed" && u.path.length > 0 && u.nextHexAt !== null && gm < u.nextHexAt) ||
+      s.events.some((e) => e.kind === "shelling" && gm - e.at <= SHELL_FADE_MIN)));
 }

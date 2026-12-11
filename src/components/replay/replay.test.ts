@@ -54,3 +54,14 @@ test("a side's view is drawn from that side, with its fog, contacts and score", 
   expect(s.ghosts).toHaveLength(1);
   expect(s.score).toEqual({ mine: base.score.attacker, enemy: base.score.defender });
 });
+
+// 25: 리플레이의 진영색은 리플레이를 여는 사용자의 진영 기준이다(상대 시야에서도 내 부대는 아군 색)
+test("only the other side's view draws its own units in enemy colours", async () => {
+  const { ownAsFor } = await import("@/components/replay/toSync");
+  for (const mySide of ["attacker", "defender"] as const) {
+    const other = mySide === "attacker" ? "defender" : "attacker";
+    expect(ownAsFor(mySide, mySide)).toBe("friend");
+    expect(ownAsFor("all", mySide)).toBe("friend");
+    expect(ownAsFor(other, mySide)).toBe("foe");
+  }
+});

@@ -53,11 +53,14 @@ test("RK-3: an ended battle opens from its result and replays from its record, w
   expect(shots[0].equals(shots[1])).toBe(false);
   expect(shots[1].equals(shots[2])).toBe(false);
 
-  // 끝까지 가면 끝난 까닭과 점수(결과 화면과 같은 8 : 3)
+  // 끝까지 가면 끝난 까닭과 점수. 진영 시야의 점수는 그 진영이 본 값이고, 전체 시야는 결과 화면과 같은 8 : 3(F-1)
   await bar.fill("180");
   await expect(page.getByText(t.ended(ko.result.endReasons.time))).toBeVisible();
   const score = page.getByRole("region", { name: t.score });
+  await expect(score.getByText(t.scoreSeen)).toBeVisible();
+  await views.getByRole("button", { name: t.views.all }).click();
   await expect(score.getByRole("definition")).toHaveText(["3", "8"]);
+  await expect(score.getByText(t.scoreSeen)).toHaveCount(0);
 });
 
 test("F-2: playing to the end stops, and moving the bar back afterwards does not start playing again", async ({ page }) => {

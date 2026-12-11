@@ -2,11 +2,11 @@ import type { ContactId, Replay, ReplayFrame, ReplayPlayer, ReplayView, Side, Un
 import { ApiError } from "@/api/errors";
 import { mapOf } from "@/api/fake/data";
 import { DATA_VERSION, EngineSim, RULE_VERSION, setupOf } from "@/api/fake/engineSim";
-import { battleView, createFog, ownUnit, refresh, score, type FogState } from "@/api/fake/fog";
+import { battleView, createFog, ownUnit, recordLosses, refresh, score, type FogState } from "@/api/fake/fog";
 
 // 리플레이 재생기(계획 5장): 기록의 편성·배치·시드로 엔진을 다시 만들고 inputs를 같은 순서로 먹인다. 내장 AI는 재생 때 다시 돈다.
 // 게임 분 k의 상태 = k분까지 걸은 뒤, 진영 시야를 지연 0 규칙으로 갱신하고, at = k인 입력을 order 순으로 넣은 상태.
-// 진영 시야(접촉 번호·잔상)는 재생기 안에서만 뜻이 있다. 실제 전투의 번호는 지연에 따라 달랐다.
+// 진영 시야(접촉 번호·잔상·본 손실)는 재생기 안에서만 뜻이 있다. 실제 전투의 번호와 점수 갱신 시점은 지연에 따라 달랐다.
 // M1에서는 TS 엔진, M2에서는 WASM 코어가 이 자리를 맡는다.
 const SIDES: readonly Side[] = ["attacker", "defender"];
 const SAVE_EVERY = 60; // 저장점 간격(게임 분). 뒤로 가면 가까운 저장점에서 다시 돈다
@@ -40,7 +40,9 @@ export function replayPlayer(r: Replay): ReplayPlayer {
       cursor = p.cursor;
     }
     while (sim.time < at) {
+      const before = sim.truth();
       sim.step();
+      for (const side of SIDES) recordLosses(fogs[side], before, sim.truth(), side);
       arrive();
     }
   };
@@ -68,15 +70,17 @@ export function replayPlayer(r: Replay): ReplayPlayer {
         weather: t.env.weather,
         night: t.env.night,
         objectives: t.objectives,
-        score: { attacker: score(t, "attacker", points), defender: score(t, "defender", points) },
       };
       if (view === "all") {
         const own = { attacker: contactsOf("attacker"), defender: contactsOf("defender") };
-        return structuredClone({ ...base, view, units: t.units.map((u) => ({ ...ownUnit(u, own[u.side].get(u.id)), side: u.side })) });
+        const real = { attacker: score(t, "attacker", points), defender: score(t, "defender", points) };
+        return structuredClone({ ...base, score: real, view, units: t.units.map((u) => ({ ...ownUnit(u, own[u.side].get(u.id)), side: u.side })) });
       }
       const v = battleView(fogs[view], t, view, { now: 0, delaySec: 0, points, attackContacts: contactsOf(view) });
+      const seen = view === "attacker" ? { attacker: v.score.mine, defender: v.score.enemy } : { attacker: v.score.enemy, defender: v.score.mine };
       return structuredClone({
         ...base,
+        score: seen,
         view,
         units: v.myUnits.map((u) => ({ ...u, side: view })),
         visibleHexes: v.visibleHexes,

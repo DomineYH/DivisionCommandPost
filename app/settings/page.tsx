@@ -4,6 +4,7 @@ import { AccountCard } from "@/components/account/AccountCard";
 import { ApiKeysCard } from "@/components/account/ApiKeys";
 import { DisplayNameForm } from "@/components/account/DisplayName";
 import styles from "@/components/account/account.module.css";
+import { MyRecordSummary } from "@/components/leaderboard/MyRecord";
 import { useSession } from "@/components/session/SessionProvider";
 import { Panel } from "@/components/ui/Panel";
 import { ko } from "@/messages/ko";
@@ -19,6 +20,7 @@ export default function SettingsPage() {
           <p className={styles.note}>{ko.account.nameNote}</p>
         </Panel>
         <ApiKeysCard />
+        <MyRecordSummary />
         <AccountCard />
       </div>
     </>

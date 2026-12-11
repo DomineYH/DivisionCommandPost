@@ -1,0 +1,21 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/navigation.spec.ts e2e/session.spec.ts e2e/deploy.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 7 tests using 2 workers
+
+[1/7] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[2/7] [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms
+[3/7] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all nine screens
+[4/7] [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's
+[5/7] [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that
+[6/7] [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown
+[7/7] [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby
+  7 passed (25.6s)

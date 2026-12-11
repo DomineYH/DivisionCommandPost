@@ -1,0 +1,74 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/navigation.spec.ts --repeat-each=30 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 60 tests using 4 workers
+
+[1/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[2/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[3/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[4/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[5/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[6/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[7/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[8/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[9/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[10/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[11/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[12/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[13/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[14/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[15/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[16/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[17/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[18/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[19/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[20/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[21/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[22/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[23/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[24/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[25/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[26/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[27/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[28/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[29/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[30/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[31/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[32/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[33/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[34/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[35/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[36/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[37/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[38/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[39/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[40/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[41/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[42/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[43/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[44/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[45/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[46/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[47/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[48/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[49/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[50/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[51/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[52/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[53/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[54/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[55/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[56/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[57/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[58/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[59/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[60/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  60 passed (1.2m)

@@ -1,0 +1,45 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/symbols.test.ts src/components/replay/replay.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /tmp/claude-1000/s/417643197039/scratchpad/at25
+
+ ❯ src/components/map/symbols.test.ts (1 test | 1 failed) 7ms
+   × markers take friend or enemy colours by side, and a scene that shows the other side swaps them 5ms
+ ❯ src/components/replay/replay.test.ts (4 tests | 1 failed) 1165ms
+   × only the other side's view draws its own units in enemy colours 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/symbols.test.ts > markers take friend or enemy colours by side, and a scene that shows the other side swaps them
+TypeError: markerColors is not a function
+ ❯ src/components/map/symbols.test.ts:7:10
+      5|
+      6| test("markers take friend or enemy colours by side, and a scene that s…
+      7|   expect(markerColors(own)).toEqual({ fill: COLOR.ownFill, line: COLOR…
+       |          ^
+      8|   expect(markerColors({ kind: "identified", branch: "inf" })).toEqual(…
+      9|   expect(markerColors({ kind: "unidentified" })).toEqual({ fill: COLOR…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/replay/replay.test.ts > only the other side's view draws its own units in enemy colours
+TypeError: ownAsFor is not a function
+ ❯ src/components/replay/replay.test.ts:63:12
+     61|   for (const mySide of ["attacker", "defender"] as const) {
+     62|     const other = mySide === "attacker" ? "defender" : "attacker";
+     63|     expect(ownAsFor(mySide, mySide)).toBe("friend");
+       |            ^
+     64|     expect(ownAsFor("all", mySide)).toBe("friend");
+     65|     expect(ownAsFor(other, mySide)).toBe("foe");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  23:35:31
+   Duration  1.40s (tests 87%, transform 10%, import 2%, worker 1%)
+
