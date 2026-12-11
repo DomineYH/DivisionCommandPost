@@ -1,0 +1,14 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts:32 e2e/battle.spec.ts:104 --workers=1 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3161 -H 127.0.0.1
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+[2/2] [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay
+  2 passed (1.3m)
