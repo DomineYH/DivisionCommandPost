@@ -148,7 +148,6 @@ export const ko = {
     },
   },
   deploy: {
-    title: "배치",
     loading: "불러오는 중",
     loadError: "배치 상황을 불러오지 못했다.",
     retry: "다시 읽기",

@@ -1,6 +1,6 @@
 import type { ko } from "@/messages/ko";
 
-export type ScreenKey = Exclude<keyof typeof ko, "app" | "nav" | "ui" | "devUi" | "account" | "map">;
+export type ScreenKey = Exclude<keyof typeof ko, "app" | "nav" | "ui" | "devUi" | "account" | "map" | "deploy">;
 
 export type Access = "public" | "signedIn";
 
@@ -9,7 +9,6 @@ export const routes: readonly { path: string; titleKey: ScreenKey; access: Acces
   { path: "/", titleKey: "home", access: "public" },
   { path: "/lobby", titleKey: "lobby", access: "signedIn" },
   { path: "/army", titleKey: "army", access: "signedIn" },
-  { path: "/deploy", titleKey: "deploy", access: "signedIn" },
   { path: "/battle", titleKey: "battle", access: "signedIn" },
   { path: "/result", titleKey: "result", access: "signedIn" },
   { path: "/leaderboard", titleKey: "leaderboard", access: "public" },
