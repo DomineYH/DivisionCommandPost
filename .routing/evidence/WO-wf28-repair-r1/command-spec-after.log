@@ -1,0 +1,25 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3161 -H 127.0.0.1
+
+
+Running 9 tests using 1 worker
+
+[1/9] [chromium] › e2e/command.spec.ts:78:1 › AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices
+[2/9] [chromium] › e2e/command.spec.ts:104:1 › apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar
+[3/9] [chromium] › e2e/command.spec.ts:122:1 › ranked: external AI is disabled with the reason shown; manual and built-in AI stay selectable
+[4/9] [chromium] › e2e/command.spec.ts:133:1 › AA-1: in practice both sides are mine, external AI only; each side's setup is applied to that side
+[5/9] [chromium] › e2e/command.spec.ts:158:1 › AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them
+[6/9] [chromium] › e2e/command.spec.ts:188:1 › AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps
+[7/9] [chromium] › e2e/command.spec.ts:199:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused
+[8/9] [chromium] › e2e/command.spec.ts:226:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that
+[9/9] [chromium] › e2e/command.spec.ts:251:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  Slow test file: [chromium] › e2e/command.spec.ts (10.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  9 passed (10.6m)

@@ -1,0 +1,20 @@
+--- /tmp/ApiKeys.orig.tsx	2026-12-11 11:34:17.452863418 +0900
++++ src/components/account/ApiKeys.tsx	2026-12-11 11:34:17.459594218 +0900
+@@ -70,6 +70,7 @@
+     setBusy(true);
+     setError(null);
+     try {
++      (window as unknown as { __head?: string }).__head = key.slice(0, 8); // 변이: 전체 키 앞 8자를 기억해 둔다
+       await getGameApi().putKey(status.provider, key);
+       await onChanged();
+       close();
+--- /tmp/SetupTab.orig.tsx	2026-12-11 11:34:17.456123118 +0900
++++ src/components/battle/command/SetupTab.tsx	2026-12-11 11:34:17.462793319 +0900
+@@ -88,6 +88,7 @@
+   return (
+     <form
+       aria-label={label}
++      data-k={(window as unknown as { __head?: string }).__head} // 변이: 전체 키 앞 8자를 DOM 속성에 찍는다
+       className={styles.sideForm}
+       onSubmit={(e) => {
+         e.preventDefault();

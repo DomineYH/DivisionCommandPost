@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts -g leaving the battle --workers=1 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3161 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/command.spec.ts:226:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that
+  1) [chromium] › e2e/command.spec.ts:226:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+    Expected: "false"
+    Received: "true"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+        2 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="true" class="_8RiFmG_button _8RiFmG_primary">Ⅱ</button>
+          - unexpected value "true"
+
+
+      235 |   await expect(page).toHaveURL(/settings/);
+      236 |   await go(page, "/battle");
+    > 237 |   await expect(pause).toHaveAttribute("aria-pressed", "false");
+          |                       ^
+      238 |
+      239 |   await pause.click();
+      240 |   await expect(pause).toHaveAttribute("aria-pressed", "true");
+        at /home/dominelinux/wt/DivisionCommandPost/wf28/e2e/command.spec.ts:237:23
+
+    Error Context: test-results/command-solo-leaving-the-b-355b5-ace-it-paused-and-only-that-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/command.spec.ts:226:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that 
