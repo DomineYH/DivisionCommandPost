@@ -16,8 +16,10 @@
   background: var(--color-bar);
 }
 
+/* Firefox는 placeholder에 기본 opacity를 걸어 dim 색이 더 흐려진다 */
 .control::placeholder {
   color: var(--color-dim);
+  opacity: 1;
 }
 
 .control:disabled {
