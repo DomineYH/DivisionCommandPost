@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/index.test.ts src/api/fake/decisions.test.ts src/api/fake/seed.test.ts --reporter=verbose
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ✓ src/api/index.test.ts > getGameApi throws when called during server rendering 733ms
+ ✓ src/api/index.test.ts > by default the browser client starts signed out 638ms
+ ✓ src/api/fake/decisions.test.ts > 수정 2: a battle that ends during catch-up answers the request's commands with match_ended 1277ms
+ ✓ src/api/fake/decisions.test.ts > 수정 2: commands sent before the battle get wrong_phase in the same sync 14ms
+ ✓ src/api/fake/decisions.test.ts > 수정 3: rev rises per side on every response 30ms
+ ✓ src/api/fake/decisions.test.ts > 수정 3: at L=1 a resend 900 ms later is applied once with appliesInMs 100 119ms
+ ✓ src/api/index.test.ts > with the dev sign-in switch on it starts as the dev user, who already has a display name 447ms
+ ✓ src/api/fake/seed.test.ts > past-1 is played out on first read, not at seed time, and ends as the dev user's win 3529ms
+ ✓ src/api/fake/decisions.test.ts > 수정 4: what a side learns does not depend on how often it polls 2289ms
+ ✓ src/api/index.test.ts > in the browser it returns one seeded client: the demo battle syncs straight away 444ms
+ ✓ src/api/index.test.ts > the dev delay setting is stored and changes the live server; bad stored values fall back to 1 s 4072ms
+ ✓ src/api/index.test.ts > dev.ts exposes only the delay and sign-in settings, not the fake server (F-7) 110ms
+ ✓ src/api/fake/decisions.test.ts > 수정 5: event numbers are per side; an event only the enemy saw does not shift mine 3667ms
+ ✓ src/api/fake/decisions.test.ts > 수정 10: sample responses of every phase survive a JSON round trip unchanged 180ms
+ ✓ src/api/fake/decisions.test.ts > 수정 10: the client boundary refuses values that JSON would change 6ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  12:14:51
+   Duration  9.37s (tests 90%, import 5%, transform 4%)
+
+exit=0

@@ -1,0 +1,73 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/roster/Roster.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/components/battle/roster/Roster.test.ts (3 tests | 3 failed) 53ms
+   ❯ roster: destroyed units (BT-5, review F1) (3)
+     × a destroyed unit is listed, dimmed and marked, at the bottom of its group 37ms
+     × a destroyed unit can't be picked or ordered, even if it was picked before 3ms
+     × a group of destroyed units only has a disabled head checkbox 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/roster/Roster.test.ts > roster: destroyed units (BT-5, review F1) > a destroyed unit is listed, dimmed and marked, at the bottom of its group
+AssertionError: expected [ '1연대', 'a' ] to deeply equal [ '1연대', 'a', 'x', '포병', 'y' ]
+
+- Expected
++ Received
+
+  [
+    "1연대",
+    "a",
+-   "x",
+-   "포병",
+-   "y",
+  ]
+
+ ❯ src/components/battle/roster/Roster.test.ts:32:19
+     30|   test("a destroyed unit is listed, dimmed and marked, at the bottom o…
+     31|     const order = trs.map((tr) => tr.match(/rowgroup"[^>]*>([^<]*)</)?…
+     32|     expect(order).toEqual(["1연대", "a", "x", "포병", "y"]);
+       |                   ^
+     33|     expect(unitRow("x")).toContain('data-gone="true"');
+     34|     expect(unitRow("x")).toContain(`>${t.destroyed}</span>`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/battle/roster/Roster.test.ts > roster: destroyed units (BT-5, review F1) > a destroyed unit can't be picked or ordered, even if it was picked before
+TypeError: Cannot read properties of undefined (reading 'match')
+ ❯ checkbox src/components/battle/roster/Roster.test.ts:27:37
+     25| const unitRow = (name: string) => trs.find((tr) => tr.includes(`>${nam…
+     26| const groupRow = (name: string) => trs.find((tr) => tr.includes(`aria-…
+     27| const checkbox = (tr: string) => tr.match(/<input type="checkbox"[^>]*…
+       |                                     ^
+     28|
+     29| describe("roster: destroyed units (BT-5, review F1)", () => {
+ ❯ src/components/battle/roster/Roster.test.ts:39:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/battle/roster/Roster.test.ts > roster: destroyed units (BT-5, review F1) > a group of destroyed units only has a disabled head checkbox
+TypeError: Cannot read properties of undefined (reading 'match')
+ ❯ checkbox src/components/battle/roster/Roster.test.ts:27:37
+     25| const unitRow = (name: string) => trs.find((tr) => tr.includes(`>${nam…
+     26| const groupRow = (name: string) => trs.find((tr) => tr.includes(`aria-…
+     27| const checkbox = (tr: string) => tr.match(/<input type="checkbox"[^>]*…
+       |                                     ^
+     28|
+     29| describe("roster: destroyed units (BT-5, review F1)", () => {
+ ❯ src/components/battle/roster/Roster.test.ts:51:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  12:34:31
+   Duration  1.36s (import 49%, transform 42%, tests 7%, worker 2%)
+
+exit=1

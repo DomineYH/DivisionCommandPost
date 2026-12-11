@@ -1,0 +1,1 @@
+merged c43af41 at de31d56; conflicts BattleView.tsx (manual 함수 + #28 openDialog/closeDialog/hold) · ko.ts (rosterView + window) 양쪽 유지

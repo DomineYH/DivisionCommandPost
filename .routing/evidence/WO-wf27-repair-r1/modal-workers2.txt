@@ -1,0 +1,17 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/roster.spec.ts -g solo: --fully-parallel --workers=2 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 2 workers
+
+[1/2] [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close
+[2/2] [chromium] › e2e/roster.spec.ts:177:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused
+  2 passed (30.3s)
+exit=0
