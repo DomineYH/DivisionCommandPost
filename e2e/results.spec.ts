@@ -88,7 +88,7 @@ test.describe("signed out", () => {
     // 접힌 AI 정보는 이름 아래 한 줄로 남는다
     await expect(page.getByRole("table", { name: l.boards.vs_builtin })).toBeVisible();
     await tabs.getByRole("tab", { name: l.boards.ai_league }).click();
-    await expect(page.getByText("국군 · Anthropic · claude-opus-5-5 · 높음")).toBeVisible();
+    await expect(page.getByText(`국군 · Anthropic · claude-opus-5-5 · 높음 · ${l.columns.avgCalls} 72`, { exact: true })).toBeVisible(); // 8: 판당 평균 호출도 접힌 줄에
   });
 });
 
