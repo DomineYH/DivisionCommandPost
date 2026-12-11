@@ -65,7 +65,7 @@ describe("the map draws only while something changes over time", () => {
     frames(s, 0, 1000);
     clock.t = 1000;
     s.update(input(flowing({ contacts: [{ ...c, hex: { q: 9, r: 4 } }] })));
-    expect(frames(s, 1000, 1300)).toBe(19); // 1000 … 1288
+    expect(frames(s, 1000, 1000 + ENEMY_TWEEN_MS)).toBe(19); // 1000 … 1288
     expect(at(s, "c:c1")).not.toEqual(screenOf(s, { q: 9, r: 4 }));
     s.views.get("c:c1")!.place = "stale";
     expect(one(s, 1304)).toBe(1);
