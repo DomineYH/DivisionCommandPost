@@ -117,6 +117,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
         if (next) {
           setSlot(next);
           setCounts({});
+          setCommand(defaultCommand(models, next.kind)); // 진영마다 따로 정한다(35)
         } else router.push(`/battle?match=${matchId}`);
       }
     } catch (err) {
