@@ -236,3 +236,17 @@ test("a unit's name opens its codex entry in a new tab, keeping the loadout in p
   await expect(codex.getByRole("heading", { level: 2, name: "105mm 포병대대 (M3)" })).toBeVisible();
   await expect(remaining(page)).toHaveText("93");
 });
+
+// 15: 상한 숫자 입력을 비우면 0이 아니라 빈 칸으로 남고, 빈 칸으로는 낼 수 없다
+test("clearing a cap input leaves it empty rather than 0, and typing again gives that value", async ({ page }) => {
+  await oneSeatMatch(page, { kind: "practice", sides: "host_attacker" });
+  const cap = page.getByLabel(t.command.callCap);
+  await cap.fill("");
+  await expect(cap).toHaveValue("");
+  await cap.pressSequentially("15");
+  await expect(cap).toHaveValue("15");
+  const tokens = page.getByLabel(t.command.tokenCap);
+  await tokens.fill("");
+  await expect(tokens).toHaveValue("");
+  expect(await tokens.evaluate((e: HTMLInputElement) => e.validity.valueMissing), "an empty cap blocks the form").toBe(true);
+});
