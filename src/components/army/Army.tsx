@@ -140,7 +140,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
             <UnitTable types={types} counts={army} credits={slot.credits} onChange={league ? undefined : setCounts} />
           </Panel>
           <Panel title={t.command.title}>
-            <CommandSetup kind={slot.kind} models={models} value={command} onChange={setCommand} />
+            <CommandSetup kind={slot.kind} models={models} value={command} onChange={(c) => (setCommand(c), setKeyMissing(null))} />
           </Panel>
         </form>
         <Panel title={t.ledger}>
