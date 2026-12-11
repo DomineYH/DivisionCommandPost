@@ -260,6 +260,12 @@ dialog .row {
   background: var(--color-panel-2);
 }
 
+/* 와해된 부대: 흐리게, 사기 붉은색도 끈다 */
+.roster tr[data-gone="true"],
+.roster tr[data-gone="true"] [data-low="true"] {
+  color: var(--color-dim);
+}
+
 .groupRow th {
   color: var(--color-accent);
 }

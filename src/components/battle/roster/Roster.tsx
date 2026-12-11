@@ -187,11 +187,11 @@ function Body({ sync, selection, s, sort, onSort, onSelect, onFocus, onManual }:
         <tbody>
           {rows(sync.myUnits, sort).map((r) => {
             if (r.kind === "group") {
-              const name = r.group || b.noGroup, all = r.ids.every((id) => selection.includes(id));
+              const name = r.group || b.noGroup, all = r.ids.length > 0 && r.ids.every((id) => selection.includes(id));
               return (
                 <tr key={`group:${r.group}`} className={styles.groupRow}>
                   <td>
-                    <input type="checkbox" aria-label={t.pickGroup(name)} checked={all} onChange={() => toggle(r.ids, !all)} />
+                    <input type="checkbox" aria-label={t.pickGroup(name)} checked={all} disabled={!r.ids.length} onChange={() => toggle(r.ids, !all)} />
                   </td>
                   <th scope="rowgroup" colSpan={8}>
                     {name}
@@ -199,18 +199,27 @@ function Body({ sync, selection, s, sort, onSort, onSelect, onFocus, onManual }:
                 </tr>
               );
             }
-            const u = r.unit, on = selection.includes(u.id);
+            // 와해된 부대는 고를 수도 명령할 수도 없다: 누르면 그 자리로 지도만 옮긴다
+            const u = r.unit, gone = u.status === "destroyed", on = !gone && selection.includes(u.id);
             return (
               <tr
                 key={u.id}
                 data-picked={on}
+                data-gone={gone}
                 onClick={() => {
-                  onSelect([u.id]);
+                  if (!gone) onSelect([u.id]);
                   onFocus(u.hex);
                 }}
               >
                 <td>
-                  <input type="checkbox" aria-label={t.pickUnit(u.name)} checked={on} onClick={(e) => e.stopPropagation()} onChange={() => toggle([u.id], !on)} />
+                  <input
+                    type="checkbox"
+                    aria-label={t.pickUnit(u.name)}
+                    checked={on}
+                    disabled={gone}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => toggle([u.id], !on)}
+                  />
                 </td>
                 <td>
                   {/* 키보드로도 행을 고른다: 누르면 행의 click으로 올라간다 */}
@@ -230,10 +239,8 @@ function Body({ sync, selection, s, sort, onSort, onSelect, onFocus, onManual }:
                 <td data-low={u.morale < LOW_MORALE}>{Math.round(u.morale)}</td>
                 <td>{u.entrench}/3</td>
                 <td>{u.ammoMax === null ? t.none : `${u.ammo ?? 0}/${u.ammoMax}`}</td>
-                <td>{orderText(u)}</td>
-                <td>
-                  <Command unit={u} ai={ai} onManual={onManual} />
-                </td>
+                <td>{gone ? t.none : orderText(u)}</td>
+                <td>{gone ? <Badge tone="danger">{t.destroyed}</Badge> : <Command unit={u} ai={ai} onManual={onManual} />}</td>
               </tr>
             );
           })}

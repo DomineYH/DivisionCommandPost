@@ -331,6 +331,7 @@ export const ko = {
       cols: { pick: "선택", unit: "부대", branch: "병과", strength: "병력", morale: "사기", entrench: "진지", ammo: "탄약", order: "현재 명령", command: "지휘" },
       pickUnit: (name: string) => `${name} 고르기`,
       pickGroup: (name: string) => `${name} 모두 고르기`,
+      destroyed: "와해",
     },
   },
   result: {
