@@ -28,7 +28,7 @@ describe("the map draws only while something changes over time", () => {
   afterEach(() => vi.restoreAllMocks());
 
   type Probe = {
-    frame(): boolean; update(i: SceneInput): void; toScreen(p: Point): Point;
+    frame(): boolean; update(i: SceneInput): void; toScreen(p: Point): Point; app: { canvas: { dataset: DOMStringMap } };
     views: Map<string, { root: Container; place: unknown }>; pendingTexts: Map<string, Text>; over: Graphics;
   };
   const map = fixtureMap();
@@ -39,7 +39,7 @@ describe("the map draws only while something changes over time", () => {
   });
   const input = (sync: BattleSync): SceneInput => ({ map, sync, unitTypes: fixtureUnitTypes, selection: [], mode: "select", labels: "summary" });
   const sceneWith = (sync: BattleSync) => {
-    const s = new (MapScene as unknown as new (app: unknown, on: unknown) => Probe)({ screen: { width: 1000, height: 700 } }, {});
+    const s = new (MapScene as unknown as new (app: unknown, on: unknown) => Probe)({ screen: { width: 1000, height: 700 }, canvas: { dataset: {} } }, {});
     s.update(input(sync));
     return s;
   };
@@ -110,5 +110,22 @@ describe("the map draws only while something changes over time", () => {
     const s = sceneWith({ ...flowing({ myUnits: [mover] }), pace: { speed: 1, paused: true, fixed: false } });
     expect(one(s, 0)).toBe(1);
     expect(frames(s, 16, 2000)).toBe(0);
+  });
+
+  // 시험은 캔버스의 data-contacts로 적 표지를 찾아 누른다. 받은 sync가 아니라 그려서 클릭이 맞는 자리여야 한다
+  test("the canvas lists enemy marks only where they are drawn and clickable: not before a frame draws a new sync, not while one slides", () => {
+    const c = { level: "unidentified", contactId: "c1" as ContactId, hex: { q: 8, r: 4 } } as EnemyContact;
+    const s = sceneWith(flowing({ contacts: [c] }));
+    const listed = () => s.app.canvas.dataset.contacts;
+    expect(listed()).toBeUndefined(); // 받았지만 아직 그리지 않았다
+    one(s, 0);
+    expect(listed()).toBe(JSON.stringify([{ id: "c1", q: 8, r: 4, level: "unidentified" }]));
+    clock.t = 1000;
+    s.update(input(flowing({ contacts: [{ ...c, hex: { q: 9, r: 4 } }] })));
+    expect(listed()).toBeUndefined();
+    frames(s, 1000, 1000 + ENEMY_TWEEN_MS);
+    expect(listed()).toBeUndefined(); // 미끄러지는 중
+    one(s, 1304);
+    expect(listed()).toBe(JSON.stringify([{ id: "c1", q: 9, r: 4, level: "unidentified" }]));
   });
 });

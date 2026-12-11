@@ -3,7 +3,7 @@ import type { BattleMap, BattleSync, ContactId, Hex, OwnUnit, UnitId, UnitType }
 import { ko } from "@/messages/ko";
 import { center, hexAt, mapSize, type Point } from "@/components/map/hex";
 import { placeLabels, type Box, type Placement } from "@/components/map/labels";
-import { animated, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
+import { animated, atRest, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
 import { drawOverlays, drawPending, pendingTarget, type OverlayCtx } from "@/components/map/overlays";
 import { BASE, COLOR, drawMarker, markerColors, type Marker } from "@/components/map/symbols";
 import { drawFog, drawNight, drawTerrain } from "@/components/map/terrain";
@@ -135,6 +135,7 @@ export class MapScene {
     this.syncViews(next);
     this.layout.dirty = true;
     this.drawn.dirty = true;
+    delete this.app.canvas.dataset.contacts; // 새 입력은 아직 그리지 않았다
   }
 
   zoomBy(f: number, at?: Point) {
@@ -280,6 +281,10 @@ export class MapScene {
       v.root.position.set(v.screen.x, v.screen.y);
       v.root.scale.set(h / BASE);
     }
+    // 시험이 읽는다: 그려서 클릭 판정(v.screen)이 맞는 적 표지 자리. 미끄러지는 표지가 있으면 달지 않는다
+    if ([...this.tracks.values()].every((t) => atRest(t, now)))
+      this.app.canvas.dataset.contacts = JSON.stringify(inp.sync.contacts.map((c) => ({ id: c.contactId, q: c.hex.q, r: c.hex.r, level: c.level })));
+    else delete this.app.canvas.dataset.contacts;
     for (const o of this.objectives) {
       const p = this.toScreen(center(o.hex));
       o.root.position.set(p.x, p.y);

@@ -25,6 +25,7 @@ export function updateTracks(prev: Map<ContactId, Track>, contacts: EnemyContact
 }
 
 export const trackPoint = (t: Track, now: number) => lerp(center(t.from), center(t.to), clamp01((now - t.start) / ENEMY_TWEEN_MS));
+export const atRest = (t: Track, now: number) => same(t.from, t.to) || now - t.start >= ENEMY_TWEEN_MS;
 
 // 아군: 지금 칸에 들어온 게임 시각(처음 본 경우 처음 본 시각)부터 nextHexAt까지 path[0]으로 옮겨 그린다.
 export type Step = { hex: Hex; start: GameMinute };

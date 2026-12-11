@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Hex } from "@/api";
 import { center, mapSize } from "@/components/map/hex";
-import { ENEMY_TWEEN_MS } from "@/components/map/motion";
 import { ko } from "@/messages/ko";
 
 const t = ko.battle;
@@ -65,9 +64,16 @@ test("BT-8: a solo battle has pace buttons, and Space and number keys pause and 
 });
 
 // 멈춰 둔다: 부대가 제자리에 있다
-// 적 표지는 캔버스에만 그려진다: 화면이 받은 sync(아군 시야 안의 표지만)를 지도의 data-contacts에서 읽는다
+// 적 표지는 캔버스에만 그려진다. 장면은 아군 시야 안의 표지를 그려 클릭이 맞는 자리가 되면 캔버스에 data-contacts를 단다.
+// 받은 sync를 아직 그리지 않았거나 표지가 미끄러지는 중이면 없으니, 시계를 한 프레임씩 돌려 그려질 때까지 기다린다
 async function contactHexes(page: Page): Promise<Hex[]> {
-  const raw = await page.getByRole("img", { name: ko.map.label }).getAttribute("data-contacts");
+  const canvas = page.getByRole("img", { name: ko.map.label }).locator("canvas");
+  let raw: string | null = null;
+  await expect.poll(async () => {
+    raw = await canvas.getAttribute("data-contacts");
+    if (raw === null) await page.clock.runFor(16);
+    return raw !== null;
+  }, { intervals: [0] }).toBe(true);
   return (JSON.parse(raw!) as { q: number; r: number }[]).map(({ q, r }) => ({ q, r }));
 }
 
@@ -163,7 +169,6 @@ test("BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an ene
   for (let s = 0; s < 15 && (await contactHexes(page)).length === 0; s++) await page.clock.fastForward(1_000);
   await page.keyboard.press("Space");
   await expect(page.getByRole("group", { name: t.pace }).getByRole("button", { name: t.pause })).toHaveAttribute("aria-pressed", "true");
-  await page.clock.runFor(ENEMY_TWEEN_MS + 100); // 표지가 제자리에 그려져야 누를 수 있다
   const [enemy] = await contactHexes(page);
   expect(enemy).toBeDefined();
   const attacking = new RegExp(`^${t.current} ${t.orders.attack}$`);

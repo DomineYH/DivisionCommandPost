@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts -g BT-1, BT-3 --repeat-each=16 --retries=0 --workers=2 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1
+
+
+Running 16 tests using 2 workers
+
+[1/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[2/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[3/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[4/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[5/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[6/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[7/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[8/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[9/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[10/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[11/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[12/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[13/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[14/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[15/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[16/16] [chromium] › e2e/battle.spec.ts:155:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+  16 passed (2.1m)

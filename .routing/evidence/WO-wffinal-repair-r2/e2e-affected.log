@@ -1,0 +1,56 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts e2e/scenarios.spec.ts e2e/deploy.spec.ts e2e/roster.spec.ts e2e/battle-map.spec.ts e2e/replay.spec.ts --retries=0
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+Running 44 tests using 4 workers
+
+  ✓   4 [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog (4.8s)
+  ✓   2 [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms (12.5s)
+  ✓   5 [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle (10.5s)
+  ✓   3 [chromium] › e2e/battle.spec.ts:46:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed (19.1s)
+  ✓   6 [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's (8.3s)
+  ✓   1 [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views (21.7s)
+  ✓   9 [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that (6.3s)
+  ✓  11 [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown (6.9s)
+  ✓  10 [chromium] › e2e/replay.spec.ts:66:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again (13.3s)
+  ✓  12 [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby (2.1s)
+  ✓   7 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (21.4s)
+  ✓   8 [chromium] › e2e/battle.spec.ts:86:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it (18.1s)
+  ✓  13 [chromium] › e2e/replay.spec.ts:87:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped (9.2s)
+  ✓  15 [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing (8.9s)
+  -  18 [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+  ✓  17 [chromium] › e2e/replay.spec.ts:87:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped (11.9s)
+  ✓  20 [chromium] › e2e/replay.spec.ts:112:1 › a battle still in progress has no replay yet (1.2s)
+  ✓  21 [chromium] › e2e/replay.spec.ts:117:1 › at 375px wide the replay can be watched without sideways overflow (7.5s)
+  ✓  19 [chromium] › e2e/scenarios.spec.ts:124:7 › delay 1s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 1s) (18.6s)
+  ✓  16 [chromium] › e2e/battle.spec.ts:105:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay (31.1s)
+  ✓  14 [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map (33.5s)
+  ✓  22 [chromium] › e2e/scenarios.spec.ts:165:5 › delay 1s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 1s) (15.5s)
+  ✓  25 [chromium] › e2e/scenarios.spec.ts:211:5 › delay 1s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 1s) (1.7s)
+  ✓  24 [chromium] › e2e/roster.spec.ts:100:1 › with the drawer open the map still takes clicks, orders, zoom and drag (22.4s)
+  ✓  26 [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s) (13.0s)
+  ✓  23 [chromium] › e2e/battle.spec.ts:122:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders (32.6s)
+  ✓  27 [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close (14.7s)
+  ✓  28 [chromium] › e2e/scenarios.spec.ts:264:5 › delay 1s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 1s) (13.6s)
+  ✓  30 [chromium] › e2e/roster.spec.ts:177:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused (7.1s)
+  ✓  29 [chromium] › e2e/battle.spec.ts:156:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it (15.8s)
+  ✓  32 [chromium] › e2e/roster.spec.ts:199:1 › versus: no modal choice, and the battle keeps running with the drawer open (4.7s)
+  ✓  31 [chromium] › e2e/scenarios.spec.ts:296:5 › delay 1s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 1s) (10.1s)
+  ✓  33 [chromium] › e2e/battle.spec.ts:199:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice (8.2s)
+  ✓  35 [chromium] › e2e/scenarios.spec.ts:124:7 › delay 3s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 3s) (17.5s)
+  ✓  36 [chromium] › e2e/battle.spec.ts:211:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back (22.5s)
+  ✓  37 [chromium] › e2e/scenarios.spec.ts:165:5 › delay 3s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 3s) (16.2s)
+  ✓  38 [chromium] › e2e/battle.spec.ts:224:1 › score shows the total, and hovering splits it into objectives and enemy losses (6.7s)
+  ✓  39 [chromium] › e2e/scenarios.spec.ts:211:5 › delay 3s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 3s) (1.8s)
+  ✓  40 [chromium] › e2e/battle.spec.ts:235:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue (8.8s)
+  ✓  34 [chromium] › e2e/roster.spec.ts:209:1 › AI-3: units are taken into manual and handed back to the built-in AI from the roster, in bulk and one by one (47.2s)
+  ✓  41 [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s) (11.4s)
+  ✓  42 [chromium] › e2e/roster.spec.ts:235:1 › with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox (5.1s)
+  ✓  43 [chromium] › e2e/scenarios.spec.ts:264:5 › delay 3s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 3s) (7.4s)
+  ✓  44 [chromium] › e2e/scenarios.spec.ts:296:5 › delay 3s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 3s) (4.3s)
+
+  1 skipped
+  43 passed (3.1m)

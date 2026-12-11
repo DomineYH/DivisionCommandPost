@@ -1,0 +1,60 @@
+--- /dev/fd/63	2026-12-12 01:24:38.008882447 +0900
++++ e2e/battle.spec.ts	2026-12-12 01:02:29.055874225 +0900
+@@ -71,6 +71,28 @@
+   return (JSON.parse(raw!) as { q: number; r: number }[]).map(({ q, r }) => ({ q, r }));
+ }
+ 
++
++// PROBE: 클릭 직전 장면 상태
++async function probe(page: Page, label: string, hex: Hex) {
++  const canvas = page.getByRole("img", { name: ko.map.label }).locator("canvas");
++  const box = (await canvas.boundingBox())!;
++  const { w, h } = mapSize(MAP.width, MAP.height);
++  const s = Math.min(5, Math.max(0.6, Math.min(box.width / w, box.height / h)));
++  const p = center(hex), click = { x: p.x * s + (box.width - w * s) / 2, y: p.y * s + (box.height - h * s) / 2 };
++  const st = await page.evaluate(({ click }) => {
++    // eslint-disable-next-line @typescript-eslint/no-explicit-any
++    const sc = ((globalThis as any).__scenes as any[]).at(-1);
++    const hh = Math.min(22, Math.max(9, 11 * sc.cam.s));
++    const views = [...sc.views.entries()].map(([k, v]: [string, any]) => ({ k, x: Math.round(v.screen.x * 10) / 10, y: Math.round(v.screen.y * 10) / 10, hit: !!v.hit }));
++    const near = views.filter((v) => v.hit && Math.abs(click.x - v.x) < hh * 0.9 && Math.abs(click.y - v.y) < hh * 0.75).map((v) => v.k);
++    const tracks = [...sc.tracks.entries()].map(([k, t]: [string, any]) => ({ k, start: t.start, from: t.from, to: t.to }));
++    return { now: performance.now(), receivedAt: sc.receivedAt, wasLive: sc.wasLive, dirty: sc.drawn.dirty, paused: sc.input.sync.pace.paused, rev: sc.input.sync.rev, camS: sc.cam.s, hh, near,
++      contacts: views.filter((v) => v.k.startsWith("c:")), tracks, contactsSync: sc.input.sync.contacts.map((c: any) => ({ id: c.contactId, hex: c.hex })) };
++  }, { click });
++  test.info().annotations.push({ type: `probe ${label}`, description: JSON.stringify({ hex, click, ...st }) });
++  return st;
++}
++
+ async function openPaused(page: Page) {
+   await open(page, "/battle");
+   await page.keyboard.press("Space");
+@@ -171,13 +193,18 @@
+   // 공격(A) 다음 적 표지 좌클릭
+   await pick(page, "제15연대", /대대만 고르기$/);
+   await page.keyboard.press("a");
++  await probe(page, "A-click", enemy);
+   await clickHex(page, enemy);
+   await page.clock.fastForward(1_500);
++  const after = await selection(page).innerText();
++  const note = await panel(page).innerText();
++  test.info().annotations.push({ type: "after A-click", description: JSON.stringify({ after, note: note.slice(0, 400) }) });
+   await expect(selection(page).getByText(attacking)).toBeVisible();
+ 
+   // 고른 부대로 적 표지 우클릭
+   await group(page, "제12연대").click();
+   await only(page, /대대만 고르기$/).nth(1).click();
++  await probe(page, "right-click", enemy);
+   await clickHex(page, enemy, "right");
+   await page.clock.fastForward(1_500);
+   await expect(selection(page).getByText(attacking)).toBeVisible();
+--- /dev/fd/63	2026-12-12 01:24:38.092171550 +0900
++++ src/components/map/scene.ts	2026-12-12 00:21:28.091646457 +0900
+@@ -92,6 +92,7 @@
+     const app = new Application();
+     await app.init({ resizeTo: host, antialias: true, background: 0x14170f /* --color-map-bg */, resolution: devicePixelRatio, autoDensity: true });
+     const scene = new MapScene(app, on);
++    (globalThis as unknown as { __scenes: MapScene[] }).__scenes = [...((globalThis as unknown as { __scenes?: MapScene[] }).__scenes ?? []), scene];
+     try {
+       host.appendChild(app.canvas);
+       app.stage.eventMode = "none"; // 입력은 listen()이 직접 판정한다
