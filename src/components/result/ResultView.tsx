@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { EndedSync, ScoreParts, Verdict } from "@/api";
+import type { EndedSync, MatchKind, ScoreParts, Verdict } from "@/api";
+import { BOARD_OF } from "@/components/lobby/rules";
 import { Badge } from "@/components/ui/Badge";
 import button from "@/components/ui/Button.module.css";
 import { Panel } from "@/components/ui/Panel";
@@ -10,6 +11,10 @@ import styles from "./ResultView.module.css";
 const t = ko.result;
 const VERDICTS: Verdict[] = ["decisive_loss", "loss", "draw", "win", "decisive_win"];
 const total = (s: ScoreParts) => s.objectives + s.enemyLosses;
+const boardOf = (kind: MatchKind) => {
+  const board = BOARD_OF[kind];
+  return board ? t.board(ko.leaderboard.boards[board]) : ko.lobby.noBoard;
+};
 const rank = (r: number | null) => (r === null ? t.unranked : `${r}${t.rankSuffix}`);
 
 // 끝난 전투의 sync 응답을 그대로 그린다. 판정·포인트·순위는 서버가 정한 값이다.
@@ -19,7 +24,7 @@ export function ResultView({ ended }: { ended: EndedSync }) {
   return (
     <>
       <p className={styles.meta}>
-        {ended.opponent?.displayName ?? t.builtinOpponent} · {t.kinds[ended.kind]} · {t.endReasons[r.endReason]}
+        {ended.opponent?.displayName ?? t.builtinOpponent} · {ko.lobby.kinds[ended.kind]} · {boardOf(ended.kind)} · {t.endReasons[r.endReason]}
       </p>
       <div className={styles.grid}>
         <div className={styles.column}>
