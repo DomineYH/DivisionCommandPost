@@ -99,3 +99,18 @@ function RecordPanel() {
     </Panel>
   );
 }
+
+// 설정 화면의 내 전적: 순위표 전적 합계 한 줄과 순위표로 가는 길(3). 전체 표는 순위표 화면의 MyRecord
+export function MyRecordSummary() {
+  const [rec, setRec] = useState<RecordData | "failed" | null>(null);
+  useEffect(() => {
+    getGameApi().myRecord().then(setRec, () => setRec("failed"));
+  }, []);
+  const sum = (k: "wins" | "draws" | "losses") => (rec && rec !== "failed" ? rec.boards.reduce((n, b) => n + b[k], 0) : 0);
+  return (
+    <Panel title={t.mine}>
+      {rec === "failed" ? <p role="alert">{t.mineLoadError}</p> : <p>{rec ? t.mineSummary(sum("wins"), sum("draws"), sum("losses")) : t.loading}</p>}
+      <Link href="/leaderboard">{t.toBoards}</Link>
+    </Panel>
+  );
+}
