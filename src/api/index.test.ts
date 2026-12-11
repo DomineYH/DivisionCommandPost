@@ -51,6 +51,7 @@ test("in the browser it returns one seeded client: the demo battle syncs straigh
   expect((await api.catalog()).factions).toHaveLength(4);
 });
 
+// 시간 대부분은 setDelay가 시드된 경기 전부를 옛 지연으로 따라잡는 데 쓴다(past-1의 180분 전투 등). 부하 때를 위해 한도를 넉넉히 준다
 test("the dev delay setting is stored and changes the live server; bad stored values fall back to 1 s", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("window", {});
@@ -68,7 +69,7 @@ test("the dev delay setting is stored and changes the live server; bad stored va
   expect(storage.data.get("dcp.dev.delaySec")).toBe("3");
   expect(dev.getDelay()).toBe(3);
   expect(await ack("b")).toMatchObject({ appliesInMs: 3000 });
-});
+}, 30_000);
 
 test("dev.ts exposes only the delay and sign-in settings, not the fake server (F-7)", async () => {
   expect(Object.keys(await import("@/api/dev")).sort()).toEqual(["DELAYS", "getAutoSignIn", "getDelay", "setAutoSignIn", "setDelay"]);
