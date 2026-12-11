@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type KeyStatus } from "@/api";
-import { errorText } from "@/components/account/errors";
+import { authLost, errorText } from "@/components/account/errors";
+import { useSession } from "@/components/session/SessionProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -52,6 +53,7 @@ export function ApiKeysCard() {
 // 키 원문은 save()의 지역 변수로만 산다. 상태·props·저장소·오류 표시에 넣지 않는다
 function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Promise<void> }) {
   const name = t.providers[status.provider];
+  const { confirm } = useSession();
   const [mode, setMode] = useState<"view" | "edit" | "confirmRemove">("view");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,7 @@ function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Pro
       await onChanged();
       close();
     } catch (err) {
+      if (authLost(err)) void confirm().catch(() => {}); // 세션을 다시 읽는다. 실패해도 오류 문구는 이미 보인다
       setError(errorText(err, { invalid_request: t.invalid }));
       setAttempt((a) => a + 1);
     }
@@ -88,6 +91,7 @@ function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Pro
       await onChanged();
       close();
     } catch (err) {
+      if (authLost(err)) void confirm().catch(() => {});
       setError(errorText(err, {}));
     }
     setBusy(false);
