@@ -572,9 +572,9 @@ export const ko = {
     table: "표와 배지",
     columns: ["부대", "병종", "병력", "등급", "자료"],
     rows: [
-      { unit: "보병연대 (3개 대대)", type: "보병", men: 800, grade: "A", status: "확인됨" },
-      { unit: "105mm 포병대대 (M3)", type: "포병", men: 450, grade: "B", status: "추정" },
-      { unit: "공병대대", type: "공병", men: 550, grade: "C", status: "출처 미확인" },
+      { unit: "보병연대 (3개 대대)", type: "보병", men: 800, grade: "A", status: "확인됨", tone: "success" },
+      { unit: "105mm 포병대대 (M3)", type: "포병", men: 450, grade: "B", status: "추정", tone: "warning" },
+      { unit: "공병대대", type: "공병", men: 550, grade: "C", status: "출처 미확인", tone: "danger" },
     ],
     panel: "패널",
     panelText: "패널은 관련 내용을 한 묶음으로 보여 준다.",
