@@ -200,8 +200,10 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   useEffect(() => {
     onKey.current = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
-      if (e.target instanceof HTMLElement && e.target.closest("input, select, textarea")) return;
       const k = e.key.toLowerCase();
+      // 글자 입력은 막지 않는다. 체크박스는 Space(체크)만 가져간다
+      const field = e.target instanceof HTMLElement ? e.target.closest("input, select, textarea") : null;
+      if (field && !(field instanceof HTMLInputElement && field.type === "checkbox" && k !== " ")) return;
       if (k === "escape") return mode !== "select" ? setMode("select") : clear();
       if (k === " ") {
         e.preventDefault();
