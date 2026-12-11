@@ -1,0 +1,11 @@
+npm notice run engines
+npm notice run bash scripts/engines.sh
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling cfg-if v1.0.5
+error: linker `cc` not found
+  |
+  = note: No such file or directory (os error 2)
+
+error: could not compile `cpufeatures` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
