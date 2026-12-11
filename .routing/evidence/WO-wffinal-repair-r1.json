@@ -1,0 +1,77 @@
+{
+ "task_id": "wf-final",
+ "order_id": "WO-wffinal-repair-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "a48960d (시험·증거 커밋. 이 보고서 커밋이 그 위에 하나 있다)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 M1 마지막 수정 묶음 수리: 검토 WO-wffinal-rev-r1 F-1(변이 M7 안전망)을 시험으로 고정",
+ "playbook_id": "bug_fix",
+ "changes": [
+  {
+   "path": "e2e/leak.spec.ts(새 파일)",
+   "what": "Recorder에 가짜 페이지(EventEmitter)로 응답 사건을 넣는 브라우저 없는 시험 둘: (1) 본문 읽기 실패 + request().failure() null → failures 1건, abortedBodies 0, snapshot()이 '수집 실패'로 거부 (2) failure() 있음(net::ERR_ABORTED) → failures 0, abortedBodies 1. 표지는 쓰지 않는다"
+  }
+ ],
+ "units": [
+  {
+   "item": "F-1(수리)",
+   "commit": "a48960d",
+   "mode": "mutation_first(시험만, 제품 코드·leak.ts 무변경)",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-repair-r1/r1-original.log (원래 코드 2/2 통과)",
+   "mutation": ".routing/evidence/WO-wffinal-repair-r1/r1-mutant-M7-void.log(throw 줄 → void e: 첫 시험 실패 'Expected length 1, Received 0'), .routing/evidence/WO-wffinal-repair-r1/r1-mutant-M7-delete.log(throw 줄 삭제: 같은 실패), .routing/evidence/WO-wffinal-repair-r1/r1-mutant-always-throw.log(대조: 늘 throw → 취소 대조 시험 실패). 매번 git checkout으로 되돌리고 diff 없음 확인"
+  }
+ ],
+ "reproduction": "E2E_PORT=3162 npx playwright test e2e/leak.spec.ts --retries=0 (브라우저를 띄우지 않는다. 설정의 webServer 빌드는 돈다)",
+ "verification": [
+  {
+   "id": "V1",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r1/r1-merge.log(Already up to date), .routing/evidence/WO-wffinal-repair-r1/r1-summary.txt: typecheck 0, lint 0, test 0(435 통과·12 건너뜀)",
+   "label": "measured"
+  },
+  {
+   "id": "V2",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r1/r1-e2e.log: HEAP_CHECK=1 E2E_PORT=3162 leak·key-leak·command 스펙 14/14",
+   "label": "measured"
+  },
+  {
+   "id": "V3",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r1/r1-summary.txt: LEAKTEST가 e2e 출력 0, test-results 0개 파일, 변이·원래 실행 로그 0",
+   "label": "measured"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "diff는 e2e/leak.spec.ts 하나(+증거). leak.ts의 scan·needles·ends·표면 목록·throw e 무변경(git diff bcc5c87..HEAD -- e2e/leak.ts는 13의 settled()뿐, 이 수리에서 바뀐 줄 없음)",
+   "가짜 Response는 시험이 쓰는 메서드(url·status·allHeaders·body·request().failure())만 갖는다. Recorder 생성자는 page.on만 부르므로 EventEmitter로 충분하다",
+   "단위 시험(vitest)은 src만 돌아 e2e/leak.ts 옆의 Playwright 스펙으로 두었다. 페이지 고정 장치를 쓰지 않아 브라우저가 뜨지 않고, CI의 npm run e2e에 들어간다"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "변이 M7(두 꼴 모두)을 새 시험이 잡고 원래 코드에서 통과한다",
+   "evidence": "units[0]",
+   "label": "measured"
+  },
+  {
+   "claim": "정상 취소 응답은 여전히 '취소된 본문'으로 빠진다(대조 시험, 늘 throw 변이에서 실패)",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r1/r1-mutant-always-throw.log",
+   "label": "measured"
+  },
+  {
+   "claim": "새 시험 실행에서 키 표지가 출력·test-results에 없다",
+   "evidence": "V3",
+   "label": "measured"
+  }
+ ],
+ "out_of_scope_findings": [],
+ "open_decisions": [
+  "앞 보고서의 열린 결정(12의 diff에 catch·import 밖 useSession 한 줄)은 이 수리 지시에 없어 그대로다"
+ ]
+}
