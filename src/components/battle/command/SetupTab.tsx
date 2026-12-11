@@ -2,21 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ApiError, getGameApi, type AiModelOption, type AiUsage, type BattleSync, type CommandId, type KeyStatus, type MatchId, type MatchKind, type Side, type SideCommandSetup } from "@/api";
+import { ApiError, getGameApi, type AiModelOption, type AiUsage, type BattleSync, type KeyStatus, type MatchId, type MatchKind, type Side, type SideCommandSetup } from "@/api";
 import { CommandSetup, defaultCommand, toSetup, type CommandForm } from "@/components/army/CommandSetup";
 import { allowedModes } from "@/components/battle/command/rules";
+import type { SetupBox } from "@/components/battle/command/setupBox";
 import { Button } from "@/components/ui/Button";
 import { ko } from "@/messages/ko";
 import styles from "../battle.module.css";
 
 const t = ko.battle.window;
-const newId = () => crypto.randomUUID() as CommandId;
 const num = (n: number) => n.toLocaleString("ko-KR");
 
 type Current = { setup: SideCommandSetup; usage: AiUsage | null };
 
 // 지휘 방식 탭: 내 진영(연습전은 두 진영 모두 내 것). 대전 상대의 지휘 방식은 보이지 않는다
-export function SetupTab({ sync, models }: { sync: BattleSync; models: AiModelOption[] }) {
+export function SetupTab({ sync, models, setups }: { sync: BattleSync; models: AiModelOption[]; setups: SetupBox }) {
   const [keys, setKeys] = useState<KeyStatus[] | null>(null);
   const [theirs, setTheirs] = useState<Current | null>(null);
   const practice = sync.kind === "practice";
@@ -39,7 +39,7 @@ export function SetupTab({ sync, models }: { sync: BattleSync; models: AiModelOp
   }, [practice, sync.matchId, other, sync.rev]);
 
   const form = (side: Side, current: Current, label: string) => (
-    <SideForm key={side} kind={sync.kind} matchId={sync.matchId} as={practice ? side : undefined} current={current} models={models} keys={keys} label={label} />
+    <SideForm key={side} setups={setups} kind={sync.kind} matchId={sync.matchId} as={practice ? side : undefined} current={current} models={models} keys={keys} label={label} />
   );
   return (
     <>
@@ -52,12 +52,13 @@ export function SetupTab({ sync, models }: { sync: BattleSync; models: AiModelOp
 const toForm = (setup: SideCommandSetup, models: AiModelOption[], kind: MatchKind): CommandForm =>
   setup.mode === "external" ? { ...setup } : { ...defaultCommand(models, kind), mode: setup.mode };
 
-type Out = { id: CommandId; setup: string; state: "sending" | "pending" | "failed"; ms?: number };
+type Out = { setup: string; state: "sending" | "pending"; ms?: number };
 
-type FormProps = { kind: MatchKind; matchId: MatchId; as?: Side; current: Current; models: AiModelOption[]; keys: KeyStatus[] | null; label: string };
+type FormProps = { setups: SetupBox; kind: MatchKind; matchId: MatchId; as?: Side; current: Current; models: AiModelOption[]; keys: KeyStatus[] | null; label: string };
 
-// 초안은 적용 전까지 이 폼만 갖는다. 적용은 control(setup) → 서버가 L초 뒤 반영. 보내지 못한 적용은 같은 명령 id로 다시 보낸다(정확히 한 번)
-function SideForm({ kind, matchId, as, current, models, keys, label }: FormProps) {
+// 초안은 적용 전까지 이 폼만 갖는다. 적용은 control(setup) → 서버가 L초 뒤 반영.
+// 응답 못 받은 적용의 id는 전투 화면의 setups가 가져, 탭을 바꾸거나 창을 닫았다 열어 같은 초안을 다시 적용해도 같은 id다(정확히 한 번)
+function SideForm({ setups, kind, matchId, as, current, models, keys, label }: FormProps) {
   const rules = allowedModes(kind);
   const editable = Object.values(rules).some((r) => r.ok);
   const [draft, setDraft] = useState(() => toForm(current.setup, models, kind));
@@ -70,17 +71,16 @@ function SideForm({ kind, matchId, as, current, models, keys, label }: FormProps
   const cur = current.setup;
 
   const apply = async () => {
-    const id = out?.state === "failed" && out.setup === wantKey ? out.id : newId();
-    setOut({ id, setup: wantKey, state: "sending" });
+    setOut({ setup: wantKey, state: "sending" });
     setError(null);
     try {
-      const ack = await getGameApi().control(matchId, { id, kind: "setup", setup: want, ...(as && { as }) });
-      if (ack.accepted) return setOut({ id, setup: wantKey, state: "pending", ms: ack.appliesInMs });
+      const ack = await setups.apply((req) => getGameApi().control(matchId, req), want, as);
+      if (ack.accepted) return setOut({ setup: wantKey, state: "pending", ms: ack.appliesInMs });
       setOut(null);
       setError(ko.battle.reject[ack.reason]);
     } catch (e) {
       const known = e instanceof ApiError && (e.code === "key_missing" || e.code === "external_ai_not_allowed") ? e.code : null;
-      setOut(known ? null : { id, setup: wantKey, state: "failed" });
+      setOut(null);
       setError(known ? t.errors[known] : t.sendFailed);
     }
   };
