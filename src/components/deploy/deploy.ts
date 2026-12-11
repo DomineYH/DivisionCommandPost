@@ -73,3 +73,6 @@ export async function confirmWith(send: () => Promise<void>, mark: (on: boolean)
     throw e;
   }
 }
+
+// 남은 시간 0에서 n번째 다시 읽기까지 기다릴 시간: 처음은 바로, 그 뒤 서버가 차례를 넘길 때까지 2초마다
+export const expiryPollDelay = (n: number) => (n === 0 ? 0 : 2000);

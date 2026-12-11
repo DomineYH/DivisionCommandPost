@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
-import { clock, confirmWith, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { clock, confirmWith, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -113,15 +113,20 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
     };
   }, []);
 
-  // 남은 시간 표시만 지역 타이머. 0이 되면 한 번 다시 읽어 서버가 넘긴 차례(자동 배치)를 받는다
+  // 남은 시간 표시만 지역 타이머. 0이 되면 다시 읽어 서버가 넘긴 차례(자동 배치)를 받는다
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [at]);
   const expired = left <= 0;
   useEffect(() => {
-    if (expired) refresh();
-  }, [expired, refresh, at]);
+    if (!expired) return;
+    let n = 0, timer = setTimeout(function poll() {
+      refresh();
+      timer = setTimeout(poll, expiryPollDelay(++n));
+    }, expiryPollDelay(0));
+    return () => clearTimeout(timer);
+  }, [expired, refresh]);
 
   const mapSync = useMemo(() => mapInput(s, mine ? placed : serverPlaced(s), map.width), [s, mine, placed, map.width]);
   const selection = useMemo(() => (picked ? [picked] : []), [picked]); // 초 단위 다시 그리기가 지도 장면까지 가지 않게
