@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ApiError, type ApiErrorCode } from "@/api";
-import { errorText } from "@/components/account/errors";
+import { authLost, errorText } from "@/components/account/errors";
 import { ko } from "@/messages/ko";
 
 const ALL: Record<ApiErrorCode, true> = {
@@ -20,4 +20,10 @@ test("a code the form knows gets the form's text; every other error gets the com
   }
   expect(errorText(new Error("boom"), known)).toBe(ko.account.errorGeneric);
   expect(errorText("boom", known)).toBe(ko.account.errorGeneric);
+});
+
+// 12: 키 요청이 로그인 끊김으로 실패하면 세션을 다시 읽는다(그 판정만)
+test("only an unauthenticated error means the session was lost", () => {
+  for (const code of Object.keys(ALL) as ApiErrorCode[]) expect(authLost(new ApiError(code)), code).toBe(code === "unauthenticated");
+  expect(authLost(new Error("unauthenticated"))).toBe(false);
 });
