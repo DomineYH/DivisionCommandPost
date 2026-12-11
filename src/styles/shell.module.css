@@ -4,11 +4,13 @@
   min-height: 100vh;
 }
 
+/* 좁은 화면에서는 메뉴가 줄을 바꾸고 띠가 그만큼 높아진다(넓은 화면은 한 줄, --bar-height) */
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  height: var(--bar-height);
+  gap: 0 var(--space-4);
+  min-height: var(--bar-height);
   padding: 0 var(--space-5);
   background: var(--color-bar);
   border-bottom: var(--border);
