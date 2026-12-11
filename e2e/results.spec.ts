@@ -14,7 +14,7 @@ const row = (page: Page, table: string, header: string) =>
 test("BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link", async ({ page }) => {
   await page.goto("/result?match=past-1");
   await expect(h1(page)).toHaveText(r.title);
-  await expect(page.getByText(`다부동 · ${r.kinds.ranked} · ${r.endReasons.time}`)).toBeVisible();
+  await expect(page.getByText(`다부동 · ${ko.lobby.kinds.ranked} · ${r.board(l.boards.pvp)} · ${r.endReasons.time}`)).toBeVisible(); // 10: 로비 이름 + 순위표
   await expect(page.getByText(/^나 8\s*:\s*상대 3$/)).toBeVisible();
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);
 

@@ -156,7 +156,7 @@ for (const delay of [1, 3] as const) {
         });
         await test.step("끝까지 진행 → 결과가 「사람 대 내장 AI」 포인트로", async () => {
           await playOut(page, 2160 * 100 + 5_000); // 36시간 × 100 ms(×10)
-          await expect(page.getByText(`${r.builtinOpponent} · ${r.kinds.solo}`, { exact: false })).toBeVisible();
+          await expect(page.getByText(`${r.builtinOpponent} · ${l.kinds.solo}`, { exact: false })).toBeVisible();
           await expectStanding(page, "vs_builtin");
         });
       });
@@ -203,7 +203,7 @@ for (const delay of [1, 3] as const) {
       });
       await test.step("끝까지 진행 → 결과가 「사람 대 사람」 포인트로", async () => {
         await playOut(page, (2160 * 1000) / 5 + 5_000);
-        await expect(page.getByText(`철원1952 · ${r.kinds.ranked}`, { exact: false })).toBeVisible();
+        await expect(page.getByText(`철원1952 · ${l.kinds.ranked}`, { exact: false })).toBeVisible();
         await expectStanding(page, "pvp");
       });
     });

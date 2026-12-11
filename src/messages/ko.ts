@@ -381,6 +381,7 @@ export const ko = {
     notEnded: "아직 끝나지 않은 전투다.",
     builtinOpponent: "내장 AI",
     kinds: { ranked: "사람 대 사람 순위전", friendly: "친선전", practice: "연습전", league: "리그전", solo: "사람 대 내장 AI" },
+    board: (name: string) => `순위표: ${name}`,
     endReasons: { time: "시간 종료", annihilation: "기동 부대 전멸", resign: "항복", forfeit: "몰수", void: "무효" },
     me: "나",
     opponent: "상대",
