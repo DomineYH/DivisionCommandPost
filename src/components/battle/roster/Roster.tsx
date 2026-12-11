@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { BattleSync, Hex, OwnUnit, UnitId } from "@/api";
+import { usePauseHold } from "@/components/battle/pauseHold";
 import { LOW_MORALE, rows, SORTS, summary, type Sort, type Summary } from "@/components/battle/roster/rows";
 import { orderText } from "@/components/battle/SidePanel";
 import type { PaceChange } from "@/components/battle/StatusBar";
@@ -37,20 +38,7 @@ export function Roster(p: Props) {
   const grab = useRef({ y: 0, height: 0 }); // 끌기 시작한 포인터 위치와 그때의 높이
   const modal = p.open && asModal && !p.sync.pace.fixed;
 
-  // 이미 멈춰 있었으면 닫을 때도 그대로 둔다
-  const hold = useEffectEvent(() => {
-    if (p.sync.pace.paused) return false;
-    p.onPace({ paused: true });
-    return true;
-  });
-  const release = useEffectEvent(() => p.onPace({ paused: false }));
-  useEffect(() => {
-    if (!modal) return;
-    const resume = hold();
-    return () => {
-      if (resume) release();
-    };
-  }, [modal]);
+  usePauseHold(modal, p.sync.pace, (paused) => p.onPace({ paused }));
 
   if (!p.open) return null;
   const s = summary(p.sync.myUnits);
