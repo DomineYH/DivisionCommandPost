@@ -38,6 +38,9 @@ test("L2: the scanner finds a planted marker on every surface it reads, under th
 
   await page.route("**/leak-probe", (r) => r.fulfill({ headers: { "x-probe": planted["response.headers"] }, body: planted["response.body"] }));
   await page.goto(`/units?probe=${planted["navigation.url"]}`);
+  // 다음 문서로 옮기기 전에 앞 문서의 응답 본문을 다 읽는다(13). 메뉴 링크 미리 가져오기는 로드 뒤에 시작하므로 네트워크가 잠잠해질 때까지 먼저 기다린다
+  await page.waitForLoadState("networkidle");
+  await rec.settled();
   await page.goto("/settings");
   await expect(keyRow(page)).toBeVisible();
   await page.evaluate(async (p) => {

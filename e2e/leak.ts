@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { BrowserContext, Page, Response } from "@playwright/test";
+import type { BrowserContext, Page, Request, Response } from "@playwright/test";
 
 // 키 누설 훑기 도우미. 표면 이름 → 그 표면에서 모은 글자. 판정은 표면 이름만 내놓는다(표지 값을 출력하지 않는다)
 export type Surfaces = Record<string, string>;
@@ -35,6 +35,7 @@ export class Recorder {
   };
   private pending: Promise<void>[] = [];
   private open = new Set<string>(); // 아직 수집이 끝나지 않은 요청·응답
+  private inflight = new Set<Request>(); // 아직 끝나지 않은 요청
   readonly failures: string[] = []; // 수집 실패. 빈 결과로 두지 않고 판정에서 실패시킨다
   abortedBodies = 0; // 요청 자체가 취소돼 본문이 없는 응답(이동 중 취소된 미리 가져오기 등)
 
@@ -42,13 +43,16 @@ export class Recorder {
     page.on("console", (m) => this.add("console", m.text()));
     page.on("pageerror", (e) => this.add("pageerror", `${e.message}\n${e.stack ?? ""}`));
     page.on("framenavigated", (f) => this.add("navigation.url", f.url()));
-    page.on("request", (r) =>
+    page.on("requestfinished", (r) => void this.inflight.delete(r));
+    page.on("requestfailed", (r) => void this.inflight.delete(r));
+    page.on("request", (r) => {
+      this.inflight.add(r);
       this.track(`request ${r.url()}`, async () => {
         this.add("request.url", r.url());
         this.add("request.headers", JSON.stringify(await r.allHeaders()));
         this.add("request.body", r.postDataBuffer()?.toString("utf8") ?? "");
-      }),
-    );
+      });
+    });
     page.on("response", (r) => this.track(`response ${r.url()}`, () => this.response(r)));
   }
 
@@ -77,16 +81,26 @@ export class Recorder {
     }
   }
 
+  // 진행 중인 요청과 수집이 다 끝날 때까지 기다린다. 문서를 옮기기 전에 부르면 앞 문서의 응답 본문을 잃지 않는다
+  // (옮긴 뒤 읽으면 브라우저가 본문을 버려 수집 실패가 된다). 페이지가 읽지 않은 스트리밍 응답은 끝나지 않을 수 있다:
+  // 기다리다 멈추지 않고 실패로 알린다
+  async settled() {
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      const n = this.pending.length, busy = this.inflight.size > 0;
+      const step = busy ? new Promise((r) => setTimeout(r, 20)) : Promise.all(this.pending);
+      const late = new Promise<"late">((r) => setTimeout(() => r("late"), Math.max(0, deadline - Date.now())));
+      if ((await Promise.race([step, late])) === "late") {
+        const open = [...this.open, ...[...this.inflight].map((r) => `request ${r.url()}`)];
+        throw new Error(`수집 미완료: ${open.map((w) => w.split("?")[0]).join(" | ")}`);
+      }
+      if (!busy && !this.inflight.size && n === this.pending.length) return;
+    }
+  }
+
   // 비동기 수집이 다 끝난 뒤 페이지·저장소를 함께 찍는다
   async snapshot(page: Page, context: BrowserContext): Promise<Surfaces> {
-    // 페이지가 읽지 않은 스트리밍 응답은 끝나지 않을 수 있다: 기다리다 멈추지 않고 실패로 알린다
-    const deadline = Date.now() + 10_000;
-    for (let n = 0; n !== this.pending.length; ) {
-      n = this.pending.length;
-      const late = new Promise<"late">((r) => setTimeout(() => r("late"), Math.max(0, deadline - Date.now())));
-      if ((await Promise.race([Promise.all(this.pending), late])) === "late")
-        throw new Error(`수집 미완료: ${[...this.open].map((w) => w.split("?")[0]).join(" | ")}`);
-    }
+    await this.settled();
     if (this.failures.length) throw new Error(`수집 실패: ${this.failures.join(" | ")}`);
     const inPage = await page.evaluate(async () => {
       const dump = (st: Storage) => JSON.stringify(Array.from({ length: st.length }, (_, i) => [st.key(i), st.getItem(st.key(i)!)]));
