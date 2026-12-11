@@ -65,15 +65,10 @@ test("BT-8: a solo battle has pace buttons, and Space and number keys pause and 
 });
 
 // 멈춰 둔다: 부대가 제자리에 있다
-// 적 표지는 캔버스에만 그려진다: 화면이 받은 sync(아군 시야 안의 표지만)를 지도 컴포넌트의 props에서 읽는다
+// 적 표지는 캔버스에만 그려진다: 화면이 받은 sync(아군 시야 안의 표지만)를 지도의 data-contacts에서 읽는다
 async function contactHexes(page: Page): Promise<Hex[]> {
-  return page.getByRole("img", { name: ko.map.label }).evaluate((el) => {
-    const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"))!;
-    type Fiber = { memoizedProps?: { sync?: { contacts: { hex: { q: number; r: number } }[] } }; return: Fiber | null };
-    let f: Fiber | null = (el as unknown as Record<string, Fiber>)[key];
-    while (f && !f.memoizedProps?.sync) f = f.return;
-    return f!.memoizedProps!.sync!.contacts.map((c) => c.hex);
-  });
+  const raw = await page.getByRole("img", { name: ko.map.label }).getAttribute("data-contacts");
+  return (JSON.parse(raw!) as { q: number; r: number }[]).map(({ q, r }) => ({ q, r }));
 }
 
 async function openPaused(page: Page) {

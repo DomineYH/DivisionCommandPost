@@ -61,7 +61,11 @@ export function BattleMapView(props: BattleMapViewProps) {
 
   return (
     <div className={styles.view}>
-      <div ref={host} role="img" aria-label={ko.map.label} className={styles.canvas} data-mode={mode} />
+      {/* data-contacts: 화면이 받은(안개를 거친) 적 표지 좌표. 캔버스 밖에서 시험이 읽는다 */}
+      <div
+        ref={host} role="img" aria-label={ko.map.label} className={styles.canvas} data-mode={mode}
+        data-contacts={JSON.stringify(sync.contacts.map((c) => ({ id: c.contactId, q: c.hex.q, r: c.hex.r, level: c.level })))}
+      />
       <div className={styles.zoom}>
         <Button aria-label={ko.map.zoomIn} onClick={() => scene.current?.zoomBy(ZOOM_STEP)}>+</Button>
         <Button aria-label={ko.map.zoomOut} onClick={() => scene.current?.zoomBy(1 / ZOOM_STEP)}>−</Button>
