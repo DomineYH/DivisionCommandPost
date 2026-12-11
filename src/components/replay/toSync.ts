@@ -1,4 +1,4 @@
-import type { BattleMap, BattleSync, EnemyContact, ContactId, MatchId, ReplayFrame, Side } from "@/api";
+import type { BattleMap, BattleSync, EnemyContact, ContactId, MatchId, ReplayFrame, ReplayView, Side } from "@/api";
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 
@@ -30,3 +30,6 @@ export function toSync(frame: ReplayFrame, mySide: Side, map: BattleMap, matchId
     command: { setup: { mode: "manual" }, usage: null }, pending: [],
   };
 }
+
+// 진영색은 리플레이를 여는 사용자의 진영 기준: 상대 시야에서만 그 진영의 부대를 적 색으로 그린다(25)
+export const ownAsFor = (view: ReplayView, mySide: Side): "friend" | "foe" => (view !== "all" && view !== mySide ? "foe" : "friend");

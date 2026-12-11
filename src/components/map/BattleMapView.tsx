@@ -24,7 +24,7 @@ export function BattleMapView(props: BattleMapViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<MapScene | null>(null);
   const latest = useRef(props);
-  const { map, sync, unitTypes, selection, mode, labels, focus } = props;
+  const { map, sync, unitTypes, selection, mode, labels, ownAs, focus } = props;
 
   useEffect(() => {
     latest.current = props;
@@ -52,8 +52,8 @@ export function BattleMapView(props: BattleMapViewProps) {
   }, []);
 
   useEffect(() => {
-    scene.current?.update({ map, sync, unitTypes, selection, mode, labels });
-  }, [map, sync, unitTypes, selection, mode, labels]);
+    scene.current?.update({ map, sync, unitTypes, selection, mode, labels, ownAs });
+  }, [map, sync, unitTypes, selection, mode, labels, ownAs]);
 
   useEffect(() => {
     if (focus) scene.current?.centerOn(focus.hex);

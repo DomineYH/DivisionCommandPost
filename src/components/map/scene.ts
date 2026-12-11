@@ -5,7 +5,7 @@ import { center, hexAt, mapSize, type Point } from "@/components/map/hex";
 import { placeLabels, type Box, type Placement } from "@/components/map/labels";
 import { animated, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
 import { drawOverlays, drawPending, pendingTarget, type OverlayCtx } from "@/components/map/overlays";
-import { BASE, COLOR, drawMarker, type Marker } from "@/components/map/symbols";
+import { BASE, COLOR, drawMarker, markerColors, type Marker } from "@/components/map/symbols";
 import { drawFog, drawNight, drawTerrain } from "@/components/map/terrain";
 
 export type MapMode = "select" | "move" | "attack" | "fire" | "patrol";
@@ -17,6 +17,7 @@ export type SceneInput = {
   selection: UnitId[];
   mode: MapMode;
   labels: LabelMode;
+  ownAs?: "friend" | "foe"; // 기본 friend. foe면 myUnits를 적 색, contacts·ghosts를 아군 색으로 그린다(리플레이 상대 시야)
 };
 export type ContextTarget = { hex: Hex; unitId?: UnitId; contactId?: ContactId };
 export type SceneHandlers = {
@@ -120,7 +121,7 @@ export class MapScene {
       this.buildObjectives(next);
       this.fit();
     }
-    if (prev?.sync !== next.sync) {
+    if (prev?.sync !== next.sync || prev?.ownAs !== next.ownAs) {
       const now = performance.now();
       this.receivedAt = now;
       this.tracks = updateTracks(this.tracks, next.sync.contacts, now);
@@ -161,8 +162,9 @@ export class MapScene {
   private syncViews(inp: SceneInput) {
     const { sync, labels } = inp, sel = new Set<string>(inp.selection), types = new Map(inp.unitTypes.map((t) => [t.id as string, t]));
     const keep = new Set<string>();
-    const L = ko.map;
-    const put = (key: string, m: Marker, lines: string[], where: () => Point, hit: View["hit"]) => {
+    const L = ko.map, foe = inp.ownAs === "foe";
+    const put = (key: string, marker: Marker, lines: string[], where: () => Point, hit: View["hit"]) => {
+      const m: Marker = foe ? { ...marker, foe } : marker;
       keep.add(key);
       const v = this.views.get(key) ?? this.addView(key);
       const sig = JSON.stringify(m);
@@ -171,9 +173,10 @@ export class MapScene {
       v.where = where;
       v.hit = hit;
       v.ghost = m.kind === "ghost";
-      v.side = m.kind === "own" ? COLOR.mine : COLOR.enemy;
+      const side = markerColors(m).side;
       const text = labels === "off" ? "" : lines.join("\n");
-      if (text !== v.lines) {
+      if (text !== v.lines || side !== v.side) {
+        v.side = side;
         v.text.text = text;
         v.text.style.fill = v.ghost ? 0xb9a9a6 : 0xeef2f5;
         v.bg.clear().rect(0, 0, v.text.width + 8, v.text.height + 3).fill({ color: v.ghost ? 0x141414 : 0x0e1116, alpha: v.ghost ? 0.55 : 0.8 })
@@ -243,11 +246,12 @@ export class MapScene {
     });
   }
 
-  private colorObjectives({ map, sync }: SceneInput) {
+  private colorObjectives({ map, sync, ownAs }: SceneInput) {
     map.objectives.forEach((o, k) => {
       const owner = sync.objectives.find((x) => x.id === o.id)?.owner;
       const ring = this.objectives[k].root.children[0] as Graphics;
-      ring.clear().circle(0, 0, 15).stroke({ width: 2.5, color: owner === sync.mySide ? COLOR.mine : COLOR.enemy });
+      const mine = (owner === sync.mySide) !== (ownAs === "foe");
+      ring.clear().circle(0, 0, 15).stroke({ width: 2.5, color: mine ? COLOR.mine : COLOR.enemy });
     });
   }
 

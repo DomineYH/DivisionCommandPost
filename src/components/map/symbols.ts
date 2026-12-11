@@ -7,13 +7,26 @@ export const BASE = 22;
 export const COLOR = {
   mine: 0x5b9be0, enemy: 0xe0675c, select: 0xffd866, fireRange: 0xffb347, observeRange: 0x6cc08b,
   ownFill: 0xa9cdf0, ownLine: 0x0d2138, idFill: 0xf0a093, unFill: 0xf3d3ce, enemyLine: 0x3d0d08, ghostLine: 0xf4b4aa,
+  ownUnFill: 0xd3e4f5, ownGhostLine: 0xaacbee, // 리플레이 상대 시야에서 아군 색으로 그리는 미식별 표지·잔상
 };
 
-export type Marker =
+// foe: 장면이 상대 진영의 시야를 그린다(리플레이). 모양은 그대로 두고 아군·적 색만 바꾼다
+export type Marker = (
   | { kind: "own"; branch: Branch; size: string; strength: number; morale: number; selected: boolean }
   | { kind: "identified"; branch: Branch }
   | { kind: "unidentified" }
-  | { kind: "ghost" };
+  | { kind: "ghost" }
+) & { foe?: boolean };
+
+// 표지의 채움·선과 라벨 옆 띠 색
+export function markerColors(m: Marker): { fill: number | null; line: number; side: number } {
+  const friend = (m.kind === "own") !== !!m.foe;
+  const side = friend ? COLOR.mine : COLOR.enemy;
+  if (m.kind === "ghost") return { fill: null, line: friend ? COLOR.ownGhostLine : COLOR.ghostLine, side };
+  const line = friend ? COLOR.ownLine : COLOR.enemyLine;
+  if (m.kind === "unidentified") return { fill: friend ? COLOR.ownUnFill : COLOR.unFill, line, side };
+  return { fill: friend ? COLOR.ownFill : COLOR.idFill, line, side };
+}
 
 const h = BASE, w = h * 1.5, d = h * 0.8;
 const diamond = [0, -d, d * 1.15, 0, 0, d, -d * 1.15, 0];
@@ -58,9 +71,10 @@ function question(g: Graphics, color: number) {
 
 export function drawMarker(g: Graphics, m: Marker) {
   g.clear();
+  const { fill, line } = markerColors(m);
   if (m.kind === "own") {
-    g.rect(-w / 2, -h / 2, w, h).fill(COLOR.ownFill).stroke({ width: 1.6, color: COLOR.ownLine });
-    glyph(g, m.branch, w / 2, h / 2, COLOR.ownLine);
+    g.rect(-w / 2, -h / 2, w, h).fill(fill!).stroke({ width: 1.6, color: line });
+    glyph(g, m.branch, w / 2, h / 2, line);
     sizeMark(g, m.size, -h / 2 - 2, 0xd9e8f7);
     g.rect(-w / 2, h / 2 + 2, w, 6).fill(0x111111);
     g.rect(-w / 2, h / 2 + 2, w * m.strength, 2.5).fill(0x7ccf8f);
@@ -70,10 +84,10 @@ export function drawMarker(g: Graphics, m: Marker) {
   }
   if (m.kind === "ghost") {
     dashed(g, [0, 1, 2, 3, 0].map((k) => ({ x: diamond[2 * k], y: diamond[2 * k + 1] })), 4, 3);
-    g.stroke({ width: 1.6, color: COLOR.ghostLine, alpha: 0.8 });
+    g.stroke({ width: 1.6, color: line, alpha: 0.8 });
     return;
   }
-  g.poly(diamond).fill(m.kind === "identified" ? COLOR.idFill : COLOR.unFill).stroke({ width: 1.6, color: COLOR.enemyLine });
-  if (m.kind === "identified") glyph(g, m.branch, h * 0.55, h * 0.4, COLOR.enemyLine);
-  else question(g, COLOR.enemyLine);
+  g.poly(diamond).fill(fill!).stroke({ width: 1.6, color: line });
+  if (m.kind === "identified") glyph(g, m.branch, h * 0.55, h * 0.4, line);
+  else question(g, line);
 }

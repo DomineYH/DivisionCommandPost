@@ -8,7 +8,7 @@ import {
 } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { isRunning, playback, startPlayback } from "@/components/replay/playback";
-import { toSync } from "@/components/replay/toSync";
+import { ownAsFor, toSync } from "@/components/replay/toSync";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { Table } from "@/components/ui/Table";
@@ -141,7 +141,7 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
       </div>
       <div className={styles.body}>
         <div className={styles.map}>
-          <BattleMapView map={map} sync={sync} unitTypes={unitTypes} selection={NO_SELECTION} mode="select" labels="summary" />
+          <BattleMapView map={map} sync={sync} unitTypes={unitTypes} selection={NO_SELECTION} mode="select" labels="summary" ownAs={ownAsFor(view, mySide)} />
         </div>
         <aside className={styles.side}>
           <Panel title={t.score}>
