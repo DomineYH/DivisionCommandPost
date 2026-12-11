@@ -7,7 +7,7 @@ test("first screen loads", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ko.home.title);
 });
 
-test("common navigation reaches all ten screens", async ({ page }) => {
+test("common navigation reaches all nine screens", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: ko.nav.label });
   for (const r of [...routes.slice(1), routes[0]]) {

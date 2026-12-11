@@ -2,12 +2,12 @@ import { expect, test } from "vitest";
 import { ko } from "@/messages/ko";
 import { routes } from "@/routes";
 
-test("routes cover the ten screens at their fixed paths", () => {
+// 배치는 /battle?match=의 한 단계다(19): 따로 된 /deploy 화면은 없다
+test("routes cover the nine screens at their fixed paths", () => {
   expect(routes.map((r) => r.path)).toEqual([
     "/",
     "/lobby",
     "/army",
-    "/deploy",
     "/battle",
     "/result",
     "/leaderboard",
