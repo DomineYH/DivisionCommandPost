@@ -1,0 +1,248 @@
+{
+ "task_id": "wf-36",
+ "order_id": "WO-wf36-impl-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": null,
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 M1 구현 점검(#36): 시나리오 6개 e2e(지연 1·3초), docs/checks/m1.md(요구사항 대조·60fps 측정 방법·걷어낼 가짜 자료·점검표)",
+ "playbook_id": null,
+ "changes": [
+  {
+   "path": "e2e/scenarios.spec.ts",
+   "what": "PRD 2장 시나리오 6개 × 지연 1·3초 = 12 시험. 단계별 test.step, test.slow(), 경기 시계는 page.clock(#26·#27 방식)"
+  },
+  {
+   "path": "src/api/fake/seed.ts",
+   "what": "seed 가짜 자료 추가(보고): seed 경기 duel — 상대(철원1952, user-seed-3)가 편성을 먼저 낸 순위전, 배속 ×5, 개발 사용자 방어측. seed() 끝에 두어 앞 seed의 번호는 그대로"
+  },
+  {
+   "path": "docs/checks/m1.md",
+   "what": "요구사항 37개 대조(통과 33, 미통과 4: BT-7·AI-6·AI-7·AA-3), 자동 테스트, 시나리오 단계별 표, 60fps 측정 방법과 헤드리스 값, 걷어낼 가짜 자료 위치, 점검표·사용자 확인 목록·마지막 수정 목록 참조"
+  },
+  {
+   "path": ".routing/evidence/WO-wf36-impl-r1/",
+   "what": "실행 기록(e2e 전체, 단위 시험, engines, 헤드리스 fps)"
+  }
+ ],
+ "units": [
+  {
+   "unit": "시나리오 e2e + seed duel",
+   "commit": "6ca978a",
+   "checks": [
+    "npm run typecheck: pass",
+    "eslint e2e/scenarios.spec.ts src/api/fake/seed.ts: pass",
+    "E2E_PORT=3160 npx playwright test e2e/scenarios.spec.ts: 12 passed (3.8m)"
+   ]
+  },
+  {
+   "unit": "헤드리스 60fps 측정(기존 시험 재사용)",
+   "commit": null,
+   "checks": [
+    "E2E_PORT=3160 MEASURE_FPS=1 npx playwright test e2e/battle-map.spec.ts -g 'frame rate': 1 passed, fps 3.4/3.6/3.6 SwiftShader — .routing/evidence/WO-wf36-impl-r1/fps-headless.json"
+   ]
+  },
+  {
+   "unit": "docs/checks/m1.md",
+   "commit": "dd187dc",
+   "checks": [
+    "문서 내 파일 경로·시험 이름·줄 번호를 grep으로 대조",
+    "ko.ts 문구(toAi, 리플레이 배속 의미) 코드로 확인"
+   ]
+  },
+  {
+   "unit": "m1/integration 병합 + 다섯 검사",
+   "commit": null,
+   "checks": [
+    "git merge m1/integration: Already up to date (537c8e9)",
+    "typecheck: pass",
+    "lint: pass",
+    "test: 415 passed, 12 skipped — .routing/evidence/WO-wf36-impl-r1/test.txt",
+    "engines: native·wasm hash 924e7efa… 일치 — .routing/evidence/WO-wf36-impl-r1/engines.txt",
+    "e2e(E2E_PORT=3160): 100 passed, 2 skipped (6.2m) — .routing/evidence/WO-wf36-impl-r1/e2e-full.txt"
+   ]
+  }
+ ],
+ "reproduction": null,
+ "verification": [
+  {
+   "criterion": "1. 시나리오 6개 e2e, 지연 1·3초, e2e 통과",
+   "check": "npm run e2e (E2E_PORT=3160)",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf36-impl-r1/e2e-full.txt",
+   "note": "CI 실행은 push 권한 밖이라 로컬 e2e로 확인 — CI 결과는 inconclusive"
+  },
+  {
+   "criterion": "2. M1 범위 P0·P1 전부 대응표",
+   "check": "docs/checks/m1.md 1장: AC 4, MM 5, OR 5, BT 8, AI 8, AA 4, RK 3 = 37 (P2 AA-5·RK-4 제외)",
+   "result": "pass",
+   "ref": "docs/checks/m1.md#1"
+  },
+  {
+   "criterion": "3. 60fps 측정 방법과 값",
+   "check": "기존 측정 시험(MEASURE_FPS=1) 재사용, 헤드리스 값은 「기준 아님」 표시, GPU 값은 사용자 측정 칸",
+   "result": "pass (값은 사용자 측정 대기)",
+   "ref": "docs/checks/m1.md#4, .routing/evidence/WO-wf36-impl-r1/fps-headless.json"
+  },
+  {
+   "criterion": "4. 걷어낼 가짜 데이터·데모 엔진 위치",
+   "check": "grep으로 @/api/fake·@/engine·dcp.dev·DEV_UI·fixture 사용처 확인",
+   "result": "pass",
+   "ref": "docs/checks/m1.md#5"
+  },
+  {
+   "criterion": "5. 점검표(통과 여부·발견 문제·넘김 사유와 시점, 마지막 수정 목록 참조, #36 사용자 확인 목록)",
+   "check": "문서 6장",
+   "result": "pass",
+   "ref": "docs/checks/m1.md#6"
+  },
+  {
+   "criterion": "6. 다섯 검사",
+   "check": "typecheck·lint·test·engines·e2e",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf36-impl-r1/"
+  }
+ ],
+ "scenario_results": [
+  {
+   "scenario": 1,
+   "name": "혼자 연습",
+   "e2e": "e2e/scenarios.spec.ts:120",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "로그인→전장·공방→진영·크레딧 편성→배치→내장 AI 전투(명령 지연 반영, ×10)→끝까지→결과의 사람 대 내장 AI 포인트",
+   "failed_steps": [
+    {
+     "step": "결과가 순위표·내 전적에 반영",
+     "reason": "순위표·내 전적이 고정 자료(src/api/fake/data.ts)",
+     "when": "M3"
+    }
+   ]
+  },
+  {
+   "scenario": 2,
+   "name": "친구와 대전",
+   "e2e": "e2e/scenarios.spec.ts:161",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "순위전 방·배속 ×5→초대 링크 복사→초대 링크로 seed 방에 들어가 준비→편성; seed duel로 편성→방어측 먼저 배치→공격측 차례(5분 자동 배치)→실시간 전투(배속 고정, 지연 반영)→끝까지→결과의 사람 대 사람 포인트",
+   "failed_steps": [
+    {
+     "step": "상대가 편성을 내고 배치로 넘어감",
+     "reason": "두 번째 사용자 없음(seed 사용자는 편성을 내지 않음)",
+     "when": "M4"
+    },
+    {
+     "step": "결과가 순위표에 반영",
+     "reason": "고정 자료",
+     "when": "M4"
+    }
+   ]
+  },
+  {
+   "scenario": 3,
+   "name": "자동 매칭",
+   "e2e": "e2e/scenarios.spec.ts:207",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "대기열→연결→서버가 순위전·공방 결정(외부 AI 불가)→편성. 이후 단계는 시나리오 2의 duel과 같음",
+   "failed_steps": [
+    {
+     "step": "비슷한 포인트의 상대를 서버가 고름",
+     "reason": "가짜 서버는 기다리는 아무나와 연결",
+     "when": "M6"
+    },
+    {
+     "step": "상대 편성 제출 뒤 2번과 같은 흐름",
+     "reason": "두 번째 사용자 없음(시나리오 2 duel로 확인)",
+     "when": "M4"
+    }
+   ]
+  },
+  {
+   "scenario": 4,
+   "name": "AI 연습전",
+   "e2e": "e2e/scenarios.spec.ts:218",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "키 등록→연습전 방(×5)→양 진영 제공사·모델·effort→서버 자동 배치→관전(AI 기록에 외부 AI 행)→끝까지→순위 미반영",
+   "failed_steps": []
+  },
+  {
+   "scenario": 5,
+   "name": "AI 리그전",
+   "e2e": "e2e/scenarios.spec.ts:254",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "키 등록→공개 대기실 리그전 방→표준 편성·외부 AI·구간 30분 출전; seed league 관전(외부 AI 기록)→끝까지→결과의 AI 모델 리그 포인트",
+   "failed_steps": [
+    {
+     "step": "상대 사용자 출전·서버가 접속 없이 진행",
+     "reason": "두 번째 사용자·서버 진행 없음",
+     "when": "M5"
+    }
+   ]
+  },
+  {
+   "scenario": 6,
+   "name": "복기",
+   "e2e": "e2e/scenarios.spec.ts:286",
+   "delay_1s": "pass",
+   "delay_3s": "pass",
+   "passed_steps": "내 전적→결과→리플레이→재생·멈춤·시간 막대→내 시야·상대 시야가 다른 그림",
+   "failed_steps": [
+    {
+     "step": "링크로 공유",
+     "reason": "RK-4(P2), 리플레이는 참가자만",
+     "when": "M6"
+    }
+   ]
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "diff 전체(3파일, +531)를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음",
+   "추측성 추상화 없음: clickHex·go는 기존 스펙 방식 그대로 이 파일 안에 둠(기존 스펙 리팩터링은 범위 밖)",
+   "관계없는 수정·포맷 변경 없음. 화면·API·엔진·계약 코드, .github 수정 없음. 새 의존성 없음",
+   "이름과 구조는 기존 e2e(battle.spec·deploy.spec·command.spec)를 따름",
+   "변이 시험(시험이 동작 깨짐을 잡는지)은 하지 않음"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "시나리오 12 시험이 단독과 전체 e2e에서 모두 통과",
+   "evidence": ".routing/evidence/WO-wf36-impl-r1/e2e-full.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "헤드리스 SwiftShader에서 fixture 200 확대·이동 3.4~3.6fps, 프레임당 JS p95 15~18 ms",
+   "evidence": ".routing/evidence/WO-wf36-impl-r1/fps-headless.json",
+   "label": "measured"
+  },
+  {
+   "claim": "seed duel 추가가 다른 e2e·단위 시험을 깨지 않음(뒤에 만든 방·경기의 번호·시드가 하나씩 밀림)",
+   "evidence": ".routing/evidence/WO-wf36-impl-r1/e2e-full.txt, .routing/evidence/WO-wf36-impl-r1/test.txt",
+   "label": "measured"
+  },
+  {
+   "claim": "요구사항 미통과 4건(BT-7, AI-6, AI-7, AA-3)은 화면 요소나 e2e가 없음",
+   "evidence": "docs/checks/m1.md#1 (grep e2e 결과)",
+   "label": "inferred"
+  },
+  {
+   "claim": "GPU 데스크톱 판정 기준 fps≥58·p95≤20 ms",
+   "evidence": "docs/checks/m1.md#4",
+   "label": "guess (제안 기준)"
+  }
+ ],
+ "out_of_scope_findings": [
+  "F1: 상대가 편성을 내기 전 /battle?match=가 ko.battle.reject.wrong_phase(「아직 전투 단계가 아니다」) 한 줄만 보임 — 상대를 기다린다는 안내·돌아갈 길 없음(src/components/battle/BattleView.tsx waiting 분기). 화면 수정 금지라 문서에 미통과로만 기록",
+  "F2: 끝난 전투가 순위표·내 전적에 반영되지 않음(고정 자료) — M3·M4·M5",
+  "clickHex 도우미가 deploy.spec·battle.spec·scenarios.spec에 세 번 중복 — 공용 e2e 도우미로 뽑을지 판단 필요(리팩터링이라 하지 않음)"
+ ],
+ "open_decisions": [
+  "60fps GPU 실측 값(사용자)과 판정 기준(문서의 fps≥58·p95≤20 ms는 제안)",
+  "시나리오 3의 「이후 2번과 같음」을 시나리오 2의 duel 단계로 갈음함 — 시나리오 3 안에서 duel을 다시 돌릴지(지연 둘 × 약 1분 추가)",
+  "seed duel 추가를 받아들일지(보고 대상)"
+ ]
+}
