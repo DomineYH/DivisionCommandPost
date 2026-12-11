@@ -242,6 +242,12 @@ for (const delay of [1, 3] as const) {
         await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
         await expect(h1(page)).toHaveText(b.title);
         await expect(status(page).getByText(b.fixed(5))).toBeVisible();
+        // 17: 배치 화면 없이 왔고, 서버가 놓은 내 부대가 부대 현황에 있다
+        await expect(page.getByRole("heading", { name: d.title, exact: true })).toHaveCount(0);
+        await page.keyboard.press("u");
+        const units = page.getByRole("region", { name: b.roster }).getByRole("table", { name: b.rosterView.table }).locator("tbody tr").filter({ has: page.getByRole("button") });
+        await expect(units.first()).toBeVisible();
+        await page.keyboard.press("u");
         await page.clock.fastForward(60_000); // 게임 300분: 구간 30분마다 외부 AI가 명령한다
         await status(page).getByRole("button", { name: b.aiLog }).click();
         const log = page.getByRole("dialog", { name: b.window.title }).getByRole("table", { name: b.aiLog });
