@@ -473,6 +473,7 @@ export const ko = {
     ended: (reason: string) => `전투 끝 · ${reason}`,
     sides: { attacker: "공격측", defender: "방어측" },
     score: "점수",
+    scoreSeen: "이 진영이 본 값이다. 정확한 점수는 전체 시야와 결과 화면에 있다.",
     aiLog: "AI 명령 기록",
     aiLogNote: "내 진영의 AI가 낸 명령이다. 지금 시각까지만 보인다.",
     aiLogEmpty: "아직 낸 명령이 없다.",

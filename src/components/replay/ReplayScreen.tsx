@@ -153,6 +153,7 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
                 </div>
               ))}
             </dl>
+            {frame.view !== "all" && <p className={styles.note}>{t.scoreSeen}</p>}
           </Panel>
           {aiLog.entries.length > 0 && (
             <Panel title={t.aiLog}>
