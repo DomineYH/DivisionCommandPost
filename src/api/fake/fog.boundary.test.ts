@@ -112,3 +112,30 @@ test("F-2 (C4): an enemy first spotted and broken in the same minute counts towa
   expect(b.contacts).toHaveLength(0); // 와해된 부대는 접촉에서 빠진다(F8)
   expect(b.score.mine.enemyLosses).toBe(1);
 });
+
+// 24 (WO-wf24-rev-r4 PROBE 1b): 내장 AI가 공격한 적이 그 분에 물러나도, AI 기록의 칸은 그 적의 실제 칸이 아니라
+// 공격 목표로 삼은 장부 칸이거나(공격 중) 없음(null)이다. 변이 M-NEW2(기록 칸 = 대상의 실제 칸)를 잡는다.
+test("a built-in AI attack is logged at the ledger hex it aimed at (or none), never at where the target really went", () => {
+  const sim = new EngineSim({
+    map: "baek", seed: 11,
+    sides: { attacker: { nation: "rok", commander: "builtin" }, defender: { nation: "kpa", commander: "manual" } },
+    units: ([["attacker", "reg", 24, 10], ["defender", "reg", 24, 11], ["attacker", "reg", 22, 10], ...KEEP] as Put[])
+      .map(([side, item, q, r], i) => ({ id: `u${i + 1}`, side, item, name: `부대 ${i + 1}`, grp: "", idx: at(q, r) })),
+  });
+  change(sim, (s) => {
+    s.weather = s.weather.map((w) => ({ ...w, k: "fog" }));
+    s.wx = s.weather[0];
+    Object.assign(s.units[1], { org: 10, ent: 3 });
+  });
+  const attacks = [];
+  for (let m = 0; m < 20; m++) {
+    sim.step();
+    const s = sim.save().state;
+    for (const o of sim.takeAiOrders()) if (o.command === "attack") attacks.push({ o, real: hexOf(s.units[Number(o.target!.slice(1)) - 1].idx) });
+  }
+  // 헛돌지 않음: u1이 u2를 공격했고, 기록할 때 u2는 이미 공격받은 칸(24,11)을 떠나 있었다
+  expect(attacks.map(({ o }) => [o.unitId, o.target])).toEqual([["u1", "u2"]]);
+  const [{ o, real }] = attacks;
+  expect(real).not.toEqual({ q: 24, r: 11 });
+  expect([null, { q: 24, r: 11 }]).toContainEqual(o.hex);
+});
