@@ -1,0 +1,264 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/navigation.spec.ts --repeat-each=30 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 60 tests using 4 workers
+
+[1/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[2/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[3/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[4/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[5/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[6/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[7/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[8/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[9/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[10/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  1) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        2 × locator resolved to <html lang="ko">…</html>
+          - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat1/error-context.md
+
+
+[11/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[12/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[13/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[14/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[15/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[16/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[17/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[18/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[19/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[20/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[21/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[22/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[23/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[24/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[25/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[26/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[27/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+  2) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat6/error-context.md
+
+
+[28/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[29/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[30/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[31/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[32/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[33/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  3) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat11/error-context.md
+
+
+[34/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[35/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[36/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  4) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat12/error-context.md
+
+
+[37/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[38/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[39/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[40/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  5) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat15/error-context.md
+
+
+  6) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat16/error-context.md
+
+
+[41/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[42/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[43/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[44/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[45/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[46/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[47/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[48/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[49/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[50/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[51/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[52/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[53/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[54/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  7) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3162/result"
+    Received: "http://127.0.0.1:3162/battle"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="ko">…</html>
+        - unexpected value "http://127.0.0.1:3162/battle"
+
+
+      14 |     const title = ko[r.titleKey].title;
+      15 |     await nav.getByRole("link", { name: title, exact: true }).click();
+    > 16 |     await expect(page).toHaveURL(r.path);
+         |                        ^
+      17 |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      18 |   }
+      19 | });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/navigation.spec.ts:16:24
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium-repeat22/error-context.md
+
+
+[55/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[56/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[57/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[58/60] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[59/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[60/60] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+  7 failed
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+  53 passed (1.7m)

@@ -1,0 +1,106 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts:226 e2e/command.spec.ts:253 e2e/roster.spec.ts:140 e2e/roster.spec.ts:177 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 4 tests using 2 workers
+
+[1/4] [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close
+[2/4] [chromium] › e2e/command.spec.ts:226:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused
+  1) [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' }) with timeout 5000ms
+      - waiting for getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+        11 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="false" class="_8RiFmG_button ">Ⅱ</button>
+           - unexpected value "false"
+
+
+      162 |   await page.keyboard.press("Escape");
+      163 |   await expect(modal).toBeHidden();
+    > 164 |   await expect(pause).toHaveAttribute("aria-pressed", "true");
+          |                       ^
+      165 |
+      166 |   // 서랍으로 돌아가면 다시 흐른다
+      167 |   await page.keyboard.press("Space");
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/roster.spec.ts:164:23
+
+    Error Context: test-results/roster-solo-the-roster-can-f46a5--restores-the-pace-on-close-chromium/error-context.md
+
+
+[3/4] [chromium] › e2e/roster.spec.ts:177:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused
+  2) [chromium] › e2e/command.spec.ts:226:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+        11 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="false" class="_8RiFmG_button ">Ⅱ</button>
+           - unexpected value "false"
+
+
+      247 |   await closeWindow(page);
+      248 |   await page.waitForTimeout(1500);
+    > 249 |   await expect(pause).toHaveAttribute("aria-pressed", "true");
+          |                       ^
+      250 | });
+      251 |
+      252 | // 창이 열린 채 전투 화면을 떠나도(설정 링크) 창이 건 일시정지는 풀린다. 이미 멈춰 있던 전투는 떠났다 와도 멈춘 채다
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/command.spec.ts:249:23
+
+    Error Context: test-results/command-solo-the-window-pa-f3072--paused-battle-stays-paused-chromium/error-context.md
+
+
+[4/4] [chromium] › e2e/command.spec.ts:253:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that
+  3) [chromium] › e2e/command.spec.ts:253:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '전투 상태' }).locator('button[aria-label="일시정지"]')
+        13 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="false" class="_8RiFmG_button ">Ⅱ</button>
+           - unexpected value "false"
+
+
+      272 |   await go(page, "/battle");
+      273 |   await page.waitForTimeout(1500);
+    > 274 |   await expect(pause).toHaveAttribute("aria-pressed", "true");
+          |                       ^
+      275 | });
+      276 |
+      277 | // 화면이 키를 받지 않는다: 설정에서 등록한 키(전체·Base64·무작위 부분 8자 창·전체 앞뒤 8자)가 두 탭을 연 뒤에도 DOM(글자·속성), 가짜 서버의 요청·응답(JSON), 네트워크·저장소 어디에도 없다
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/command.spec.ts:274:23
+
+    Error Context: test-results/command-solo-leaving-the-b-355b5-ace-it-paused-and-only-that-chromium/error-context.md
+
+
+  3 failed
+    [chromium] › e2e/command.spec.ts:226:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused 
+    [chromium] › e2e/command.spec.ts:253:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that 
+    [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close 
+  1 passed (33.6s)

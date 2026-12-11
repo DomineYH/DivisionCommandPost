@@ -1,0 +1,112 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/scene.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/components/map/scene.test.ts (7 tests | 5 failed) 437ms
+   ❯ the map draws only while something changes over time (6)
+     × a flowing battle where nothing moves draws once after a sync, then rests 155ms
+     × an enemy marker slides for 0.3 s, the first frame past the end draws its final hex and label, then it rests 64ms
+     × a pending command's countdown draws 0.0 on the first frame past its time, then rests 55ms
+     × a shell burst fades in game time; the first frame past the fade clears it, then the map rests 31ms
+     × an own unit moves until it reaches the next hex; the arrival frame draws it there, then the map rests 73ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > a flowing battle where nothing moves draws once after a sync, then rests
+AssertionError: expected 124 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 124
+
+ ❯ src/components/map/scene.test.ts:59:33
+     57|     const s = sceneWith(flowing());
+     58|     expect(one(s, 0)).toBe(1);
+     59|     expect(frames(s, 16, 2000)).toBe(0);
+       |                                 ^
+     60|   });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > an enemy marker slides for 0.3 s, the first frame past the end draws its final hex and label, then it rests
+AssertionError: expected 'stale' not to be 'stale' // Object.is equality
+ ❯ src/components/map/scene.test.ts:73:44
+     71|     expect(one(s, 1304)).toBe(1);
+     72|     expect(at(s, "c:c1")).toEqual(screenOf(s, { q: 9, r: 4 }));
+     73|     expect(s.views.get("c:c1")!.place).not.toBe("stale"); // 라벨 자리도 최종…
+       |                                            ^
+     74|     expect(frames(s, 1320, 3000)).toBe(0);
+     75|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > a pending command's countdown draws 0.0 on the first frame past its time, then rests
+AssertionError: expected 124 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 124
+
+ ❯ src/components/map/scene.test.ts:85:34
+     83|     expect(one(s, 504)).toBe(1);
+     84|     expect(s.pendingTexts.get("p1")!.text).toContain("0.0");
+     85|     expect(frames(s, 520, 2500)).toBe(0);
+       |                                  ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > a shell burst fades in game time; the first frame past the fade clears it, then the map rests
+AssertionError: expected 118 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 118
+
+ ❯ src/components/map/scene.test.ts:95:34
+     93|     expect(one(s, 104)).toBe(1);
+     94|     expect(s.over.context.instructions.length).toBe(0);
+     95|     expect(frames(s, 120, 2000)).toBe(0);
+       |                                  ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/components/map/scene.test.ts > the map draws only while something changes over time > an own unit moves until it reaches the next hex; the arrival frame draws it there, then the map rests
+AssertionError: expected 124 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 124
+
+ ❯ src/components/map/scene.test.ts:105:34
+    103|     expect(one(s, 504)).toBe(1);
+    104|     expect(at(s, `u:${unit.id}`)).toEqual(screenOf(s, { q: 4, r: 3 }));
+    105|     expect(frames(s, 520, 2500)).toBe(0);
+       |                                  ^
+    106|   });
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  21:43:49
+   Duration  2.77s (import 71%, tests 20%, transform 8%, worker 1%)
+

@@ -1,0 +1,16 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/key-leak.spec.ts:28:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[2/2] [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+  2 passed (12.4s)

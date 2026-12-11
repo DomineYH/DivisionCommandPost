@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/results.spec.ts -g 375px --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways
+  1) [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('국군 · Anthropic · claude-opus-5-5 · 높음 · 판당 평균 호출 72', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('국군 · Anthropic · claude-opus-5-5 · 높음 · 판당 평균 호출 72', { exact: true }) with timeout 5000ms
+      - waiting for getByText('국군 · Anthropic · claude-opus-5-5 · 높음 · 판당 평균 호출 72', { exact: true })
+
+
+      89 |     await expect(page.getByRole("table", { name: l.boards.vs_builtin })).toBeVisible();
+      90 |     await tabs.getByRole("tab", { name: l.boards.ai_league }).click();
+    > 91 |     await expect(page.getByText(`국군 · Anthropic · claude-opus-5-5 · 높음 · ${l.columns.avgCalls} 72`, { exact: true })).toBeVisible(); // 8: 판당 평균 호출도 접힌 줄에
+         |                                                                                                                       ^
+      92 |   });
+      93 | });
+      94 |
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/results.spec.ts:91:119
+
+    Error Context: test-results/results-signed-out-at-375p-8c860-ds-do-not-overflow-sideways-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways 

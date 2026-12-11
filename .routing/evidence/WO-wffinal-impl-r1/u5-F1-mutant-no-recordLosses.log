@@ -1,0 +1,3 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { objectives: 3, enemyLosses: +0 } to deeply equal { objectives: 3, enemyLosses: 1 }
+      Tests  1 failed (1)

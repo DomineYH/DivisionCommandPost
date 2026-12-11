@@ -1,0 +1,41 @@
+// 부록 A(33): /battle의 6초 동안 긴 작업 합계와 「결과」 클릭 → /result 시간.
+// 쓰기: node measure-nav.cjs <base> <rate> <runs> [skipDeploy]   (브라우저 코어 제한은 taskset으로 감싼다)
+const { chromium } = require(process.cwd() + "/node_modules/@playwright/test");
+const [base, rate = "1", runs = "3", skipDeploy] = process.argv.slice(2);
+
+(async () => {
+  const browser = await chromium.launch();
+  for (let i = 0; i < Number(runs); i++) {
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] },
+    });
+    await ctx.addInitScript(() => {
+      window.__long = [];
+      new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => [e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
+    });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    if (rate !== "1") await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(rate) });
+    await page.goto(base + "/");
+    const nav = page.getByRole("navigation", { name: "화면 이동" });
+    const steps = skipDeploy ? ["로비", "편성", "전투"] : ["로비", "편성", "배치", "전투"];
+    for (const s of steps) {
+      await nav.getByRole("link", { name: s, exact: true }).click();
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+    }
+    await page.waitForTimeout(1500); // 지도 초기화
+    const t1 = await page.evaluate(() => performance.now());
+    await page.waitForTimeout(6000);
+    const long = await page.evaluate((t) => window.__long.filter(([s]) => s >= t).map(([, d]) => d), t1);
+    const t0 = Date.now();
+    await nav.getByRole("link", { name: "결과", exact: true }).click();
+    await page.waitForURL("**/result");
+    const nav_ms = Date.now() - t0;
+    const sum = Math.round(long.reduce((a, b) => a + b, 0));
+    const med = long.length ? Math.round([...long].sort((a, b) => a - b)[Math.floor(long.length / 2)]) : 0;
+    console.log(JSON.stringify({ run: i + 1, rate: Number(rate), longtask_sum_ms_in_6s: sum, longtask_count: long.length, longtask_median_ms: med, click_to_result_ms: nav_ms }));
+    await ctx.close();
+  }
+  await browser.close();
+})();

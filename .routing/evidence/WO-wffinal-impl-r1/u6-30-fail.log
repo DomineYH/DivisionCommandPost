@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/roster.spec.ts -g checkbox focused --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/roster.spec.ts:235:1 › with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox
+  1) [chromium] › e2e/roster.spec.ts:235:1 › with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('img', { name: '전투 지도' })
+    Expected: "move"
+    Received: "select"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('img', { name: '전투 지도' }) with timeout 5000ms
+      - waiting for getByRole('img', { name: '전투 지도' })
+        13 × locator resolved to <div role="img" aria-label="전투 지도" data-mode="select" data-contacts="[]" class="rPRhYa_canvas">…</div>
+           - unexpected value "select"
+
+
+      242 |   await expect(box).toBeFocused();
+      243 |   await page.keyboard.press("m");
+    > 244 |   await expect(page.getByRole("img", { name: ko.map.label })).toHaveAttribute("data-mode", "move");
+          |                                                               ^
+      245 |   await page.keyboard.press("Escape");
+      246 |   await expect(page.getByRole("img", { name: ko.map.label })).toHaveAttribute("data-mode", "select");
+      247 |   await box.focus();
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/roster.spec.ts:244:63
+
+    Error Context: test-results/roster-with-a-roster-check-8f489-e-only-toggles-the-checkbox-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/roster.spec.ts:235:1 › with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox 

@@ -1,0 +1,76 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/scenarios.spec.ts -g scenario 4 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s)
+  1) [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s) › 배치도 서버가 한다: 바로 전투를 관전 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: "전투"
+    Received: "방어측 배치"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+        13 × locator resolved to <h1>방어측 배치</h1>
+           - unexpected value "방어측 배치"
+
+
+      241 |       await test.step("배치도 서버가 한다: 바로 전투를 관전", async () => {
+      242 |         await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+    > 243 |         await expect(h1(page)).toHaveText(b.title);
+          |                                ^
+      244 |         await expect(status(page).getByText(b.fixed(5))).toBeVisible();
+      245 |         // 17: 배치 화면 없이 왔고, 서버가 놓은 내 부대가 부대 현황에 있다
+      246 |         await expect(page.getByRole("heading", { name: d.title, exact: true })).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/scenarios.spec.ts:243:32
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/scenarios.spec.ts:241:7
+
+    Error Context: test-results/scenarios-delay-1s-scenari-84ed0-atch-→-not-ranked-delay-1s--chromium/error-context.md
+
+
+[2/2] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s)
+  2) [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s) › 배치도 서버가 한다: 바로 전투를 관전 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: "전투"
+    Received: "방어측 배치"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+        13 × locator resolved to <h1>방어측 배치</h1>
+           - unexpected value "방어측 배치"
+
+
+      241 |       await test.step("배치도 서버가 한다: 바로 전투를 관전", async () => {
+      242 |         await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+    > 243 |         await expect(h1(page)).toHaveText(b.title);
+          |                                ^
+      244 |         await expect(status(page).getByText(b.fixed(5))).toBeVisible();
+      245 |         // 17: 배치 화면 없이 왔고, 서버가 놓은 내 부대가 부대 현황에 있다
+      246 |         await expect(page.getByRole("heading", { name: d.title, exact: true })).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/scenarios.spec.ts:243:32
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/scenarios.spec.ts:241:7
+
+    Error Context: test-results/scenarios-delay-3s-scenari-e04f6-atch-→-not-ranked-delay-3s--chromium/error-context.md
+
+
+  2 failed
+    [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s) 
+    [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s) 

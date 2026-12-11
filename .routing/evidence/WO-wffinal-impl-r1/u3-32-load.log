@@ -1,0 +1,15 @@
+== run 1 (8x yes, nproc=8)
+exit 0
+ Test Files  53 passed | 2 skipped (55)
+      Tests  435 passed | 12 skipped (447)
+   Duration  40.16s (tests 89%, import 9%, transform 1%, worker 1%)
+== run 2 (8x yes, nproc=8)
+exit 0
+ Test Files  53 passed | 2 skipped (55)
+      Tests  435 passed | 12 skipped (447)
+   Duration  36.87s (tests 88%, import 10%, transform 1%, worker 1%)
+== run 3 (8x yes, nproc=8)
+exit 0
+ Test Files  53 passed | 2 skipped (55)
+      Tests  435 passed | 12 skipped (447)
+   Duration  36.95s (tests 88%, import 10%, transform 2%, worker 1%)

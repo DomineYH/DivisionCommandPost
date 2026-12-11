@@ -1,0 +1,6 @@
+typecheck exit 0
+lint exit 1 (증거 폴더의 탐침 .cjs 4개 — .cjs.txt로 바꿈)
+test exit 0
+lint exit 0 (rerun)
+engines exit 0
+e2e exit 0

@@ -1,0 +1,95 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts -g BT-3 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+  1) [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 58
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "q": 20,
+    +     "r": 7,
+    +   },
+    +   Object {
+    +     "q": 26,
+    +     "r": 7,
+    +   },
+    +   Object {
+    +     "q": 23,
+    +     "r": 8,
+    +   },
+    +   Object {
+    +     "q": 24,
+    +     "r": 8,
+    +   },
+    +   Object {
+    +     "q": 10,
+    +     "r": 9,
+    +   },
+    +   Object {
+    +     "q": 13,
+    +     "r": 10,
+    +   },
+    +   Object {
+    +     "q": 26,
+    +     "r": 10,
+    +   },
+    +   Object {
+    +     "q": 36,
+    +     "r": 10,
+    +   },
+    +   Object {
+    +     "q": 26,
+    +     "r": 13,
+    +   },
+    +   Object {
+    +     "q": 27,
+    +     "r": 14,
+    +   },
+    +   Object {
+    +     "q": 38,
+    +     "r": 15,
+    +   },
+    +   Object {
+    +     "q": 22,
+    +     "r": 21,
+    +   },
+    +   Object {
+    +     "q": 22,
+    +     "r": 24,
+    +   },
+    +   Object {
+    +     "q": 5,
+    +     "r": 27,
+    +   },
+    + ]
+
+      152 |   await open(page, "/battle");
+      153 |   // BT-3: 적 부대는 지도에 있지만 아군이 포착하기 전에는 화면이 받은 표지가 없다. 아래에서 다가가면 생긴다
+    > 154 |   expect(await contactHexes(page)).toEqual([]);
+          |                                    ^
+      155 |   // 보병연대 셋을 가운데로 보내고 ×10에서 시계를 1초씩 넘겨 적 표지가 보이면 멈춘다(부하와 무관하게 같은 판)
+      156 |   await group(page, INF).click();
+      157 |   for (const g of ["제12연대", "제15연대"]) await group(page, g).click({ modifiers: ["Shift"] });
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/battle.spec.ts:154:36
+
+    Error Context: test-results/battle-BT-1-BT-3-no-enemy--f43b2-ck-on-an-empty-hex-moves-it-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 

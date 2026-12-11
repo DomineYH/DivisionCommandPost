@@ -1,0 +1,17 @@
+// /battle 첫 4초(탄착 없음)의 초당 긴 작업과 gl.clear 수
+const { chromium } = require(process.cwd() + "/node_modules/@playwright/test");
+(async () => {
+  const b = await chromium.launch(); const base = "http://127.0.0.1:3163";
+  for (let run = 0; run < 3; run++) {
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] } });
+  await ctx.addInitScript(() => { window.__c = 0; window.__long = []; new PerformanceObserver((l) => window.__long.push(...l.getEntries().map((e) => [e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
+    for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) { const o = C.prototype.clear; C.prototype.clear = function (...a) { window.__c++; return o.apply(this, a); }; } });
+  const p = await ctx.newPage();
+  await p.goto(base + "/battle"); await p.getByRole("heading", { level: 1 }).first().waitFor(); await p.waitForTimeout(1200);
+  const [t0, c0] = await p.evaluate(() => [performance.now(), window.__c]);
+  await p.waitForTimeout(3000);
+  const [ms, c1] = await p.evaluate((t) => [window.__long.filter(([s]) => s >= t).reduce((a, [, d]) => a + d, 0), window.__c], t0);
+  console.log(JSON.stringify({ variant: process.argv[2], longtask_ms_per_3s: Math.round(ms), gl_clears: c1 - c0 }));
+  await ctx.close(); }
+  await b.close();
+})();

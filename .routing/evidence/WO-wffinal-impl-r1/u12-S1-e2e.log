@@ -1,0 +1,19 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/ui.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring
+[2/5] [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys
+[3/5] [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape
+[4/5] [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it
+[5/5] [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status
+  5 passed (12.6s)

@@ -1,0 +1,32 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/results.spec.ts e2e/scenarios.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 18 tests using 2 workers
+
+[1/18] [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link
+[2/18] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 1s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 1s)
+[3/18] [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet
+[4/18] [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in
+[5/18] [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways
+[6/18] [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result
+[7/18] [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record
+[8/18] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 1s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 1s)
+[9/18] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 1s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 1s)
+[10/18] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s)
+[11/18] [chromium] › e2e/scenarios.spec.ts:264:5 › delay 1s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 1s)
+[12/18] [chromium] › e2e/scenarios.spec.ts:296:5 › delay 1s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 1s)
+[13/18] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 3s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 3s)
+[14/18] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 3s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 3s)
+[15/18] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 3s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 3s)
+[16/18] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s)
+[17/18] [chromium] › e2e/scenarios.spec.ts:264:5 › delay 3s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 3s)
+[18/18] [chromium] › e2e/scenarios.spec.ts:296:5 › delay 3s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 3s)
+  18 passed (57.8s)

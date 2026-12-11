@@ -1,0 +1,48 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/deploy.spec.ts e2e/lobby.spec.ts e2e/army.spec.ts e2e/scenarios.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 34 tests using 4 workers
+
+[1/34] [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit
+[2/34] [chromium] › e2e/lobby.spec.ts:22:1 › lobby shows the three tabs and auto matching
+[3/34] [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms
+[4/34] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 1s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 1s)
+[5/34] [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room
+[6/34] [chromium] › e2e/lobby.spec.ts:85:1 › MM-2: entering a room code joins that room; a wrong code shows why
+[7/34] [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed
+[8/34] [chromium] › e2e/lobby.spec.ts:108:1 › MM-2: an invite link opens the room straight away, after sign-in at the same URL when signed out
+[9/34] [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings
+[10/34] [chromium] › e2e/lobby.spec.ts:130:1 › MM-3: joining from the open list; when both are ready the match starts and the army screen opens
+[11/34] [chromium] › e2e/lobby.spec.ts:143:1 › MM-4: auto matching pairs with a waiting player and opens the army screen
+[12/34] [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's
+[13/34] [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why
+[14/34] [chromium] › e2e/lobby.spec.ts:150:1 › MM-5: a third person cannot enter a full room and the screen says why
+[15/34] [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval
+[16/34] [chromium] › e2e/lobby.spec.ts:167:1 › a one-person room (solo practice) is never public and shows no invite link or room code (F-3)
+[17/34] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped
+[18/34] [chromium] › e2e/lobby.spec.ts:183:1 › someone who is not in a public room can look at it but gets no ready or leave button (F-2)
+[19/34] [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that
+[20/34] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 1s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 1s)
+[21/34] [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5)
+[22/34] [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown
+[23/34] [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby
+[24/34] [chromium] › e2e/army.spec.ts:226:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress
+[25/34] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 1s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 1s)
+[26/34] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s)
+[27/34] [chromium] › e2e/scenarios.spec.ts:258:5 › delay 1s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 1s)
+[28/34] [chromium] › e2e/scenarios.spec.ts:290:5 › delay 1s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 1s)
+[29/34] [chromium] › e2e/scenarios.spec.ts:124:7 › delay 3s › signed out › scenario 1 solo practice: sign in → map and faction → buy within credits → fight the built-in AI → result on the vs-built-in board (delay 3s)
+[30/34] [chromium] › e2e/scenarios.spec.ts:165:5 › delay 3s › scenario 2 friends: a room with its speed → invite link → join by link → defender deploys, then the attacker → live battle → result on the human board (delay 3s)
+[31/34] [chromium] › e2e/scenarios.spec.ts:211:5 › delay 3s › scenario 3 auto matching: the queue pairs me and the server sets map and sides; the rest is scenario 2 (delay 3s)
+[32/34] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s)
+[33/34] [chromium] › e2e/scenarios.spec.ts:258:5 › delay 3s › scenario 5 AI league: enter my AI with my key and settings → the server runs it → result on the AI league (delay 3s)
+[34/34] [chromium] › e2e/scenarios.spec.ts:290:5 › delay 3s › scenario 6 review: open an ended battle as a replay and switch between both sides' views (delay 3s)
+  34 passed (1.9m)
