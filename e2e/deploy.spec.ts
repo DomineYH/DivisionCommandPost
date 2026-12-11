@@ -121,3 +121,18 @@ test("OR-3: after confirming, the defender waits for the attacker with its own p
   await expect(side(page).getByText(t.waitNote)).toBeVisible();
   await expect(page.getByRole("button", { name: t.submit })).toHaveCount(0);
 });
+
+// 34: 편성을 내고 상대가 아직이면 전투 화면 자리에서 상대를 기다린다고 알리고 로비로 돌아갈 길을 준다
+test("after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby", async ({ page }) => {
+  await page.goto("/lobby");
+  await page.getByRole("tab", { name: l.tabs.open }).click();
+  await page.getByRole("button", { name: `백마고지 ${l.join}` }).click();
+  await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
+  await expect(page).toHaveURL(/\/army\?match=/);
+  await page.getByRole("button", { name: ko.army.more("보병연대 (3개 대대)") }).click();
+  await page.getByRole("button", { name: ko.army.submit }).click();
+  await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+  await expect(page.getByRole("status")).toHaveText(t.wait.opponent);
+  await page.getByRole("link", { name: t.wait.lobby }).click();
+  await expect(h1(page)).toHaveText(l.title);
+});
