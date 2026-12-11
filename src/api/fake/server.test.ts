@@ -128,6 +128,9 @@ test("resign: ends the battle at once, drops waiting commands, and opens the rep
   expect(await code(atk.control(matchId, { id: "z" as CommandId, kind: "setup", setup: { mode: "manual" } }))).toEqual(["match_ended", undefined]);
 });
 
+// 키 시험의 단언은 값을 찍지 않는다(11): 같은지만 참·거짓으로 본다
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 test("a registered key never comes back in any response or error", async () => {
   const { srv, matchId, atk } = demoBattle(1);
   const key = "sk-very-secret-0123456789";
@@ -141,11 +144,12 @@ test("a registered key never comes back in any response or error", async () => {
     bad,
     [...srv.users.values()].map((u) => [...u.keys]),
   ]);
-  expect(out).not.toContain(key);
-  expect(out).not.toContain("0123456789");
+  // 실패해도 받은 값(키가 든 응답)을 찍지 않는 꼴로 단언한다
+  expect(out.includes(key), "key in responses").toBe(false);
+  expect(out.includes("0123456789"), "key tail in responses").toBe(false);
   expect((await atk.keyStatus()).map((k) => [k.provider, k.registered])).toEqual([["anthropic", true], ["google", false]]);
   await atk.deleteKey("anthropic");
-  expect((await atk.keyStatus())[0]).toEqual({ provider: "anthropic", registered: false, registeredAt: null });
+  expect(same((await atk.keyStatus())[0], { provider: "anthropic", registered: false, registeredAt: null }), "status row after delete").toBe(true);
 });
 
 test("subscriptions: room changes notify members; unsubscribe stops callbacks", async () => {
@@ -226,10 +230,11 @@ test("key handling: success returns nothing, status rows are exact, and no respo
 
   expect(await api.putKey("anthropic", marker)).toBeUndefined();
   const at = new Date(START).toISOString();
-  expect(await api.keyStatus()).toEqual([
+  const rows = [
     { provider: "anthropic", registered: true, registeredAt: at },
     { provider: "google", registered: false, registeredAt: null },
-  ]);
+  ];
+  expect(same(await api.keyStatus(), rows), "status rows are exact").toBe(true);
   expect(await failure(api.putKey("google", short))).toBe("invalid_request");
   expect(await failure(api.putKey("openai" as never, marker))).toBe("invalid_request");
   seen.push(await api.keyStatus(), await api.session());
@@ -242,7 +247,7 @@ test("key handling: success returns nothing, status rows are exact, and no respo
     { provider: "anthropic", registered: false, registeredAt: null },
     { provider: "google", registered: false, registeredAt: null },
   ]);
-  expect(stateStrings(srv)).not.toContain(secret.slice(0, 8));
+  expect(stateStrings(srv).includes(secret.slice(0, 8)), "key window in server state").toBe(false);
 });
 
 test("replacing a key moves its registration time; a failed replacement keeps the old time", async () => {
