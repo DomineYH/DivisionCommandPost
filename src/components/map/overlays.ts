@@ -5,7 +5,7 @@ import { center, corners, HEX_STEP, R, type Point } from "@/components/map/hex";
 import type { MapMode } from "@/components/map/scene";
 import { COLOR } from "@/components/map/symbols";
 
-const SHELL_FADE_MIN = 5; // 탄착 표시를 게임 몇 분 동안 남길지
+export const SHELL_FADE_MIN = 5; // 탄착 표시를 게임 몇 분 동안 남길지
 
 export type OverlayCtx = {
   sync: BattleSync;

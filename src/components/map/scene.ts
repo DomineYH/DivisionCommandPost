@@ -3,7 +3,7 @@ import type { BattleMap, BattleSync, ContactId, Hex, OwnUnit, UnitId, UnitType }
 import { ko } from "@/messages/ko";
 import { center, hexAt, mapSize, type Point } from "@/components/map/hex";
 import { placeLabels, type Box, type Placement } from "@/components/map/labels";
-import { ENEMY_TWEEN_MS, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
+import { animated, gameNow, trackPoint, unitPoint, updateSteps, updateTracks, type Step, type Track } from "@/components/map/motion";
 import { drawOverlays, drawPending, pendingTarget, type OverlayCtx } from "@/components/map/overlays";
 import { BASE, COLOR, drawMarker, type Marker } from "@/components/map/symbols";
 import { drawFog, drawNight, drawTerrain } from "@/components/map/terrain";
@@ -80,6 +80,7 @@ export class MapScene {
   private cam = { s: 1, ox: 0, oy: 0 };
   private layout = { dirty: true, cam: this.cam, at: 0 };
   private drawn = { dirty: true, cam: this.cam, size: "" }; // 마지막으로 그린 상태. 바뀐 것이 없으면 그리지 않는다
+  private wasLive = false;
   private drag: { x: number; y: number; ox: number; oy: number; moved: boolean } | null = null;
   private hover: Hex | null = null;
   private readonly off: (() => void)[] = [];
@@ -255,13 +256,15 @@ export class MapScene {
   }
 
   // ── 매 프레임 ──
-  // 게임 시각이 흐르거나 적 표지가 옮겨지는 중이거나 전송 중 명령이 있으면 매 프레임, 아니면 바뀐 때만 그린다.
+  // 시간에 따라 바뀌는 것이 있으면 매 프레임, 아니면 바뀐 때만 그린다.
+  // 움직임이 끝난 첫 프레임은 최종 모습과 라벨 자리를 한 번 더 그린다.
   private frame() {
     const inp = this.input;
     if (!inp) return false;
     const now = performance.now(), size = `${this.app.screen.width}x${this.app.screen.height}`;
-    const live = !inp.sync.pace.paused || inp.sync.pending.some((p) => p.appliesInMs > now - this.receivedAt) ||
-      [...this.tracks.values()].some((t) => now - t.start < ENEMY_TWEEN_MS);
+    const live = animated(inp.sync, this.tracks, this.receivedAt, now);
+    if (this.wasLive && !live) this.drawn.dirty = this.layout.dirty = true;
+    this.wasLive = live;
     if (!live && !this.drawn.dirty && this.drawn.cam === this.cam && this.layout.cam === this.cam && this.drawn.size === size) return false;
     this.drawn = { dirty: false, cam: this.cam, size };
     const { s, ox, oy } = this.cam, gm = this.gameMinute();
