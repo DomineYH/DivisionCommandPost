@@ -3,8 +3,10 @@ import { ko } from "@/messages/ko";
 
 const t = ko.battle, r = ko.battle.rosterView;
 // seed의 전투: demo는 혼자 연습(배속 조절, 수동 지휘), versus는 친선전(배속 ×1 고정, 내장 AI 지휘).
+// worn은 개발 사용자(북한군)가 방어측인 친선전으로, 120분째에 제19연대 1대대가 와해돼 있다.
 // 국군 제11연대는 1·2·3대대 세 부대다.
 const INF = "제11연대";
+const LOST_GROUP = "제19연대", LOST = `${LOST_GROUP} 1대대`;
 const B1 = `${INF} 1대대`, B2 = `${INF} 2대대`;
 const drawer = (page: Page) => page.getByRole("region", { name: t.roster });
 const table = (scope: Locator) => scope.getByRole("table", { name: r.table });
@@ -19,6 +21,14 @@ const cellNumbers = async (rows: Locator, col: number) =>
   (await rows.locator(`td:nth-child(${col + 1})`).allTextContents()).map((s) => Number(s.split("/")[0].replace(/,/g, "")));
 
 test.beforeEach(() => test.slow());
+
+// 가짜 서버는 페이지 안에서 Date.now로 돈다. 날짜를 고정하면 전투 시각이 흐르지 않아(타이머는 돈다) 부하로 늦어져도 전투가 끝나지 않는다.
+const freeze = (page: Page) => page.clock.setFixedTime(Date.now());
+// 표의 줄을 위에서부터: 그룹 머리줄은 [그룹], 부대 줄은 부대 이름
+const order = (scope: Locator) =>
+  table(scope)
+    .locator("tbody tr")
+    .evaluateAll((trs) => trs.map((tr) => (tr.querySelector("th") ? `[${tr.querySelector("th")!.textContent}]` : tr.querySelector("td:nth-child(2)")!.textContent!)));
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -135,6 +145,7 @@ test("with the drawer open the map still takes clicks, orders, zoom and drag", a
 });
 
 test("solo: the roster can be a modal that pauses the battle while open and restores the pace on close", async ({ page }) => {
+  await freeze(page); // ×5로 180분은 실제 36초: 부하로 늦어지면 시험 중에 전투가 끝난다
   await open(page, "/battle");
   const pause = pace(page).getByRole("button", { name: t.pause }), x5 = pace(page).getByRole("button", { name: t.speed(5), exact: true });
   await page.keyboard.press("3");
@@ -167,6 +178,28 @@ test("solo: the roster can be a modal that pauses the battle while open and rest
   await modal.getByRole("button", { name: r.asDrawer }).click();
   await expect(modal).toBeHidden();
   await expect(drawer(page)).toBeVisible();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+});
+
+test("solo: leaving the battle screen with the roster modal open does not leave the battle paused", async ({ page }) => {
+  await freeze(page);
+  // 화면 사이를 앱 안에서 옮겨 다닌다: 다시 불러오면 가짜 서버가 새로 seed돼 확인할 것이 사라진다
+  await page.goto("/army");
+  await page.getByRole("navigation", { name: ko.nav.label }).getByRole("link", { name: t.title, exact: true }).click();
+  await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
+  const pause = pace(page).getByRole("button", { name: t.pause });
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("u");
+  await drawer(page).getByRole("button", { name: r.asModal }).click();
+  await expect(page.getByRole("dialog", { name: t.roster })).toBeVisible();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+
+  await page.goBack(); // 모달이 열린 채 다른 화면으로
+  await expect(page).toHaveURL(/\/army$/);
+  await expect(canvas(page)).toHaveCount(0);
+  await page.goForward();
+  await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog", { name: t.roster })).toHaveCount(0);
   await expect(pause).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -203,4 +236,39 @@ test("AI-3: units are taken into manual and handed back to the built-in AI from 
   // 나머지를 한꺼번에 돌려준다
   await d.getByRole("button", { name: t.toAi(ai) }).first().click();
   await expect(d.getByRole("definition").filter({ hasText: r.manualCount(0) })).toBeVisible({ timeout: 5_000 });
+});
+
+test("BT-5: a destroyed unit stays in the roster, dimmed at the bottom, and can't be picked or ordered — a click only moves the map", async ({ page }) => {
+  await freeze(page); // 남은 60분이 흘러 전투가 끝나지 않게
+  await openRoster(page, "/battle?match=worn");
+  const d = drawer(page), lost = row(d, LOST);
+  await expect(lost).toHaveAttribute("data-gone", "true");
+  await expect(lost.getByText(r.destroyed, { exact: true })).toBeVisible();
+  await expect(d.getByRole("checkbox", { name: r.pickUnit(LOST) })).toBeDisabled();
+  await expect(lost.getByRole("button", { name: t.toManual })).toHaveCount(0);
+
+  // 편제 순: 그룹 안 맨 아래. 그룹 머리줄은 살아 있는 부대만 고른다
+  const rows = await order(d);
+  const head = rows.indexOf(`[${LOST_GROUP}]`), end = rows.findIndex((x, i) => i > head && x.startsWith("["));
+  const members = rows.slice(head + 1, end < 0 ? undefined : end);
+  expect(members.at(-1)).toBe(LOST);
+  expect(members.length).toBeGreaterThan(1);
+  await d.getByRole("checkbox", { name: r.pickGroup(LOST_GROUP) }).check();
+  await expect(d.getByText(r.picked(members.length - 1))).toBeVisible();
+  await expect(selection(page).getByRole("heading", { name: t.many(members.length - 1) })).toBeVisible();
+  await expect(d.getByRole("checkbox", { name: r.pickUnit(LOST) })).not.toBeChecked();
+
+  // 다른 정렬에서도 맨 아래
+  for (const sort of ["morale", "strength", "manual"] as const) {
+    await d.getByRole("button", { name: r.sorts[sort] }).click();
+    await expect(d.getByRole("button", { name: r.sorts[sort] })).toHaveAttribute("aria-pressed", "true");
+    expect((await order(d)).at(-1)).toBe(LOST);
+  }
+
+  // 누르면 고르지 않는다
+  await page.keyboard.press("Escape");
+  await expect(selection(page).getByRole("heading", { name: t.noneTitle })).toBeVisible();
+  await lost.click();
+  await expect(selection(page).getByRole("heading", { name: t.noneTitle })).toBeVisible();
+  await expect(lost).toHaveAttribute("data-picked", "false");
 });
