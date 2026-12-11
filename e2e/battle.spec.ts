@@ -72,7 +72,7 @@ async function contactHexes(page: Page): Promise<Hex[]> {
     type Fiber = { memoizedProps?: { sync?: { contacts: { hex: { q: number; r: number } }[] } }; return: Fiber | null };
     let f: Fiber | null = (el as unknown as Record<string, Fiber>)[key];
     while (f && !f.memoizedProps?.sync) f = f.return;
-    return f ? f.memoizedProps!.sync!.contacts.map((c) => c.hex) : [];
+    return f!.memoizedProps!.sync!.contacts.map((c) => c.hex);
   });
 }
 
@@ -152,9 +152,11 @@ test("BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, at
   await expect(selection(page).getByText(new RegExp(`^${t.current} ${t.orders.fire} \\(${gun.q},${gun.r + 5}\\)$`))).toBeVisible({ timeout: 5_000 });
 });
 
-test("BT-1: a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it", async ({ page }) => {
+test("BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it", async ({ page }) => {
   await page.clock.install();
   await open(page, "/battle");
+  // BT-3: 적 부대는 지도에 있지만 아군이 포착하기 전에는 화면이 받은 표지가 없다. 아래에서 다가가면 생긴다
+  expect(await contactHexes(page)).toEqual([]);
   // 보병연대 셋을 가운데로 보내고 ×10에서 시계를 1초씩 넘겨 적 표지가 보이면 멈춘다(부하와 무관하게 같은 판)
   await group(page, INF).click();
   for (const g of ["제12연대", "제15연대"]) await group(page, g).click({ modifiers: ["Shift"] });
