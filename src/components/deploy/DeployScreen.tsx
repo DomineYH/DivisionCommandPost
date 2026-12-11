@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
+import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type LoadoutSync, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
 import { clock, confirmWith, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
@@ -13,7 +14,8 @@ import styles from "./deploy.module.css";
 
 const t = ko.deploy;
 type Loaded = { sync: DeploySync; map: BattleMap; unitTypes: UnitType[]; at: number };
-type View = { status: "loading" } | { status: "error" } | { status: "other" } | ({ status: "deploy" } & Loaded);
+type View =
+  | { status: "loading" } | { status: "error" } | { status: "other" } | { status: "wait"; submitted: boolean } | ({ status: "deploy" } & Loaded);
 
 function deployError(e: unknown): string {
   if (!(e instanceof ApiError)) return t.errors.generic;
@@ -21,7 +23,8 @@ function deployError(e: unknown): string {
   return key && key in t.errors ? t.errors[key as keyof typeof t.errors] : t.errors.generic;
 }
 
-// /battle?match=: 배치 단계면 배치 화면, 그 밖의 단계는 전투 화면(#26). 서버가 차례를 바꾸면 알림으로, 화면에 돌아오면 다시 읽는다
+// /battle?match=: 편성 단계면 대기 안내, 배치 단계면 배치 화면, 전투·끝은 전투 화면(#26).
+// 서버가 단계·차례를 바꾸면 알림으로, 화면에 돌아오면 다시 읽는다
 export function MatchScreen({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
   const [reload, setReload] = useState(0);
@@ -35,13 +38,17 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
     const revs: Record<string, number> = {};
     const offs: (() => void)[] = [];
     const stop = () => offs.splice(0).forEach((off) => off());
-    const read = async (): Promise<DeploySync | null> => {
+    const read = async (): Promise<DeploySync | LoadoutSync | null> => {
       try {
         let s = await api.sync(matchId);
         // 연습전은 한 사용자가 양 진영을 갖는다: 지금 차례인 진영으로 본다
         if (s.kind === "practice" && s.phase === "deploy" && s.turn !== s.mySide) s = await api.sync(matchId, { as: s.turn });
         if (dead || s.rev < (revs[s.mySide] ?? -1)) return null;
         revs[s.mySide] = s.rev;
+        if (s.phase === "loadout") {
+          setView({ status: "wait", submitted: s.submitted });
+          return s;
+        }
         if (s.phase !== "deploy") {
           stop();
           setView({ status: "other" });
@@ -73,6 +80,13 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
 
   if (view.status === "other") return <BattleView matchId={matchId} />;
   if (view.status === "loading") return <p role="status">{t.loading}</p>;
+  if (view.status === "wait")
+    return (
+      <p>
+        <span role="status">{view.submitted ? t.wait.opponent : t.wait.mine}</span>{" "}
+        {view.submitted ? <Link href="/lobby">{t.wait.lobby}</Link> : <Link href={`/army?match=${encodeURIComponent(matchId)}`}>{t.wait.army}</Link>}
+      </p>
+    );
   if (view.status === "error")
     return (
       <>

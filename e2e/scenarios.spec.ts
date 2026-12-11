@@ -27,7 +27,11 @@ const status = (page: Page) => page.getByRole("region", { name: b.status });
 const pending = (page: Page) => panel(page).getByRole("region", { name: b.pending });
 const selection = (page: Page) => panel(page).getByRole("region", { name: b.selection });
 const group = (page: Page, name: string) => panel(page).getByRole("group", { name: b.groups }).getByRole("button", { name, exact: true });
-const notYet = (page: Page) => page.getByRole("status").filter({ hasText: b.reject.wrong_phase });
+// 편성을 내고 상대를 기다린다(34): 대기 안내와 로비로 가는 길
+const notYet = async (page: Page) => {
+  await expect(page.getByRole("status").filter({ hasText: d.wait.opponent })).toBeVisible();
+  await expect(page.getByRole("link", { name: d.wait.lobby })).toBeVisible();
+};
 
 // 클라이언트 이동(command.spec.ts와 같다): 새로 고치면 가짜 서버가 다시 seed된다
 const go = (page: Page, url: string) =>
@@ -178,7 +182,7 @@ for (const delay of [1, 3] as const) {
         await page.getByRole("button", { name: l.room.setReady, exact: true }).click();
         await buyAndSubmit(page);
         // 상대(seed 사용자)는 편성을 내지 않는다: 두 사용자 흐름은 M4
-        await expect(notYet(page)).toBeVisible();
+        await notYet(page);
       });
       await test.step("상대가 편성을 먼저 낸 순위전(seed duel): 편성", async () => {
         await page.goto("/army?match=duel");
@@ -212,7 +216,7 @@ for (const delay of [1, 3] as const) {
       await expect(page.getByRole("radio", { name: new RegExp(`^${a.command.modes.external}`) })).toBeDisabled();
       await buyAndSubmit(page);
       // 상대(seed 대기열 사용자)는 편성을 내지 않는다: 이후 단계는 시나리오 2의 duel과 같다
-      await expect(notYet(page)).toBeVisible();
+      await notYet(page);
     });
 
     test(`scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay ${delay}s)`, async ({ page }) => {
@@ -266,7 +270,7 @@ for (const delay of [1, 3] as const) {
         await page.getByRole("button", { name: a.submit }).click();
         await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
         // 상대(seed 사용자)는 출전하지 않는다: 서버가 두 사용자의 리그전을 잇는 것은 M5
-        await expect(notYet(page)).toBeVisible();
+        await notYet(page);
       });
       await test.step("진행 중인 리그전(seed league): 양측 외부 AI 기록", async () => {
         await page.goto("/battle?match=league");
