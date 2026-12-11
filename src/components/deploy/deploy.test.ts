@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { DeploySync, DeployUnit, Hex, MapId, MatchId, MatchKind, Side, UnitId } from "@/api";
-import { clock, mapInput, notice, place, remove, serverPlaced } from "@/components/deploy/deploy";
+import { clock, confirmWith, expiryPollDelay, mapInput, notice, place, remove, serverPlaced } from "@/components/deploy/deploy";
 
 const zone: Hex[] = [{ q: 40, r: 1 }, { q: 41, r: 1 }, { q: 40, r: 2 }];
 const a = "u1" as UnitId, b = "u2" as UnitId;
@@ -50,4 +50,23 @@ test("the map input holds only my placed units and shows the zone as the visible
 
 test("the countdown shows minutes and seconds, rounding up and never below zero", () => {
   expect([clock(300_000), clock(59_001), clock(1), clock(0), clock(-5)]).toEqual(["5:00", "1:00", "0:01", "0:00", "0:00"]);
+});
+
+// 20: 확정 표시는 요청을 보내기 전에 한다. 서버 알림이 응답보다 먼저 와 화면이 다시 마운트돼도 "자동 배치됨"으로 오안내하지 않는다
+test("confirming marks the side as submitted before the request goes out, and unmarks it if the server refuses", async () => {
+  const marks: boolean[] = [];
+  let answer!: () => void;
+  const ok = confirmWith(() => new Promise<void>((r) => (answer = r)), (on) => marks.push(on));
+  expect(marks).toEqual([true]);
+  answer();
+  await ok;
+  expect(marks).toEqual([true]);
+  const refused = new Error("invalid_deploy");
+  await expect(confirmWith(() => Promise.reject(refused), (on) => marks.push(on))).rejects.toBe(refused);
+  expect(marks).toEqual([true, true, false]);
+});
+
+// 21: 남은 시간이 0이면 바로 한 번 다시 읽고, 서버가 차례를 아직 안 넘겼으면 2초마다 다시 읽는다
+test("at zero time left the screen reads once right away, then every 2 s", () => {
+  expect([0, 1, 2, 10].map(expiryPollDelay)).toEqual([0, 2000, 2000, 2000]);
 });
