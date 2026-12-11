@@ -1,0 +1,160 @@
+{
+  "task_id": "wf-28",
+  "order_id": "WO-wf28-repair-r1",
+  "order_revision": 1,
+  "status": "submitted",
+  "head_revision": "보고서를 담은 커밋 — 최종 출력의 RESULT_SUBMITTED 줄 해시",
+  "goal": "웹 브라우저 역사·군사 교육 게임(웹앱) 「사단 지휘소」 지휘 방식 창 수리(#28): 검토 WO-wf28-rev-r1의 차단 F1·F2·F3",
+  "playbook_id": "feature",
+  "input_version": "984f2c1 (검토 대상), m1/integration 37953d7",
+  "changes": [
+    {
+      "file": "src/components/battle/BattleView.tsx",
+      "what": "F1: 창의 일시정지를 hold 상태 + effect 하나가 맡는다. 열 때 1인 대전이고 멈춰 있지 않으면 hold=true → effect가 paused:true, 정리 함수(창 닫기·Battle 언마운트)가 paused:false 한 번. 이미 멈춰 있었으면 hold가 서지 않아 그대로. F2: setupBox를 Battle이 만들고 창에 넘긴다"
+    },
+    {
+      "file": "src/components/battle/command/setupBox.ts (새)",
+      "what": "F2: 지휘 방식 적용의 보낸 함. 진영(as, 없으면 내 진영)마다 미확인 {id, 초안 JSON}을 ack까지 갖는다. 같은 초안 → 같은 id, 다른 초안 → 새 id. ack를 받거나 서버가 key_missing·external_ai_not_allowed로 답하면 지운다. 그 밖의 실패(요청 실패·응답 유실)는 남긴다"
+    },
+    {
+      "file": "src/components/battle/command/setupBox.test.ts (새)",
+      "what": "React 없이: 개발용 GameApi(지연 3초)의 control을 감싸 응답만 버린 뒤, 폼 상태 없이 box만으로 같은 초안 재적용 → 같은 id, 서버가 처음 접수를 돌려줌(appliesInMs 2500 = 3000-500, 새 접수면 3000). 다른 초안·서버 거절은 새 id"
+    },
+    {
+      "file": "src/components/battle/command/CommandWindow.tsx, SetupTab.tsx",
+      "what": "setups를 SideForm까지 넘긴다. SideForm은 id를 갖지 않고 표시 상태(sending/pending)만 갖는다"
+    },
+    {
+      "file": "e2e/leak.ts",
+      "what": "F3: ends(full) = 전체 키 앞 8자·뒤 8자. needles()에 넣지 않은 이유: 앞 8자 sk-ant-L은 모든 marker가 같아 표지 둘을 견주는 key-leak L1·key-heap L3에서 다른 표지에도 걸린다"
+    },
+    {
+      "file": "e2e/command.spec.ts",
+      "what": "F1 e2e(검토자 재현 경로 + 이미 멈춘 전투는 떠났다 와도 멈춤), 키 누설 바늘에 ends(key.full) 추가. 이 파일의 두 변경은 커밋 394edbd 하나에 함께 들어갔다"
+    }
+  ],
+  "units": [
+    {
+      "commit": "394edbd",
+      "unit": "F1 일시정지 복구",
+      "check": "e2e command.spec.ts -g 'leaving the battle': 고치기 전 실패(aria-pressed 기대 false, 실제 true) → 고친 뒤 command.spec.ts 9 passed",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf28-repair-r1/f1-before-fail.log",
+        ".routing/evidence/WO-wf28-repair-r1/command-spec-after.log"
+      ]
+    },
+    {
+      "commit": "a607974",
+      "unit": "F2 setupBox",
+      "check": "npx vitest run src/components/battle/command (9 passed). 변이(미확인 id를 잊음 = r1 동작) → 1 failed: sent ['setup-1','setup-2'] ≠ 기대 ['setup-1','setup-1']",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf28-repair-r1/f2-mutation.diff",
+        ".routing/evidence/WO-wf28-repair-r1/f2-mutant-fail.log"
+      ]
+    },
+    {
+      "commit": "df2de4e",
+      "unit": "F3 앞뒤 8자 바늘",
+      "check": "/tmp 복사본 변이(설정 저장 때 key.slice(0,8)를 메모리에 두고 SetupTab form의 data-k 속성에 찍기): 이전 시험 1 passed(빈틈), 새 시험 1 failed ['dom.setupTab']. 실제 코드 새 시험 통과",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf28-repair-r1/f3-mutation.diff",
+        ".routing/evidence/WO-wf28-repair-r1/f3-mutant-old-test-pass.log",
+        ".routing/evidence/WO-wf28-repair-r1/f3-mutant-new-test-fail.log",
+        ".routing/evidence/WO-wf28-repair-r1/command-spec-after.log"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "check": "typecheck",
+      "command": "npm run typecheck",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf28-repair-r1/check-typecheck.log"
+    },
+    {
+      "check": "lint",
+      "command": "npm run lint",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf28-repair-r1/check-lint.log"
+    },
+    {
+      "check": "test",
+      "command": "npm run test",
+      "result": "pass — 49 files passed, 2 skipped; 406 passed, 12 skipped. 첫 실행은 부하(load avg ~21)로 손대지 않은 두 시험(src/api/index.test.ts, src/api/fake/decisions.test.ts) 5초 시간 초과 — 검토자가 본 것과 같은 종류. 단독 재실행 14 passed, 전체 재실행 통과",
+      "ref": [
+        ".routing/evidence/WO-wf28-repair-r1/check-test.log",
+        ".routing/evidence/WO-wf28-repair-r1/check-test-run1-load-timeout.log",
+        ".routing/evidence/WO-wf28-repair-r1/check-test-solo-rerun.log"
+      ]
+    },
+    {
+      "check": "engines",
+      "command": "PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc npm run engines",
+      "result": "pass — native hash == wasm hash 924e7efa…",
+      "ref": ".routing/evidence/WO-wf28-repair-r1/check-engines.log"
+    },
+    {
+      "check": "e2e",
+      "command": "E2E_PORT=3161 npm run e2e",
+      "result": "전체 실행(load avg 15~20): 80 passed, 2 skipped, 2 failed — 둘 다 이 변경이 손대지 않은 시험의 시간 초과(battle-map.spec.ts:32 mouse.move 30s — 검토자도 같은 실패; battle.spec.ts:104 locator.click 90s). 단언은 그대로 두고 두 시험만 --workers=1 단독 재실행: 2 passed. command.spec.ts 9개(새 F1 시험·키 누설 포함)는 전체 실행에서도 통과",
+      "ref": [
+        ".routing/evidence/WO-wf28-repair-r1/check-e2e-full-load.log",
+        ".routing/evidence/WO-wf28-repair-r1/check-e2e-solo-rerun.log",
+        ".routing/evidence/WO-wf28-repair-r1/command-spec-after.log"
+      ]
+    },
+    {
+      "check": "git merge m1/integration",
+      "result": "Already up to date (37953d7)"
+    }
+  ],
+  "acceptance": {
+    "F1": "394edbd + e2e 'solo: leaving the battle screen…'",
+    "F2": "a607974 + setupBox.test.ts",
+    "F3": "df2de4e + 변이 기록"
+  },
+  "choices": [
+    "F1: 일시정지 책임을 Battle의 effect 정리 함수 한 곳에 둔다. control은 매 렌더 새 함수라 ref(ctl)로 최신 것을 부른다(기존 onKey와 같은 방식). 언마운트 뒤 보내는 paused:false는 응답 처리만 live 검사로 버려진다",
+    "F2: 미확인 명령의 주인은 Battle 수준 setupBox(#26 outbox 규칙: ack까지 유지·같은 id). 창 닫기·다시 열기에도 남는다. 전투 화면 자체를 떠나면 사라진다(#26 outbox도 BattleView와 함께 사라진다)",
+    "F2 단위 테스트: 컴포넌트 시험은 lint 규칙상 가짜 서버 모듈을 직접 못 읽어 outbox.test.ts처럼 @/api getGameApi를 쓰고, '한 번 반영'은 다시 보낸 같은 id의 ack가 처음 접수의 반영 시각을 돌려주는 것으로 확인(가짜 서버 수정 없음)",
+    "F3: 앞 8자 바늘은 키 하나만 쓰는 #28 시험에만(ends). 공용 needles()에 넣으면 L1·L3에서 오탐"
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 984f2c1..HEAD 전체를 다시 읽음: 디버그 출력·주석 처리 코드·TODO 없음, /tmp 변이 복사본과 임시 백업 지움",
+      "쓰기 범위: army/**·map/**·api/**·engine/** 수정 없음, seed 변경 없음, 새 의존성 없음, push·PR 없음",
+      "보안 조건 유지: 전투 화면은 putKey·deleteKey를 부르지 않고 키를 입력·저장·표시하지 않는다(변이만 /tmp에서)",
+      "SideForm의 'failed' 상태는 id를 box로 옮기며 쓸 곳이 없어져 지움"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "창을 연 채 전투 화면을 떠났다 돌아오면 창이 건 일시정지가 풀려 있고, 이미 멈춰 있던 전투는 그대로다",
+      "evidence": ".routing/evidence/WO-wf28-repair-r1/f1-before-fail.log, .routing/evidence/WO-wf28-repair-r1/command-spec-after.log",
+      "label": "measured"
+    },
+    {
+      "claim": "응답 유실 → 탭 전환(폼 상태 소실) → 같은 초안 재적용은 같은 id로 가고 서버는 처음 접수를 돌려준다",
+      "evidence": "src/components/battle/command/setupBox.test.ts, .routing/evidence/WO-wf28-repair-r1/f2-mutant-fail.log",
+      "label": "measured"
+    },
+    {
+      "claim": "키 누설 시험은 전체 키 앞 8자가 DOM 속성에 실리면 실패한다(이전 시험은 통과시켰다)",
+      "evidence": ".routing/evidence/WO-wf28-repair-r1/f3-mutant-old-test-pass.log, .routing/evidence/WO-wf28-repair-r1/f3-mutant-new-test-fail.log",
+      "label": "measured"
+    },
+    {
+      "claim": "전체 e2e의 두 실패는 부하 시간 초과이고 이 변경과 무관하다",
+      "evidence": ".routing/evidence/WO-wf28-repair-r1/check-e2e-solo-rerun.log; 두 시험은 지휘 방식 창을 열지 않는다",
+      "label": "inferred"
+    }
+  ],
+  "out_of_scope_findings": [
+    "r1에서 적은 것 그대로(aiLog에 as 없음 등). 새로 찾은 것 없음"
+  ],
+  "open_decisions": []
+}

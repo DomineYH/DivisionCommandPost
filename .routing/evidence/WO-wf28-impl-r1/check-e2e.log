@@ -1,0 +1,94 @@
+npm notice run e2e
+npm notice run playwright test --reporter=line
+
+
+
+
+
+Running 83 tests using 4 workers
+
+[1/83] [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby
+[2/83] [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog
+[3/83] [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit
+[4/83] [chromium] › e2e/battle.spec.ts:47:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed
+[5/83] [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards
+[6/83] [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in
+[7/83] [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed
+[8/83] [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works
+[9/83] [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle
+[10/83] [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name
+[11/83] [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too
+[12/83] [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings
+[13/83] [chromium] › e2e/command.spec.ts:78:1 › AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices
+[14/83] [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why
+[15/83] [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval
+[16/83] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+[17/83] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped
+[18/83] [chromium] › e2e/battle.spec.ts:85:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it
+[19/83] [chromium] › e2e/army.spec.ts:211:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress
+[20/83] [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms
+[21/83] [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing
+[22/83] [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's
+[23/83] [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay
+[24/83] [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+[25/83] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[26/83] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[27/83] [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that
+[28/83] [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+[29/83] [chromium] › e2e/command.spec.ts:104:1 › apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar
+[30/83] [chromium] › e2e/lobby.spec.ts:22:1 › lobby shows the three tabs and auto matching
+[31/83] [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room
+[32/83] [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown
+[33/83] [chromium] › e2e/lobby.spec.ts:85:1 › MM-2: entering a room code joins that room; a wrong code shows why
+[34/83] [chromium] › e2e/lobby.spec.ts:108:1 › MM-2: an invite link opens the room straight away, after sign-in at the same URL when signed out
+[35/83] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[36/83] [chromium] › e2e/lobby.spec.ts:130:1 › MM-3: joining from the open list; when both are ready the match starts and the army screen opens
+[37/83] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens
+[38/83] [chromium] › e2e/lobby.spec.ts:143:1 › MM-4: auto matching pairs with a waiting player and opens the army screen
+[39/83] [chromium] › e2e/lobby.spec.ts:150:1 › MM-5: a third person cannot enter a full room and the screen says why
+[40/83] [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views
+[41/83] [chromium] › e2e/lobby.spec.ts:167:1 › a one-person room (solo practice) is never public and shows no invite link or room code (F-3)
+[42/83] [chromium] › e2e/lobby.spec.ts:183:1 › someone who is not in a public room can look at it but gets no ready or leave button (F-2)
+[43/83] [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5)
+[44/83] [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link
+[45/83] [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet
+[46/83] [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in
+[47/83] [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways
+[48/83] [chromium] › e2e/replay.spec.ts:63:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again
+[49/83] [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result
+[50/83] [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record
+[51/83] [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step
+[52/83] [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays
+[53/83] [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date
+[54/83] [chromium] › e2e/replay.spec.ts:84:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped
+[55/83] [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it
+[56/83] [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered
+[57/83] [chromium] › e2e/battle.spec.ts:121:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders
+[58/83] [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration
+[59/83] [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice
+[60/83] [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring
+[61/83] [chromium] › e2e/replay.spec.ts:84:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped
+[62/83] [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys
+[63/83] [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape
+[64/83] [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it
+[65/83] [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status
+[66/83] [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources
+[67/83] [chromium] › e2e/replay.spec.ts:109:1 › a battle still in progress has no replay yet
+[68/83] [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark
+[69/83] [chromium] › e2e/replay.spec.ts:114:1 › at 375px wide the replay can be watched without sideways overflow
+[70/83] [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed
+[71/83] [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark
+[72/83] [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step
+[73/83] [chromium] › e2e/command.spec.ts:122:1 › ranked: external AI is disabled with the reason shown; manual and built-in AI stay selectable
+[74/83] [chromium] › e2e/command.spec.ts:133:1 › AA-1: in practice both sides are mine, external AI only; each side's setup is applied to that side
+[75/83] [chromium] › e2e/battle.spec.ts:155:1 › BT-1: a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[76/83] [chromium] › e2e/battle.spec.ts:197:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice
+[77/83] [chromium] › e2e/battle.spec.ts:209:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back
+[78/83] [chromium] › e2e/command.spec.ts:158:1 › AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them
+[79/83] [chromium] › e2e/battle.spec.ts:222:1 › score shows the total, and hovering splits it into objectives and enemy losses
+[80/83] [chromium] › e2e/battle.spec.ts:233:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue
+[81/83] [chromium] › e2e/command.spec.ts:188:1 › AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps
+[82/83] [chromium] › e2e/command.spec.ts:199:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused
+[83/83] [chromium] › e2e/command.spec.ts:226:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  2 skipped
+  81 passed (5.4m)

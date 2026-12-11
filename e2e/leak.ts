@@ -21,6 +21,10 @@ export function needles(full: string, secret?: string): string[] {
   return out;
 }
 
+// 전체 키의 앞 8자·뒤 8자. 앞 8자(sk-ant-L)는 모든 표지가 같으므로 키를 하나만 쓰는 시험에서만 바늘로 쓴다
+// (표지 둘을 견주는 L1·L3에 넣으면 다른 표지에도 걸린다)
+export const ends = (full: string) => [full.slice(0, 8), full.slice(-8)];
+
 export const scan = (s: Surfaces, ns: string[]) => Object.keys(s).filter((name) => ns.some((n) => s[name].includes(n)));
 
 // 페이지가 열리기 전에 건다. 콘솔·페이지 오류·요청·응답·이동 URL을 모은다
