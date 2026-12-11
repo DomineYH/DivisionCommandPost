@@ -100,7 +100,7 @@ test("AC-4: my record shows each board's standing and past battles that open the
 
   const past = mine.getByRole("table", { name: l.pastMatches }).getByRole("row").filter({ hasText: "다부동" });
   await expect(past).toContainText(r.verdicts.win);
-  await expect(past).toContainText(`${l.factions.rok} 대 ${l.factions.kpa}`);
+  await expect(past).toContainText(l.vs(l.factions.rok, l.factions.kpa));
   await past.getByRole("link", { name: l.open }).click();
   await expect(page).toHaveURL("/result?match=past-1");
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);

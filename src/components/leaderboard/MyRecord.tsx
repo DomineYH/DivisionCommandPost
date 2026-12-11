@@ -80,7 +80,7 @@ function RecordPanel() {
                     <td>{new Date(m.endedAt).toLocaleDateString("ko-KR")}</td>
                     <td>{m.opponentName}</td>
                     <td className={styles.wide}>{ko.result.kinds[m.kind]}</td>
-                    <td className={styles.wide}>{`${t.factions[m.myFaction]} 대 ${t.factions[m.opponentFaction]}`}</td>
+                    <td className={styles.wide}>{t.vs(t.factions[m.myFaction], t.factions[m.opponentFaction])}</td>
                     <td>
                       <Badge tone={tone(m.verdict)}>{ko.result.verdicts[m.verdict]}</Badge>
                     </td>
