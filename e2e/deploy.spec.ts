@@ -154,7 +154,7 @@ test("placing every unit without confirming, then reopening the screen, leaves m
   await page.goto("/battle?match=deploy-def");
   await expect(page.getByText(t.myTurn)).toBeVisible();
   const names = await unplaced(page).allTextContents();
-  const hexes = names.map((_, i) => ({ q: 18 + 2 * i, r: 20 }));
+  const hexes = names.map((_, i) => ({ q: 24 - 2 * i, r: 20 })); // 마지막인 포병이 평지(16, 20)에 선다
   for (const [i, hex] of hexes.entries()) {
     await clickHex(page, hex);
     await expect(placed(page)).toHaveCount(i + 1);
