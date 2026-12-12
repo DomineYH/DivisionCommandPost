@@ -103,17 +103,19 @@ test("drafts go out one at a time and the last placement wins", async () => {
   expect(refused).toEqual([]);
 });
 
-test("stopping before the confirm drops the unsent draft and waits for the one in flight", async () => {
+test("the confirm can wait until the server has the last draft, refused or not", async () => {
   const { drafts, sent, answers } = saver();
+  await drafts.settled(); // 보낸 것이 없으면 바로
   drafts.save({ [a]: zone[0] });
   drafts.save({ [a]: zone[1] });
-  let stopped = false;
-  const stop = drafts.stop().then(() => (stopped = true));
-  await settle();
-  expect(stopped).toBe(false);
+  let done = false;
+  const wait = drafts.settled().then(() => (done = true));
   answers[0].ok();
-  await stop;
-  expect(sent).toEqual([{ [a]: zone[0] }]);
+  await settle();
+  expect(done).toBe(false);
+  expect(sent).toEqual([{ [a]: zone[0] }, { [a]: zone[1] }]);
+  answers[1].no(new Error("invalid_deploy"));
+  await wait;
 });
 
 test("a refused draft is reported with the last placement the server took, unless a newer one is waiting", async () => {

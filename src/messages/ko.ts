@@ -171,7 +171,7 @@ export const ko = {
     leftAuto: (n: number) => `놓지 않은 부대 ${n}개는 확정하면 서버가 자동 배치한다.`,
     notices: {
       external: "외부 AI가 배치한다(M1: 자동 배치). 끝나면 다음 차례로 넘어간다.",
-      auto: "내 부대는 자동 배치됐다.",
+      auto: "놓지 않은 부대는 자동 배치됐다.",
       submitted: "배치를 확정했다.",
     },
     errors: {

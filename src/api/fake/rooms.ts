@@ -324,7 +324,9 @@ export function submitDeploy(srv: FakeServer, m: Match, side: Side, req: DeployR
     occ[i] = 1;
     placed.set(p.unitId, { q: p.hex.q, r: p.hex.r });
   }
+  for (const u of d.roster) if (u.side === side) d.placed.delete(u.id);
   for (const [id, h] of placed) d.placed.set(id, h);
+  if (req.draft) return; // 놓는 중이라는 것은 아무에게도 알리지 않는다
   passTurn(srv, m, now);
   notifyBoth(srv, m);
 }

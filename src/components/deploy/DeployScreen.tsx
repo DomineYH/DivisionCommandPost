@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type LoadoutSync, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
-import { clock, confirmWith, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { clock, confirmWith, draftSaver, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -148,22 +148,42 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
   const onBoard = s.myUnits.filter((u) => placed[u.id]);
   const name = (id: UnitId) => s.myUnits.find((u) => u.id === id)?.name ?? "";
 
+  const request = (p: Placed) => ({ placements: s.myUnits.flatMap((u) => (p[u.id] ? [{ unitId: u.id, hex: p[u.id]! }] : [])) });
+  const [drafts] = useState(() =>
+    draftSaver(
+      placed,
+      (p) => getGameApi().submitDeploy(matchId, { ...request(p), draft: true }),
+      (e, saved) => {
+        if (!live.current) return;
+        // 보내는 사이 시간이 다 됐다: 서버가 넘긴 차례를 받는다
+        if (e instanceof ApiError && (e.code === "not_your_turn" || e.code === "wrong_phase")) return refresh();
+        setPlaced(saved);
+        setError(deployError(e));
+      },
+    ),
+  );
+
+  function change(next: Placed) {
+    setPlaced(next);
+    setError(null);
+    drafts.save(next);
+  }
+
   function put(hex: Hex) {
     const id = picked ?? unplaced[0]?.id;
-    if (!mine || !id) return;
+    if (!mine || busy || !id) return;
     const next = place(placed, s.zone, id, hex);
     if (typeof next === "string") return setError(t.errors[next]);
-    setPlaced(next);
+    change(next);
     setPicked(null);
-    setError(null);
   }
 
   async function submit() {
     setBusy(true);
     setError(null);
     try {
-      const placements = s.myUnits.flatMap((u) => (placed[u.id] ? [{ unitId: u.id, hex: placed[u.id]! }] : []));
-      await confirmWith(() => getGameApi().submitDeploy(matchId, { placements }), onSubmitted);
+      await drafts.settled();
+      await confirmWith(() => getGameApi().submitDeploy(matchId, request(placed)), onSubmitted);
       if (!live.current) return;
       refresh();
     } catch (e) {
@@ -223,7 +243,7 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
                       <Button variant={picked === u.id ? "primary" : "secondary"} aria-pressed={picked === u.id} onClick={() => setPicked(u.id)}>
                         {u.name} {t.at(placed[u.id]!.q, placed[u.id]!.r)}
                       </Button>
-                      <Button aria-label={`${u.name} ${t.takeBack}`} onClick={() => setPlaced(remove(placed, u.id))}>
+                      <Button aria-label={`${u.name} ${t.takeBack}`} disabled={busy} onClick={() => change(remove(placed, u.id))}>
                         {t.takeBack}
                       </Button>
                     </li>
