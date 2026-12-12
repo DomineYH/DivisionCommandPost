@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { ApiError } from "@/api";
-import { boardText, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
+import { boardText, creditsFor, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
 import { ko } from "@/messages/ko";
 
 const t = ko.lobby;
@@ -16,6 +16,11 @@ test("each room kind shows the leaderboard it counts toward; friendly and practi
 test("match speeds are ×1, ×2 and ×5; ×10 only for solo practice", () => {
   for (const kind of ["ranked", "friendly", "practice", "league"] as const) expect(speedsFor(kind)).toEqual([1, 2, 5]);
   expect(speedsFor("solo")).toEqual([1, 2, 5, 10]);
+});
+
+test("league rooms offer only the credits that cover its fixed standard loadouts; the others also offer 80", () => {
+  expect(creditsFor("league")).toEqual([100, 130]);
+  for (const kind of ["ranked", "friendly", "practice", "solo"] as const) expect(creditsFor(kind)).toEqual([80, 100, 130]);
 });
 
 test("errors map to fixed text by code, never the error's own message", () => {
