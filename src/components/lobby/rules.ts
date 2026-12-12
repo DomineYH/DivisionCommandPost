@@ -1,4 +1,4 @@
-import { ApiError, type Board, type MatchKind, type Speed } from "@/api";
+import { ApiError, type Board, type MatchKind, type RoomSettings, type Speed } from "@/api";
 import { ko } from "@/messages/ko";
 
 export const KINDS: readonly MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
@@ -16,6 +16,11 @@ export const DEFAULT_SPEED: Speed = 2;
 
 // 대전 배속은 ×1·×2·×5, ×10은 혼자 연습만 (#10)
 export const speedsFor = (kind: MatchKind): Speed[] => (kind === "solo" ? [1, 2, 5, 10] : [1, 2, 5]);
+
+export const DEFAULT_CREDITS: RoomSettings["credits"] = 100;
+
+// 리그전은 표준 편성(98~100크레딧)만 쓰므로 80으로는 방어측이 편성을 낼 수 없다
+export const creditsFor = (kind: MatchKind): RoomSettings["credits"][] => (kind === "league" ? [100, 130] : [80, 100, 130]);
 
 export const boardText = (kind: MatchKind) => {
   const board = BOARD_OF[kind];

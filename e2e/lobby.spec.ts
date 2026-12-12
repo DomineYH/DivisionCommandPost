@@ -47,7 +47,20 @@ test("MM-1: room kinds show their leaderboard and allowed speeds; the created ro
   await expect(speed.locator("option")).toHaveText(["×1", `×2 (${t.speedDefault})`, "×5"]);
   await expect(speed).toHaveValue("2");
 
+  // 리그전의 표준 편성은 98~100크레딧이라 80으로는 방어측이 편성을 낼 수 없다
+  const credits = page.getByLabel(t.credits);
+  await expect(credits.locator("option")).toHaveText(["100", "130"]);
   await kind(page, "ranked").check();
+  await expect(credits.locator("option")).toHaveText(["80", "100", "130"]);
+  await credits.selectOption("80");
+  await kind(page, "friendly").check();
+  await expect(credits).toHaveValue("80");
+  await kind(page, "league").check();
+  await expect(credits).toHaveValue("100");
+  await credits.selectOption("130");
+  await kind(page, "ranked").check();
+  await expect(credits).toHaveValue("130");
+
   await page.getByLabel(t.season).selectOption({ label: t.seasons.winter });
   await speed.selectOption("5");
   await page.getByLabel(t.credits).selectOption("130");

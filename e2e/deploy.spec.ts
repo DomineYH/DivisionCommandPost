@@ -96,18 +96,111 @@ test("OR-3: against a human defender the attacker waits, and its turn opens afte
   await expect(h1(page)).toHaveText(ko.battle.title);
 });
 
-test("OR-4: when my five minutes run out the server places my units and the screen shows that", async ({ page }) => {
+// 전투 화면에서 부대 하나를 골라 패널의 칸을 읽는다
+async function battleHex(page: Page, group: string, unit: string): Promise<Hex> {
+  const panel = page.getByRole("complementary", { name: ko.battle.panel });
+  await panel.getByRole("group", { name: ko.battle.groups }).getByRole("button", { name: group, exact: true }).click();
+  await panel.getByRole("button", { name: ko.battle.onlyThis(unit), exact: true }).click();
+  const selection = panel.getByRole("region", { name: ko.battle.selection });
+  await expect(selection.getByRole("heading", { name: unit, exact: true })).toBeVisible();
+  const m = (await selection.innerText()).match(/\((\d+),(\d+)\)/)!;
+  return { q: Number(m[1]), r: Number(m[2]) };
+}
+
+test("OR-4: when my five minutes run out the units I placed stay on their hexes and only the rest are placed by the server", async ({ page }) => {
+  test.slow(); // 배치에서 전투 화면까지 간다
   await page.clock.install();
   await page.goto("/battle?match=deploy-def");
   await expect(page.getByText(t.myTurn)).toBeVisible();
-  await clickHex(page, { q: 38, r: 10 });
+  // 북한군 보병연대 하나와 포병: 사단 본부, 대대 셋, 포병. 확정하지 않는다
+  const names = await unplaced(page).allTextContents();
+  expect(names).toHaveLength(5);
+  const [hq, first, second, third, guns] = names;
+  const [kept, before, moved, taken] = [{ q: 38, r: 10 }, { q: 20, r: 20 }, { q: 22, r: 20 }, { q: 24, r: 20 }];
+  await clickHex(page, kept);
   await expect(placed(page)).toHaveCount(1);
+  await clickHex(page, before);
+  await expect(placed(page)).toHaveCount(2);
+  await clickHex(page, taken);
+  await expect(placed(page)).toHaveCount(3);
+  await placed(page).getByRole("button", { name: `${first} ${t.at(before.q, before.r)}` }).click();
+  await clickHex(page, moved);
+  await page.getByRole("button", { name: `${second} ${t.takeBack}` }).click();
+  await expect(placed(page)).toHaveText([`${hq} ${t.at(kept.q, kept.r)}${t.takeBack}`, `${first} ${t.at(moved.q, moved.r)}${t.takeBack}`]);
 
   await page.clock.fastForward("05:01");
   await expect(page.getByText(t.theirTurn)).toBeVisible();
   await expect(side(page).getByRole("status")).toHaveText(t.notices.auto);
   await expect(remaining(page)).toHaveText(/^[45]:\d\d$/); // 이제 상대의 5분
   await expect(page.getByRole("button", { name: t.submit })).toHaveCount(0);
+
+  // 상대의 5분도 지나면 전투다. 명령하지 않은 부대는 배치한 칸에 그대로 있다
+  await page.clock.fastForward("05:01");
+  await expect(h1(page)).toHaveText(ko.battle.title);
+  const regiment = first.replace(/ 1대대$/, "");
+  const at = {
+    hq: await battleHex(page, ko.battle.noGroup, hq),
+    first: await battleHex(page, regiment, first),
+    second: await battleHex(page, regiment, second),
+    third: await battleHex(page, regiment, third),
+    guns: await battleHex(page, ko.battle.noGroup, guns),
+  };
+  expect({ hq: at.hq, first: at.first }).toEqual({ hq: kept, first: moved });
+  expect(at.second).not.toEqual(taken); // 뺀 부대는 자동 배치 대상
+  expect(new Set(Object.values(at).map((h) => `${h.q},${h.r}`)).size).toBe(5);
+});
+
+test("placing every unit without confirming, then reopening the screen, leaves my placement editable and confirmable", async ({ page }) => {
+  await page.goto("/battle?match=deploy-def");
+  await expect(page.getByText(t.myTurn)).toBeVisible();
+  const names = await unplaced(page).allTextContents();
+  const hexes = names.map((_, i) => ({ q: 24 - 2 * i, r: 20 })); // 마지막인 포병이 평지(16, 20)에 선다
+  for (const [i, hex] of hexes.entries()) {
+    await clickHex(page, hex);
+    await expect(placed(page)).toHaveCount(i + 1);
+  }
+  const all = names.map((name, i) => `${name} ${t.at(hexes[i].q, hexes[i].r)}${t.takeBack}`);
+
+  // 탭에 돌아오면 다시 읽는다
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(placed(page)).toHaveText(all);
+  await expect(side(page).getByRole("status")).toHaveCount(0);
+
+  // 다른 화면에 갔다가 뒤로 와도 놓은 자리가 그대로다
+  await page.getByRole("navigation", { name: ko.nav.label }).getByRole("link", { name: l.title, exact: true }).click();
+  await expect(h1(page)).toHaveText(l.title);
+  await page.goBack();
+  await expect(page.getByText(t.myTurn)).toBeVisible();
+  await expect(placed(page)).toHaveText(all);
+  await expect(side(page).getByRole("status")).toHaveCount(0);
+
+  await page.getByRole("button", { name: `${names[0]} ${t.takeBack}` }).click();
+  await expect(unplaced(page)).toHaveText([names[0]]);
+  await page.getByRole("button", { name: t.submit }).click();
+  await expect(page.getByText(t.theirTurn)).toBeVisible();
+  await expect(side(page).getByRole("status")).toHaveText(t.notices.submitted);
+});
+
+test("a hex the unit cannot enter is refused with a reason and the unit goes back, without losing later placements", async ({ page }) => {
+  await page.goto("/battle?match=deploy-def");
+  await expect(page.getByText(t.myTurn)).toBeVisible();
+  const [hq, first, , , guns] = await unplaced(page).allTextContents();
+  await clickHex(page, { q: 38, r: 10 });
+  await expect(placed(page)).toHaveCount(1);
+  await unplaced(page).getByRole("button", { name: guns }).click();
+  await clickHex(page, { q: 24, r: 7 }); // 구역 안의 산지: 차량 부대는 못 선다
+  await expect(side(page).getByRole("alert")).toHaveText(t.errors.out_of_zone);
+  const only = `${hq} ${t.at(38, 10)}${t.takeBack}`;
+  await expect(placed(page)).toHaveText([only]);
+
+  await clickHex(page, { q: 20, r: 20 });
+  const both = [only, `${first} ${t.at(20, 20)}${t.takeBack}`];
+  await expect(placed(page)).toHaveText(both);
+  await expect(side(page).getByRole("alert")).toHaveCount(0);
+  await page.getByRole("navigation", { name: ko.nav.label }).getByRole("link", { name: l.title, exact: true }).click();
+  await expect(h1(page)).toHaveText(l.title);
+  await page.goBack();
+  await expect(placed(page)).toHaveText(both);
 });
 
 test("OR-3: after confirming, the defender waits for the attacker with its own placement shown", async ({ page }) => {

@@ -344,7 +344,8 @@ export type QueueStatus =
 // ── 편성·배치 ──
 // as: 연습전에서 양 진영을 가진 사용자만 쓴다.
 export type LoadoutRequest = { faction: FactionId; units: LoadoutLine[]; command: SideCommandSetup; as?: Side };
-export type DeployRequest = { placements: { unitId: UnitId; hex: Hex }[]; as?: Side }; // 빠진 부대는 서버가 자동 배치
+// 내 자리를 통째로 바꾼다. 빠진 부대는 서버가 자동 배치. draft면 저장만 하고 차례를 넘기지 않으며, 시간이 다 되면 마지막 초안에서 빈 부대만 자동 배치한다
+export type DeployRequest = { placements: { unitId: UnitId; hex: Hex }[]; draft?: boolean; as?: Side };
 export type SavedLoadout = { id: LoadoutId; name: string; faction: FactionId; units: LoadoutLine[] };
 export type SaveLoadoutRequest = { name: string; faction: FactionId; units: LoadoutLine[] };
 

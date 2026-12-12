@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { DeploySync, DeployUnit, Hex, MapId, MatchId, MatchKind, Side, UnitId } from "@/api";
-import { clock, confirmWith, expiryPollDelay, mapInput, notice, place, remove, serverPlaced } from "@/components/deploy/deploy";
+import { clock, confirmWith, draftSaver, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
 
 const zone: Hex[] = [{ q: 40, r: 1 }, { q: 41, r: 1 }, { q: 40, r: 2 }];
 const a = "u1" as UnitId, b = "u2" as UnitId;
@@ -33,7 +33,7 @@ test("notices come only from server state: external AI turn, placed without my s
   expect(notice(sync(), false)).toBeNull();
   expect(notice(sync({ kind: "league" }), false)).toBe("external");
   expect(notice(sync({ kind: "practice" }), false)).toBe("external");
-  expect(notice(sync({ hexes: [zone[0], zone[1]] }), false)).toBe("auto"); // 내 차례가 시작될 때 이미 다 놓임
+  expect(notice(sync({ hexes: [zone[0], zone[1]] }), false)).toBeNull(); // 내 차례에 다 놓인 것은 내가 놓는 중인 자리다: 계속 고친다
   expect(notice(sync({ turn: "attacker", hexes: [zone[0], zone[1]] }), false)).toBe("auto"); // 차례가 이미 넘어감(시간 초과)
   expect(notice(sync({ turn: "attacker", hexes: [zone[0], zone[1]] }), true)).toBe("submitted");
   expect(notice(sync({ mySide: "attacker", turn: "defender" }), false)).toBeNull(); // 상대 배치 중
@@ -69,4 +69,73 @@ test("confirming marks the side as submitted before the request goes out, and un
 // 21: 남은 시간이 0이면 바로 한 번 다시 읽고, 서버가 차례를 아직 안 넘겼으면 2초마다 다시 읽는다
 test("at zero time left the screen reads once right away, then every 2 s", () => {
   expect([0, 1, 2, 10].map(expiryPollDelay)).toEqual([0, 2000, 2000, 2000]);
+});
+
+// 놓는 중인 자리는 바꿀 때마다 서버에 보낸다(OR-4)
+function saver(saved: Placed = {}) {
+  const sent: Placed[] = [], refused: [unknown, Placed][] = [];
+  const answers: { ok: () => void; no: (e: unknown) => void }[] = [];
+  const drafts = draftSaver(
+    saved,
+    (p) => {
+      sent.push(p);
+      return new Promise<void>((ok, no) => answers.push({ ok, no }));
+    },
+    (e, last) => refused.push([e, last]),
+  );
+  return { drafts, sent, refused, answers };
+}
+const settle = () => new Promise((r) => setTimeout(r));
+
+test("drafts go out one at a time and the last placement wins", async () => {
+  const { drafts, sent, refused, answers } = saver();
+  drafts.save({ [a]: zone[0] });
+  drafts.save({ [a]: zone[1] });
+  drafts.save({ [a]: zone[2] });
+  expect(sent).toEqual([{ [a]: zone[0] }]);
+  answers[0].ok();
+  await settle();
+  expect(sent).toEqual([{ [a]: zone[0] }, { [a]: zone[2] }]);
+  answers[1].ok();
+  await settle();
+  drafts.save({});
+  expect(sent).toEqual([{ [a]: zone[0] }, { [a]: zone[2] }, {}]);
+  expect(refused).toEqual([]);
+});
+
+test("the confirm can wait until the server has the last draft, refused or not", async () => {
+  const { drafts, sent, answers } = saver();
+  await drafts.settled(); // 보낸 것이 없으면 바로
+  drafts.save({ [a]: zone[0] });
+  drafts.save({ [a]: zone[1] });
+  let done = false;
+  const wait = drafts.settled().then(() => (done = true));
+  answers[0].ok();
+  await settle();
+  expect(done).toBe(false);
+  expect(sent).toEqual([{ [a]: zone[0] }, { [a]: zone[1] }]);
+  answers[1].no(new Error("invalid_deploy"));
+  await wait;
+});
+
+test("a refused draft is reported with the last placement the server took, unless a newer one is waiting", async () => {
+  const { drafts, sent, refused, answers } = saver({ [b]: zone[2] });
+  const no = new Error("invalid_deploy");
+  drafts.save({ [a]: zone[0] });
+  answers[0].no(no);
+  await settle();
+  expect(refused).toEqual([[no, { [b]: zone[2] }]]);
+
+  drafts.save({ [a]: zone[0] });
+  drafts.save({ [a]: zone[1] });
+  answers[1].no(no);
+  await settle();
+  expect(refused).toHaveLength(1);
+  expect(sent.at(-1)).toEqual({ [a]: zone[1] });
+  answers[2].ok();
+  await settle();
+  drafts.save({ [a]: zone[0] });
+  answers[3].no(no);
+  await settle();
+  expect(refused[1]).toEqual([no, { [a]: zone[1] }]);
 });

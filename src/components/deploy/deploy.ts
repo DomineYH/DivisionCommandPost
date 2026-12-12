@@ -23,12 +23,11 @@ export function remove(placed: Placed, unitId: UnitId): Placed {
   return rest;
 }
 
-// 안내는 서버 상태만 보고 고른다: 외부 AI 전용 경기의 내 차례, 내가 내지 않았는데 이미 다 놓임(시간 초과·외부 AI), 내가 냄
+// 안내는 서버 상태만 보고 고른다: 외부 AI 전용 경기의 내 차례, 내가 냄, 내가 내지 않고 차례가 넘어갔는데 다 놓임(시간 초과·외부 AI)
 export function notice(s: DeploySync, submitted: boolean): Notice {
-  const allPlaced = s.myUnits.every((u) => u.hex !== null);
-  if (s.turn === s.mySide && AI_ONLY.includes(s.kind) && !allPlaced) return "external";
-  if (submitted && s.turn !== s.mySide) return "submitted";
-  return allPlaced ? "auto" : null;
+  if (s.turn === s.mySide) return AI_ONLY.includes(s.kind) ? "external" : null;
+  if (submitted) return "submitted";
+  return s.myUnits.every((u) => u.hex !== null) ? "auto" : null;
 }
 
 // 지도 렌더러에 줄 입력. 놓은 내 부대만 그리고, 배치 구역 밖은 안개로 덮어 구역을 보인다. 상대 자료는 없다
@@ -62,6 +61,35 @@ export const clock = (ms: number) => {
   const sec = Math.ceil(Math.max(0, ms) / 1000);
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 };
+
+// 놓는 중인 자리를 서버 초안으로 보낸다. 한 번에 하나씩 보내 순서를 지키고, 보내는 동안 바뀐 자리는 마지막 것만 이어 보낸다.
+// 거부되면 서버가 마지막으로 받은 자리를 함께 알린다. 이어 보낼 것이 있으면 그 결과로 판단한다
+export function draftSaver(saved: Placed, send: (placed: Placed) => Promise<void>, refused: (e: unknown, saved: Placed) => void) {
+  let next: Placed | null = null, running: Promise<void> | null = null;
+  const run = async () => {
+    while (next) {
+      const draft: Placed = next;
+      next = null;
+      try {
+        await send(draft);
+        saved = draft;
+      } catch (e) {
+        if (!next) refused(e, saved);
+      }
+    }
+    running = null;
+  };
+  return {
+    save(placed: Placed) {
+      next = placed;
+      running ??= run();
+    },
+    // 밀린 초안이 다 끝날 때까지. 확정은 이 뒤에 보내 늦은 초안과 순서가 바뀌지 않게 한다
+    async settled() {
+      await running;
+    },
+  };
+}
 
 // 확정 표시는 요청을 보내기 전에 하고, 서버가 거절하면 지운다(응답보다 알림이 먼저 와도 "내가 냄"을 잃지 않게)
 export async function confirmWith(send: () => Promise<void>, mark: (on: boolean) => void) {
