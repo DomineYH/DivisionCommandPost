@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type MapSummary, type MatchKind, type RoomSettings } from "@/api";
-import { BOARD_OF, DEFAULT_SPEED, KINDS, boardText, capacity, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
+import { BOARD_OF, DEFAULT_CREDITS, DEFAULT_SPEED, KINDS, boardText, capacity, creditsFor, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ko } from "@/messages/ko";
@@ -11,7 +11,6 @@ import styles from "./lobby.module.css";
 
 const t = ko.lobby;
 const SEASONS = Object.keys(t.seasons) as RoomSettings["season"][];
-const CREDITS: RoomSettings["credits"][] = [80, 100, 130];
 const SIDES = Object.keys(t.sideOptions) as RoomSettings["sides"][];
 
 export function CreateRoom() {
@@ -22,7 +21,7 @@ export function CreateRoom() {
     mapId: "",
     season: "summer",
     speed: DEFAULT_SPEED,
-    credits: 100,
+    credits: DEFAULT_CREDITS,
     sides: "random",
     public: true,
   });
@@ -45,7 +44,12 @@ export function CreateRoom() {
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
   const pickKind = (kind: MatchKind) =>
-    setForm((f) => ({ ...f, kind, speed: speedsFor(kind).includes(f.speed) ? f.speed : DEFAULT_SPEED }));
+    setForm((f) => ({
+      ...f,
+      kind,
+      speed: speedsFor(kind).includes(f.speed) ? f.speed : DEFAULT_SPEED,
+      credits: creditsFor(kind).includes(f.credits) ? f.credits : DEFAULT_CREDITS,
+    }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -104,7 +108,7 @@ export function CreateRoom() {
           ))}
         </Select>
         <Select label={t.credits} value={form.credits} onChange={(e) => set("credits", Number(e.target.value) as RoomSettings["credits"])}>
-          {CREDITS.map((c) => (
+          {creditsFor(form.kind).map((c) => (
             <option key={c} value={c}>
               {c}
             </option>

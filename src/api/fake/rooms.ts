@@ -81,7 +81,7 @@ export function createMatch(
 // ── 방 ──
 const validSettings = (s: RoomSettings) =>
   KINDS.includes(s?.kind) && [1, 2, 5, 10].includes(s.speed) && (s.speed !== 10 || s.kind === "solo") &&
-  [80, 100, 130].includes(s.credits) && ["host_attacker", "host_defender", "random"].includes(s.sides) &&
+  [80, 100, 130].includes(s.credits) && (s.credits !== 80 || s.kind !== "league") && ["host_attacker", "host_defender", "random"].includes(s.sides) &&
   ["spring", "summer", "autumn", "winter"].includes(s.season) && !!mapOf(s.mapId) && typeof s.public === "boolean";
 
 export function roomView(srv: FakeServer, r: RoomState): Room {
