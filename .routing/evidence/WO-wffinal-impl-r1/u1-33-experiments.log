@@ -1,0 +1,6 @@
+{"variant":"R1 as committed","longtask_ms_per_3s":1755,"gl_clears":7}
+{"variant":"R1 as committed","longtask_ms_per_3s":1533,"gl_clears":6}
+{"variant":"R1 as committed","longtask_ms_per_3s":2445,"gl_clears":5}
+{"variant":"R1 + antialias false","longtask_ms_per_3s":926,"gl_clears":6}
+{"variant":"R1 + antialias false","longtask_ms_per_3s":982,"gl_clears":6}
+{"variant":"R1 + antialias false","longtask_ms_per_3s":839,"gl_clears":6}

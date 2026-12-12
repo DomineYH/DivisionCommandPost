@@ -1,0 +1,47 @@
+npm notice run npx
+npm notice run 'vitest' run src/routes.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/routes.test.ts (2 tests | 1 failed) 12ms
+   × routes cover the nine screens at their fixed paths 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/routes.test.ts > routes cover the nine screens at their fixed paths
+AssertionError: expected [ '/', '/lobby', '/army', …(7) ] to deeply equal [ '/', '/lobby', '/army', …(6) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,10 @@
+  [
+    "/",
+    "/lobby",
+    "/army",
++   "/deploy",
+    "/battle",
+    "/result",
+    "/leaderboard",
+    "/replay",
+    "/units",
+
+ ❯ src/routes.test.ts:7:37
+      5| // 배치는 /battle?match=의 한 단계다(19): 따로 된 /deploy 화면은 없다
+      6| test("routes cover the nine screens at their fixed paths", () => {
+      7|   expect(routes.map((r) => r.path)).toEqual([
+       |                                     ^
+      8|     "/",
+      9|     "/lobby",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:13:22
+   Duration  231ms (transform 52%, import 23%, tests 17%, worker 7%)
+

@@ -1,0 +1,173 @@
+{
+  "task_id": "wf-34",
+  "order_id": "WO-wf34-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "(이 보고서를 싣는 커밋; 마지막 줄 참조)",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 리플레이 화면(#34): 끝난 전투를 시드와 입력 기록으로 브라우저 결정론 엔진이 다시 돌려 보여 준다.",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "app/replay/page.tsx",
+      "what": "전체 폭 셸 + Suspense로 ReplayScreen을 띄운다(useSearchParams)."
+    },
+    {
+      "path": "src/components/replay/ReplayScreen.tsx",
+      "what": "sync(mySide)·replay·aiLog → map·catalog·openReplay(replay). 재생/멈춤, 배속 ×1·×5·×15·×60(게임 분/현실 초), 시간 막대(끄는 동안은 표시만, 놓을 때 frame 계산), 아군·상대·전체 시야, 점수, 지금 시각까지의 AI 명령 기록. 실패는 replay_not_ready/unavailable/그 밖으로 나눠 알림. 언마운트 가드(dead)와 rAF 정리."
+    },
+    {
+      "path": "src/components/replay/toSync.ts",
+      "what": "ReplayFrame → BattleSync 어댑터(#25 BattleMapView를 수정 없이 쓰기 위해). 전체 시야: mySide 부대=아군 표지, 상대 부대=식별 접촉(contactId=unitId), 안개 없음. 진영 시야: 그 진영 기준 mySide·안개·접촉·잔상·점수."
+    },
+    {
+      "path": "src/components/replay/ReplayScreen.module.css",
+      "what": "툴바·시간 막대·지도·옆 칸. 760px 이하에서 지도 60vh + 옆 칸을 아래로 쌓음."
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "ko.replay 문구."
+    },
+    {
+      "path": "src/components/replay/replay.test.ts",
+      "what": "past-1 해시 테스트(getGameApi→replay→openReplay 두 번, hash 같음, endHash와 같음) + toSync 두 시야 테스트."
+    },
+    {
+      "path": "e2e/replay.spec.ts",
+      "what": "RK-3 흐름, 끝나지 않은 전투, 375px."
+    }
+  ],
+  "units": [
+    {
+      "commit": "70e4921",
+      "unit": "화면·어댑터·문구·해시 테스트",
+      "checks": [
+        {
+          "cmd": "npx vitest run src/components/replay",
+          "result": "pass 3/3"
+        },
+        {
+          "cmd": "변이: 두 번째 재생의 seed+1",
+          "result": "red — expected 'a21d2367cff33584' to be '5f2c790e565ba89e' (되돌림)"
+        },
+        {
+          "cmd": "npm run typecheck; npx eslint src/components/replay app/replay src/messages",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "commit": "dc1b806",
+      "unit": "e2e RK-3·375px",
+      "checks": [
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts",
+          "result": "pass 3/3 (첫 실행에서 alert 로케이터가 Next 라우트 알림과 겹쳐 테스트 쪽만 고침)"
+        }
+      ]
+    },
+    {
+      "commit": "dc30662",
+      "unit": "재생 갱신 간격·좁은 화면 지도 높이",
+      "checks": [
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts --repeat-each 4",
+          "result": "pass 12/12 (수정 전에는 RK-3이 3/3 실패: 멈춤 뒤에도 분이 계속 감)"
+        },
+        {
+          "cmd": "375px 단언 변이: 이전 CSS로 되돌림",
+          "result": "red — map height Expected >= 480, Received 0 (되돌림)"
+        },
+        {
+          "cmd": "npm run typecheck / lint / test / engines (engines는 지시서의 PATH·링커 env)",
+          "result": "all exit 0; test 370 passed 12 skipped; engines native·wasm 해시 924e7efa…090be7 일치"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npm run e2e",
+          "result": "61 passed"
+        }
+      ]
+    },
+    {
+      "commit": "bd20d43",
+      "unit": "쓰지 않는 문구 삭제·주석 고침·스크린숏",
+      "checks": [
+        {
+          "cmd": "npm run typecheck; npm run lint; npm run test",
+          "result": "exit 0; 370 passed 12 skipped"
+        },
+        {
+          "cmd": "E2E_PORT=3164 npx playwright test e2e/replay.spec.ts e2e/results.spec.ts e2e/navigation.spec.ts",
+          "result": "11 passed"
+        }
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "criterion": "AC1 RK-3 흐름 e2e",
+      "check": "e2e/replay.spec.ts 'RK-3: …' — 결과 화면 링크 → /replay?match=past-1 → 지도 캔버스, 0분/180분 → ×60 재생 → 멈춤(500ms 뒤 분 고정) → 시간 막대 150·40 → AI 기록(40분 이하, 내장 AI) → 세 시야 캔버스 그림이 서로 다름 → 180분에 '전투 끝 · 시간 종료'와 점수 3·8(결과 화면 8:3과 일치)",
+      "result": "pass",
+      "ref": "e2e 61 passed (dc30662), 11 passed (bd20d43)"
+    },
+    {
+      "criterion": "AC2 두 번 재생 해시 같음 + endHash와 같음",
+      "check": "src/components/replay/replay.test.ts 'replaying past-1 twice …' (첫 재생은 90분으로 갔다 되돌아온 뒤 hash)",
+      "result": "pass; seed 변이 시 red",
+      "ref": "vitest 370 passed"
+    },
+    {
+      "criterion": "AC3 재생·멈춤·배속·시간 막대·시야 전환·AI 기록·375px",
+      "check": "RK-3 e2e + '375px' e2e(가로 넘침 없음, 지도 ≥ 60vh, AI 기록·점수가 아래로 스크롤해 보임) + 포인터 끌기 실측(shots.mjs: 20번 움직이는 동안 표시만 110분, 놓은 뒤 110분 확정, 끌기 325~640ms)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf34-impl-r1/1-playing-all.png, 2-mine.png, 3-theirs.png, 4-ailog.png, 4-ailog-page.png, 5-375.png; .routing/evidence/WO-wf34-impl-r1/shots.mjs"
+    },
+    {
+      "criterion": "AC4 다섯 검사",
+      "check": "typecheck, lint, test, engines, e2e(E2E_PORT=3164)",
+      "result": "pass at dc30662; bd20d43 뒤 typecheck·lint·test·관련 e2e 재실행 pass (engines는 rust·엔진 무변경이라 재실행 안 함)",
+      "ref": "units"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "diff 전체(7파일, +516/-3)를 다시 읽음: 설명조·잔여 주석 없음(이유 주석만) / 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음 / 추측성 추상화·불필요 방어 코드 없음(aiLog 실패 catch는 넣었다가 뺌) / 관계없는 수정·포맷 변경 없음 / 이름·구조는 BattleScreen·MatchResult를 따름. src/components/map·src/api·src/engine 수정 없음, 새 의존성 없음."
+  },
+  "claims": [
+    {
+      "claim": "past-1의 진영·편성 typeId 엇갈림(WO-wf33-rev-r1 F-3)은 정리돼 있다: 공격측 kpa 진영 편성이 kpa-* typeId",
+      "evidence": "measured — 첫 해시 테스트 실행에서 replay.sides.attacker.loadout 출력(kpa-reg×3, kpa-a76×2, kpa-a122, kpa-mor, kpa-su76, kpa-t34, kpa-rec, kpa-eng); seed.ts seedDemoMatch가 factions로 aiLoadout을 만든다"
+    },
+    {
+      "claim": "openReplay(past-1)→hash()는 Node에서 약 336ms, 180분→179분 되감기 약 181ms, 그 뒤 60분은 약 2ms",
+      "evidence": "measured (vitest console, 첫 시도; 측정 코드는 테스트에서 지움)"
+    },
+    {
+      "claim": "수정 전 ×60 재생이 헤드리스 Chromium(소프트웨어 GL)에서 프레임당 ~130ms였고 대부분 네이티브(Pixi 그리기)였다",
+      "evidence": "measured — rAF 간격 9,26,168,19,127,131,…; CDP 프로파일 3초 중 (program) 2667ms, JS self 수 ms"
+    },
+    {
+      "claim": "갱신을 STEP_S=0.1초로 묶은 뒤 재생·멈춤 e2e가 12/12 안정",
+      "evidence": "measured — --repeat-each 4"
+    },
+    {
+      "claim": "실제 GPU 브라우저에서도 같은 개선이 필요한지는 확인하지 않았다",
+      "evidence": "guess"
+    }
+  ],
+  "choices": [
+    "재생 루프는 설계 노트 (a) requestAnimationFrame. 배속은 상수 표 [1,5,15,60] 게임 분/현실 초. 지도 갱신은 최소 0.1초 간격(빠른 배속은 여러 분을 한 번에 건넘) — 매 프레임 다시 그리면 소프트웨어 GL에서 멈춤 클릭이 먹지 않았다.",
+    "시간 막대: 포인터로 끄는 동안은 draft만 바꾸고(표시), pointerup/cancel에서 at을 확정해 frame()을 한 번 부른다. 키보드·fill은 바로 확정(한 칸씩이라 비용 작음). 포인터 캡처로 막대 밖에서 놓아도 확정.",
+    "렌더러가 BattleSync만 받으므로 toSync 어댑터를 둠(#25 무수정). 전체 시야에서 상대 부대는 '식별 접촉' 표지로 그려져 라벨이 '보병 약 650명'처럼 '약'이 붙고 사기는 안 보인다 — 렌더러 API 안에서 가능한 최선.",
+    "아군/상대는 sync(matchId).mySide로 정한다(Replay에는 내 진영이 없다). 시작 시야는 '전체'.",
+    "AI 기록은 aiLog 항목이 하나라도 있을 때만 패널을 띄우고, 지금 분까지 최신순으로. 부대 이름은 0분 전체 프레임에서 한 번 만든 표.",
+    "해시 테스트는 화면과 같은 길(@/api의 getGameApi·openReplay)로: window·localStorage를 stub(지연 0, 자동 로그인) — src/components에서 @/api/fake import가 lint로 막혀서 index.test.ts와 같은 방식을 씀."
+  ],
+  "out_of_scope_findings": [
+    "375px에서 공통 내비게이션(셸)이 두 줄로 접혀 둘째 줄('부대 도감 설정')이 화면 제목과 겹친다(5-375.png 맨 위). 셸 문제라 고치지 않음.",
+    "상대 시야에서는 그 진영을 아군 색(파랑)으로 그린다(렌더러의 mine/enemy 색이 mySide 기준). 의도대로 보이나 사용자 안내가 필요할 수 있음.",
+    "e2e의 webServer는 reuseExistingServer가 없어 같은 포트에 띄운 서버가 있으면 실패한다(작업 흐름 메모)."
+  ],
+  "open_decisions": [
+    "#26이 m1/integration에 아직 병합되지 않았다(merge 시점 c9be063, Already up to date). 렌더러 선택 속성 변화는 통합 병합 때 맞춰야 한다 — 현재 쓰는 속성은 map·sync·unitTypes·selection·mode·labels뿐."
+  ]
+}

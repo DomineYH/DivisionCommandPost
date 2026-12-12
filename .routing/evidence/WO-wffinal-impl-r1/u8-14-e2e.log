@@ -1,0 +1,37 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts e2e/lobby.spec.ts e2e/deploy.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 23 tests using 3 workers
+
+[1/23] [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms
+[2/23] [chromium] › e2e/lobby.spec.ts:22:1 › lobby shows the three tabs and auto matching
+[3/23] [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit
+[4/23] [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room
+[5/23] [chromium] › e2e/lobby.spec.ts:85:1 › MM-2: entering a room code joins that room; a wrong code shows why
+[6/23] [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed
+[7/23] [chromium] › e2e/lobby.spec.ts:108:1 › MM-2: an invite link opens the room straight away, after sign-in at the same URL when signed out
+[8/23] [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings
+[9/23] [chromium] › e2e/lobby.spec.ts:130:1 › MM-3: joining from the open list; when both are ready the match starts and the army screen opens
+[10/23] [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's
+[11/23] [chromium] › e2e/lobby.spec.ts:143:1 › MM-4: auto matching pairs with a waiting player and opens the army screen
+[12/23] [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why
+[13/23] [chromium] › e2e/lobby.spec.ts:150:1 › MM-5: a third person cannot enter a full room and the screen says why
+[14/23] [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval
+[15/23] [chromium] › e2e/lobby.spec.ts:167:1 › a one-person room (solo practice) is never public and shows no invite link or room code (F-3)
+[16/23] [chromium] › e2e/lobby.spec.ts:183:1 › someone who is not in a public room can look at it but gets no ready or leave button (F-2)
+[17/23] [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that
+[18/23] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped
+[19/23] [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5)
+[20/23] [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown
+[21/23] [chromium] › e2e/deploy.spec.ts:126:1 › after submitting my loadout while the opponent has not, the match screen says it is waiting and links back to the lobby
+[22/23] [chromium] › e2e/army.spec.ts:231:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress
+[23/23] [chromium] › e2e/army.spec.ts:241:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value
+  23 passed (36.4s)

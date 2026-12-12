@@ -1,0 +1,397 @@
+{
+ "task_id": "wf-33",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "merged",
+ "task_type": "feature",
+ "mode": "delivery",
+ "risk": "standard",
+ "provisional_risk": false,
+ "workflow_id": "standard",
+ "decision_rule_ids": [
+  "CLS-2b (call1 security/shared_core 0.11-0.15 -> call2 <=0.08 cleared)",
+  "CLS-4",
+  "CLS-7 (needs_context 0.34-0.38)",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 0.97,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.97,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.03,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.13
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.14
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.06
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.45
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.26
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.98
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.07
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.93
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.46
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.54,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.0,
+     "test_first": 0.34,
+     "test_with_change": 0.63,
+     "needs_context": 0.03
+    }
+   }
+  },
+  "call2": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 0.96,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.96,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.04,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.07
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.03
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.08
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.1
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.38
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.18
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.98
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.07
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.92
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.38
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.55,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.0,
+     "test_first": 0.34,
+     "test_with_change": 0.64,
+     "needs_context": 0.02
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": false,
+  "production_impact": false,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "touches_ui": true,
+  "changes_user_flow": true,
+  "evidence_packet": {
+   "scope_id": "issue#33",
+   "scope_snapshot": "m1/integration@b4f7611",
+   "change_kind": "change_behavior",
+   "targets": [
+    "app/result/**",
+    "app/leaderboard/**",
+    "src/components/result/**",
+    "src/components/leaderboard/**"
+   ],
+   "behavior": {
+    "spec_status": "clear"
+   },
+   "test_seam": {
+    "status": "known",
+    "boundary": "GameApi / running app"
+   },
+   "existing_checks": {
+    "commands": [
+     "five npm scripts"
+    ],
+    "last_result": "pass",
+    "result_ref": "gh run 48463752011"
+   },
+   "source_refs": [
+    "gh issue 35"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "implementer": "models.roles.implementer (all fields)",
+  "task-verifier": "models.roles.task-verifier (all fields)"
+ },
+ "adapter_preflight": {
+  "all": "pass (resolve_models.py static)"
+ },
+ "authorized_actions": [
+  "push m1/integration, draft PR #39 (user 2026-12-10)",
+  "manual determination; high risk -> high workflow without asking (user 2026-12-10)"
+ ],
+ "acceptance_criteria": [
+  "BT-6, RK-1, RK-2, AC-4 e2e",
+  "375px leaderboard no horizontal overflow",
+  "render server values only"
+ ],
+ "verification_target": "m1/integration after merge of ticket #35",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm run typecheck && lint && test && engines && e2e",
+    "required_by": "repository"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance",
+    "command": "per order",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "independent_review",
+    "command": "task-verifier on fixed diff",
+    "required_by": "repository/WF-3"
+   },
+   {
+    "id": "V4",
+    "family": "ci",
+    "command": "GitHub Actions on pushed m1/integration",
+    "required_by": "repository"
+   }
+  ]
+ },
+ "verification_results": [],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 0,
+ "rollout_status": "not_performed",
+ "testing_mode": "test_with_change",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice)",
+  "scope_id": "wf-33",
+  "scope_snapshot": "m1/integration@b4f7611",
+  "probability": 0.64,
+  "confidence": null,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "risk=standard, workflow=standard, task_type=feature, testing_mode=test_with_change (Jev top 0.64); unblocked by #29 order ① merge (plan H4)"
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [],
+   "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
+   "evidence_refs": []
+  },
+  {
+   "id": "impl-questions",
+   "decision": "season format 'YYYY-Q' accepted; uncounted-game flag in MyRecord, sub-10 list, per-model totals need contract fields -> out of M1 scope, listed for follow-up; settings 'my record' card after #29 ② merge; 375px nav overflow is #40 shell -> final fix list."
+  },
+  {
+   "id": "accept",
+   "decision": "merged 2762eb3. nb F-3 (past-1 faction swap vs unit typeIds) -> #34 replay order; F-1 cancel flag, F-2 avgCalls in narrow row, F-4 inline '대' -> final fix list"
+  },
+  {
+   "id": "post-merge-break",
+   "decision": "after #29 ② merge (3694cd6) integration typecheck fails: MyRecord.tsx:26 does not narrow new SessionState {status:'error'}. Semantic conflict between independently reviewed branches; host does not write product code -> WO-wffix-2933-r1 implementer on m1/fix-29x33. Lesson: host runs typecheck before pushing a merge."
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [],
+  "researcher_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": "WO-wf33-impl-r1 §설계 노트: /result, /leaderboard (public) + MyRecord component; candidates (a) client recompute rejected (b) render received values adopted",
+ "consultations_evaluated": {
+  "after_review": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, non-blocking findings only"
+  }
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf33-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf33",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p11",
+   "result": "RESULT_SUBMITTED @11fa3a8"
+  },
+  {
+   "order_id": "WO-wf33-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "11fa3a8",
+   "result": "PASS (4 nb) @11fa3a8"
+  },
+  {
+   "order_id": "WO-wffix-2933-r1",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "workspace": "~/wt/DivisionCommandPost/wffix",
+   "result": "RESULT_SUBMITTED @bf1a720; review WO-wffix-2933-rev-r1 PASS; merged"
+  }
+ ]
+}

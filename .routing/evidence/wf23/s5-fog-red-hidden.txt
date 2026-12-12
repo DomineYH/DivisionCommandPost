@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.e2e.test.ts (2 tests | 2 failed) 28ms
+   × every sync response of both sides shows only what that side may see (L=0) 23ms
+   × every sync response of both sides shows only what that side may see (L=1) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=1)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ check src/api/fake/fog.e2e.test.ts:43:62
+     41|     // 4. 끝까지 숨은 부대가 있는 칸에 접촉이 없다
+     42|     const hiddenHex = t.units.find((u) => u.id === hidden[side])!.hex;
+     43|     expect(res.contacts.some((c) => same(c.hex, hiddenHex))).toBe(fals…
+       |                                                              ^
+     44|     // 1. 포착되지 않은 적이 없다: 접촉 수가 갱신 시각의 포착 수와 같고, 접촉마다 그 칸에 그 수준으로 포착된 적…
+     45|     expect(res.contacts).toHaveLength(t.seen[side].size);
+ ❯ syncAll src/api/fake/fog.e2e.test.ts:94:7
+ ❯ src/api/fake/fog.e2e.test.ts:119:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:50:36
+   Duration  262ms (transform 56%, tests 21%, import 19%, worker 3%)
+

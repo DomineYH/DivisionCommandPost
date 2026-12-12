@@ -1,0 +1,47 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.boundary.test.ts src/api/fake/fog.engine.test.ts src/api/fake/commander.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/api/fake/fog.boundary.test.ts (4 tests | 1 failed) 129ms
+   × a built-in AI attack is logged at the ledger hex it aimed at (or none), never at where the target really went 54ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.boundary.test.ts > a built-in AI attack is logged at the ledger hex it aimed at (or none), never at where the target really went
+AssertionError: expected [ null, { q: 24, r: 11 } ] to deep equally contain { q: 25, r: 11 }
+
+- Expected:
+{
+  "q": 25,
+  "r": 11,
+}
+
++ Received:
+[
+  null,
+  {
+    "q": 24,
+    "r": 11,
+  },
+]
+
+ ❯ src/api/fake/fog.boundary.test.ts:140:36
+    138|   const [{ o, real }] = attacks;
+    139|   expect(real).not.toEqual({ q: 24, r: 11 });
+    140|   expect([null, { q: 24, r: 11 }]).toContainEqual(o.hex);
+       |                                    ^
+    141| });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 13 passed (14)
+   Start at  23:10:49
+   Duration  5.47s (tests 84%, transform 10%, import 6%, worker 1%)
+

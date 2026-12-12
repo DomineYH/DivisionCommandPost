@@ -1,0 +1,8 @@
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:12:51
+   Duration  1.53s (transform 45%, tests 30%, import 22%, worker 2%)
+

@@ -1,0 +1,13 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts -g key leak --workers=1 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/command.spec.ts:226:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  1 passed (2.0m)

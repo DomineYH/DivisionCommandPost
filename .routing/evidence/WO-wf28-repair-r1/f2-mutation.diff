@@ -1,0 +1,11 @@
+--- /tmp/sb.bak	2026-12-11 11:42:17.707723830 +0900
++++ src/components/battle/command/setupBox.ts	2026-12-11 11:42:17.712163730 +0900
+@@ -9,7 +9,7 @@
+   return {
+     async apply(send: Send, setup: SideCommandSetup, as?: Side) {
+       const slot = as ?? "mine", key = JSON.stringify(setup);
+-      const prev = unacked.get(slot);
++      const prev = undefined as { id: CommandId; setup: string } | undefined; // 변이: 폼이 언마운트되면 미확인 id를 잊는다(r1 동작)
+       const id = prev?.setup === key ? prev.id : newId();
+       unacked.set(slot, { id, setup: key });
+       const settle = () => unacked.get(slot)?.id === id && unacked.delete(slot);

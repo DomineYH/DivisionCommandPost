@@ -1,0 +1,49 @@
+{
+  "task_id": "wf-31",
+  "order_id": "WO-wf31-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "aa39d5fe3aeeca45e8675bd6770a3278cb448ec9",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "submit()의 제출 완료 후 router.push('/battle?match=...')에 경로 유지(언마운트) 가드가 없다",
+      "proof": "Army.tsx:55-70과 SavedLoadouts.tsx:22-28의 초기 조회 effect에는 live 플래그로 언마운트 가드가 있으나, Army.tsx:104-127 submit()은 await api.submitLoadout(...) 및 await openSlot(...) 뒤 현재 경로가 여전히 /army인지 확인하지 않고 router.push(`/battle?match=${matchId}`)를 호출한다(비교: src/components/lobby/WaitingRoom.tsx:141은 thenIfStillHere로 가드). M1 가짜 서버는 마이크로태스크로 완료되어 현시점 재현되는 결함은 아니며, 실제 네트워크 지연(M3·M4)이 도입될 때만 문제가 될 수 있어 non-blocking.",
+      "file_line": "src/components/army/Army.tsx:115-120"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "외부 AI 호출·토큰 상한 숫자 입력을 백스페이스로 전부 지우면 즉시 0으로 바뀐다",
+      "proof": "CommandSetup.tsx:107-124에서 type=\"number\" 제어 입력이 onChange에서 곧장 Number(e.target.value)를 저장하므로, 키보드로 값을 모두 지우면 \"\" -> 0으로 즉시 치환되어 새 숫자 입력 시 약간의 불편이 있다. 전체 선택 후 바로 덮어쓰기와 Playwright fill은 정상 동작하며 min={1} step={1} required 브라우저 검증으로 0 제출은 막히므로 non-blocking.",
+      "file_line": "src/components/army/CommandSetup.tsx:107-124"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "키 미등록 경고가 뜬 뒤 제공사나 지휘 방식을 바꿔도 다시 제출하기 전까지 경고가 남아 있다",
+      "proof": "Army.tsx:52,113,172에서 keyMissing 상태는 submit() 재호출 시(109행)에만 초기화되며 CommandSetup의 onChange에서는 지워지지 않는다. 다른 제공사·지휘 방식으로 바꿔 제출하면 정상 통과하며(e2e/army.spec.ts:199-201) 기능 차단 결함이 아니므로 non-blocking.",
+      "file_line": "src/components/army/Army.tsx:109,142,172-176"
+    }
+  ],
+  "safety_fact": {
+    "statement": "diff 밖의 src/routes.ts:11이 /army를 access: 'signedIn'으로 등록하고 app/layout.tsx:23의 RouteGate(src/components/session/RouteGate.tsx:14-39, session.ts:12-16)가 loading·error·signedOut·signedIn(displayName 미설정 포함) 네 상태를 모두 처리한 뒤 userId를 key로 자식을 마운트하므로 Army가 useSession()을 직접 부르지 않아도 보호·사용자 전환 재마운트가 보장된다. 또한 src/api/fake/battle.ts:218,232의 syncResponse(phase='loadout')가 creditsFor(m, side)로 공격측 1.3배를 이미 곱한 값을 내려주고, src/api/fake/rooms.ts:209-234의 submitLoadout이 보유 상한(n > t.cap) → 크레딧(cost > creditsFor) 순으로 최종 검증하며, src/api/fake/client.ts:46-56이 연습전에서 한 사용자의 양 진영(mine.length === 2)에 대해 as 파라미터를 허용하고 keyStatus()(client.ts:92-95)는 registered 불리언·날짜만 반환해 키 원문 경로 자체가 차단된다.",
+    "level": "ran",
+    "ref": "src/routes.ts:11, app/layout.tsx:23, src/components/session/RouteGate.tsx:14-39, src/components/session/session.ts:12-16, src/api/fake/battle.ts:179-183,218-232, src/api/fake/rooms.ts:146-149,209-234, src/api/fake/client.ts:46-56,92-95, src/components/units/UnitCodex.tsx:29; npm run test(310 passed, 10 skipped), E2E_PORT=3159 npm run e2e(54 passed, 2 skipped)"
+  },
+  "cleared": [
+    "수용 기준 1 (OR-1, OR-2, AI-1, AI-8, AA-1, AA-2, AA-4): e2e/army.spec.ts 7건이 인터페이스(역할·라벨·URL·alert/status)로 요구 동작을 단언하고 실제 빌드 앱에서 모두 통과했다. 리그전은 표준 편성 읽기 전용 + 외부 AI만 + 구간 30분 고정 비활성 표시 + 지침문 입력 없음, 연습전은 한 사용자가 as로 공격측→방어측 차례로 외부 AI(구간 15·30·60, 기본 상한 72·400,000, 편집 가능)를 제출하고 미등록 제공사 키는 편성 완료에서 막히며 양 진영 제출 후 /battle 진입·뒤로 가기 시 '이 전투의 편성을 마쳤다.'를 확인했다.",
+    "수용 기준 2 (크레딧·보유 상한 판정 일치 및 서버 거부): src/components/army/budget.ts(spent, problem, canAdd)가 src/api/fake/rooms.ts:223-229와 동일한 순서(cap_exceeded 우선 → credit_exceeded)와 경계값(정확히 cap·credits일 때 허용, 초과 시 거부, 비용 0 부대는 잔여 0에서도 상한 내 추가 가능)을 적용하며 budget.test.ts 4건이 이를 검증한다. Army.tsx:28,96,148,150은 sync()가 내려준 slot.credits를 그대로 써서 공격측 1.3배를 다시 곱하지 않는다(OR-1 e2e에서 100→130 확인). src/api/fake/server.test.ts:42-58의 submitLoadout 요청 모양({ faction, units, command })이 Army.tsx:115(viaJson으로 undefined as 제거 포함)와 일치한다.",
+    "수용 기준 3 (외부 AI 키 확인 및 순위전 제한): Army.tsx:112는 api.keyStatus()의 provider와 registered 불리언만 읽고(키 값 경로 없음), 미등록 시 편성 완료 단계에서 막고 /settings 링크 안내(서버 key_missing 거부 fallback 포함, Army.tsx:123). CommandSetup.tsx:24-25,63,70은 순위전에서 외부 AI 라디오를 비활성화하고 이유 문구(rankedNoExternal)를 표시한다.",
+    "수용 기준 4 (저장·불러오기, 리그전 표준 편성, 부대 → 도감): SavedLoadouts.tsx가 savedLoadouts/saveLoadout으로 저장·불러오기(불러오면 진영·수량 동시 변경, 리그전에서는 숨김)를 처리하고, 리그전은 catalog().standardLoadouts를 읽기 전용 표(버튼 0개)로 표시한다. Purchase.tsx:48은 /units?unit=<id>를 새 탭으로 열어 진행 중 편성 상태를 유지하며 UnitCodex.tsx:29와 연동됨을 e2e로 확인했다.",
+    "수용 기준 5 (세션 4상태, 언마운트 가드, 오류 매핑, ko.ts·GLOSSARY·#40·키보드 접근): RouteGate가 4개 세션 상태를 처리하며 Army.tsx:55-70과 SavedLoadouts.tsx:22-28의 useEffect에 live 언마운트 가드가 있다. rules.ts는 invalid_loadout의 detail과 ApiError code를 ko.army.errors 고정 문구로만 매핑한다(rules.test.ts 2건 통과). 모든 문구가 src/messages/ko.ts에 분리되어 있고 GLOSSARY.md 금지 용어가 없다. Button·Panel·Table·Select·TextInput·Toast(#40)와 globals.css 토큰을 사용하며 1440×900 스크린숏(r1 01..08, r2 01..03) 레이아웃이 정상이다. fieldset/legend 라디오, label 연결 select/input, aria-label이 붙은 −/+ 버튼과 남은 크레딧 output으로 키보드·보조기기 접근이 가능하다.",
+    "수용 기준 6 (seed.ts 및 변경 범위): git diff --name-only 1febd4c..aa39d5f(증거 폴더 제외)는 app/army/page.tsx, src/components/army/*, src/messages/ko.ts, src/api/fake/seed.ts, e2e/army.spec.ts 13개 파일뿐이며 계약(src/api/types.ts), 가짜 서버 로직, session/**, 의존성 변경이 없다. seed.ts 변경은 준비된 공개 리그전 방(방장 '장진호') 5줄의 가짜 자료만 추가했다. 화면은 @/api만 import하며 eslint no-restricted-imports를 통과했다.",
+    "수용 기준 7 (다섯 검사 독립 실행, HEAD aa39d5f): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 33 files passed | 1 skipped, 310 tests passed | 10 skipped), npm run engines(exit 0, zigcc 링커, native = wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), E2E_PORT=3159 npm run e2e(exit 0, 1회차 54 passed | 2 skipped / 1.1m, army.spec.ts 7/7 통과, key-leak.spec.ts L2 포함 실패 0건)."
+  ],
+  "not_reviewed": [
+    "통합 병합(1777aa4)으로 m1/integration(1febd4c)에서 유입된 #24 엔진·테스트 변경 본체(전체 다섯 검사 통과만 확인)",
+    "host 결정으로 제외된 항목: 연습전 차례 제출 시 방어측이 막혀도 공격측 제출이 남는 동작, 편성 삭제(deleteLoadout) UI 부재, key-leak.spec.ts L2의 기존 간헐 실패 원인 분석(이번 전체 e2e 1회차에서는 통과해 단독 재실행 불필요)",
+    "실제 네트워크 지연 환경(M3·M4)에서의 submit/save 언마운트 경쟁 동작 실행 검증(코드 정적 검토만 수행)"
+  ]
+}

@@ -1,0 +1,118 @@
+.lobby,
+.room {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 880px;
+  padding-top: var(--space-4);
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds legend {
+  margin-bottom: var(--space-2);
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.kind input {
+  align-self: flex-start;
+  margin: 0;
+}
+
+.kind:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-4);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.actions p {
+  margin: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-dim);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.board {
+  color: var(--color-accent);
+}
+
+.code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.link {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.note {
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger);
+}

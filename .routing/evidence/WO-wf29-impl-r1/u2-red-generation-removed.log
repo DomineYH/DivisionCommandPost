@@ -1,0 +1,70 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/session
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/components/session/session.test.ts (13 tests | 2 failed) 76ms
+   × a session() read that finishes after sign-out does not sign the user back in 37ms
+   × a display-name save that finishes after sign-out does not sign the user back in 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/session/session.test.ts > a session() read that finishes after sign-out does not sign the user back in
+AssertionError: expected { status: 'signedIn', …(1) } to deeply equal { status: 'signedOut' }
+
+- Expected
++ Received
+
+  {
+-   "status": "signedOut",
++   "session": {
++     "displayName": "칠곡의밤",
++     "userId": "u1",
++   },
++   "status": "signedIn",
+  }
+
+ ❯ src/components/session/session.test.ts:48:18
+     46|   slow.resolve(named);
+     47|   await startup;
+     48|   expect(last()).toEqual({ status: "signedOut" });
+       |                  ^
+     49| });
+     50|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/session/session.test.ts > a display-name save that finishes after sign-out does not sign the user back in
+AssertionError: expected { status: 'signedIn', …(1) } to deeply equal { status: 'signedOut' }
+
+- Expected
++ Received
+
+  {
+-   "status": "signedOut",
++   "session": {
++     "displayName": "칠곡의밤",
++     "userId": "u1",
++   },
++   "status": "signedIn",
+  }
+
+ ❯ src/components/session/session.test.ts:58:18
+     56|   slow.resolve(named);
+     57|   await save;
+     58|   expect(last()).toEqual({ status: "signedOut" });
+       |                  ^
+     59| });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  13:11:44
+   Duration  1.51s (transform 46%, import 30%, tests 19%, worker 6%)
+

@@ -1,0 +1,39 @@
+import { expect, test, vi } from "vitest";
+import type { MatchId } from "@/api/types";
+import { ManualClock } from "@/api/fake/clock";
+import { FakeServer } from "@/api/fake/server";
+import { DEV_USER, seed } from "@/api/fake/seed";
+
+vi.setConfig({ testTimeout: 60_000 });
+
+// 지난 전투(past-1)는 seed 때 돌리지 않는다: 개발 서버는 화면을 열 때마다 seed하므로, 처음 읽을 때 끝까지 따라잡는다.
+test("past-1 is played out on first read, not at seed time, and ends as the dev user's win", async () => {
+  const srv = new FakeServer({ clock: new ManualClock(1_000_000), delaySec: 0 });
+  seed(srv);
+  const m = srv.matches.get("past-1" as MatchId)!;
+  expect(m.sim!.time).toBe(0);
+
+  const sync = await srv.clientFor(DEV_USER).sync("past-1" as MatchId);
+  expect(sync.phase).toBe("ended");
+  if (sync.phase !== "ended") return;
+  expect(sync.result.verdict).toBe("win");
+  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 8, enemyLosses: 0 }, { objectives: 3, enemyLosses: 0 }]);
+  expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([555, 723]);
+});
+
+// 지휘 방식 창(#28)이 쓰는 경기 종류별 전투. 리그전은 외부 AI 기록에 넷째 호출 실패의 대체 행까지 있다
+test("ranked, practice and league battles are live, and the league log already has external and fallback rows", async () => {
+  const srv = new FakeServer({ clock: new ManualClock(1_000_000), delaySec: 0 });
+  seed(srv);
+  const api = srv.clientFor(DEV_USER);
+  for (const [id, kind] of [["ranked", "ranked"], ["practice", "practice"], ["league", "league"]] as const) {
+    const s = await api.sync(id as MatchId);
+    expect([s.phase, s.kind]).toEqual(["battle", kind]);
+  }
+  const defender = await api.sync("practice" as MatchId, { as: "defender" });
+  expect(defender.phase === "battle" && defender.command.setup.mode).toBe("external");
+  const log = await api.aiLog("league" as MatchId);
+  const commanders = new Set(log.entries.map((e) => e.commander));
+  expect(commanders).toEqual(new Set(["external", "builtin_fallback"]));
+  expect(log.summary.fallbacks).toBe(1);
+});

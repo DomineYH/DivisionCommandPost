@@ -1,0 +1,49 @@
+{
+  "task_id": "wf-22",
+  "order_id": "WO-wf22-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "3411dcbe204948cc609053f7b6aecf9c4995e139",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "vitest.config.ts가 CommonJS 패키지에서 ESM 문법을 사용해 Vite 8 미래 호환 경고(configLoader: 'native')를 출력한다.",
+      "proof": "npm run test 실행 시 '(!) Your Vite config uses features that are unsupported by configLoader: native ... ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1)' 경고 출력. 테스트 자체는 2 passed, exit 0.",
+      "file_line": "vitest.config.ts:1"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "CI의 engines 잡이 불필요한 npm ci를 실행하며, wasm-bindgen 릴리스 내려받기에 curl -f와 sha256sum 검증이 없다.",
+      "proof": "scripts/engines.sh는 node 내장 런타임·cargo·wasm-bindgen만 호출하고 node_modules 패키지를 쓰지 않으며, .github/workflows/ci.yml:45는 'curl -sSL ... | tar xz'로 내려받아 체크섬을 대조하지 않는다(404 시에는 tar xz 실패로 잡이 중단됨).",
+      "file_line": ".github/workflows/ci.yml:42-46"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": ".gitignore에 무시된 .routing/evidence/*.json 및 스크린숏이 커밋 3411dcb에 포함돼 있다.",
+      "proof": "git show --stat 3411dcb에서 .routing/evidence/WO-wf22-impl-r1.json 및 01-home.png, 02-leaderboard.png 추가 확인(.gitignore:4는 .routing/evidence/*.json 무시). 통합 병합 시 유지 여부를 호스트가 결정할 사항.",
+      "file_line": ".routing/evidence/WO-wf22-impl-r1.json:1"
+    }
+  ],
+  "safety_fact": {
+    "statement": "GitHub 외부 참조인 actions/checkout@v7, actions/setup-node@v7(node-version 및 cache: npm 입력 지원), wasm-bindgen 0.2.130 릴리스의 wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz(동일 이름 디렉터리 아래 wasm-bindgen 바이너리 포함)가 실제 존재해 .github/workflows/ci.yml의 외부 참조가 유효하다.",
+    "level": "ran",
+    "ref": "gh api repos/actions/checkout/git/ref/tags/v7 (3d3c42e5), repos/actions/setup-node/contents/action.yml?ref=v7 (8fccf151), repos/wasm-bindgen/wasm-bindgen/releases/tags/0.2.130; tar -tzf ~/.cache/wf22-toolchain/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz"
+  },
+  "cleared": [
+    "수용 기준 1: 깨끗한 검토 워크트리(3411dcb)에서 npm ci(exit 0, 0 vulnerabilities) 후 npm run typecheck, lint, test(2 passed), engines(해시 일치), e2e(2 passed) 모두 exit 0 통과 및 실행 후 git status clean 확인",
+    "수용 기준 2: .github/workflows/ci.yml YAML 파싱 및 5개 job 이름(typecheck, lint, test, engines, e2e) 일치, rustup toolchain install --target 옵션 및 외부 Actions 태그·wasm-bindgen 아카이브 경로 확인",
+    "수용 기준 3: scripts/engines.sh의 cargo test, 네이티브 smoke_hash, wasm32 release 빌드, wasm-bindgen --target nodejs(target/wasm-pkg/rules_core.js smokeHash export 확인), Node 실행 및 해시 불일치 시 exit 1 분기 확인; 독립 Python 순수 정수 구현으로도 동일 SHA-256 해시(924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7) 재현",
+    "수용 기준 4: 10개 라우트(/, /lobby, /army, /deploy, /battle, /result, /leaderboard, /replay, /units, /settings)가 src/routes.ts와 src/messages/ko.ts 단일 소유 구조로 렌더링됨을 코드, Vitest, Playwright e2e 및 1440x900 Chromium 직접 접속(전 라우트 HTTP 200, 콘솔·페이지 오류 0건, html lang=ko, 내비게이션 링크 10개)으로 확인",
+    "수용 기준 5: .routing/repo_checks.json이 .routing/repo_checks.schema.json 검증 통과, required_ci/commands/e2e가 package.json 및 ci.yml과 일치, unknowns 비어 있음 확인",
+    "수용 기준 6: next 16.5.1, react/react-dom 19.3.1, pixi.js 8.23.0, wasm-bindgen =0.2.130(Cargo.toml·Cargo.lock·ci.yml 일치) 정확한 판 고정 확인; package-lock.json peerDependencies 대조로 TypeScript 6.0.3(eslint-config-next·typescript-eslint <6.1.0) 및 ESLint 9.39.5(eslint-plugin-react/import/jsx-a11y ^9) 선택이 타당함을 확인",
+    "설계·품질 공통 조건: crates/core 부동소수점 미사용 및 서버 코드 분리, GLOSSARY.md 금지 용어 없음, Demo/데모 엔진 직접 import 없음, 추측성 추상화·관계없는 파일 수정 없음, 구현 보고서 스크린숏 2종 확인"
+  ],
+  "not_reviewed": [
+    "GitHub Actions 실제 ubuntu-latest 러너에서의 워크플로 실행 (push 금지·읽기 전용 범위 밖)",
+    "package-lock.json(7,570줄)과 Cargo.lock(177줄) 전체 전이 의존성의 1줄 단위 감사 (핵심 패키지 버전·peerDependencies·npm ci 감사 0건·wasm-bindgen 항목만 확인)",
+    "시스템 기본 C 툴체인(cc) 환경에서의 네이티브 Rust 링크 (이 장비에 cc가 없어 지시서의 ~/.cache/wf22-toolchain/zigcc 래퍼 사용)"
+  ]
+}

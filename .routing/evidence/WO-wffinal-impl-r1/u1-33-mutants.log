@@ -1,0 +1,11 @@
+== mutant A: no final relayout
+     × an enemy marker slides for 0.3 s, the first frame past the end draws its final hex and label, then it rests 143ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+== mutant B: no extra final frame
+     × an enemy marker slides for 0.3 s, the first frame past the end draws its final hex and label, then it rests 77ms
+     × a pending command's countdown draws 0.0 on the first frame past its time, then rests 60ms
+     × a shell burst fades in game time; the first frame past the fade clears it, then the map rests 37ms
+     × an own unit moves until it reaches the next hex; the arrival frame draws it there, then the map rests 28ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 3 passed (7)

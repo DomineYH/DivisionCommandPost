@@ -1,0 +1,14 @@
+diff --git a/src/components/account/ApiKeys.tsx b/src/components/account/ApiKeys.tsx
+index 473bdde..17d9ab6 100644
+--- a/src/components/account/ApiKeys.tsx
++++ b/src/components/account/ApiKeys.tsx
+@@ -5 +5,2 @@ import { getGameApi, type KeyStatus } from "@/api";
+-import { errorText } from "@/components/account/errors";
++import { authLost, errorText } from "@/components/account/errors";
++import { useSession } from "@/components/session/SessionProvider";
+@@ -54,0 +56 @@ function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Pro
++  const { confirm } = useSession();
+@@ -76,0 +79 @@ function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Pro
++      if (authLost(err)) void confirm().catch(() => {}); // 세션을 다시 읽는다. 실패해도 오류 문구는 이미 보인다
+@@ -90,0 +94 @@ function KeyRow({ status, onChanged }: { status: KeyStatus; onChanged: () => Pro
++      if (authLost(err)) void confirm().catch(() => {});

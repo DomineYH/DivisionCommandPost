@@ -1,0 +1,295 @@
+{
+  "task_id": "wf-40",
+  "order_id": "WO-wf40-impl-r2",
+  "order_revision": 2,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "0a0c6ad",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 공통 스타일 브랜치(#40)를 통합 브랜치(#29 세션 기반)에 맞추고 검토 WO-wf40-rev-r1의 비차단 지적 F-1~F-4를 고친다.",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "app/layout.tsx",
+      "what": "병합: SessionProvider가 body 안 전체를 감싸고, 셸 상단 바는 관문 밖, <main> 안에만 RouteGate. 관문이 막을 때도 상단 바가 보인다"
+    },
+    {
+      "path": "src/routes.ts",
+      "what": "충돌 해결: ScreenKey Exclude = app | nav | ui | devUi | account (양쪽 키 모두). access·accessFor는 통합 쪽 그대로"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "충돌 해결: ui·devUi와 account 키 모두 유지; devUi.forbidden 추가"
+    },
+    {
+      "path": "playwright.config.ts",
+      "what": "충돌 해결: port = Number(process.env.E2E_PORT ?? 3100), baseURL·storageState(통합 쪽), webServer env DEV_UI 모두 유지"
+    },
+    {
+      "path": "app/dev/ui/page.tsx",
+      "what": "F-1: export const dynamic = \"force-dynamic\"로 DEV_UI를 요청 때 판단. F-4: 사용 금지 조합 목록을 실제 색과 대비율로 표시"
+    },
+    {
+      "path": "src/components/ui/Modal.tsx",
+      "what": "F-2: 초점이 <dialog> 자체에 있으면 Tab은 처음, Shift+Tab은 끝으로. 닫기 버튼은 dialog.close()만 불러 close 이벤트가 onClose를 한 번 부름"
+    },
+    {
+      "path": "src/components/ui/Field.module.css",
+      "what": "F-3: .control::placeholder { color: var(--color-dim) } (bar 위 7.36:1)"
+    },
+    {
+      "path": "src/styles/tokens.ts, tokens.test.ts",
+      "what": "F-4: textColors(8)×surfaces(bg·bar·panel·panel2) 전 조합 검사. forbiddenPairs(sideRed/panel2, danger/panel2 = 4.16:1)는 미달임을 확인하고 그 밖은 AA 요구(목록과 실제가 어긋나면 실패). 기타 쌍(textPairs) 유지. Field.module.css의 placeholder 색/입력 배경 쌍을 읽어 AA 검사"
+    },
+    {
+      "path": "src/components/account/SignInPanel.tsx, DisplayName.tsx, account.module.css",
+      "what": "로그인 패널·표시 이름 단계에 Button·TextInput·Panel 적용(폭 420px 상자). 역할·이름·문구·핸들러 불변. section aria-labelledby=\"sign-in-title\" 대신 Panel(제목으로 이름 붙은 region)"
+    },
+    {
+      "path": "src/components/ui/Panel.module.css",
+      "what": "패널 첫 요소 위 여백 0(제목 없는 패널 정렬)"
+    }
+  ],
+  "units": [
+    {
+      "unit": "m1/integration(ac60674, #29) 병합과 충돌 해결",
+      "commit": "ed44364",
+      "checks": [
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        },
+        {
+          "check": "npm run test",
+          "result": "130 passed, 1 failed(기존 src/api/boundary 부하 시간 초과 — 뒤 병합의 wf-tt 수정으로 해소)",
+          "ref": "measured"
+        },
+        {
+          "check": "E2E_PORT=3143 npm run e2e",
+          "result": "17 passed",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "F-3·F-4 대비",
+      "commit": "c4ab689",
+      "checks": [
+        {
+          "check": "npx vitest run src/styles (placeholder 규칙 없이)",
+          "result": "1 failed — 빨강, 기대대로",
+          "ref": "measured"
+        },
+        {
+          "check": "npx vitest run src/styles",
+          "result": "44 passed",
+          "ref": "measured"
+        },
+        {
+          "check": "변이: forbiddenPairs에서 danger/panel2 제거",
+          "result": "1 failed — 목록이 실제 미달 조합을 잡음",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "F-1 요청 때 판단",
+      "commit": "b5ff1aa",
+      "checks": [
+        {
+          "check": "DEV_UI=1 npm run build",
+          "result": "/dev/ui가 ƒ (Dynamic)",
+          "ref": ".routing/evidence/WO-wf40-impl-r2/dev-ui-runtime-gate.txt"
+        },
+        {
+          "check": "같은 빌드를 env -u DEV_UI next start → GET /dev/ui",
+          "result": "HTTP 200, 본문은 Next 404 화면(NEXT_HTTP_ERROR_FALLBACK;404, noindex), 견본 내용 없음",
+          "ref": ".routing/evidence/WO-wf40-impl-r2/dev-ui-runtime-gate.txt"
+        },
+        {
+          "check": "같은 빌드를 DEV_UI=1 next start → GET /dev/ui",
+          "result": "200, 견본 화면",
+          "ref": ".routing/evidence/WO-wf40-impl-r2/dev-ui-runtime-gate.txt"
+        }
+      ]
+    },
+    {
+      "unit": "F-2 모달",
+      "commit": "61a5bf7",
+      "checks": [
+        {
+          "check": "E2E_PORT=3143 npx playwright test e2e/ui.spec.ts (옛 가둠 조건)",
+          "result": "새 테스트 1 failed — 빨강, 기대대로",
+          "ref": ".routing/evidence/WO-wf40-impl-r2/red-f2-modal.txt"
+        },
+        {
+          "check": "같은 명령(수정 후)",
+          "result": "5 passed",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "로그인 패널·표시 이름 단계에 공통 컴포넌트",
+      "commit": "5fd236d",
+      "checks": [
+        {
+          "check": "npm run typecheck / lint",
+          "result": "pass",
+          "ref": "measured"
+        },
+        {
+          "check": "E2E_PORT=3143 npm run e2e",
+          "result": "18 passed(account 9건 그대로)",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "m1/integration(cf35a16, wf-tt 시간 제한) 병합",
+      "commit": "123101a",
+      "checks": [
+        {
+          "check": "충돌",
+          "result": "없음",
+          "ref": "measured"
+        }
+      ]
+    },
+    {
+      "unit": "여백 다듬기(스크린숏 검토에서)",
+      "commit": "0a0c6ad",
+      "checks": [
+        {
+          "check": "다섯 검사",
+          "result": "모두 pass",
+          "ref": ".routing/evidence/WO-wf40-impl-r2/check-*.txt"
+        }
+      ]
+    }
+  ],
+  "reproduction": null,
+  "verification": [
+    {
+      "id": "typecheck",
+      "command": "npm run typecheck",
+      "result": "pass @ 0a0c6ad",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/check-typecheck.txt"
+    },
+    {
+      "id": "lint",
+      "command": "npm run lint",
+      "result": "pass @ 0a0c6ad",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/check-lint.txt"
+    },
+    {
+      "id": "test",
+      "command": "npm run test",
+      "result": "pass — 137 passed @ 0a0c6ad",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/check-test.txt"
+    },
+    {
+      "id": "engines",
+      "command": "npm run engines",
+      "result": "pass @ 0a0c6ad",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/check-engines.txt"
+    },
+    {
+      "id": "e2e",
+      "command": "E2E_PORT=3143 npm run e2e",
+      "result": "pass — 18 passed @ 0a0c6ad",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/check-e2e.txt"
+    },
+    {
+      "id": "screens",
+      "command": "DEV_UI=1 next start(운영 빌드) + Playwright 1440×900, 폭 1280px 저장",
+      "result": "pass — 로그아웃 첫 화면 로그인 패널, 보호 화면 관문 로그인, 표시 이름 단계, 로그인 첫 화면, 부대 도감, /dev/ui(금지 조합 포함)",
+      "ref": ".routing/evidence/WO-wf40-impl-r2/01-home-sign-in.png … 06-dev-ui.png"
+    }
+  ],
+  "acceptance": [
+    {
+      "criterion": "1. /dev/ui 견본, 내비게이션에 없음, 운영에서 견본 내용 미제공(host 결정: '견본 내용 미제공'으로 판정)",
+      "checks": [
+        "dev-ui-runtime-gate.txt: DEV_UI 없이 같은 빌드 → 404 화면·noindex·견본 내용 없음. HTTP 상태는 200(아래 notes)"
+      ],
+      "result": "pass"
+    },
+    {
+      "criterion": "2. 1440×900 셸·화면이 프로토타입 톤",
+      "checks": [
+        "screens 01~06"
+      ],
+      "result": "pass (사람 눈 비교)"
+    },
+    {
+      "criterion": "3. 대비 단위 테스트 + 초점 e2e",
+      "checks": [
+        "tokens.test.ts 44건(전 조합·금지 목록·placeholder)",
+        "e2e/ui.spec.ts 5건"
+      ],
+      "result": "pass"
+    },
+    {
+      "criterion": "4. 다섯 검사",
+      "checks": [
+        "typecheck·lint·test·engines·e2e @ 0a0c6ad"
+      ],
+      "result": "pass"
+    }
+  ],
+  "notes": [
+    "F-1 상태 코드: DEV_UI 없이 /dev/ui는 Next 404 화면(noindex)을 내고 견본 내용은 없지만 HTTP 상태는 200이다. 원인은 #29의 RouteGate(클라이언트)가 세션 확인 중 서버 렌더에서 children을 그리지 않아 notFound()가 응답 스트리밍 시작 뒤에 처리되기 때문(RouteGate를 잠시 뺀 빌드는 404, 실험 뒤 되돌림). Next 문서 loading.md 'Status codes'와 일치. host 결정(b)에 따라 proxy.ts는 만들지 않음",
+    "/dev/ui는 routes 표에 없어 RouteGate상 로그인 필요 화면이다. e2e 기본 storageState(개발용 자동 로그인)로 열린다"
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "r1 head(246d3c8) 이후 diff를 다시 읽음(병합 제외 변경: layout, routes, ko, playwright, dev/ui, Modal, Field, tokens, tokens.test, account 3파일, Panel css)",
+      "주석은 이유만(DEV_UI 요청 때 판단, 모달 가둠·close 이벤트, 금지 조합, 금지 목록 양방향 검사)",
+      "디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음. 실험용 layout 변경은 되돌림(git diff 없음 확인)",
+      "세션·관문 동작 변경 없음(핸들러·상태·조건 그대로, account e2e 9건 통과). src/api 변경 없음. 새 의존성 없음",
+      "next dev 미사용(AGENTS.md 재작성 없음)"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "관문이 막을 때도 셸 상단 바가 보인다",
+      "evidence": ".routing/evidence/WO-wf40-impl-r2/02-lobby-gate-sign-in.png",
+      "label": "measured"
+    },
+    {
+      "claim": "운영에서 DEV_UI 없이 견본 내용이 나오지 않는다(상태 200, 404 화면)",
+      "evidence": ".routing/evidence/WO-wf40-impl-r2/dev-ui-runtime-gate.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "모달 자체 초점에서 Shift+Tab/Tab이 모달 안에 머문다",
+      "evidence": ".routing/evidence/WO-wf40-impl-r2/red-f2-modal.txt, .routing/evidence/WO-wf40-impl-r2/check-e2e.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "닫기 버튼이 onClose를 한 번만 부른다",
+      "evidence": "코드: onClick은 dialog.close()만, onClose는 <dialog onClose> 하나뿐",
+      "label": "inferred"
+    },
+    {
+      "claim": "글자색×바탕 32조합 중 금지 2조합 외 모두 AA, placeholder 7.36:1",
+      "evidence": ".routing/evidence/WO-wf40-impl-r2/check-test.txt",
+      "label": "measured"
+    }
+  ],
+  "local_choices": [
+    "F-4는 토큰 조정 대신 금지 목록(빨강을 더 밝히면 위험 버튼·배지 톤이 프로토타입에서 멀어짐)",
+    "F-2 onClose 한 번 호출은 관찰 가능한 화면 동작이 없어 e2e 대신 코드 구조로 보장(onClose 경로 하나)",
+    "로그인 패널은 프로토타입 로그인 화면처럼 폭 420px 상자, 구글은 주 버튼, 이메일은 보조 버튼",
+    "placeholder 검사는 CSS를 읽어 실제 쓰는 토큰 쌍을 확인(값을 테스트에 베끼지 않음)"
+  ],
+  "out_of_scope_findings": [
+    "보호 라우트의 notFound()는 RouteGate 때문에 늘 HTTP 200으로 스트리밍된다 — 이후 화면에서 404 상태가 필요하면 proxy 검사 필요",
+    "/dev/ui처럼 routes 표에 없는 개발 경로도 로그인 필요로 판정된다(accessFor 기본값). 의도대로라면 문제 없음"
+  ],
+  "open_decisions": [],
+  "not_run": [
+    "CI(push 금지)"
+  ]
+}

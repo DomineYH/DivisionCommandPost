@@ -1,0 +1,15 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts -g leaks nothing --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3146 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/battle-map.spec.ts:32:1 › leaving the battle screen while the map module is still loading leaks nothing
+  1 passed (28.5s)

@@ -1,0 +1,20 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3146 -H 127.0.0.1
+
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog
+[2/5] [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle
+[3/5] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+[4/5] [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing
+[5/5] [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+  1 skipped
+  4 passed (57.5s)

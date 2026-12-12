@@ -1,0 +1,15 @@
+.sources {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+}
+
+.sources li + li {
+  margin-top: var(--space-1);
+}
+
+.sources abbr {
+  text-decoration: none;
+}

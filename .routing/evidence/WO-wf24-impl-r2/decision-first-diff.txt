@@ -1,0 +1,112 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/parity.test.ts -t 결정별 첫 차이 --reporter=verbose
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+stdout | src/engine/parity.test.ts > 결정별 첫 차이 > 표
+| 각본 | 결정 | 원본 ↔ 그 패치만 | 그 패치만 ↔ 이식 엔진 |
+| --- | --- | --- | --- |
+| 명령 A(baek 7, 수동 180분) | (전부) | 원본 ↔ 이식: 1분 부대 n=2 path.0: 데모 undefined / 이식 242 | 결정 패치 전부 ↔ 이식: 같음 |
+| 명령 A(baek 7, 수동 180분) | D3 | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | D1 | 36분.mem.attacker.1: 데모 [35,858,35,1] / 이식 undefined | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | U1 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | D2 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 | 6분 부대 n=21 lost: 데모 0 / 이식 0.007159125750282891 |
+| 명령 A(baek 7, 수동 180분) | D2b | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | C3 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | C2 | 같음 | 1분 부대 n=2 path.0: 데모 undefined / 이식 242 |
+| 명령 A(baek 7, 수동 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 ["23",505] / 이식 undefined | — |
+| 명령 B(dabu 11, 수동→전환 180분) | (전부) | 원본 ↔ 이식: 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 | 결정 패치 전부 ↔ 이식: 같음 |
+| 명령 B(dabu 11, 수동→전환 180분) | D3 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 | 22분.mem.defender.9: 데모 [14,119,21,2] / 이식 undefined |
+| 명령 B(dabu 11, 수동→전환 180분) | D1 | 22분.mem.defender.9: 데모 [14,119,21,2] / 이식 undefined | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | U1 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | D2 | 52분 부대 n=8 order.toward: 데모 null / 이식 598 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | D2b | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | C3 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | C2 | 같음 | 7분 부대 n=28 lost: 데모 0 / 이식 2.249600370038331 |
+| 명령 B(dabu 11, 수동→전환 180분) | D5(하네스 R.human) | 0분.aiTgt.defender.0: 데모 ["23",598] / 이식 undefined | — |
+| 기본 dabu 12345(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 dabu 12345(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined |
+| 기본 dabu 12345(내장 240분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | D2b | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 기본 dabu 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 dabu 2024(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 dabu 2024(내장 240분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 |
+| 기본 dabu 2024(내장 240분) | D1 | 35분.mem.defender.8.0: 데모 12 / 이식 3 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | U1 | 166분.seen.defender.4.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | D2b | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | C3 | 201분 부대 n=4 path.0: 데모 375 / 이식 376 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 5.6950725198593 |
+| 기본 dabu 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 baek 12345(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 baek 12345(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 | 11분 부대 n=35 mission.idx: 데모 144 / 이식 165 |
+| 기본 baek 12345(내장 240분) | D1 | 22분.mem.attacker.1.0: 데모 32 / 이식 35 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | U1 | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | D2b | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | C3 | 117분 부대 n=11 mission: 데모 null / 이식 {"idx":330,"delay":3,"left":5,"started":false,"fpf":false,"men":0,"obs":true,"hit":[]} | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 144 / 이식 165 | 5분 부대 n=9 lost: 데모 0 / 이식 6.138904518144205 |
+| 기본 baek 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 baek 2024(내장 240분) | (전부) | 원본 ↔ 이식: 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 baek 2024(내장 240분) | D3 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 | 11분 부대 n=35 mission.idx: 데모 69 / 이식 165 |
+| 기본 baek 2024(내장 240분) | D1 | 24분.mem.defender.4.0: 데모 13 / 이식 21 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | U1 | 194분.seen.attacker.7.1: 데모 2 / 이식 1 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | D2 | 34분 부대 n=6 order.toward: 데모 null / 이식 911 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | D2b | 같음 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | C3 | 113분 부대 n=11 mission: 데모 null / 이식 {"idx":330,"delay":3,"left":5,"started":false,"fpf":false,"men":0,"obs":true,"hit":[]} | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | C2 | 11분 부대 n=35 mission.idx: 데모 69 / 이식 165 | 5분 부대 n=9 lost: 데모 0 / 이식 6.212149146329238 |
+| 기본 baek 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 hoeng 12345(내장 240분) | (전부) | 원본 ↔ 이식: 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 hoeng 12345(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 7.122132649519445 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | D1 | 130분.mem.defender.0.0: 데모 16 / 이식 15 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | U1 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 90분 부대 n=27 lost: 데모 0 / 이식 7.122132649519445 |
+| 기본 hoeng 12345(내장 240분) | D2b | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | C3 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 12345(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 기본 hoeng 2024(내장 240분) | (전부) | 원본 ↔ 이식: 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 결정 패치 전부 ↔ 이식: 같음 |
+| 기본 hoeng 2024(내장 240분) | D3 | 90분 부대 n=27 lost: 데모 0 / 이식 9.260822403699162 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | D1 | 108분.mem.defender.1.0: 데모 16 / 이식 15 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | U1 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | D2 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 | 90분 부대 n=27 lost: 데모 0 / 이식 9.260822403699162 |
+| 기본 hoeng 2024(내장 240분) | D2b | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | C3 | 같음 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | C2 | 158분 부대 n=34 mission.idx: 데모 288 / 이식 419 | 90분 부대 n=10 order.toward: 데모 null / 이식 566 |
+| 기본 hoeng 2024(내장 240분) | D5(하네스 R.human) | 같음 | — |
+| 야간 dabu 12345(내장 960분) | (전부) | 원본 ↔ 이식: 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 결정 패치 전부 ↔ 이식: 같음 |
+| 야간 dabu 12345(내장 960분) | D3 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined |
+| 야간 dabu 12345(내장 960분) | D1 | 21분.mem.attacker.0: 데모 [32,946,20,1] / 이식 undefined | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | U1 | 198분.seen.attacker.2.1: 데모 2 / 이식 1 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | D2 | 27분 부대 n=3 order.toward: 데모 null / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | D2b | 923분.sides.attacker.lost: 데모 2191.6094146306855 / 이식 2179.5368326649855 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | C3 | 86분 부대 n=12 mission.idx: 데모 375 / 이식 598 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | C2 | 같음 | 5분 부대 n=2 lost: 데모 0 / 이식 6.058064960414172 |
+| 야간 dabu 12345(내장 960분) | D5(하네스 R.human) | 같음 | — |
+
+ ↓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > dabu rok:kpa
+ ↓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > baek rok:pva
+ ↓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > hoeng pva:rok
+ ↓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 백마고지, 국군:중국군, 이동·공격·사격·정찰대·정지
+ ↓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 다부동, 국군:북한군, 매복·도로·지휘 방식 전환·수동 지정
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 12345
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 2024
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 12345
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 2024
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 12345
+ ↓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 2024
+ ↓ src/engine/parity.test.ts > 야간 > 다부동 0→960분(일몰 20시를 지난다)
+ ✓ src/engine/parity.test.ts > 결정별 첫 차이 > 표 101906ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 12 skipped (13)
+   Start at  14:38:41
+   Duration  103.25s (tests 99%)
+

@@ -1,29 +1,39 @@
 {
   "_comment": "Edit for your repository. The host copies these into verification_plan entries with required_by=repository (VER-5). Keep commands exactly as CI runs them.",
   "generated_by": "claude-code / claude-opus-5-5",
-  "generated_on": "2026-12-09",
+  "generated_on": "2026-12-10",
   "sources": [
-    ".routing/repo_checks.schema.json",
-    ".routing/repo_checks.example.json",
-    ".routing/repo_checks.json (previous placeholder copy of the example)",
-    ".gitignore",
-    "PRD/DivisionCommandPost_PRD.md (keyword scan for test/lint/CI/stack only)",
+    "package.json",
+    ".github/workflows/ci.yml",
+    "playwright.config.ts",
+    "scripts/engines.sh",
     "gh api repos/DomineYH/DivisionCommandPost/branches/main/protection"
   ],
-  "required_ci": [],
-  "commands": {},
+  "required_ci": [
+    "typecheck",
+    "lint",
+    "test",
+    "engines",
+    "e2e"
+  ],
+  "commands": {
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "test": "npm run test",
+    "engines": "npm run engines",
+    "e2e": "npm run e2e"
+  },
   "branch_protection": {
     "require_review": true,
     "required_status_checks": [],
     "source": "gh api repos/DomineYH/DivisionCommandPost/branches/main/protection (2026-12-09)"
   },
   "e2e": {
-    "command": null,
-    "critical_flows": []
+    "command": "npm run e2e",
+    "critical_flows": [
+      "첫 화면이 뜬다",
+      "공통 내비게이션으로 화면 라우트 9개를 오간다(배치는 /battle?match=의 한 단계)"
+    ]
   },
-  "unknowns": [
-    "repo: no CI configuration exists (.github/workflows, .gitlab-ci.yml, .circleci, Jenkinsfile, azure-pipelines.yml all absent), so required_ci is empty",
-    "repo: no package manifest or task runner exists (package.json, Cargo.toml, Makefile, etc. all absent); the PRD proposes Next.js + TypeScript + Rust/WebAssembly, but no test, lint, typecheck or build commands are defined yet",
-    "repo: no routes, pages or E2E specs exist, so e2e.command and critical_flows are empty; the PRD's planned screens (chapter 8) could become critical flows once implemented"
-  ]
+  "unknowns": []
 }

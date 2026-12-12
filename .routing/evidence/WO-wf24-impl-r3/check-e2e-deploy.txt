@@ -1,0 +1,16 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/deploy.spec.ts
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3145 -H 127.0.0.1
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms (3.8s)
+  ✓  2 [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's (2.2s)
+  ✓  3 [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that (1.7s)
+  ✓  4 [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown (2.1s)
+
+  4 passed (20.9s)
+exit 0

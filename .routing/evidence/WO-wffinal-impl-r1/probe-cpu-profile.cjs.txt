@@ -1,0 +1,19 @@
+const { chromium } = require(process.cwd() + "/node_modules/@playwright/test");
+(async () => {
+  const b = await chromium.launch(); const base = "http://127.0.0.1:3163";
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] } });
+  const p = await ctx.newPage();
+  await p.goto(base + process.argv[2]); await p.getByRole("heading", { level: 1 }).first().waitFor(); await p.waitForTimeout(2500);
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 1000 }); await cdp.send("Profiler.start");
+  await p.waitForTimeout(5000);
+  const { profile } = await cdp.send("Profiler.stop");
+  const dt = profile.timeDeltas; const byNode = new Map(); 
+  profile.samples.forEach((id, i) => byNode.set(id, (byNode.get(id) || 0) + (dt[i] || 0)));
+  const nodes = new Map(profile.nodes.map((n) => [n.id, n]));
+  const agg = new Map();
+  for (const [id, us] of byNode) { const n = nodes.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}`; agg.set(k, (agg.get(k) || 0) + us); }
+  const top = [...agg].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, us]) => `${Math.round(us / 1000)}ms ${k}`);
+  console.log(top.join("\n"));
+  await b.close();
+})();

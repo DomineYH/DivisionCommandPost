@@ -1,0 +1,128 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/account.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+
+Running 6 tests using 1 worker
+
+[1/6] [chromium] › e2e/account.spec.ts:16:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby
+[2/6] [chromium] › e2e/account.spec.ts:29:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards
+  1) [chromium] › e2e/account.spec.ts:29:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected: "이메일 주소를 확인한다."
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <p role="alert">이메일 주소를 확인한다.</p> aka getByText('이메일 주소를 확인한다')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+      - Expect "toHaveText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      32 |   await page.getByLabel(t.signIn.email).fill("not-an-email");
+      33 |   await page.getByRole("button", { name: t.signIn.emailSubmit }).click();
+    > 34 |   await expect(page.getByRole("alert")).toHaveText(t.signIn.emailInvalid);
+         |                                         ^
+      35 |
+      36 |   await page.getByLabel(t.signIn.email).fill(address);
+      37 |   await page.getByRole("button", { name: t.signIn.emailSubmit }).click();
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/account.spec.ts:34:41
+
+    Error Context: test-results/account-E2-email-sign-in-r-d3a28-hows-the-address-afterwards-chromium/error-context.md
+
+
+[3/6] [chromium] › e2e/account.spec.ts:48:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in
+  2) [chromium] › e2e/account.spec.ts:48:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: "로그인이 필요한 화면"
+    Received: "설정"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+        12 × locator resolved to <h1>설정</h1>
+           - unexpected value "설정"
+
+
+      48 | test("E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in", async ({ page }) => {
+      49 |   await page.goto("/settings");
+    > 50 |   await expect(h1(page)).toHaveText(t.signInNeeded);
+         |                          ^
+      51 |   await expect(page.getByRole("heading", { name: ko.settings.title, exact: true })).toHaveCount(0);
+      52 |   await page.getByRole("button", { name: t.signIn.google }).click();
+      53 |   await expect(h1(page)).toHaveText(t.name.title);
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/account.spec.ts:50:26
+
+    Error Context: test-results/account-E3-a-protected-rou-2f758-lic-screens-need-no-sign-in-chromium/error-context.md
+
+
+[4/6] [chromium] › e2e/account.spec.ts:65:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works
+  3) [chromium] › e2e/account.spec.ts:65:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '구글 계정으로 계속' })
+
+
+      65 | test("E4: signing out from the display-name step blocks protected screens again; signing in again works", async ({ page }) => {
+      66 |   await page.goto("/lobby");
+    > 67 |   await page.getByRole("button", { name: t.signIn.google }).click();
+         |                                                             ^
+      68 |   await expect(h1(page)).toHaveText(t.name.title);
+      69 |   await page.getByRole("button", { name: t.signOut }).click();
+      70 |   await expect(h1(page)).toHaveText(t.signInNeeded);
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/account.spec.ts:67:61
+
+    Error Context: test-results/account-E4-signing-out-fro-09d33-gain-signing-in-again-works-chromium/error-context.md
+
+
+[5/6] [chromium] › e2e/account.spec.ts:86:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name
+  4) [chromium] › e2e/account.spec.ts:86:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected: "표시 이름은 2~12자로 정한다."
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <p role="alert">표시 이름은 2~12자로 정한다.</p> aka getByText('표시 이름은 2~12자로 정한다')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+      - Expect "toHaveText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      88 |   await page.getByRole("button", { name: t.signIn.google }).click();
+      89 |   await saveName(page, "가");
+    > 90 |   await expect(page.getByRole("alert")).toHaveText(t.name.invalid);
+         |                                         ^
+      91 |   await saveName(page, "백마고지");
+      92 |   await expect(page.getByRole("alert")).toHaveText(t.name.taken);
+      93 |   await expect(page.getByLabel(t.name.label)).toHaveValue("백마고지");
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/account.spec.ts:90:41
+
+    Error Context: test-results/account-E5-the-display-nam-1badb-rs-and-keeps-the-typed-name-chromium/error-context.md
+
+
+[6/6] [chromium] › e2e/account.spec.ts:99:1 › a signed-in user without a display name sees the name step on public screens too
+  4 failed
+    [chromium] › e2e/account.spec.ts:29:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards 
+    [chromium] › e2e/account.spec.ts:48:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in 
+    [chromium] › e2e/account.spec.ts:65:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works 
+    [chromium] › e2e/account.spec.ts:86:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name 
+  2 passed (1.3m)

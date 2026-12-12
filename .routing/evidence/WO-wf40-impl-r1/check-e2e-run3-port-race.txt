@@ -1,0 +1,233 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+Running 11 tests using 3 workers
+
+  ✘   1 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (1.5s)
+  ✘   2 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (1.4s)
+  ✘   3 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (1.4s)
+  ✘   5 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (1.4s)
+  ✘   4 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (1.4s)
+  ✘   6 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (1.4s)
+  ✘   7 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (1.2s)
+  ✘   8 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (1.2s)
+  ✘   9 [chromium] › e2e/ui.spec.ts:71:1 › toast announces as a status (1.2s)
+  ✘  10 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.2s)
+  ✘  11 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (1.2s)
+
+
+  1) [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads ──────────────────────────────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/
+    Call log:
+      - navigating to "http://127.0.0.1:3100/", waiting until "load"
+
+
+      4 |
+      5 | test("first screen loads", async ({ page }) => {
+    > 6 |   await page.goto("/");
+        |              ^
+      7 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ko.home.title);
+      8 | });
+      9 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/navigation.spec.ts:6:14
+
+    Error Context: test-results/navigation-first-screen-loads-chromium/error-context.md
+
+  2) [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ──────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/
+    Call log:
+      - navigating to "http://127.0.0.1:3100/", waiting until "load"
+
+
+       9 |
+      10 | test("common navigation reaches all ten screens", async ({ page }) => {
+    > 11 |   await page.goto("/");
+         |              ^
+      12 |   const nav = page.getByRole("navigation", { name: ko.nav.label });
+      13 |   for (const r of [...routes.slice(1), routes[0]]) {
+      14 |     const title = ko[r.titleKey].title;
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/navigation.spec.ts:11:14
+
+    Error Context: test-results/navigation-common-navigation-reaches-all-ten-screens-chromium/error-context.md
+
+  3) [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring ─
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/dev/ui
+    Call log:
+      - navigating to "http://127.0.0.1:3100/dev/ui", waiting until "load"
+
+
+      16 |
+      17 | test.beforeEach(async ({ page }) => {
+    > 18 |   await page.goto("/dev/ui");
+         |              ^
+      19 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+      20 | });
+      21 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/ui.spec.ts:18:14
+
+    Error Context: test-results/ui-Tab-reaches-each-basic--6fafd-t-with-a-visible-focus-ring-chromium/error-context.md
+
+  4) [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys ──────────────────────────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/dev/ui
+    Call log:
+      - navigating to "http://127.0.0.1:3100/dev/ui", waiting until "load"
+
+
+      16 |
+      17 | test.beforeEach(async ({ page }) => {
+    > 18 |   await page.goto("/dev/ui");
+         |              ^
+      19 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+      20 | });
+      21 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/ui.spec.ts:18:14
+
+    Error Context: test-results/ui-tabs-move-with-the-arrow-keys-chromium/error-context.md
+
+  5) [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape ────────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/dev/ui
+    Call log:
+      - navigating to "http://127.0.0.1:3100/dev/ui", waiting until "load"
+
+
+      16 |
+      17 | test.beforeEach(async ({ page }) => {
+    > 18 |   await page.goto("/dev/ui");
+         |              ^
+      19 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+      20 | });
+      21 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/ui.spec.ts:18:14
+
+    Error Context: test-results/ui-modal-keeps-focus-inside-and-closes-with-Escape-chromium/error-context.md
+
+  6) [chromium] › e2e/ui.spec.ts:71:1 › toast announces as a status ────────────────────────────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/dev/ui
+    Call log:
+      - navigating to "http://127.0.0.1:3100/dev/ui", waiting until "load"
+
+
+      16 |
+      17 | test.beforeEach(async ({ page }) => {
+    > 18 |   await page.goto("/dev/ui");
+         |              ^
+      19 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+      20 | });
+      21 |
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/ui.spec.ts:18:14
+
+    Error Context: test-results/ui-toast-announces-as-a-status-chromium/error-context.md
+
+  7) [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/units
+    Call log:
+      - navigating to "http://127.0.0.1:3100/units", waiting until "load"
+
+
+      24 |
+      25 | test("OR-5: a unit entry shows its stats, description and sources", async ({ page }) => {
+    > 26 |   await page.goto("/units");
+         |              ^
+      27 |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.title);
+      28 |
+      29 |   const factionNav = page.getByRole("navigation", { name: t.factionsLabel });
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/units.spec.ts:26:14
+
+    Error Context: test-results/units-OR-5-a-unit-entry-sh-8e1db-ats-description-and-sources-chromium/error-context.md
+
+  8) [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/units?unit=rok-inf
+    Call log:
+      - navigating to "http://127.0.0.1:3100/units?unit=rok-inf", waiting until "load"
+
+
+      42 |
+      43 | test("one value shows several sources with grades and the estimate mark", async ({ page }) => {
+    > 44 |   await page.goto(`/units?unit=${CITED.unit}`);
+         |              ^
+      45 |   const row = statRow(page, CITED.key);
+      46 |   await expect(row.getByText(t.estimated, { exact: true })).toBeVisible();
+      47 |   const items = row.getByRole("listitem");
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/units.spec.ts:44:14
+
+    Error Context: test-results/units-one-value-shows-seve-70b95-rades-and-the-estimate-mark-chromium/error-context.md
+
+  9) [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed ──
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/units?unit=rok-inf
+    Call log:
+      - navigating to "http://127.0.0.1:3100/units?unit=rok-inf", waiting until "load"
+
+
+      56 |
+      57 | test("a value without sources says the source is unconfirmed", async ({ page }) => {
+    > 58 |   await page.goto(`/units?unit=${UNSOURCED.unit}`);
+         |              ^
+      59 |   const row = statRow(page, UNSOURCED.key);
+      60 |   await expect(row).toContainText(t.unsourced);
+      61 |   await expect(row.getByRole("listitem")).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/units.spec.ts:58:14
+
+    Error Context: test-results/units-a-value-without-sources-says-the-source-is-unconfirmed-chromium/error-context.md
+
+  10) [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark ───
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/units
+    Call log:
+      - navigating to "http://127.0.0.1:3100/units", waiting until "load"
+
+
+      63 |
+      64 | test("the screen explains the grades and the estimate mark", async ({ page }) => {
+    > 65 |   await page.goto("/units");
+         |              ^
+      66 |   const legend = page.getByRole("region", { name: t.gradesTitle });
+      67 |   for (const def of Object.values(t.grades)) await expect(legend).toContainText(def);
+      68 |   await expect(legend).toContainText(t.estimatedNote);
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/units.spec.ts:65:14
+
+    Error Context: test-results/units-the-screen-explains-the-grades-and-the-estimate-mark-chromium/error-context.md
+
+  11) [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3100/units?unit=kpa-art
+    Call log:
+      - navigating to "http://127.0.0.1:3100/units?unit=kpa-art", waiting until "load"
+
+
+      70 |
+      71 | test("/units?unit=<id> opens that entry and the list keeps the URL in step", async ({ page }) => {
+    > 72 |   await page.goto("/units?unit=kpa-art");
+         |              ^
+      73 |   await expect(page.getByRole("heading", { level: 2, name: "포병대대" })).toBeVisible();
+      74 |   const factionNav = page.getByRole("navigation", { name: t.factionsLabel });
+      75 |   await expect(factionNav.getByRole("link", { name: "북한군", exact: true })).toHaveAttribute("aria-current", "true");
+        at /home/dominelinux/wt/DivisionCommandPost/wf40/e2e/units.spec.ts:72:14
+
+    Error Context: test-results/units--units-unit-id-opens-b8d12--list-keeps-the-URL-in-step-chromium/error-context.md
+
+  11 failed
+    [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads ───────────────────────────────────
+    [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens ───────────
+    [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring ──
+    [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys ───────────────────────────────
+    [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape ─────────────
+    [chromium] › e2e/ui.spec.ts:71:1 › toast announces as a status ─────────────────────────────────
+    [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources 
+    [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark 
+    [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed ───
+    [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark ─────
+    [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step 
+e2e exit=1

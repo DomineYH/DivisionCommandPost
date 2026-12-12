@@ -1,0 +1,24 @@
+Counter({'passed': 7, 'failed': 1})
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+passed probe A-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 0)] live True dirty True paused True
+passed probe right-click near ['c:c1'] contactOffsets [(-0.0, -0.0)] now-recv 0 tracks [('c1', 1500)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 공격 |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 | 제15연대 
+failed probe A-click near [] contactOffsets [(-568.5, -540.1)] now-recv 0 tracks [('c1', 0)] live False dirty True paused True
+   after 선택 | 제15연대 1대대 |  | 보병 · II · (21,3) |  | 현재 명령 이동 (23,14) |  | 병력 | 800/800 | 사기 | 100 | 진지 | 0/3 | 그룹 선택 (Shift+클릭으로 더하기) | 사단 직할 | 제11연대 | 제12연대 |  Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed  Locator: getByRole('complementary', { name: '명령 패널' }).getB

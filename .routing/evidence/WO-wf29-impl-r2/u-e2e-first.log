@@ -1,0 +1,92 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/settings.spec.ts e2e/key-leak.spec.ts --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3147 -H 127.0.0.1
+
+
+Running 9 tests using 2 workers
+
+[1/9] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[2/9] [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step
+[3/9] [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays
+  1) [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByLabel('표시 이름')
+    Expected: "칠곡의밤"
+    Error: strict mode violation: getByLabel('표시 이름') resolved to 2 elements:
+        1) <section class="TBIKca_panel" aria-labelledby="_r_0_">…</section> aka getByRole('region', { name: '표시 이름' })
+        2) <input required="" type="text" value="칠곡의밤" maxlength="12" class="bfn3sa_control"/> aka getByRole('textbox', { name: '표시 이름' })
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('표시 이름') with timeout 5000ms
+      - waiting for getByLabel('표시 이름')
+
+
+      49 |   await page.goto("/settings");
+      50 |   const name = page.getByLabel(t.name.label);
+    > 51 |   await expect(name).toHaveValue("칠곡의밤");
+         |                      ^
+      52 |   await name.fill("새 이름");
+      53 |   await page.getByRole("button", { name: t.name.save }).click();
+      54 |   await expect(page.getByRole("main").getByRole("status")).toHaveText(t.name.saved);
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/settings.spec.ts:51:22
+
+    Error Context: test-results/settings-E6-changing-the-d-6a0cc-used-and-the-old-name-stays-chromium/error-context.md
+
+
+[4/9] [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date
+[5/9] [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it
+  2) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: Timeout 5000ms exceeded while waiting on the predicate
+
+      75 |     history.replaceState(history.state, "", `?probe=${p.url}`);
+      76 |   }, planted);
+    > 77 |   await expect.poll(async () => scan(await rec.snapshot(page, context), [planted.pageerror])).toContain("pageerror");
+         |                                                                                               ^
+      78 |
+      79 |   const snap = await rec.snapshot(page, context);
+      80 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/key-leak.spec.ts:77:95
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium/error-context.md
+
+
+[6/9] [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered
+[7/9] [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration
+[8/9] [chromium] › e2e/key-leak.spec.ts:90:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+[9/9] [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice
+  3) [chromium] › e2e/key-leak.spec.ts:90:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: row text is only the allowed labels
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Anthropic 등록됨 · \d{4}-\d{2}-\d{2} 등록 교체 삭제$/
+    Received string:  "Anthropic 등록됨 · 2026-12-10 등록 키 형식이 맞지 않는다. 다시 붙여넣는다. 교체 삭제"
+
+      19 |   await expect(row.getByRole("button", { name: k.replace })).toBeVisible();
+      20 |   const text = (await row.innerText()).replace(/\s+/g, " ").trim();
+    > 21 |   expect(text, "row text is only the allowed labels").toMatch(
+         |                                                       ^
+      22 |     new RegExp(`^${k.providers.anthropic} ${k.registered} · \\d{4}-\\d{2}-\\d{2} ${k.registeredOn} ${k.replace} ${k.remove}$`),
+      23 |   );
+      24 | }
+        at saved (/home/dominelinux/wt/DivisionCommandPost/wf29/e2e/key-leak.spec.ts:21:55)
+        at /home/dominelinux/wt/DivisionCommandPost/wf29/e2e/key-leak.spec.ts:135:3
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  3 failed
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+    [chromium] › e2e/key-leak.spec.ts:90:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+    [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays 
+  6 passed (38.9s)

@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts -g practice --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped
+  1) [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Google 키가 등록되지 않아 외부 AI를 쓸 수 없다. 설정에서 키를 등록하거나 다른 제공사나 지휘 방식을 고른다.')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Google 키가 등록되지 않아 외부 AI를 쓸 수 없다. 설정에서 키를 등록하거나 다른 제공사나 지휘 방식을 고른다.') with timeout 5000ms
+      - waiting for getByText('Google 키가 등록되지 않아 외부 AI를 쓸 수 없다. 설정에서 키를 등록하거나 다른 제공사나 지휘 방식을 고른다.')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      208 |
+      209 |   await page.getByLabel(t.command.provider).selectOption({ label: k.providers.anthropic });
+    > 210 |   await expect(page.getByText(t.keyMissing(k.providers.google))).toHaveCount(0); // 16: 설정을 바꾸면 제출 전에 경고가 사라진다
+          |                                                                  ^
+      211 |   await page.getByLabel(t.command.callCap).fill("7");
+      212 |   await page.getByLabel(t.command.tokenCap).fill("30000");
+      213 |   await submit(page).click();
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/army.spec.ts:210:66
+
+    Error Context: test-results/army-practice-AA-1·AA-4-on-7e9e7-vider-has-no-key-is-stopped-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 

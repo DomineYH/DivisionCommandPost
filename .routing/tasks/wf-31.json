@@ -1,0 +1,403 @@
+{
+ "task_id": "wf-31",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "merged",
+ "task_type": "feature",
+ "mode": "delivery",
+ "risk": "standard",
+ "provisional_risk": false,
+ "workflow_id": "standard",
+ "decision_rule_ids": [
+  "CLS-2b (call1 security 0.15 -> call2 0.08 cleared)",
+  "CLS-4",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 1.0,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 1.0,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.0,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.15
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.08
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.03
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.28
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.23
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.98
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.1
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.95
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.27
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.55,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.0,
+     "test_first": 0.36,
+     "test_with_change": 0.64,
+     "needs_context": 0.0
+    }
+   }
+  },
+  "call2": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 1.0,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 1.0,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.0,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.08
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.07
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.21
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.16
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.98
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.09
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.94
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.22
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.54,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.0,
+     "test_first": 0.37,
+     "test_with_change": 0.63,
+     "needs_context": 0.0
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": false,
+  "production_impact": false,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "touches_ui": true,
+  "changes_user_flow": true,
+  "evidence_packet": {
+   "scope_id": "issue#31",
+   "scope_snapshot": "m1/integration@89f86aa",
+   "change_kind": "change_behavior",
+   "targets": [
+    "app/army/**",
+    "src/components/army/**"
+   ],
+   "behavior": {
+    "spec_status": "clear"
+   },
+   "test_seam": {
+    "status": "known",
+    "boundary": "GameApi / running app"
+   },
+   "existing_checks": {
+    "commands": [
+     "five npm scripts"
+    ],
+    "last_result": "pass",
+    "result_ref": "gh run 48463752011"
+   },
+   "source_refs": [
+    "gh issue 35"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "implementer": "models.roles.implementer (all fields)",
+  "task-verifier": "models.roles.task-verifier (all fields)"
+ },
+ "adapter_preflight": {
+  "all": "pass (resolve_models.py static)"
+ },
+ "authorized_actions": [
+  "push m1/integration, draft PR #39 (user 2026-12-10)",
+  "manual determination; high risk -> high workflow without asking (user 2026-12-10)"
+ ],
+ "acceptance_criteria": [
+  "OR-1, OR-2, AI-1 e2e",
+  "over-credit and over-cap rejected by fake server and blocked by screen",
+  "external AI without key blocked at loadout complete; none in ranked",
+  "league shows standard loadout"
+ ],
+ "verification_target": "m1/integration after merge of ticket #35",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm run typecheck && lint && test && engines && e2e",
+    "required_by": "repository"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance",
+    "command": "per order",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "independent_review",
+    "command": "task-verifier on fixed diff",
+    "required_by": "repository/WF-3"
+   },
+   {
+    "id": "V4",
+    "family": "ci",
+    "command": "GitHub Actions on pushed m1/integration",
+    "required_by": "repository"
+   }
+  ]
+ },
+ "verification_results": [],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 0,
+ "rollout_status": "not_performed",
+ "testing_mode": "test_with_change",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice)",
+  "scope_id": "wf-31",
+  "scope_snapshot": "m1/integration@89f86aa",
+  "probability": 0.63,
+  "confidence": null,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "risk=standard, workflow=standard, task_type=feature, testing_mode=test_with_change (Jev 0.63); unblocked by #30 merge"
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [],
+   "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
+   "evidence_refs": []
+  },
+  {
+   "id": "AA-modes",
+   "decision": "league and practice: external AI only per PRD AA-1/AA-2 and #16 decisions 16/17; league interval fixed 30; practice one user sets both sides via LoadoutRequest.as, interval 15/30/60; defaults callCap 72, tokenCap 400000 accepted (AA-4 user-adjustable)."
+  },
+  {
+   "id": "flaky-L2",
+   "decision": "key-leak.spec L2 failed 1/3 full runs (browser error reading response body), passed alone -> watch; final fix list if repeats"
+  },
+  {
+   "id": "practice-order",
+   "decision": "practice keeps turn-by-turn submission (attacker then defender); blocked defender can still finish by registering key or switching provider. key-leak L2 flake reproduced on clean integration -> pre-existing, final fix list."
+  },
+  {
+   "id": "accept",
+   "decision": "merged. nb F-1 unmount guard before router.push in submit, F-2 number input empties to 0, F-3 keyMissing warning not cleared on change -> final fix list"
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [],
+  "researcher_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": "WO-wf31-impl-r1 §설계 노트: local state until submitLoadout; pure budget helper + server final; keyStatus booleans only; candidates (a) helper+server adopted (b) server-only rejected",
+ "consultations_evaluated": {
+  "advisor_triggers": [],
+  "issued": [],
+  "skipped": [],
+  "after_review": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, nb only"
+  }
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf31-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf31",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p19",
+   "result": "RESULT_SUBMITTED @c5aba15 with 2 decisions"
+  },
+  {
+   "order_id": "WO-wf31-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:p19",
+   "note": "order revision (not repair): host decisions from PRD AA-1/AA-2",
+   "result": "RESULT_SUBMITTED @aa39d5f"
+  },
+  {
+   "order_id": "WO-wf31-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "aa39d5f",
+   "result": "PASS (3 nb) @aa39d5f"
+  }
+ ]
+}

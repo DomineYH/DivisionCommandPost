@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/settings.spec.ts -g summary line --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/settings.spec.ts:137:1 › settings shows my record as one summary line with a link to the leaderboards
+  1) [chromium] › e2e/settings.spec.ts:137:1 › settings shows my record as one summary line with a link to the leaderboards 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: '내 전적' })
+    Expected substring: "순위표 전적 합계 3승 1무 1패"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: '내 전적' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '내 전적' })
+
+
+      139 |   await page.goto("/settings");
+      140 |   const card = page.getByRole("region", { name: l.mine });
+    > 141 |   await expect(card).toContainText(l.mineSummary(3, 1, 1)); // 사람 대 사람 2·1·1 + 사람 대 내장 AI 1·0·0
+          |                      ^
+      142 |   await expect(card.getByRole("table")).toHaveCount(0);
+      143 |   await card.getByRole("link", { name: l.toBoards }).click();
+      144 |   await expect(h1(page)).toHaveText(l.title);
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/settings.spec.ts:141:22
+
+    Error Context: test-results/settings-settings-shows-my-fe4a9--a-link-to-the-leaderboards-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/settings.spec.ts:137:1 › settings shows my record as one summary line with a link to the leaderboards 

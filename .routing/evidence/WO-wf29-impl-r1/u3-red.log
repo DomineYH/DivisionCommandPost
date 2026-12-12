@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/account
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf29
+
+ ❯ src/components/account/errors.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/account/errors.test.ts [ src/components/account/errors.test.ts ]
+Error: Cannot find package '@/components/account/errors' imported from /home/dominelinux/wt/DivisionCommandPost/wf29/src/components/account/errors.test.ts
+ ❯ src/components/account/errors.test.ts:3:1
+      1| import { expect, test } from "vitest";
+      2| import { ApiError, type ApiErrorCode } from "@/api";
+      3| import { errorText } from "@/components/account/errors";
+       | ^
+      4| import { ko } from "@/messages/ko";
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:13:27
+   Duration  1.39s (worker 95%, environment 5%)
+

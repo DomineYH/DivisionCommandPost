@@ -1,0 +1,133 @@
+// 리플레이 재생(A7, 계획 5장, C5~C9): 실제 전투의 기록으로 같은 전투를 다시 만들고 라이브의 끝 해시와 맞춘다.
+import { expect, test, vi } from "vitest";
+import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
+import { ApiError } from "@/api/errors";
+import { openReplay } from "@/api";
+import type { EngineSim } from "@/api/fake/engineSim";
+import { demoBattle, line, roomMatch } from "@/api/fake/testkit";
+import fixed from "@/api/fixtures/replay-dabu-v1.json";
+
+// 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
+vi.setConfig({ testTimeout: 60_000 });
+
+const external: SideCommandSetup = {
+  mode: "external", provider: "anthropic", model: "claude-opus-5-5", effort: "high", intervalMin: 15, callCap: 80, tokenCap: 400000,
+};
+const reject = (p: Promise<unknown>) => p.then(() => null, (e: ApiError) => [e.code, e.detail]);
+
+// 방 경로의 실제 엔진 전투: 공격측은 외부 AI(지휘 방식 입력·AI 명령), 방어측은 사람(이동·공격·수동 지정). minute에서 기권.
+async function liveBattle(delaySec: 0 | 1, minute: number) {
+  const r = await roomMatch("friendly", delaySec);
+  await r.atk.putKey("anthropic", "sk-test-0123456789");
+  await r.def.submitLoadout(r.matchId, { faction: "kpa", units: [line("kpa-reg", 2), line("kpa-a76", 1)], command: { mode: "builtin" } });
+  await r.atk.submitLoadout(r.matchId, { faction: "rok", units: [line("rok-reg", 2), line("rok-m3", 1), line("rok-rec", 1)], command: external });
+  r.clock.advance(300_000);
+  const sync = async () => (await r.def.sync(r.matchId)) as BattleSync;
+  let b = await sync();
+  expect(b.phase).toBe("battle");
+  let attacked = false;
+  while (b.gameTime < minute) {
+    if (b.gameTime === 5) {
+      const u = b.myUnits[2];
+      await r.def.sync(r.matchId, { commands: [{ id: "mv" as CommandId, unitId: u.id, type: "move", to: { q: u.hex.q, r: u.hex.r - 1 } }] });
+    }
+    if (b.gameTime === 7) {
+      // 같은 분의 두 명령: 이동 뒤 정지. 적용 순서(order)가 바뀌면 다른 전투가 된다
+      const u = b.myUnits[3];
+      await r.def.sync(r.matchId, {
+        commands: [{ id: "mv2" as CommandId, unitId: u.id, type: "move", to: { q: u.hex.q, r: u.hex.r - 2 } }, { id: "st2" as CommandId, unitId: u.id, type: "stop" }],
+      });
+    }
+    const c = b.contacts[0];
+    if (!attacked && c && b.gameTime > 30) {
+      attacked = true;
+      await r.def.sync(r.matchId, { commands: [{ id: "atk" as CommandId, unitId: b.myUnits[1].id, type: "attack", target: c.contactId }] });
+    }
+    r.clock.advance(1000);
+    b = await sync();
+  }
+  await r.def.resign(r.matchId);
+  const sim = r.srv.matches.get(r.matchId)!.sim as EngineSim;
+  const replay: Replay = JSON.parse(JSON.stringify(await r.atk.replay(r.matchId)));
+  return { ...r, sim, replay, attacked };
+}
+
+for (const delaySec of [0, 1] as const)
+  test(`C5·C9 delay ${delaySec}: the replay rebuilds the live battle from its inputs and matches the live end hash`, async () => {
+    const { sim, replay, attacked } = await liveBattle(delaySec, 150);
+    expect(attacked).toBe(true); // 방어측 사람이 접촉 번호로 공격 명령을 냈다
+    const kinds = new Set(replay.inputs.map((x) => x.kind));
+    expect([...kinds].sort()).toEqual(expect.arrayContaining(["commander", "manual", "order"]));
+    expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
+    expect(replay.duration).toBe(sim.time);
+    expect(replay.endHash).toBe(sim.hash());
+    const player = await openReplay(replay);
+    expect(player.hash()).toBe(replay.endHash);
+    // 실전의 끝 상태와 재생의 끝 프레임이 같다
+    const last = player.frame(replay.duration, "all");
+    expect(last.ended).toBe("resign");
+    const live = sim.truth().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
+    expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
+  });
+
+test("C6: seeking 59 → 61 → 59 → 61 gives the same frames in every view, ledger numbers and ghosts included", async () => {
+  const { replay } = await liveBattle(1, 130);
+  const player = await openReplay(replay);
+  for (const view of ["attacker", "defender", "all"] as const) {
+    const a59 = player.frame(59, view), a61 = player.frame(61, view), b59 = player.frame(59, view), b61 = player.frame(61, view);
+    expect(b59).toEqual(a59);
+    expect(b61).toEqual(a61);
+    expect(a61.at).toBe(61);
+  }
+  const far = player.frame(125, "attacker");
+  player.frame(3, "attacker");
+  expect(player.frame(125, "attacker")).toEqual(far);
+  expect(player.hash()).toBe(replay.endHash);
+});
+
+test("frames: a side's view carries its own units and only contacts and ghosts of the other side", async () => {
+  const { replay } = await liveBattle(1, 130);
+  const player = await openReplay(replay);
+  let sawContact = false;
+  for (let at = 0; at <= replay.duration; at += 10) {
+    const f = player.frame(at, "attacker") as Extract<ReplayFrame, { contacts: unknown }>;
+    expect(f.units.every((u) => u.side === "attacker")).toBe(true);
+    const text = JSON.stringify(f);
+    expect(text).not.toMatch(/defender-\d|kpa-/);
+    for (const c of f.contacts) expect(Object.keys(c).sort()).toEqual(c.level === "unidentified" ? ["contactId", "hex", "level"] : ["branch", "contactId", "entrenched", "hex", "level", "moving", "strengthApprox"]);
+    sawContact ||= f.contacts.length > 0;
+    const all = player.frame(at, "all");
+    expect(new Set(all.units.map((u) => u.side))).toEqual(new Set(["attacker", "defender"]));
+  }
+  expect(sawContact).toBe(true);
+});
+
+test("C7: a record from another rule or data version is refused; a scripted M1 record never opens", async () => {
+  const { replay } = await liveBattle(0, 20);
+  expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-0" }))).toEqual(["unavailable", "version"]);
+  expect(await reject(openReplay({ ...replay, dataVersion: "demo-data-0" }))).toEqual(["unavailable", "version"]);
+  const old = demoBattle(1);
+  await old.atk.resign(old.matchId);
+  const m1 = await old.atk.replay(old.matchId);
+  expect(m1.ruleVersion).toBe("fake-script-1");
+  expect(await reject(openReplay(m1))).toEqual(["unavailable", "version"]);
+});
+
+test("C7: one fixed record of this version opens and replays to its expected end hash", async () => {
+  // 고정 기록(다부동, 시드 3, 90분 공격측 기권). 규칙·자료가 바뀌면 ruleVersion·dataVersion을 올리고 이 기록을 새로 만든다
+  const replay = fixed as unknown as Replay;
+  expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", dataVersion: "demo-data-1", duration: 90 });
+  const player = await openReplay(replay);
+  expect(player.hash()).toBe("3814a6d11947efa7");
+  expect(player.hash()).toBe(replay.endHash);
+});
+
+test("a deployment that does not match the loadout's roster is refused, not patched", async () => {
+  const { replay } = await liveBattle(0, 20);
+  const swapped = structuredClone(replay);
+  swapped.sides.attacker.deployment[0].typeId = "rok-tank" as never;
+  expect(await reject(openReplay(swapped))).toEqual(["unavailable", "deployment"]);
+  const stranger = structuredClone(replay);
+  stranger.sides.defender.deployment.push({ unitId: "defender-99" as never, typeId: "kpa-reg" as never, hex: { q: 20, r: 20 } });
+  expect(await reject(openReplay(stranger))).toEqual(["unavailable", "deployment"]);
+});

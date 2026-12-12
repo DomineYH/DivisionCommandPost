@@ -1,0 +1,142 @@
+{
+  "task_id": "wf-36",
+  "order_id": "WO-wf36-repair-r1",
+  "order_revision": 1,
+  "status": "submitted",
+  "head_revision": "b4ddccd (보고서 커밋 직전, 보고서 커밋이 head)",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 M1 구현 점검(#36) 수리: 검토 F1(AA-4를 근거 없이 통과로 적음) 해결",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "e2e/command.spec.ts",
+      "what": "새 시험 :159 「AA-4: the user changes the call and token caps…」 — 연습전 지휘 방식 창(#28)에서 공격측 호출 상한 1·토큰 상한 5000으로 바꿔 적용 → 창을 닫았다 다시 열면 입력값과 「이번 전투 호출 N / 1회 · 토큰 … / 5,000」 줄이 서버 값 → AI 기록 탭의 대체 횟수 타일이 1 이상이 되고 호출 수 타일은 적용 때 호출 수(최소 1)를 넘지 않는다(상한이 그대로면 첫 대체는 넷째 호출 실패라 호출 수 4)"
+    },
+    {
+      "path": "e2e/army.spec.ts",
+      "what": ":183 연습전 시험을 「practice (AA-1·AA-4)…」로: 편성 화면(#31 CommandSetup)에서 공격측 12·90000, 방어측 7·30000으로 상한을 정해 제출 → 전투의 지휘 방식 창에서 진영마다 그 값으로 열림"
+    },
+    {
+      "path": "e2e/battle.spec.ts",
+      "what": "같은 유형 발견(BT-3): 인용 e2e가 범례만 단언. :155 시험을 「BT-1, BT-3: no enemy mark until my units detect one…」로 — 시작 때 화면이 받은 적 표지가 없음을 단언(뒤에서 다가가면 생김은 기존 단계). contactHexes 도우미가 지도 props를 못 찾으면 []를 돌려 공허하게 통과할 수 있어 찾지 못하면 실패하게 바꿈"
+    },
+    {
+      "path": "docs/checks/m1.md",
+      "what": "AA-4 행: 새 e2e 두 개와 범위(화면 e2e의 대체 확인은 호출 상한까지, 토큰 상한 대체는 단위 시험 commander.test.ts:64). BT-3 행: 새 단언과 replay 시야 시험 인용, battle-map:4는 「범례만」. 시험 이름·줄 번호 갱신(battle.spec :197→199, :209→211, :233→235, command.spec :158→185, :188→215). 합계 통과 33·미통과 4 그대로(표에서 다시 셈)"
+    },
+    {
+      "path": ".routing/evidence/WO-wf36-repair-r1/",
+      "what": "mutations.txt, e2e-full.txt, test.txt, engines.txt"
+    }
+  ],
+  "units": [
+    {
+      "unit": "AA-4 e2e(지휘 방식 창 + 편성)",
+      "commit": "26fc32a",
+      "checks": [
+        "E2E_PORT=3160 npx playwright test e2e/command.spec.ts e2e/army.spec.ts -g 'AA-4|practice \\(AA-1\\)': 1차 army 실패(방어측 기대값 72 — 편성 화면이 공격측 입력을 방어측 차례로 넘김, 기존 동작) → 방어측에 다른 상한을 정하게 고침 → army 단독 1 passed, command AA-4 통과",
+        "tsc --noEmit: pass",
+        "eslint e2e/army.spec.ts e2e/command.spec.ts: pass",
+        "변이 M1·M2·M3 — mutations.txt"
+      ]
+    },
+    {
+      "unit": "BT-3 e2e 단언",
+      "commit": "586ccdc",
+      "checks": [
+        "E2E_PORT=3160 npx playwright test e2e/battle.spec.ts -g BT-3: 1 passed",
+        "eslint: pass",
+        "변이 M4 — mutations.txt"
+      ]
+    },
+    {
+      "unit": "문서 m1.md",
+      "commit": "b4ddccd",
+      "checks": [
+        "1장 표의 통과 33·미통과 4(BT-7, AI-6, AI-7, AA-3)를 grep으로 셈 — 합계 줄과 일치",
+        "인용 줄 번호를 grep '^test(' 결과와 대조"
+      ]
+    },
+    {
+      "unit": "통합 병합과 다섯 검사",
+      "commit": "b4ddccd",
+      "checks": [
+        "git merge m1/integration: Already up to date",
+        "npm run typecheck: pass",
+        "npm run lint: pass",
+        "npm run test: 51 files passed·2 skipped, 415 passed·12 skipped",
+        "npm run engines: inconclusive — 이 기계에 C 링커(cc)가 없어 cpufeatures 빌드 스크립트 링크 실패(engines.txt). ~/.cargo/bin은 있음, gcc는 base 패키지만 설치. 설치는 sudo 필요",
+        "E2E_PORT=3160 npm run e2e: 101 passed·2 skipped (5.7m), 시간 초과 없음"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "criterion": "F1: 화면에서 호출·토큰 상한을 바꾸고 서버 반영 후 다시 열어 바뀐 값을 단언",
+      "check": "e2e/command.spec.ts:159, e2e/army.spec.ts:183",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf36-repair-r1/e2e-full.txt"
+    },
+    {
+      "criterion": "F1: 넘으면 내장 AI로 넘어감(화면에서 보이면 e2e)",
+      "check": "e2e/command.spec.ts:159 대체 횟수·호출 수 타일(호출 상한). 토큰 상한은 단위 시험 src/api/fake/commander.test.ts:64",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf36-repair-r1/e2e-full.txt; docs/checks/m1.md AA-4 행에 범위 명시"
+    },
+    {
+      "criterion": "변이: 상한 입력이 서버에 전달되지 않으면 새 시험 실패",
+      "check": "/tmp 복사본 toSetup 변이(M1) + 추가 변이 M2·M3",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf36-repair-r1/mutations.txt"
+    },
+    {
+      "criterion": "문서 AA-4 행과 합계 일치, 같은 유형 다른 행 수정",
+      "check": "m1.md 1장 재계산; 표본 외 행(OR-5, BT-3, BT-4, BT-5, AI-2, AI-4, AI-5) 인용 시험 확인 → BT-3만 같은 유형",
+      "result": "pass",
+      "ref": "docs/checks/m1.md"
+    },
+    {
+      "criterion": "다섯 검사",
+      "check": "typecheck·lint·test·engines·e2e",
+      "result": "4 pass, engines inconclusive(환경: cc 없음)",
+      "ref": ".routing/evidence/WO-wf36-repair-r1/test.txt, engines.txt, e2e-full.txt"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "git diff dc4a438..HEAD 전체를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음",
+      "추측성 추상화 없음. army.spec의 창 열기는 두 줄이라 command.spec 도우미를 옮기지 않고 그 자리에 씀",
+      "관계없는 수정·포맷 변경 없음. 화면·API·엔진·계약 코드, seed 수정 없음. 새 의존성 없음",
+      "이름·구조는 기존 command.spec(slowApply·apply·tile 방식)과 army.spec을 따름"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "새 AA-4 e2e 두 개와 BT-3 단언이 전체 e2e에서 통과",
+      "evidence": ".routing/evidence/WO-wf36-repair-r1/e2e-full.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "상한이 서버에 가지 않거나(M1), 서버가 버리거나(M2), 상한 검사가 없으면(M3) 새 AA-4 시험이 실패; 적을 포착과 무관하게 보내면(M4) BT-3 단언이 실패",
+      "evidence": ".routing/evidence/WO-wf36-repair-r1/mutations.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "상한이 그대로면 첫 대체 때 호출 수는 4라 '호출 수 ≤ max(적용 때 호출 수,1)' 단언이 상한 때문의 대체만 통과시킨다",
+      "evidence": "src/api/fake/commander.ts:69-70(넷째 호출 실패), mutations.txt M3(Received 4)",
+      "label": "measured"
+    },
+    {
+      "claim": "engines 실패는 환경 문제이고 이 변경과 무관(Rust·엔진 파일 변경 없음)",
+      "evidence": ".routing/evidence/WO-wf36-repair-r1/engines.txt; git diff --stat dc4a438..HEAD",
+      "label": "inferred"
+    }
+  ],
+  "out_of_scope_findings": [
+    "편성 화면(Army.tsx)의 연습전에서 공격측 제출 뒤 방어측 차례가 공격측 지휘 방식 입력(상한·구간 등)을 그대로 이어받는다. 의도인지 확인 필요(화면 코드라 고치지 않음)",
+    "AA-4 e2e는 연습전 1배속 실제 시계로 게임 30~60분을 기다려 30~60초 걸린다"
+  ],
+  "open_decisions": [
+    "engines 검사: 이 기계에 C 링커가 없어 돌리지 못함(sudo 설치 필요). host가 cc 있는 환경이나 CI에서 확인할지 결정"
+  ]
+}

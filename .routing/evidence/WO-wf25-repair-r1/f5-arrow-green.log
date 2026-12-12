@@ -1,0 +1,14 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/overlays.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf25
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:17:10
+   Duration  502ms (transform 61%, import 23%, worker 8%, tests 7%)
+

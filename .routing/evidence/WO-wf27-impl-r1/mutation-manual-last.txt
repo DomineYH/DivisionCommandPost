@@ -1,0 +1,45 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/roster
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/components/battle/roster/rows.test.ts (6 tests | 1 failed) 79ms
+   ❯ roster rows (BT-5) (4)
+     × manual units first, each part in organization order 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > manual units first, each part in organization order
+AssertionError: expected [ 'b', 'c', 'a', 'd' ] to deeply equal [ 'a', 'd', 'b', 'c' ]
+
+- Expected
++ Received
+
+  [
+-   "a",
+-   "d",
+    "b",
+    "c",
++   "a",
++   "d",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:34:29
+     32|
+     33|   test("manual units first, each part in organization order", () => {
+     34|     expect(names("manual")).toEqual(["a", "d", "b", "c"]);
+       |                             ^
+     35|   });
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  00:13:39
+   Duration  1.33s (transform 49%, import 22%, tests 22%, worker 7%)
+

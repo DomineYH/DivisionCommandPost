@@ -1,0 +1,33 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/settings.spec.ts e2e/account.spec.ts e2e/key-leak.spec.ts e2e/key-heap.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 16 tests using 4 workers
+
+[1/16] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[2/16] [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step
+[3/16] [chromium] › e2e/key-leak.spec.ts:28:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+[4/16] [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby
+[5/16] [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards
+[6/16] [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays
+[7/16] [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in
+[8/16] [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date
+[9/16] [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+[10/16] [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works
+[11/16] [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it
+[12/16] [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name
+[13/16] [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered
+[14/16] [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too
+[15/16] [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration
+[16/16] [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+  16 passed (39.6s)

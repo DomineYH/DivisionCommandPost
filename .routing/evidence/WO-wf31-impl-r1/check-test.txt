@@ -1,0 +1,17 @@
+npm notice run test
+npm notice run vitest run src
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf31
+
+
+ Test Files  32 passed | 1 skipped (33)
+      Tests  290 passed | 9 skipped (299)
+   Start at  15:24:33
+   Duration  19.23s (tests 84%, import 13%, transform 2%, worker 1%)
+
+    Isolate  33 workers spawned · ~502ms startup each (spawn + environment, per file)
+             at least ~1.87s faster with isolate: false — reuses workers across files instead of one per file
+

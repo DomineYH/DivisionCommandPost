@@ -1,0 +1,51 @@
+npm notice run test
+npm notice run vitest run src
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/api/fake/decisions.test.ts (8 tests | 1 failed) 20404ms
+   × 수정 5: event numbers are per side; an event only the enemy saw does not shift mine 12330ms
+ ❯ src/api/index.test.ts (6 tests | 1 failed) 13930ms
+   × the dev delay setting is stored and changes the live server; bad stored values fall back to 1 s 8150ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/index.test.ts > the dev delay setting is stored and changes the live server; bad stored values fall back to 1 s
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/index.test.ts:54:1
+     52| });
+     53|
+     54| test("the dev delay setting is stored and changes the live server; bad…
+       | ^
+     55|   vi.useFakeTimers();
+     56|   vi.stubGlobal("window", {});
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/api/fake/decisions.test.ts > 수정 5: event numbers are per side; an event only the enemy saw does not shift mine
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/api/fake/decisions.test.ts:97:1
+     95| }
+     96|
+     97| test("수정 5: event numbers are per side; an event only the enemy saw do…
+       | ^
+     98|   const plain = await eventsOf(false);
+     99|   const extra = await eventsOf(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 46 passed | 2 skipped (50)
+      Tests  2 failed | 400 passed | 12 skipped (414)
+   Start at  12:13:11
+   Duration  82.59s (tests 89%, import 9%, transform 1%, worker 1%)
+
+    Isolate  50 workers spawned · ~1.55s startup each (spawn + environment, per file)
+             at least ~9.53s faster with isolate: false — reuses workers across files instead of one per file
+
+exit=1

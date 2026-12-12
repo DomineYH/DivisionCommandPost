@@ -1,0 +1,50 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts -g BT-1, BT-3 --repeat-each=8 --retries=0 --workers=2 --reporter=line,json
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3163 -H 127.0.0.1
+
+
+Running 8 tests using 2 workers
+
+[1/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[2/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[3/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[4/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[5/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[6/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[7/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[8/8] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+  1) [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/) with timeout 5000ms
+      - waiting for getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 공격$/)
+
+
+      200 |   const note = await panel(page).innerText();
+      201 |   test.info().annotations.push({ type: "after A-click", description: JSON.stringify({ after, note: note.slice(0, 400) }) });
+    > 202 |   await expect(selection(page).getByText(attacking)).toBeVisible();
+          |                                                      ^
+      203 |
+      204 |   // 고른 부대로 적 표지 우클릭
+      205 |   await group(page, "제12연대").click();
+        at /tmp/claude-1000/s/417643197039/scratchpad/probe-head/e2e/battle.spec.ts:202:54
+
+    Error Context: test-results/battle-BT-1-BT-3-no-enemy--f43b2-ck-on-an-empty-hex-moves-it-chromium-repeat7/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it 
+  7 passed (52.8s)

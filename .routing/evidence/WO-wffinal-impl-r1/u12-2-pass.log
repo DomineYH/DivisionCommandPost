@@ -1,0 +1,36 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/zz-shot2.spec.ts e2e/navigation.spec.ts e2e/ui.spec.ts e2e/results.spec.ts e2e/replay.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 22 tests using 4 workers
+
+[1/22] [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views
+[2/22] [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring
+[3/22] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[4/22] [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link
+[5/22] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all nine screens
+[6/22] [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys
+[7/22] [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet
+[8/22] [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape
+[9/22] [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in
+[10/22] [chromium] › e2e/navigation.spec.ts:22:1 › at 375px wide the common shell does not overflow sideways and every menu link stays on screen
+[11/22] [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways
+[12/22] [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it
+[13/22] [chromium] › e2e/zz-shot2.spec.ts:2:30 › shot 375
+[14/22] [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result
+[15/22] [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status
+[16/22] [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record
+[17/22] [chromium] › e2e/zz-shot2.spec.ts:2:30 › shot 1440
+[18/22] [chromium] › e2e/replay.spec.ts:66:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again
+[19/22] [chromium] › e2e/replay.spec.ts:87:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped
+[20/22] [chromium] › e2e/replay.spec.ts:87:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped
+[21/22] [chromium] › e2e/replay.spec.ts:112:1 › a battle still in progress has no replay yet
+[22/22] [chromium] › e2e/replay.spec.ts:117:1 › at 375px wide the replay can be watched without sideways overflow
+  22 passed (34.1s)

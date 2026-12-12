@@ -1,0 +1,28 @@
+{
+  "task_id": "wf-23",
+  "order_id": "WO-wf23-rev-r2",
+  "order_revision": 1,
+  "reviewed_revision": "20d831acbb405a4fd419038ed586b18cb583055b",
+  "verdict": "PASS",
+  "findings": [],
+  "safety_fact": {
+    "statement": "수리 diff(5cc1181..20d831a)는 src/api/types.ts·src/api/errors.ts·eslint.config.mjs·app/**·src/components/**·src/messages/**를 일절 건드리지 않아 공개 계약과 기존 10개 화면 라우트·빌드가 그대로 유지되며, BattleSim에 추가된 aim()은 가짜 서버 내부(src/api/fake/) 인터페이스에만 존재하고 Replay 기록에서는 SimCommand.toward를 제거해 기존 ReplayOrder 계약과 호환된다.",
+    "level": "ran",
+    "ref": "git diff --name-only 5cc1181..20d831a, /tmp/wf23-probe3.test.ts PROBE C, npm run typecheck && npm run lint && npm run test && npm run engines && npm run e2e"
+  },
+  "cleared": [
+    "F-1·F-2 수리 및 회귀 없음: /tmp/wf23-probe.test.ts(PROBE 1·2)와 /tmp/wf23-probe2.test.ts(PROBE 8·9) 재실행에서 시야 밖 이동·와해·갱신 경계 전 접수/반영 모두 두 세계 응답(acks·events·myUnits[].order/path)이 완전히 동일함을 확인. /tmp/wf23-probe3.test.ts(PROBE B·C)로 L=3에서 갱신 경계 사이 적 이동이 attack 경로에 2L 지연을 우회해 반영되지 않음과 Replay에 toward 필드가 섞이지 않음을 확인",
+    "F-3 수리: fog.ts:88 seenHex가 u.status !== 'destroyed'를 검사해 PROBE 3에서 와해된 아군 칸의 적 후퇴 사건이 events: []로 차단됨을 확인",
+    "F-4 수리: fog.ts:47-48 refresh가 포착 목록을 byPlace(r, q) 순으로 정렬 후 번호를 발급해 PROBE 4에서 contacts가 [{c1,(14,14)},{c2,(14,16)}]로 로스터 순서와 무관함을 확인(동일 칸 겹침은 host 수락 위험)",
+    "F-5 수리: rooms.ts:239-247 toDeploy가 진영별 독립 계수기(`${side}-${++n}`)를 써 PROBE 7에서 공격측 편성 수(2 vs 6)와 무관하게 방어측 부대 id가 ['defender-1','defender-2']로 동일함을 확인",
+    "저장소 두 세계 테스트 및 빨강 증거: src/api/fake/leaks.test.ts 6개 테스트(Q-2, F-1~F-5)가 score 포함 응답 전체의 두 세계 동일성을 단언하고, r1-leaks-red.txt(5 failed)·r1-q2-red.txt(3 failed)·r1-f78-red.txt(2 failed)가 실제 단언 실패임을 확인",
+    "F-6·F-7·F-8 처리: s6-fog9-red.txt가 fog.e2e.test.ts:143 문자열 훑기 단언(not.toContain '\"defender-1\"')에서 실패하고 s5-delay-red-mutation.diff(87줄)가 실제 변이(applyAt=now, 매 분 refreshAll)를 기록함(F-6); src/api/dev.ts는 DELAYS·getDelay·setDelay만 export하고 devServer는 src/api/fake/seed.ts로 이동(index.test.ts:51-53 확인, F-7); FakeServer.setDelay가 지연 변경 시 진행 중 전투에 refreshAll(m, now)을 호출해 PROBE 6(3→0 시 asOf:11, ageMs:0) 및 delay.test.ts:124-138 통과(F-8)",
+    "host 결정 Q-2(전투 중 점수) 및 score.enemy 근거 검토: fog.ts:105-111 recordLosses가 해당 분 전후 포착 부대 손실만 seenLoss에 쌓고 refresh 경계에 enemyLoss로 반영하며, score.enemy.enemyLosses는 상대 관측 위치 역누설을 막기 위해 내 실제 손실(t.lost[side])을 사용함. /tmp/wf23-probe3.test.ts PROBE A로 적 수색부대가 후방을 감시할 때와 아닐 때 공격측 전투 중 응답이 완전히 동일하며, 전투 종료 뒤 result.score에는 시야 밖 적 손실까지 정확한 값(3)이 반영됨을 확인",
+    "다섯 검사 및 금지 규칙: 커밋 20d831a에서 npm run typecheck, lint, test(12 files, 73 passed), engines(native=wasm 해시 일치), e2e(2 passed) 모두 exit 0 통과; Date.now·전역 setTimeout·Math.random 신규 호출 없음, truth() 직접 응답 추출 없음, git status 깨끗"
+  ],
+  "not_reviewed": [
+    "WO-wf23-rev-r1에서 이미 통과 확인한 수리 범위 밖 코드(rooms 방 생성/대기열, client 계정/공개 읽기, types.ts 전체, boundary.test.ts의 기존 항목 등)",
+    "실제 브라우저 화면 컴포넌트에서의 getGameApi() 호출 통합(#23은 화면 변경 없음)",
+    "향후 #24 데모 엔진 이식 시 BattleSim.aim()과 recordLosses()의 실제 전투 피해 규칙 연동"
+  ]
+}

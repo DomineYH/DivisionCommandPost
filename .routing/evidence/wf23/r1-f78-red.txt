@@ -1,0 +1,67 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/delay.test.ts src/api/index.test.ts -t F-8|F-7
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/index.test.ts (4 tests | 1 failed | 3 skipped) 45ms
+   × dev.ts exposes only the delay setting, not the fake server (F-7) 43ms
+ ❯ src/api/fake/delay.test.ts (14 tests | 1 failed | 13 skipped) 37ms
+   × 8. changing L mid-battle starts a new refresh boundary at that moment (F-8) 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/index.test.ts > dev.ts exposes only the delay setting, not the fake server (F-7)
+AssertionError: expected [ 'DELAYS', 'fakeServer', …(2) ] to deeply equal [ 'DELAYS', 'getDelay', 'setDelay' ]
+
+- Expected
++ Received
+
+  [
+    "DELAYS",
++   "fakeServer",
+    "getDelay",
+    "setDelay",
+  ]
+
+ ❯ src/api/index.test.ts:52:57
+     50|
+     51| test("dev.ts exposes only the delay setting, not the fake server (F-7)…
+     52|   expect(Object.keys(await import("@/api/dev")).sort()).toEqual(["DELA…
+       |                                                         ^
+     53| });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/api/fake/delay.test.ts > 8. changing L mid-battle starts a new refresh boundary at that moment (F-8)
+AssertionError: expected { asOf: 6, ageMs: +0, refreshMs: +0 } to deeply equal { asOf: 11, ageMs: +0, refreshMs: +0 }
+
+- Expected
++ Received
+
+  {
+    "ageMs": 0,
+-   "asOf": 11,
++   "asOf": 6,
+    "refreshMs": 0,
+  }
+
+ ❯ src/api/fake/delay.test.ts:128:58
+    126|   down.clock.advance(11_000);
+    127|   down.srv.setDelay(0);
+    128|   expect(battle(await at(down.atk, down.matchId)).enemy).toEqual({ asO…
+       |                                                          ^
+    129|
+    130|   const up = demoBattle(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 16 skipped (18)
+   Start at  12:12:13
+   Duration  270ms (transform 46%, tests 33%, import 17%, worker 4%)
+

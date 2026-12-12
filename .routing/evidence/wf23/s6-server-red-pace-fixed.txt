@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 70ms
+   × control: command mode, manual units and pace; pace is refused in a two-player battle 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > control: command mode, manual units and pace; pace is refused in a two-player battle
+AssertionError: expected 'resolved' to deeply equal [ 'forbidden', undefined ]
+
+- Expected:
+[
+  "forbidden",
+  undefined,
+]
+
++ Received:
+"resolved"
+
+ ❯ src/api/fake/server.test.ts:103:89
+    101|   expect(await atk.control(matchId, { id: id("m"), kind: "manual", uni…
+    102|   expect(await atk.control(matchId, { id: id("x"), kind: "manual", uni…
+    103|   expect(await code(atk.control(matchId, { id: id("p"), kind: "pace", …
+       |                                                                                         ^
+    104|   clock.advance(1000);
+    105|   const r = (await atk.sync(matchId)) as BattleSync;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:13
+   Duration  311ms (transform 45%, tests 37%, import 16%, worker 2%)
+

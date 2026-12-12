@@ -1,0 +1,43 @@
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+  1) [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: surfaces holding the key at T5 malformed key
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "dom",
+    + ]
+
+      107 |     const found = scan(await rec.snapshot(page, context), ns);
+      108 |     if (found.join() !== allowed.join()) await page.goto("about:blank");
+    > 109 |     expect(found, `surfaces holding the key at ${when}`).toEqual(allowed);
+          |                                                          ^
+      110 |   };
+      111 |
+      112 |   await page.goto("/settings");
+        at check (/tmp/wffinal-mut/e2e/key-leak.spec.ts:109:58)
+        at /tmp/wffinal-mut/e2e/key-leak.spec.ts:145:3
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L1 --retries=0 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1

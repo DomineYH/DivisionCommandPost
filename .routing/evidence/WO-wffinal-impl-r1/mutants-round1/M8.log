@@ -1,0 +1,46 @@
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name
+  1) [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+
+    Error: every surface has a control
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+    @@ -18,7 +18,6 @@
+        "request.url",
+        "response.body",
+        "response.headers",
+        "sessionStorage",
+        "url",
+    -   "windowName",
+      ]
+
+      84 |
+      85 |   const snap = await rec.snapshot(page, context);
+    > 86 |   expect(Object.keys(snap).sort(), "every surface has a control").toEqual(Object.keys(planted).sort());
+         |                                                                   ^
+      87 |   for (const [surface, m] of Object.entries(planted)) expect(scan(snap, needles(m)), surface).toContain(surface);
+      88 |   // 8자 창·Base64 바늘도 실제로 잡는다
+      89 |   const part = marker();
+        at /tmp/wffinal-mut/e2e/key-leak.spec.ts:86:67
+
+    Error Context: test-results/key-leak-L2-the-scanner-fi-060b2-s-under-that-surface-s-name-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name 
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L2 --retries=0 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1

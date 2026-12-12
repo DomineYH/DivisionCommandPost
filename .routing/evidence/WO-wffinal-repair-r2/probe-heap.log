@@ -1,0 +1,114 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts e2e/key-heap.spec.ts -g BT-1, BT-3|L3 --repeat-each=20 --retries=0 --workers=2 --reporter=line,json
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3163 -H 127.0.0.1
+
+
+Running 40 tests using 2 workers
+
+[1/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[2/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[3/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[4/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[5/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[6/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[7/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[8/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[9/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[10/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[11/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[12/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[13/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[14/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[15/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[16/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[17/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[18/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[19/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[20/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[21/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[22/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[23/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[24/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[25/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[26/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[27/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[28/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[29/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[30/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[31/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[32/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[33/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[34/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[35/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[36/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[37/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[38/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[39/40] [chromium] › e2e/battle.spec.ts:172:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+[40/40] [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+[chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+L3 heap runs=10 normal-found=0 kept-found=10
+
+  40 passed (10.8m)

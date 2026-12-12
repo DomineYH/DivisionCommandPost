@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts -g key leak --workers=1 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/command.spec.ts:251:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  1) [chromium] › e2e/command.spec.ts:251:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used 
+
+    Error: surfaces holding the key
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "dom.setupTab",
+    + ]
+
+      295 |   expect(fake.hits, "fake server requests and responses holding the key (needle numbers)").toEqual([]);
+      296 |   const surfaces = { ...(await rec.snapshot(page, context)), "dom.setupTab": setupDom, "dom.aiLogTab": logDom };
+    > 297 |   expect(scan(surfaces, ns), "surfaces holding the key").toEqual([]);
+          |                                                          ^
+      298 | });
+      299 |
+        at /tmp/wf28-mut/e2e/command.spec.ts:297:58
+
+    Error Context: test-results/command-key-leak-a-registe-ba218-ce-while-both-tabs-are-used-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/command.spec.ts:251:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used 

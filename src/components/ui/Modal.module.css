@@ -1,0 +1,26 @@
+.modal {
+  min-width: 360px;
+  max-width: min(640px, 90vw);
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 60%);
+}
+
+.modal::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.head h2 {
+  margin: 0;
+}

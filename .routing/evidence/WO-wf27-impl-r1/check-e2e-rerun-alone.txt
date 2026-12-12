@@ -1,0 +1,15 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts:32 e2e/battle.spec.ts:104 e2e/roster.spec.ts:34 --workers=1 --reporter=list
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (20.8s)
+  ✓  2 [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay (36.7s)
+  ✓  3 [chromium] › e2e/roster.spec.ts:34:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map (46.0s)
+
+  3 passed (2.1m)
+exit=0

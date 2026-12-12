@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/command/setupBox.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf28
+
+ ❯ src/components/battle/command/setupBox.test.ts (2 tests | 1 failed) 1702ms
+   × a lost response, a tab switch and applying the same draft again send the same id, and the server applies it once 1220ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/command/setupBox.test.ts > a lost response, a tab switch and applying the same draft again send the same id, and the server applies it once
+AssertionError: expected [ 'setup-1', 'setup-2' ] to deeply equal [ 'setup-1', 'setup-1' ]
+
+- Expected
++ Received
+
+  [
+    "setup-1",
+-   "setup-1",
++   "setup-2",
+  ]
+
+ ❯ src/components/battle/command/setupBox.test.ts:42:16
+     40|   vi.advanceTimersByTime(500);
+     41|   const again = await box.apply(send, manual);
+     42|   expect(sent).toEqual(["setup-1", "setup-1"]);
+       |                ^
+     43|   // 서버가 처음 접수한 것을 돌려준다: 반영 시각이 그대로라 남은 시간이 500ms 줄었다(새 접수라면 3000)
+     44|   expect(again).toEqual({ id: "setup-1", accepted: true, appliesInMs: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:42:20
+   Duration  2.38s (tests 92%, import 4%, transform 2%, worker 1%)
+

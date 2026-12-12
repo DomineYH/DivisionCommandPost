@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 52ms
+   × rooms: create, join by code, refuse a third player and unknown codes 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > rooms: create, join by code, refuse a third player and unknown codes
+AssertionError: expected 'resolved' to deeply equal [ 'room_full', undefined ]
+
+- Expected:
+[
+  "room_full",
+  undefined,
+]
+
++ Received:
+"resolved"
+
+ ❯ src/api/fake/server.test.ts:31:55
+     29|   const joined = await b.joinRoom({ code: room.code.toLowerCase() });
+     30|   expect(joined.members.map((m) => [m.userId, m.side])).toEqual([["u1"…
+     31|   expect(await code(c.joinRoom({ code: room.code }))).toEqual(["room_f…
+       |                                                       ^
+     32|   expect(await code(c.joinRoom({ code: "NOPE00" }))).toEqual(["room_no…
+     33|   expect((await c.openRooms()).map((r) => [r.code, r.memberCount])).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:07
+   Duration  278ms (transform 46%, tests 34%, import 17%, worker 3%)
+

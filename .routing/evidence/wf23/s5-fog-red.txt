@@ -1,0 +1,56 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.e2e.test.ts (2 tests | 2 failed) 26ms
+   × every sync response of both sides shows only what that side may see (L=0) 21ms
+   × every sync response of both sides shows only what that side may see (L=1) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=0)
+AssertionError: expected '{"matchId":"demo","kind":"friendly","…' not to contain '"atk-1"'
+
+Expected: ""atk-1""
+Received: "{"matchId":"demo","kind":"friendly","mySide":"defender","mapId":"drill","rev":1,"opponent":{"displayName":"지휘관","connected":true,"faction":"rok"},"acks":[],"phase":"battle","gameTime":0,"myUnits":[{"id":"def-1","typeId":"kpa-inf","name":"방어 1대대","branch":"inf","group":"방어 연대","hex":{"q":20,"r":15},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"def-2","typeId":"kpa-inf","name":"방어 2대대","branch":"inf","group":"방어 연대","hex":{"q":30,"r":10},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"def-3","typeId":"kpa-art","name":"방어 포병대대","branch":"art","group":"방어 포병","hex":{"q":42,"r":2},"strength":1200,"strengthMax":1200,"morale":80,"ammo":12,"ammoMax":12,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":true,"patrol":null},{"id":"def-4","typeId":"kpa-inf","name":"방어 4대대","branch":"inf","group":"방어 연대","hex":{"q":30,"r":28},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null}],"mapWidth":44,"visibleHexes":[39,40,41,42,43,82,83,84,85,86,87,126,127,128,129,130,131,170,171,172,173,174,175,215,216,217,218,219,259,260,261,262,263,292,293,294,295,296,304,305,306,307,335,336,337,338,339,340,379,380,381,382,383,384,385,422,423,424,425,426,427,428,429,466,467,468,469,470,471,472,473,474,502,503,504,505,506,510,511,512,513,514,515,516,517,546,547,548,549,550,551,555,556,557,558,559,560,561,589,590,591,592,593,594,595,599,600,601,602,603,604,633,634,635,636,637,638,639,640,644,645,646,647,648,676,677,678,679,680,681,682,683,684,721,722,723,724,725,726,727,728,765,766,767,768,769,770,771,810,811,812,813,814,815,854,855,856,857,858,1084,1085,1086,1087,1088,1127,1128,1129,1130,1131,1132,1171,1172,1173,1174,1175,1176,1177,1214,1215,1216,1217,1218,1219,1220,1221,1258,1259,1260,1261,1262,1263,1264,1265,1266,1302,1303,1304,1305,1306,1307,1308,1309],"contacts":[{"level":"identified","contactId":"c3","hex":{"q":4,"r":15},"branch":"rec","strengthApprox":600,"entrenched":false,"moving":false,"unitId":"atk-3","name":"공격 수색중대","unitTypeId":"rok-rec"},{"level":"identified","contactId":"c1","hex":{"q":10,"r":15},"branch":"inf","strengthApprox":2400,"entrenched":false,"moving":false,"unitId":"atk-1","name":"공격 1대대","unitTypeId":"rok-inf"},{"level":"identified","contactId":"c2","hex":{"q":10,"r":25},"branch":"inf","strengthApprox":2400,"entrenched":false,"moving":false,"unitId":"atk-2","name":"공격 2대대","unitTypeId":"rok-inf"},{"level":"identified","contactId":"c4","hex":{"q":2,"r":28},"branch":"art","strengthApprox":1200,"entrenched":false,"moving":false,"unitId":"atk-4","name":"공격 포병대대","unitTypeId":"rok-art"}],"ghosts":[],"enemy":{"asOf":0,"ageMs":0,"refreshMs":0},"events":[],"cursor":"0","score":{"mine":{"objectives":5,"enemyLosses":0},"enemy":{"objectives":0,"enemyLosses":0}},"objectives":[{"id":"obj1","owner":"defender"},{"id":"obj2","owner":"defender"}],"remainingMin":180,"pace":{"speed":1,"paused":false,"fixed":true},"weather":{"kind":"clear","tempC":24},"night":false,"sunsetAt":780,"command":{"setup":{"mode":"manual"},"usage":null},"pending":[]}"
+
+ ❯ check src/api/fake/fog.e2e.test.ts:34:24
+     32|     const text = JSON.stringify(res);
+     33|     for (const u of allUnits.filter((x) => x.side === other(side))) {
+     34|       expect(text).not.toContain(`"${u.id}"`); // 3. 상대 부대의 id·이름·부대 종…
+       |                        ^
+     35|       expect(text).not.toContain(u.name);
+     36|       expect(text).not.toContain(u.typeId);
+ ❯ syncAll src/api/fake/fog.e2e.test.ts:92:7
+ ❯ src/api/fake/fog.e2e.test.ts:117:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > every sync response of both sides shows only what that side may see (L=1)
+AssertionError: expected '{"matchId":"demo","kind":"friendly","…' not to contain '"atk-1"'
+
+Expected: ""atk-1""
+Received: "{"matchId":"demo","kind":"friendly","mySide":"defender","mapId":"drill","rev":1,"opponent":{"displayName":"지휘관","connected":true,"faction":"rok"},"acks":[],"phase":"battle","gameTime":0,"myUnits":[{"id":"def-1","typeId":"kpa-inf","name":"방어 1대대","branch":"inf","group":"방어 연대","hex":{"q":20,"r":15},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"def-2","typeId":"kpa-inf","name":"방어 2대대","branch":"inf","group":"방어 연대","hex":{"q":30,"r":10},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"def-3","typeId":"kpa-art","name":"방어 포병대대","branch":"art","group":"방어 포병","hex":{"q":42,"r":2},"strength":1200,"strengthMax":1200,"morale":80,"ammo":12,"ammoMax":12,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":true,"patrol":null},{"id":"def-4","typeId":"kpa-inf","name":"방어 4대대","branch":"inf","group":"방어 연대","hex":{"q":30,"r":28},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null}],"mapWidth":44,"visibleHexes":[39,40,41,42,43,82,83,84,85,86,87,126,127,128,129,130,131,170,171,172,173,174,175,215,216,217,218,219,259,260,261,262,263,292,293,294,295,296,304,305,306,307,335,336,337,338,339,340,379,380,381,382,383,384,385,422,423,424,425,426,427,428,429,466,467,468,469,470,471,472,473,474,502,503,504,505,506,510,511,512,513,514,515,516,517,546,547,548,549,550,551,555,556,557,558,559,560,561,589,590,591,592,593,594,595,599,600,601,602,603,604,633,634,635,636,637,638,639,640,644,645,646,647,648,676,677,678,679,680,681,682,683,684,721,722,723,724,725,726,727,728,765,766,767,768,769,770,771,810,811,812,813,814,815,854,855,856,857,858,1084,1085,1086,1087,1088,1127,1128,1129,1130,1131,1132,1171,1172,1173,1174,1175,1176,1177,1214,1215,1216,1217,1218,1219,1220,1221,1258,1259,1260,1261,1262,1263,1264,1265,1266,1302,1303,1304,1305,1306,1307,1308,1309],"contacts":[{"level":"identified","contactId":"c3","hex":{"q":4,"r":15},"branch":"rec","strengthApprox":600,"entrenched":false,"moving":false,"unitId":"atk-3","name":"공격 수색중대","unitTypeId":"rok-rec"},{"level":"identified","contactId":"c1","hex":{"q":10,"r":15},"branch":"inf","strengthApprox":2400,"entrenched":false,"moving":false,"unitId":"atk-1","name":"공격 1대대","unitTypeId":"rok-inf"},{"level":"identified","contactId":"c2","hex":{"q":10,"r":25},"branch":"inf","strengthApprox":2400,"entrenched":false,"moving":false,"unitId":"atk-2","name":"공격 2대대","unitTypeId":"rok-inf"},{"level":"identified","contactId":"c4","hex":{"q":2,"r":28},"branch":"art","strengthApprox":1200,"entrenched":false,"moving":false,"unitId":"atk-4","name":"공격 포병대대","unitTypeId":"rok-art"}],"ghosts":[],"enemy":{"asOf":0,"ageMs":500,"refreshMs":2000},"events":[],"cursor":"0","score":{"mine":{"objectives":5,"enemyLosses":0},"enemy":{"objectives":0,"enemyLosses":0}},"objectives":[{"id":"obj1","owner":"defender"},{"id":"obj2","owner":"defender"}],"remainingMin":180,"pace":{"speed":1,"paused":false,"fixed":true},"weather":{"kind":"clear","tempC":24},"night":false,"sunsetAt":780,"command":{"setup":{"mode":"manual"},"usage":null},"pending":[]}"
+
+ ❯ check src/api/fake/fog.e2e.test.ts:34:24
+     32|     const text = JSON.stringify(res);
+     33|     for (const u of allUnits.filter((x) => x.side === other(side))) {
+     34|       expect(text).not.toContain(`"${u.id}"`); // 3. 상대 부대의 id·이름·부대 종…
+       |                        ^
+     35|       expect(text).not.toContain(u.name);
+     36|       expect(text).not.toContain(u.typeId);
+ ❯ syncAll src/api/fake/fog.e2e.test.ts:92:7
+ ❯ src/api/fake/fog.e2e.test.ts:117:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:50:10
+   Duration  266ms (transform 58%, import 20%, tests 19%, worker 3%)
+

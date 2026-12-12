@@ -1,0 +1,63 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts -g key leak --reporter=line
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/command.spec.ts:213:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  1) [chromium] › e2e/command.spec.ts:213:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used 
+
+    Error: fake server requests and responses holding the key (needle numbers)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 28
+
+    - Array []
+    + Array [
+    +   0,
+    +   2,
+    +   3,
+    +   4,
+    +   5,
+    +   6,
+    +   7,
+    +   8,
+    +   9,
+    +   10,
+    +   11,
+    +   12,
+    +   13,
+    +   14,
+    +   15,
+    +   16,
+    +   17,
+    +   18,
+    +   19,
+    +   20,
+    +   21,
+    +   22,
+    +   23,
+    +   24,
+    +   25,
+    +   26,
+    + ]
+
+      251 |   });
+      252 |   expect(fake.cover, "the fake server responses were scanned").toEqual({ '"registered":true': true, '"mode":"external"': true, '"entries":': true });
+    > 253 |   expect(fake.hits, "fake server requests and responses holding the key (needle numbers)").toEqual([]);
+          |                                                                                            ^
+      254 |   const text = await page.evaluate(() => document.body.innerText);
+      255 |   expect(scan({ ...(await rec.snapshot(page, context)), "dom.text": text }, ns), "surfaces holding the key").toEqual([]);
+      256 | });
+        at /tmp/claude-1000/s/809802529490/scratchpad/mut/e2e/command.spec.ts:253:92
+
+    Error Context: test-results/command-key-leak-a-registe-ba218-ce-while-both-tabs-are-used-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/command.spec.ts:213:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used 

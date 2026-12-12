@@ -1,0 +1,21 @@
+npm notice run npx
+npm notice run 'playwright' test --last-failed --workers=1 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 7 tests using 1 worker
+
+[1/7] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+[2/7] [chromium] › e2e/battle.spec.ts:47:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed
+[3/7] [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay
+[4/7] [chromium] › e2e/battle.spec.ts:121:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders
+[5/7] [chromium] › e2e/roster.spec.ts:44:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map
+[6/7] [chromium] › e2e/roster.spec.ts:107:1 › with the drawer open the map still takes clicks, orders, zoom and drag
+[7/7] [chromium] › e2e/roster.spec.ts:216:1 › AI-3: units are taken into manual and handed back to the built-in AI from the roster, in bulk and one by one
+  7 passed (5.2m)
+exit=0

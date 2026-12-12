@@ -1,0 +1,16 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/scenarios.spec.ts -g scenario 4 --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 1s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 1s)
+[2/2] [chromium] › e2e/scenarios.spec.ts:222:5 › delay 3s › scenario 4 AI practice: one user sets provider, model and effort for both sides → the server drives both → watch → not ranked (delay 3s)
+  2 passed (19.7s)

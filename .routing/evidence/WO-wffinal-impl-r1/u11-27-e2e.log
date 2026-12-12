@@ -1,0 +1,31 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle-map.spec.ts e2e/battle.spec.ts e2e/navigation.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 16 tests using 3 workers
+
+[1/16] [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads
+[2/16] [chromium] › e2e/battle.spec.ts:47:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed
+[3/16] [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog
+[4/16] [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all nine screens
+[5/16] [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle
+[6/16] [chromium] › e2e/battle.spec.ts:80:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it
+[7/16] [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag
+[8/16] [chromium] › e2e/battle.spec.ts:99:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay
+[9/16] [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing
+[10/16] [chromium] › e2e/battle.spec.ts:116:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders
+[11/16] [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+[12/16] [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[13/16] [chromium] › e2e/battle.spec.ts:194:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice
+[14/16] [chromium] › e2e/battle.spec.ts:206:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back
+[15/16] [chromium] › e2e/battle.spec.ts:219:1 › score shows the total, and hovering splits it into objectives and enemy losses
+[16/16] [chromium] › e2e/battle.spec.ts:230:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue
+  1 skipped
+  15 passed (1.2m)

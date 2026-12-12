@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/roster.spec.ts:137 --workers=1 --reporter=list
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e/roster.spec.ts:137:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close (25.0s)
+
+
+  1) [chromium] › e2e/roster.spec.ts:137:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+    Expected: "false"
+    Received: "true"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' }) with timeout 5000ms
+      - waiting for getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+        9 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="true" class="_8RiFmG_button _8RiFmG_primary">Ⅱ</button>
+          - unexpected value "true"
+
+
+      148 |   await modal.getByRole("button", { name: ko.ui.close }).click();
+      149 |   await expect(modal).toBeHidden();
+    > 150 |   await expect(pause).toHaveAttribute("aria-pressed", "false");
+          |                       ^
+      151 |   await expect(x5).toHaveAttribute("aria-pressed", "true");
+      152 |
+      153 |   // 모달 형태는 기억한다. 이미 멈춰 있었으면 Esc로 닫아도 멈춘 채다
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/roster.spec.ts:150:23
+
+    Error Context: test-results/roster-solo-the-roster-can-f46a5--restores-the-pace-on-close-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/roster.spec.ts:137:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close 
+exit=1

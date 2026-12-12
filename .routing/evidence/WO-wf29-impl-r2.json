@@ -1,0 +1,233 @@
+{
+  "task_id": "wf-29",
+  "order_id": "WO-wf29-impl-r2",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "4fa0151",
+  "goal": "웹 브라우저 역사·군사 교육 게임(웹앱) 「사단 지휘소」 계정 화면 2단계: 설정 화면(표시 이름 바꾸기, Anthropic·Google API 키 등록·교체·삭제, 로그아웃, 탈퇴 자리)과 키 원문 누설 방지·누설 테스트 (#29, 지시서 ②)",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "app/settings/page.tsx",
+      "what": "카드 셋(표시 이름, API 키, 계정), 두 열"
+    },
+    {
+      "path": "src/components/account/ApiKeys.tsx",
+      "what": "ApiKeysCard(keyStatus 읽기, 변경 뒤 다시 읽기)와 KeyRow(view/edit/confirmRemove). 키 원문은 save()의 지역 변수 key 하나: 비제어 입력에서 읽자마자 input.value=\"\", putKey에 넘김. 상태에는 고정 문구·모드·busy·attempt만. 입력: type=password, autocomplete=off, spellcheck=false, autocapitalize=off, autocorrect=off, name 없음, maxLength 512, 비밀번호 관리자 무시 표시 4종, 실패 시 key={attempt}로 새 입력"
+    },
+    {
+      "path": "src/components/account/AccountCard.tsx",
+      "what": "로그아웃(→ /), 탈퇴 비활성 + aria-describedby 안내"
+    },
+    {
+      "path": "src/components/account/SignOutButton.tsx",
+      "what": "로그아웃 실패 시 고정 오류 문구(F-3). 이름 단계와 계정 카드가 같이 씀"
+    },
+    {
+      "path": "src/components/account/DisplayName.tsx",
+      "what": "DisplayNameForm initial 값, 성공 뒤 busy 해제와 '저장됨'(role=status)(F-2)"
+    },
+    {
+      "path": "src/components/account/SignInPanel.tsx",
+      "what": "로비 이동을 끝난 시점의 window.location.pathname으로 판정(F-1)"
+    },
+    {
+      "path": "src/components/session/session.ts",
+      "what": "SessionState에 error, gate에 retry, load(): 시작 읽기 실패면 error로 두고 던지지 않음(F-3)"
+    },
+    {
+      "path": "src/components/session/RouteGate.tsx",
+      "what": "retry이면 '다시 확인', 공개 화면은 내용 위에 같은 안내"
+    },
+    {
+      "path": "src/components/session/SessionProvider.tsx",
+      "what": "앱이 뜰 때 load()"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "account.keys·accountCard·sessionFailed·retry·name.saved·nameNote"
+    },
+    {
+      "path": "src/components/account/account.module.css",
+      "what": "cards 두 열, keyForm, actions 세로 가운데"
+    },
+    {
+      "path": "src/api/fake/server.test.ts",
+      "what": "테스트 추가만(Vitest ③, advisor (a)(b))"
+    },
+    {
+      "path": "e2e/settings.spec.ts",
+      "what": "E4(이름 있는 사용자 재로그인), E6~E11"
+    },
+    {
+      "path": "e2e/leak.ts",
+      "what": "훑기 도우미: 표지·바늘(전체, Base64, 8자 창), Recorder(콘솔·pageerror·이동 URL·요청 URL/헤더/본문·응답 헤더/본문, 수집 실패와 10초 안에 안 끝난 수집은 오류로), snapshot(DOM, input value, local/sessionStorage, document.cookie, 쿠키, IndexedDB, Cache Storage 요청 URL/헤더·응답 헤더/본문, URL, history.state, window.name)"
+    },
+    {
+      "path": "e2e/key-leak.spec.ts",
+      "what": "L2 표면별 양성 대조, L1 T0~T7"
+    },
+    {
+      "path": "e2e/key-heap.spec.ts",
+      "what": "L3 힙 보조 검사(HEAP_CHECK=1일 때만)"
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "commit": "fe55549",
+      "what": "Vitest ③: putKey 반환 undefined, keyStatus 정확 일치, 실패 ApiError message/detail/String/JSON에 실패 입력 전체(7자)·표지·8자 창 없음, FakeServer 객체 그래프(Map/Set 펼침)에 없음, 가짜 시계 전진으로 교체 시각 갱신·실패 시 옛 시각 유지",
+      "check": "가짜 서버가 키를 보관·detail에 싣도록 잠시 고친 상태에서 빨강 → 되돌려 초록 11/11",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf29-impl-r2/u-vitest3-red-fake-keeps-key.log",
+        ".routing/evidence/WO-wf29-impl-r2/u-vitest3-green.log"
+      ]
+    },
+    {
+      "id": "U2",
+      "commit": "0a24dd5",
+      "what": "검토 F-1~F-3",
+      "check": "session.test 빨강 3건(gate error 행, 시작 실패 error, 로그아웃 실패) → 초록 22/22(src/components)",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf29-impl-r2/u-f3-red.log",
+        ".routing/evidence/WO-wf29-impl-r2/u-f3-green.log"
+      ]
+    },
+    {
+      "id": "U3",
+      "commit": "16d587f, 20a6579",
+      "what": "설정 화면과 e2e E4·E6~E11·L1·L2",
+      "check": "첫 실행에서 실패 3건(E6 레이블 겹침=테스트 결함, L2 수집 멈춤=도우미 결함, L1 T5 뒤 취소해도 오류 문구 남음=제품 결함) 고친 뒤 9/9. 키를 sessionStorage에 쓰고 type=password를 뺀 빌드로 빨강: L1 'T1 registered'에서 [sessionStorage], E7 type=text",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf29-impl-r2/u-e2e-first.log",
+        ".routing/evidence/WO-wf29-impl-r2/u-e2e-second.log",
+        ".routing/evidence/WO-wf29-impl-r2/u-e2e-red-leaky-build.log"
+      ]
+    },
+    {
+      "id": "U4",
+      "commit": "0232bd7",
+      "what": "L3 힙 보조 검사",
+      "check": "HEAP_CHECK=1 두 번: 정상 0/10 검출, 의도적 보관 10/10 검출(두 번 모두)",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf29-impl-r2/l3-heap-run1.log",
+        ".routing/evidence/WO-wf29-impl-r2/l3-heap-run2.log"
+      ]
+    },
+    {
+      "id": "U5",
+      "commit": "d6b90d5, 4fa0151(merge, .routing만)",
+      "what": "카드 두 열·저장됨 위치, 통합 브랜치 병합",
+      "check": "다섯 검사(E2E_PORT=3147) 모두 exit 0",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf29-impl-r2/check-typecheck.txt",
+        ".routing/evidence/WO-wf29-impl-r2/check-lint.txt",
+        ".routing/evidence/WO-wf29-impl-r2/check-test.txt",
+        ".routing/evidence/WO-wf29-impl-r2/check-engines.txt",
+        ".routing/evidence/WO-wf29-impl-r2/check-e2e.txt"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "AC-1",
+      "criterion": "AC-2(설정에서 이름 바꾸기)·AC-3(등록·교체·삭제, 다시 보이지 않음) e2e, E4 재로그인",
+      "result": "pass",
+      "ref": "e2e/settings.spec.ts E4·E6~E11; check-e2e.txt (27 passed, 1 skipped=L3)"
+    },
+    {
+      "id": "AC-2",
+      "criterion": "키 원문이 화면·가짜 서버 응답·브라우저 저장소 어디에도 남지 않음",
+      "result": "pass",
+      "ref": "L1(T0 입력값에서만 검출 → T1~T7 어디에도 없음), L2(21개 표면 + cookies 각각 합성 표지를 그 이름으로 검출, 8자 창·Base64 바늘 검출), Vitest ③, L3 보조 0/10 vs 10/10 ×2"
+    },
+    {
+      "id": "AC-3",
+      "criterion": "키 입력 속성, 오류는 코드→고정 문구",
+      "result": "pass",
+      "ref": "E7(type·autocomplete·spellcheck·name·value 속성), E10·L1 T5(고정 문구, 입력 비워짐), errorText 단위 테스트(지시서 ①)"
+    },
+    {
+      "id": "AC-4",
+      "criterion": "다섯 검사",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf29-impl-r2/check-*.txt (typecheck/lint/test 255 passed 9 skipped/engines/e2e 27 passed)"
+    },
+    {
+      "id": "V8",
+      "criterion": "실제 크롬에서 비밀번호 저장 제안, 자동완성 후보",
+      "result": "not_run",
+      "ref": "이 환경은 헤드리스 Chromium뿐이라 브라우저 UI의 비밀번호 저장 제안을 볼 수 없다. U7의 안내 한 줄은 넣지 않았다(결과에 따름). #36 점검 목록으로"
+    },
+    {
+      "id": "screenshots",
+      "criterion": "설정 등록 전·입력 중·등록됨·삭제 확인 1440×900",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf29-impl-r2/01-settings-before.png",
+        ".routing/evidence/WO-wf29-impl-r2/02-settings-typing.png",
+        ".routing/evidence/WO-wf29-impl-r2/03-settings-registered.png",
+        ".routing/evidence/WO-wf29-impl-r2/04-settings-confirm-delete.png"
+      ],
+      "note": "1440×900 레이아웃을 deviceScaleFactor 1280/1440으로 찍어 1280×800"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": "이 지시서 diff(17파일, +915/-20)를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·임시 디버그 스펙(삭제함)·주석 처리 코드·TODO 없음, 계정·세션 컴포넌트에 console.* 없음(grep), Server Action·Route Handler 없음, types.ts·가짜 서버 동작 무변경(빨강용 임시 수정은 되돌림, git diff 확인), 새 의존성 없음, 키가 대입되는 곳은 KeyRow.save의 지역 변수 key 하나, 오류는 errorText 고정 문구만 상태에 둠, 금지 대비 조합(sideRed·danger 글자 on panel2) 없음: Table·Panel 바탕은 panel."
+  },
+  "claims": [
+    {
+      "claim": "키 원문은 제출 뒤 DOM·입력값·저장소 전부·URL·history.state·window.name·콘솔·페이지 오류·네트워크 요청/응답 어디에도 없다(M1 가짜)",
+      "evidence": "e2e/key-leak.spec.ts L1, check-e2e.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "훑기 도우미는 각 표면을 실제로 읽는다",
+      "evidence": "L2 양성 대조, u-e2e-red-leaky-build.log(sessionStorage 누설을 그 이름으로 잡음)",
+      "label": "measured"
+    },
+    {
+      "claim": "정상 제출 뒤 강제 GC한 JS 힙에 키 문자열이 없다",
+      "evidence": "l3-heap-run1.log, l3-heap-run2.log (0/10, 10/10 두 번)",
+      "label": "measured (보조 검사, 클로저 안의 Blink C++ 메모리는 힙 스냅숏 범위 밖)"
+    },
+    {
+      "claim": "가짜 서버 상태(Map/Set 펼친 객체 그래프)에 키가 없다",
+      "evidence": "src/api/fake/server.test.ts",
+      "label": "measured (함수 클로저 안은 이 테스트가 보지 못한다: L3가 보조)"
+    },
+    {
+      "claim": "실패 신호를 빈 결과로 두지 않는다",
+      "evidence": "e2e/leak.ts Recorder.failures·10초 기한, 처음 L2 실행에서 읽지 않은 POST 응답 본문으로 수집이 멈춘 것을 찾아 기한 오류로 바꿈",
+      "label": "measured"
+    }
+  ],
+  "choices": [
+    "TextInput(#40)이 ref를 받지 않아 비제어 입력을 폼 submit 이벤트의 currentTarget.querySelector(\"input\")로 읽었다. ui 컴포넌트는 범위 밖이라 고치지 않았다.",
+    "표지의 무작위 부분을 16진 대신 62자 알파벳으로 했다. 응답 본문(JS 번들 수 MB)을 훑으므로 16진 8자 창은 우연 일치가 1% 안팎이라 흔들린다(inferred: 25창 × 수 MB / 16^8).",
+    "F-3: 시작 읽기 실패는 새 상태 error로 두고 보호 화면은 '다시 확인', 공개 화면은 내용 위에 같은 안내. 첫 화면(app/page.tsx)은 이 지시서 쓰기 범위 밖이라 관문에서 처리했다.",
+    "F-1: 언마운트 가드 대신 '끝난 시점에 아직 첫 화면인가'(window.location.pathname)로 판정. 요청 중 사용자가 다른 화면으로 옮겼으면 로비로 끌고 가지 않는다. React 커밋 시점에 기대는 마운트 플래그보다 결정적이다.",
+    "L3는 HEAP_CHECK=1일 때만 돈다(보조). 기본 e2e에서는 skipped 1건.",
+    "L2의 수집 대상 키 목록과 양성 대조 목록이 같아야 통과한다: 새 표면을 수집에 더하면 대조 없이는 실패한다.",
+    "취소하면 행의 오류 문구도 지운다(L1 T5 뒤 허용 목록 검사가 찾은 결함).",
+    "설정 카드는 두 열(#33의 '내 전적' 카드가 더해지면 2×2)."
+  ],
+  "out_of_scope_findings": [
+    "src/components/ui/TextInput이 ref를 넘기지 않는다(InputHTMLAttributes 타입). 비제어 입력이 필요한 곳은 폼에서 찾아 읽어야 한다.",
+    "boundary.test·fog.e2e.test의 5초 제한은 이번에는 통과했지만 부하가 높으면 지시서 ①처럼 실패할 수 있다(부하 평균 21에서 측정).",
+    "구글 signIn pending(M3 리디렉션) 대기 화면은 여전히 없다(지시서 ① 기록)."
+  ],
+  "open_decisions": [
+    "L3 힙 검사: 실제 앱에서 정상 0/10, 의도적 보관 10/10이 두 번 반복됐다. 필수 e2e로 올릴지(HEAP_CHECK 조건 제거, 실행 시간 약 1.5분, RUNS를 줄일 수 있음)는 host가 정한다.",
+    "V8(실제 크롬·파이어폭스의 비밀번호 저장 제안) not_run → #36 점검 목록. 제안이 뜨면 U7에 따라 키 카드에 '브라우저에 저장하지 않는다' 한 줄을 더한다."
+  ],
+  "host_decisions_applied": [
+    "H5: L3 힙 검사를 필수로 — .github/workflows/ci.yml e2e 작업에 env: { HEAP_CHECK: '1' } 한 줄 추가(f98c341). 로컬 기본은 선택(HEAP_CHECK=1일 때만) 그대로. V8은 #36 점검 목록으로."
+  ]
+}

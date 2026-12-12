@@ -1,0 +1,38 @@
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+  1) [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: row text is only the allowed labels
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      23 |   const ok = allowed.test(text);
+      24 |   if (!ok) await page.goto("about:blank");
+    > 25 |   expect(ok, "row text is only the allowed labels").toBe(true);
+         |                                                     ^
+      26 | }
+      27 |
+      28 | test("L2: the scanner finds a planted marker on every surface it reads, under that surface's name", async ({ page, context }) => {
+        at saved (/tmp/wffinal-mut/e2e/key-leak.spec.ts:25:53)
+        at /tmp/wffinal-mut/e2e/key-leak.spec.ts:119:3
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/key-leak.spec.ts:98:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L1 --retries=0 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1

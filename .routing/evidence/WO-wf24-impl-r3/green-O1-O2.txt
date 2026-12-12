@@ -1,0 +1,42 @@
+npm notice run npx
+npm notice run 'vitest' run src/engine/knowledge.test.ts src/engine/decisions.test.ts src/engine/parity.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+
+ ❯ src/engine/knowledge.test.ts (3 tests | 1 failed) 160ms
+   × O2: 장부 항목은 관측한 순간의 사본이다. 식별이면 병과·대략 병력·진지 여부·이동 여부, 미식별이면 칸·시각·수준뿐 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/engine/knowledge.test.ts > O2: 장부 항목은 관측한 순간의 사본이다. 식별이면 병과·대략 병력·진지 여부·이동 여부, 미식별이면 칸·시각·수준뿐
+AssertionError: expected { idx: 508, t: 1, lv: 2, …(4) } to match object { ap: 500, en: false }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ap": 500,
++   "ap": 400,
+    "en": false,
+  }
+
+ ❯ src/engine/knowledge.test.ts:21:35
+     19|   // 관측 뒤 실제 값이 바뀌어도 장부는 다음 관측 전까지 그대로다
+     20|   edit(b, (s) => { s.units[1].str = 20; s.units[1].ent = 2.5; });
+     21|   expect(memOf(b, "attacker")[2]).toMatchObject({ ap: 500, en: false }…
+       |                                   ^
+     22|   b.step();
+     23|   expect(memOf(b, "attacker")[2]).toMatchObject({ t: 2, ap: 200, en: t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 28 passed | 1 skipped (30)
+   Start at  15:35:49
+   Duration  17.58s (tests 90%, transform 6%, import 3%)
+

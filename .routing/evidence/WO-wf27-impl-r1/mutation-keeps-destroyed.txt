@@ -1,0 +1,120 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/roster
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/components/battle/roster/rows.test.ts (6 tests | 4 failed) 80ms
+   ❯ roster rows (BT-5) (4)
+     × by organization: a group head row first where the group first appears, then its units; destroyed units are left out 48ms
+     × lowest morale first 5ms
+     × fewest men first, ties keep the organization order 5ms
+     × manual units first, each part in organization order 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > by organization: a group head row first where the group first appears, then its units; destroyed units are left out
+AssertionError: expected [ '[1연대]', 'a', 'b', 'd', '[]', …(2) ] to deeply equal [ '[1연대]', 'a', 'b', 'd', '[]', 'c' ]
+
+- Expected
++ Received
+
+@@ -3,6 +3,7 @@
+    "a",
+    "b",
+    "d",
+    "[]",
+    "c",
++   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:21:26
+     19| describe("roster rows (BT-5)", () => {
+     20|   test("by organization: a group head row first where the group first …
+     21|     expect(names("org")).toEqual(["[1연대]", "a", "b", "d", "[]", "c"]);
+       |                          ^
+     22|     expect(rows(units, "org")[0]).toMatchObject({ kind: "group", ids: …
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > lowest morale first
+AssertionError: expected [ 'e', 'b', 'd', 'a', 'c' ] to deeply equal [ 'b', 'd', 'a', 'c' ]
+
+- Expected
++ Received
+
+  [
++   "e",
+    "b",
+    "d",
+    "a",
+    "c",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:26:29
+     24|
+     25|   test("lowest morale first", () => {
+     26|     expect(names("morale")).toEqual(["b", "d", "a", "c"]);
+       |                             ^
+     27|   });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > fewest men first, ties keep the organization order
+AssertionError: expected [ 'e', 'b', 'd', 'c', 'a' ] to deeply equal [ 'b', 'd', 'c', 'a' ]
+
+- Expected
++ Received
+
+  [
++   "e",
+    "b",
+    "d",
+    "c",
+    "a",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:30:31
+     28|
+     29|   test("fewest men first, ties keep the organization order", () => {
+     30|     expect(names("strength")).toEqual(["b", "d", "c", "a"]);
+       |                               ^
+     31|   });
+     32|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster rows (BT-5) > manual units first, each part in organization order
+AssertionError: expected [ 'a', 'd', 'b', 'c', 'e' ] to deeply equal [ 'a', 'd', 'b', 'c' ]
+
+- Expected
++ Received
+
+  [
+    "a",
+    "d",
+    "b",
+    "c",
++   "e",
+  ]
+
+ ❯ src/components/battle/roster/rows.test.ts:34:29
+     32|
+     33|   test("manual units first, each part in organization order", () => {
+     34|     expect(names("manual")).toEqual(["a", "d", "b", "c"]);
+       |                             ^
+     35|   });
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  00:13:52
+   Duration  1.19s (transform 46%, import 24%, tests 20%, worker 10%)
+

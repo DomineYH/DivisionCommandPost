@@ -1,0 +1,31 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/account/errors.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/components/account/errors.test.ts (2 tests | 1 failed) 10ms
+   × only an unauthenticated error means the session was lost 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/account/errors.test.ts > only an unauthenticated error means the session was lost
+TypeError: authLost is not a function
+ ❯ src/components/account/errors.test.ts:27:65
+     25| // 12: 키 요청이 로그인 끊김으로 실패하면 세션을 다시 읽는다(그 판정만)
+     26| test("only an unauthenticated error means the session was lost", () =>…
+     27|   for (const code of Object.keys(ALL) as ApiErrorCode[]) expect(authLo…
+       |                                                                 ^
+     28|   expect(authLost(new Error("unauthenticated"))).toBe(false);
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:07:43
+   Duration  448ms (transform 65%, import 29%, tests 4%, worker 2%)
+

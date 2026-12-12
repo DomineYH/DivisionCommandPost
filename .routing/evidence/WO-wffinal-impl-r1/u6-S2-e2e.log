@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/command.spec.ts e2e/roster.spec.ts e2e/battle.spec.ts --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 25 tests using 3 workers
+
+[1/25] [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map
+[2/25] [chromium] › e2e/command.spec.ts:78:1 › AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices
+[3/25] [chromium] › e2e/battle.spec.ts:47:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed
+[4/25] [chromium] › e2e/battle.spec.ts:80:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it
+[5/25] [chromium] › e2e/command.spec.ts:104:1 › apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar
+[6/25] [chromium] › e2e/battle.spec.ts:99:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay
+[7/25] [chromium] › e2e/roster.spec.ts:100:1 › with the drawer open the map still takes clicks, orders, zoom and drag
+[8/25] [chromium] › e2e/battle.spec.ts:116:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders
+[9/25] [chromium] › e2e/command.spec.ts:122:1 › ranked: external AI is disabled with the reason shown; manual and built-in AI stay selectable
+[10/25] [chromium] › e2e/command.spec.ts:133:1 › AA-1: in practice both sides are mine, external AI only; each side's setup is applied to that side
+[11/25] [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close
+[12/25] [chromium] › e2e/roster.spec.ts:177:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused
+[13/25] [chromium] › e2e/roster.spec.ts:199:1 › versus: no modal choice, and the battle keeps running with the drawer open
+[14/25] [chromium] › e2e/battle.spec.ts:150:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it
+[15/25] [chromium] › e2e/roster.spec.ts:209:1 › AI-3: units are taken into manual and handed back to the built-in AI from the roster, in bulk and one by one
+[16/25] [chromium] › e2e/command.spec.ts:159:1 › AA-4: the user changes the call and token caps; the server keeps them, and past the call cap the side falls back to built-in AI
+[17/25] [chromium] › e2e/battle.spec.ts:194:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice
+[18/25] [chromium] › e2e/battle.spec.ts:206:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back
+[19/25] [chromium] › e2e/battle.spec.ts:219:1 › score shows the total, and hovering splits it into objectives and enemy losses
+[20/25] [chromium] › e2e/battle.spec.ts:230:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue
+[21/25] [chromium] › e2e/command.spec.ts:185:1 › AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them
+[22/25] [chromium] › e2e/command.spec.ts:215:1 › AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps
+[23/25] [chromium] › e2e/command.spec.ts:226:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused
+[24/25] [chromium] › e2e/command.spec.ts:253:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that
+[25/25] [chromium] › e2e/command.spec.ts:278:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used
+  Slow test file: [chromium] › e2e/command.spec.ts (5.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  25 passed (5.2m)

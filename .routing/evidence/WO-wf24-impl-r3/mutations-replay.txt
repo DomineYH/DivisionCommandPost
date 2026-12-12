@@ -1,0 +1,10 @@
+# src/api/replay.test.ts 변이 점검 (각 변이 뒤 원복). 명령: npx vitest run src/api/replay.test.ts
+same-minute inputs reversed (재생기가 같은 분 입력을 order 역순으로)  → × C5·C9 delay 0, × C5·C9 delay 1, × C6
+  (처음 판은 같은 분 입력이 서로 바꿔도 같은 결과라 통과 → 7분에 같은 부대 '이동 뒤 정지' 두 명령을 넣어 고침)
+savepoint keeps current fogs (뒤로 갈 때 진영 장부를 되돌리지 않음)      → × C6 (59→61→59→61)
+replay skips aim inputs                                                 → × C5·C9 delay 0/1, × C6
+replay skips manual inputs                                              → × C5·C9 delay 0/1, × C6
+replay skips commander inputs                                           → × C5·C9 delay 0/1, × C6
+unplaced units kept in deployment (startBattle의 destroyed 거르기 삭제)   → 7 passed: 이 전투들에는 놓이지 못한 부대가 없다(자동 배치가 모두 놓음). 시험되지 않음
+commander input not fed (라이브·재생 같이) → 통과: 양쪽이 같이 바뀌므로 의미 없는 변이였음, 재생 쪽만의 변이로 대체
+원본: Tests 7 passed (7)

@@ -1,0 +1,46 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/roster
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf27
+
+ ❯ src/components/battle/roster/rows.test.ts (6 tests | 1 failed) 147ms
+   ❯ roster summary tiles (BT-5) (2)
+     × survivors and losses, average morale, combat-ready maneuver units, gun ammo and manual count 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/roster/rows.test.ts > roster summary tiles (BT-5) > survivors and losses, average morale, combat-ready maneuver units, gun ammo and manual count
+AssertionError: expected { men: 1600, lost: 1100, …(5) } to deeply equal { men: 1600, lost: 1100, …(5) }
+
+- Expected
++ Received
+
+@@ -3,7 +3,7 @@
+    "lost": 1100,
+    "maneuver": 3,
+    "manual": 2,
+    "men": 1600,
+    "morale": 53,
+-   "ready": 2,
++   "ready": 3,
+  }
+
+ ❯ src/components/battle/roster/rows.test.ts:40:28
+     38| describe("roster summary tiles (BT-5)", () => {
+     39|   test("survivors and losses, average morale, combat-ready maneuver un…
+     40|     expect(summary(units)).toEqual({
+       |                            ^
+     41|       men: 1600,
+     42|       lost: 2700 - 1600,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  00:13:44
+   Duration  1.69s (transform 58%, tests 23%, import 15%, worker 4%)
+

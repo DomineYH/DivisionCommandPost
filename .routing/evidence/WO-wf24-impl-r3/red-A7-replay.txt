@@ -1,0 +1,23 @@
+# 1d0ed77(A7 이전)에서 replay.test.ts
+   × C5·C9 delay 0: the replay rebuilds the live battle from its inputs and matches the live end hash 510ms
+   × C5·C9 delay 1: the replay rebuilds the live battle from its inputs and matches the live end hash 425ms
+   × C6: seeking 59 → 61 → 59 → 61 gives the same frames in every view, ledger numbers and ghosts included 381ms
+   × frames: a side's view carries its own units and only contacts and ghosts of the other side 372ms
+   × C7: a record from another rule or data version is refused; a scripted M1 record never opens 62ms
+   × C7: one fixed record of this version opens and replays to its expected end hash 4ms
+   × a deployment that does not match the loadout's roster is refused, not patched 67ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/api/replay.test.ts > C5·C9 delay 0: the replay rebuilds the live battle from its inputs and matches the live end hash
+ FAIL  src/api/replay.test.ts > C5·C9 delay 1: the replay rebuilds the live battle from its inputs and matches the live end hash
+AssertionError: expected [] to deeply equal ArrayContaining{…}
+ FAIL  src/api/replay.test.ts > C6: seeking 59 → 61 → 59 → 61 gives the same frames in every view, ledger numbers and ghosts included
+TypeError: openReplay is not a function
+ FAIL  src/api/replay.test.ts > frames: a side's view carries its own units and only contacts and ghosts of the other side
+TypeError: openReplay is not a function
+ FAIL  src/api/replay.test.ts > C7: a record from another rule or data version is refused; a scripted M1 record never opens
+TypeError: openReplay is not a function
+ FAIL  src/api/replay.test.ts > C7: one fixed record of this version opens and replays to its expected end hash
+TypeError: openReplay is not a function
+ FAIL  src/api/replay.test.ts > a deployment that does not match the loadout's roster is refused, not patched
+TypeError: openReplay is not a function
+      Tests  7 failed (7)

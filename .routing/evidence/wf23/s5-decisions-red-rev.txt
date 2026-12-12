@@ -1,0 +1,51 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/decisions.test.ts (8 tests | 1 failed) 678ms
+   × 수정 3: rev rises per side on every response 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/decisions.test.ts > 수정 3: rev rises per side on every response
+AssertionError: expected { attacker: [ 1, 2, 4, 5 ], …(1) } to deeply equal { attacker: [ 1, 2, 3, 4 ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "attacker": [
+      1,
+      2,
+-     3,
+      4,
++     5,
+    ],
+    "defender": [
+-     1,
+-     2,
++     3,
++     6,
+    ],
+  }
+
+ ❯ src/api/fake/decisions.test.ts:33:16
+     31|     if (i % 2) revs.defender.push((await def.sync(matchId)).rev);
+     32|   }
+     33|   expect(revs).toEqual({ attacker: [1, 2, 3, 4], defender: [1, 2] });
+       |                ^
+     34| });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  11:52:41
+   Duration  895ms (tests 87%, transform 9%, import 3%, worker 1%)
+

@@ -1,0 +1,14 @@
+.panel {
+  padding: 14px var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}

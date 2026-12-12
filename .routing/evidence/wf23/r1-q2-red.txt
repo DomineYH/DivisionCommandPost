@@ -1,0 +1,1253 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/leaks.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/leaks.test.ts (6 tests | 3 failed) 223ms
+   × Q-2: a loss counts toward my score only if I saw it, and only from the next refresh boundary 25ms
+   × F-1 (PROBE 1·8): an attacking unit follows what its side knows, not where the unseen target really is or whether it died 108ms
+   × F-2 (PROBE 2·9): accepting and applying an attack go by the side's ledger, not by whether the unseen target is alive 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/leaks.test.ts > Q-2: a loss counts toward my score only if I saw it, and only from the next refresh boundary
+AssertionError: expected { Object (mine, enemy) } to deeply equal { Object (mine, enemy) }
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    "enemy": {
+      "enemyLosses": 0,
+      "objectives": 0,
+    },
+    "mine": {
+-     "enemyLosses": 0,
++     "enemyLosses": 3,
+      "objectives": 0,
+    },
+  }
+
+ ❯ src/api/fake/leaks.test.ts:42:23
+     40|   const view = await attackerView(w, 3, 7_000);
+     41|   const lossesAt = (t: number) => view.find((r) => r.gameTime === t)!.…
+     42|   expect(lossesAt(5)).toEqual({ mine: { objectives: 0, enemyLosses: 0 …
+       |                       ^
+     43|   expect(lossesAt(6).mine.enemyLosses).toBe(3); // 2400명 ÷ 800
+     44| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/api/fake/leaks.test.ts > F-1 (PROBE 1·8): an attacking unit follows what its side knows, not where the unseen target really is or whether it died
+AssertionError: expected [ { matchId: 'w', …(25) }, …(59) ] to deeply equal [ { matchId: 'w', …(25) }, …(59) ]
+
+- Expected
++ Received
+
+@@ -1227,11 +1227,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1386,11 +1386,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1545,11 +1545,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1704,11 +1704,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1863,11 +1863,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2022,11 +2022,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2177,11 +2177,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2332,11 +2332,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2487,11 +2487,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2642,11 +2642,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2797,11 +2797,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2952,11 +2952,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3098,11 +3098,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3244,11 +3244,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3390,11 +3390,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3536,11 +3536,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3682,11 +3682,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3828,11 +3828,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3974,11 +3974,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4120,11 +4120,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4266,11 +4266,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4412,11 +4412,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4558,11 +4558,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4704,11 +4704,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4850,11 +4850,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4996,11 +4996,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5142,11 +5142,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5288,11 +5288,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5434,11 +5434,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5580,11 +5580,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5726,11 +5726,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5872,11 +5872,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6018,11 +6018,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6164,11 +6164,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6310,11 +6310,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6456,11 +6456,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6602,11 +6602,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6748,11 +6748,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6894,11 +6894,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7040,11 +7040,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7186,11 +7186,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7332,11 +7332,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7478,11 +7478,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7624,11 +7624,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7770,11 +7770,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7916,11 +7916,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8062,11 +8062,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8208,11 +8208,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8354,11 +8354,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8500,11 +8500,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8646,11 +8646,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8792,11 +8792,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -8938,11 +8938,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+
+ ❯ src/api/fake/leaks.test.ts:56:16
+     54|   const dead = await attackerView({ units: chaseUnits(), paths: d1Leav…
+     55|   expect(to35).toEqual(to30);
+     56|   expect(dead).toEqual(to30);
+       |                ^
+     57|   const a1 = to30.at(-1)!.myUnits[0];
+     58|   expect([a1.hex, a1.order, a1.path]).toEqual([h(13, 15), { type: "hol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/api/fake/leaks.test.ts > F-2 (PROBE 2·9): accepting and applying an attack go by the side's ledger, not by whether the unseen target is alive
+AssertionError: expected [ { matchId: 'w', …(25) }, …(39) ] to deeply equal [ { matchId: 'w', …(25) }, …(39) ]
+
+- Expected
++ Received
+
+@@ -711,11 +711,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -911,11 +911,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1126,11 +1126,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1335,11 +1335,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1536,11 +1536,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1737,11 +1737,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -1947,11 +1947,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2157,11 +2157,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2376,11 +2376,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2595,11 +2595,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -2814,11 +2814,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3033,11 +3033,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3248,11 +3248,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3471,11 +3471,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3690,11 +3690,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -3901,11 +3901,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4112,11 +4112,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4323,11 +4323,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4530,11 +4530,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4745,11 +4745,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -4956,11 +4956,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5159,11 +5159,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5362,11 +5362,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5565,11 +5565,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5759,11 +5759,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -5961,11 +5961,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6159,11 +6159,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6349,11 +6349,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6539,11 +6539,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6729,11 +6729,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -6919,11 +6919,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7109,11 +7109,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7290,11 +7290,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7462,11 +7462,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7634,11 +7634,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7806,11 +7806,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+@@ -7978,11 +7978,11 @@
+        "enemy": {
+          "enemyLosses": 0,
+          "objectives": 0,
+        },
+        "mine": {
+-         "enemyLosses": 0,
++         "enemyLosses": 3,
+          "objectives": 0,
+        },
+      },
+      "sunsetAt": 780,
+      "visibleHexes": [
+
+ ❯ src/api/fake/leaks.test.ts:69:16
+     67|   const alive = await attackerView({ units, paths: d1Leaves(h(35, 15),…
+     68|   const dead = await attackerView({ units, paths: d1Leaves(h(35, 15), …
+     69|   expect(dead).toEqual(alive);
+       |                ^
+     70|   expect(alive.flatMap((r) => r.acks)).toEqual([
+     71|     { id: "x", accepted: true, appliesInMs: 3000 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  12:16:03
+   Duration  457ms (tests 71%, transform 20%, import 8%, worker 1%)
+

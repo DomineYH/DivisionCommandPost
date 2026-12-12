@@ -1,0 +1,35 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.e2e.test.ts -t 9\.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.e2e.test.ts (3 tests | 1 failed | 2 skipped) 22ms
+   × 9. during deployment the attacker's responses carry nothing of the defender's units 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.e2e.test.ts > 9. during deployment the attacker's responses carry nothing of the defender's units
+AssertionError: expected '{"matchId":"match-2","kind":"friendly…' not to contain '"defender-1"'
+
+Expected: ""defender-1""
+Received: "{"matchId":"match-2","kind":"friendly","mySide":"attacker","mapId":"drill","rev":1,"opponent":{"displayName":"방어 지휘관","connected":true,"faction":"kpa"},"acks":[],"phase":"deploy","turn":"attacker","remainingMs":300000,"zone":[{"q":0,"r":0},{"q":1,"r":0},{"q":2,"r":0},{"q":3,"r":0},{"q":4,"r":0},{"q":0,"r":1},{"q":1,"r":1},{"q":2,"r":1},{"q":3,"r":1},{"q":4,"r":1},{"q":0,"r":2},{"q":1,"r":2},{"q":2,"r":2},{"q":3,"r":2},{"q":4,"r":2},{"q":0,"r":3},{"q":1,"r":3},{"q":2,"r":3},{"q":3,"r":3},{"q":4,"r":3},{"q":0,"r":4},{"q":1,"r":4},{"q":2,"r":4},{"q":3,"r":4},{"q":4,"r":4},{"q":0,"r":5},{"q":1,"r":5},{"q":2,"r":5},{"q":3,"r":5},{"q":4,"r":5},{"q":0,"r":6},{"q":1,"r":6},{"q":2,"r":6},{"q":3,"r":6},{"q":4,"r":6},{"q":0,"r":7},{"q":1,"r":7},{"q":2,"r":7},{"q":3,"r":7},{"q":4,"r":7},{"q":0,"r":8},{"q":1,"r":8},{"q":2,"r":8},{"q":3,"r":8},{"q":4,"r":8},{"q":0,"r":9},{"q":1,"r":9},{"q":2,"r":9},{"q":3,"r":9},{"q":4,"r":9},{"q":0,"r":10},{"q":1,"r":10},{"q":2,"r":10},{"q":3,"r":10},{"q":4,"r":10},{"q":0,"r":11},{"q":1,"r":11},{"q":2,"r":11},{"q":3,"r":11},{"q":4,"r":11},{"q":0,"r":12},{"q":1,"r":12},{"q":2,"r":12},{"q":3,"r":12},{"q":4,"r":12},{"q":0,"r":13},{"q":1,"r":13},{"q":2,"r":13},{"q":3,"r":13},{"q":4,"r":13},{"q":0,"r":14},{"q":1,"r":14},{"q":2,"r":14},{"q":3,"r":14},{"q":4,"r":14},{"q":0,"r":15},{"q":1,"r":15},{"q":2,"r":15},{"q":3,"r":15},{"q":4,"r":15},{"q":0,"r":16},{"q":1,"r":16},{"q":2,"r":16},{"q":3,"r":16},{"q":4,"r":16},{"q":0,"r":17},{"q":1,"r":17},{"q":2,"r":17},{"q":3,"r":17},{"q":4,"r":17},{"q":0,"r":18},{"q":1,"r":18},{"q":2,"r":18},{"q":3,"r":18},{"q":4,"r":18},{"q":0,"r":19},{"q":1,"r":19},{"q":2,"r":19},{"q":3,"r":19},{"q":4,"r":19},{"q":0,"r":20},{"q":1,"r":20},{"q":2,"r":20},{"q":3,"r":20},{"q":4,"r":20},{"q":0,"r":21},{"q":1,"r":21},{"q":2,"r":21},{"q":3,"r":21},{"q":4,"r":21},{"q":0,"r":22},{"q":1,"r":22},{"q":2,"r":22},{"q":3,"r":22},{"q":4,"r":22},{"q":0,"r":23},{"q":1,"r":23},{"q":2,"r":23},{"q":3,"r":23},{"q":4,"r":23},{"q":0,"r":24},{"q":1,"r":24},{"q":2,"r":24},{"q":3,"r":24},{"q":4,"r":24},{"q":0,"r":25},{"q":1,"r":25},{"q":2,"r":25},{"q":3,"r":25},{"q":4,"r":25},{"q":0,"r":26},{"q":1,"r":26},{"q":2,"r":26},{"q":3,"r":26},{"q":4,"r":26},{"q":0,"r":27},{"q":1,"r":27},{"q":2,"r":27},{"q":3,"r":27},{"q":4,"r":27},{"q":0,"r":28},{"q":1,"r":28},{"q":2,"r":28},{"q":3,"r":28},{"q":4,"r":28},{"q":0,"r":29},{"q":1,"r":29},{"q":2,"r":29},{"q":3,"r":29},{"q":4,"r":29}],"myUnits":[{"id":"attacker-1","typeId":"rok-inf","name":"보병대대 1","branch":"inf","group":"보병대대","hex":null,"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"attacker-2","typeId":"rok-inf","name":"보병대대 2","branch":"inf","group":"보병대대","hex":null,"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"defender-1","typeId":"kpa-inf","name":"보병대대 1","branch":"inf","group":"보병대대","hex":{"q":41,"r":12},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"defender-2","typeId":"kpa-inf","name":"보병대대 2","branch":"inf","group":"보병대대","hex":{"q":39,"r":0},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"defender-3","typeId":"kpa-inf","name":"보병대대 3","branch":"inf","group":"보병대대","hex":{"q":40,"r":0},"strength":2400,"strengthMax":2400,"morale":80,"ammo":null,"ammoMax":null,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":null,"patrol":null},{"id":"defender-4","typeId":"kpa-art","name":"포병대대 1","branch":"art","group":"포병대대","hex":{"q":41,"r":0},"strength":1200,"strengthMax":1200,"morale":80,"ammo":12,"ammoMax":12,"entrench":1,"status":"ok","order":{"type":"hold"},"path":[],"nextHexAt":null,"manual":false,"emplaced":true,"patrol":null}]}"
+
+ ❯ src/api/fake/fog.e2e.test.ts:143:52
+    141|   expect(deployed).toBeUndefined();
+    142|   for (const text of texts) {
+    143|     for (const u of mine.myUnits) expect(text).not.toContain(`"${u.id}…
+       |                                                    ^
+    144|     expect(text).not.toMatch(/kpa-(inf|art)/);
+    145|     expect(text).not.toMatch(/"q":(39|4[0-3])\b/); // 방어측 배치 구역(q ≥ 39…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  12:13:13
+   Duration  253ms (transform 57%, import 21%, tests 18%, worker 4%)
+

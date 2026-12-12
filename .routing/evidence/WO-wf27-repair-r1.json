@@ -1,0 +1,273 @@
+{
+  "task_id": "wf-27",
+  "order_id": "WO-wf27-repair-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "de31d56",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 부대 현황 서랍 수리(GitHub 이슈 #27, 검토 WO-wf27-rev-r1 FAIL)",
+  "playbook_id": "feature",
+  "review_ref": "~/wt/DivisionCommandPost/reviews/WO-wf27-rev-r1.json",
+  "changes": [
+    {
+      "path": "src/components/battle/roster/rows.ts",
+      "what": "와해 부대를 표에 넣는다. 모든 정렬에서 맨 아래(편제 순은 그룹 안 맨 아래), 그룹 머리줄 ids에서는 뺀다. summary는 그대로(와해 부대 빼고 계산)"
+    },
+    {
+      "path": "src/components/battle/roster/rows.test.ts",
+      "what": "'와해 부대 없음' 단언을 새 규칙으로: 그룹 중간에 온 와해 부대 f(수동·사기 0·병력 0)와 직할 e가 각 정렬에서 맨 아래, 머리줄 ids에 없음"
+    },
+    {
+      "path": "src/components/battle/roster/Roster.tsx",
+      "what": "와해 행: data-gone(흐림), 지휘 칸에 '와해' 배지(행별 수동/AI 버튼 없음), 현재 명령 '—', 체크 상자 비활성·선택에 남아 있어도 체크 안 됨, 행 클릭은 onFocus만(선택 안 바꿈). 살아 있는 부대가 없는 그룹 머리줄 체크 상자 비활성. 일괄 버튼·선택 수는 기존대로 와해 제외"
+    },
+    {
+      "path": "src/components/battle/roster/Roster.test.ts",
+      "what": "새 파일. 실제 Roster의 정적 렌더(renderToStaticMarkup, ResultView.test.ts와 같은 방식)로 와해 행 순서·표시·비활성·일괄/행별 버튼 제외·와해뿐인 그룹 머리줄 비활성 3개 시험"
+    },
+    {
+      "path": "src/components/battle/battle.module.css",
+      "what": ".roster tr[data-gone=true] 흐린 글자색(사기 붉은색도 끔)"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "battle.rosterView.destroyed: '와해'"
+    },
+    {
+      "path": "e2e/roster.spec.ts",
+      "what": "freeze(page)=page.clock.setFixedTime: 1인 모달 시험에서 경기 시각이 흐르지 않게(타이머는 돈다). 새 시험: 모달을 연 채 뒤로 가기로 다른 화면 → 앞으로 가기로 돌아오면 일시정지가 아니다"
+    },
+    {
+      "path": "src/components/battle/BattleView.tsx, src/messages/ko.ts (merge)",
+      "what": "m1/integration(#28) 병합 충돌: manual 함수와 #28 openDialog/closeDialog/hold, rosterView와 window 묶음 — 양쪽 모두 둠"
+    }
+  ],
+  "units": [
+    {
+      "id": "R1",
+      "commit": "750c705",
+      "what": "F1 고침(rows·Roster·CSS·문구)",
+      "check": "rows.test: 고치기 전 4 실패 → 고친 뒤 6 통과. 변이 M1(정렬에서 와해 맨 아래 규칙 제거) 3 실패, M2(머리줄 ids에 와해 포함) 1 실패",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/f1-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/mutations.txt"
+      ]
+    },
+    {
+      "id": "R2",
+      "commit": "b1b6751",
+      "what": "모달 e2e 날짜 고정, 화면 이탈 e2e(+ seed worn 와해 e2e — R3에서 뺌)",
+      "check": "roster.spec 1작업자·2작업자 통과(b1b6751 당시). e2e 변이: 옛 rows.ts → 와해 시험 :245 실패, 닫을 때 재개 안 함 → 화면 이탈 시험 :203(돌아온 뒤 마지막 단언) Expected false / Received true",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/e2e-mutations.txt"
+      ]
+    },
+    {
+      "id": "R3",
+      "commit": "ffc5ca6",
+      "what": "seed worn 제거, 와해 표시는 Roster 렌더 시험으로",
+      "check": "Roster.test 3 통과. 6c96b27의 Roster·rows로 돌리면 3 실패. 변이 M3(와해도 고를 수 있게) 1 실패",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/f1-roster-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/mutations.txt"
+      ]
+    },
+    {
+      "id": "R4",
+      "commit": "de31d56",
+      "what": "git merge m1/integration(#28) 충돌 해결",
+      "check": "다섯 검사 아래",
+      "result": "pass",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/merge-integration.txt"
+      ]
+    }
+  ],
+  "reproduction": {
+    "finding": "F1",
+    "before": "rows.test의 새 단언 4개 실패(와해 부대가 결과에 없음); Roster.test 3개 실패(6c96b27 코드)",
+    "after": "모두 통과",
+    "refs": [
+      ".routing/evidence/WO-wf27-repair-r1/f1-before.txt",
+      ".routing/evidence/WO-wf27-repair-r1/f1-roster-before.txt"
+    ]
+  },
+  "verification": [
+    {
+      "id": "V-typecheck",
+      "command": "npm run typecheck",
+      "required_by": "repository",
+      "surface": "repo",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf27-repair-r1/check-typecheck.txt",
+      "at": "de31d56"
+    },
+    {
+      "id": "V-lint",
+      "command": "npm run lint",
+      "required_by": "repository",
+      "surface": "repo",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf27-repair-r1/check-lint.txt",
+      "at": "de31d56"
+    },
+    {
+      "id": "V-test",
+      "command": "npm run test",
+      "required_by": "repository",
+      "surface": "repo",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf27-repair-r1/check-test.txt",
+      "at": "de31d56",
+      "notes": "415 통과, 12 건너뜀. b1b6751(seed worn 포함)에서는 전체 실행 두 번 모두 index.test '지연 설정'과 decisions '수정 5'가 5초 시간 초과(단독 재실행 통과) — 원인 분석은 choices 참조"
+    },
+    {
+      "id": "V-engines",
+      "command": "npm run engines",
+      "required_by": "repository",
+      "surface": "repo",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf27-repair-r1/check-engines.txt",
+      "at": "de31d56",
+      "notes": "native/wasm 해시 같음"
+    },
+    {
+      "id": "V-e2e",
+      "command": "E2E_PORT=3162 npm run e2e",
+      "required_by": "repository",
+      "surface": "browser (next build + start, Chromium)",
+      "result": "pass_with_load_reruns",
+      "ref": ".routing/evidence/WO-wf27-repair-r1/check-e2e.txt",
+      "at": "de31d56",
+      "notes": "90개: 85 통과, 2 건너뜀, 3 실패 — 모두 시간 초과(battle-map.spec.ts:32 mouse.move 30s, battle.spec.ts:104 90s, roster.spec.ts:37 BT-5 90s), load average 약 18. 그 3개를 --last-failed --workers=1로 단독 재실행: 3 통과(check-e2e-rerun-alone.txt). 단언은 바꾸지 않았다"
+    },
+    {
+      "id": "V-modal",
+      "command": "E2E_PORT=3162 npx playwright test e2e/roster.spec.ts -g 'solo:' --fully-parallel --workers=1 / --workers=2",
+      "required_by": "order",
+      "surface": "browser",
+      "result": "pass",
+      "ref": [
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers1.txt",
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers2.txt"
+      ],
+      "at": "de31d56",
+      "notes": "각 2 통과. 전체 4작업자 실행에서도 두 모달 시험 통과"
+    }
+  ],
+  "acceptance": [
+    {
+      "criterion": "F1: 와해된 아군도 부대 현황에 나온다(흐림+'와해', 체크·수동 지정·AI 전환·명령 대상 제외, 행 클릭은 지도 이동만, 모든 정렬에서 맨 아래, 타일은 와해 제외)",
+      "checks": [
+        "rows.test.ts 4개 정렬 시험",
+        "Roster.test.ts 3개",
+        "summary 시험(와해 제외 값) 그대로 통과"
+      ],
+      "result": "pass",
+      "refs": [
+        ".routing/evidence/WO-wf27-repair-r1/check-test.txt",
+        ".routing/evidence/WO-wf27-repair-r1/f1-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/f1-roster-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/mutations.txt"
+      ]
+    },
+    {
+      "criterion": "not_reviewed: 1인 모달 e2e가 부하로 전투가 끝나 실패",
+      "checks": [
+        "원인 확인: demo는 180분, ×5에서 실제 36초(battle.ts:25 gameUnits = (now-anchorReal)*speed, 1분=1000 단위). 부하로 시험이 36초를 넘기면 전투 종료 화면",
+        "page.clock.setFixedTime으로 Date.now 고정 — 가짜 서버의 경기 시각이 흐르지 않고 타이머(폴링)는 돈다. 배속 변경은 지연 없이 바로 반영(battle.ts:202)이라 단언 그대로"
+      ],
+      "result": "pass",
+      "refs": [
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers1.txt",
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers2.txt",
+        ".routing/evidence/WO-wf27-repair-r1/check-e2e.txt"
+      ]
+    },
+    {
+      "criterion": "모달을 연 채 전투 화면이 언마운트되면 일시정지가 풀린다",
+      "checks": [
+        "e2e/roster.spec.ts:177 — /army → Nav로 전투 → U, 모달(일시정지 확인) → goBack(다른 화면, 캔버스 없음) → goForward → 모달 없음, 일시정지 아님",
+        "재개 제거 변이에서 돌아온 뒤 단언(:203)이 실패"
+      ],
+      "result": "pass",
+      "refs": [
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers1.txt",
+        ".routing/evidence/WO-wf27-repair-r1/e2e-mutations.txt"
+      ]
+    }
+  ],
+  "choices": [
+    "와해 부대 정렬 키는 (와해 여부, 기존 키)의 안정 정렬. 편제 순은 그룹 안에서만 와해를 아래로 내려 그룹 머리줄 위치는 그대로",
+    "와해 행의 '현재 명령' 칸은 '—'(와해 부대의 마지막 명령은 의미가 없다), 지휘 칸은 Badge(danger) '와해'. 이름 버튼은 남겨 키보드로도 그 자리로 지도 이동",
+    "선택에 남은 와해 부대 id(와해 전에 고른 것)는 체크 표시·선택 수·일괄 버튼에서 빠진다. 선택 상태 자체는 BattleView 소유라 건드리지 않음(기존 selected도 와해 제외)",
+    "처음에는 seed에 와해 아군이 있는 친선전 worn(EngineSim, 시드 24, 120분 전 시작)을 넣어 e2e로 봤다(b1b6751). 0~79 시드 탐색에서 90분 안에 와해되는 경우가 없어 120분 따라잡기가 필요했는데, FakeServer.setDelay가 모든 전투를 따라잡게 해 src/api/index.test.ts '지연 설정' 시험(src/api 범위 밖)이 전체 실행 두 번 모두 5초를 넘겼다. seed를 되돌리고 같은 표시를 실제 Roster 정적 렌더 시험으로 확인(ffc5ca6). 서버가 와해 아군을 myUnits에 담는 것은 검토 F1 proof(fog.ts:177)가 이미 확인",
+    "모달 시험의 시계: #26 BT-1처럼 clock.install+pauseAt 대신 setFixedTime — 폴링 타이머를 손으로 넘기지 않아도 되고 경기 시각만 멈춘다"
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 6c96b27..ffc5ca6 다시 읽음: 주석은 왜만(와해 행 클릭, 날짜 고정 이유, 앱 안 이동 이유)",
+      "탐색용 임시 시험 파일(src/api/fake/explore.tmp.test.ts, t.tmp.test.ts)은 지웠고 커밋에 없음",
+      "seed.ts는 6c96b27과 같다(worn 제거) — 병합 뒤에는 #28 쪽 변경만",
+      "Prettier는 저장소 검사가 아니고 해당 파일은 원래부터 Prettier 형식이 아니라 손대지 않음",
+      "next build가 다시 쓴 AGENTS.md는 이번에는 변경 없음"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "와해 아군이 표에 나오고 모든 정렬에서 맨 아래, 머리줄로 고르지 않는다",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/f1-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/mutations.txt",
+        ".routing/evidence/WO-wf27-repair-r1/check-test.txt"
+      ],
+      "label": "measured"
+    },
+    {
+      "claim": "와해 행은 흐림+'와해', 체크 비활성, 수동/AI 버튼 없음, 일괄 대상 아님",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/f1-roster-before.txt",
+        ".routing/evidence/WO-wf27-repair-r1/mutations.txt"
+      ],
+      "label": "measured"
+    },
+    {
+      "claim": "와해 행 클릭은 선택을 바꾸지 않고 지도만 옮긴다",
+      "evidence": [
+        "src/components/battle/roster/Roster.tsx (if (!gone) onSelect)"
+      ],
+      "label": "read — 정적 렌더로는 클릭을 볼 수 없고, worn e2e(b1b6751, check-e2e-b1b6751.txt 통과)에서만 실행 확인"
+    },
+    {
+      "claim": "1인 모달 e2e는 부하와 무관하게 전투가 끝나지 않는다",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers1.txt",
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers2.txt",
+        ".routing/evidence/WO-wf27-repair-r1/check-e2e.txt"
+      ],
+      "label": "measured"
+    },
+    {
+      "claim": "모달을 연 채 화면을 떠났다 돌아오면 일시정지가 아니다",
+      "evidence": [
+        ".routing/evidence/WO-wf27-repair-r1/modal-workers1.txt",
+        ".routing/evidence/WO-wf27-repair-r1/e2e-mutations.txt"
+      ],
+      "label": "measured"
+    }
+  ],
+  "out_of_scope_findings": [
+    "src/api/index.test.ts '지연 설정' 시험은 seed의 모든 진행 중 전투를 따라잡는 비용(FakeServer.setDelay → advance)에 민감하다. 이번 seed 변경은 되돌렸지만 past-1(180분)만으로도 단독 3.2~4.0초라 높은 부하에서는 기본 5초 한도에 가깝다",
+    "src/api/fake/decisions.test.ts '수정 5'는 여전히 높은 부하의 전체 실행에서 5초 시간 초과가 난다(단독 3.7초)",
+    "e2e 시간 초과(battle-map.spec.ts:32, battle.spec.ts:104, roster.spec.ts:37 BT-5)는 load average 18~28에서 반복; 단독 재실행은 통과"
+  ],
+  "open_decisions": [
+    "r1의 열린 결정(서랍 체크 상자에 초점이 있으면 전투 단축키가 막힘) 그대로. 권장: 이번 이슈 밖"
+  ],
+  "evidence_notes": [
+    "check-e2e-b1b6751.txt·check-e2e-rerun-alone-b1b6751.txt·check-test-b1b6751-run*.txt·check-test-rerun-alone-b1b6751.txt·e2e-mutations.txt는 seed worn이 있던 b1b6751 기준. 최종 다섯 검사는 de31d56 기준 파일(check-*.txt, modal-workers*.txt)"
+  ]
+}

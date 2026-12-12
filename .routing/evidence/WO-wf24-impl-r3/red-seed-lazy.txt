@@ -1,0 +1,7 @@
+# 레드: 최종 테스트를 구현 전 seed.ts(HEAD 81fec35, seed 때 catchUp)로 돌림
+   × past-1 is played out on first read, not at seed time, and ends as the dev user's win 632ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 180 to be +0 // Object.is equality
+      Tests  1 failed (1)
+# 그린: 구현 후
+      Tests  1 passed (1)

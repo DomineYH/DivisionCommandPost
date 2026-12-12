@@ -1,0 +1,50 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 좁은 화면에서는 메뉴가 줄을 바꾸고 띠가 그만큼 높아진다(넓은 화면은 한 줄, --bar-height) */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  min-height: var(--bar-height);
+  padding: 0 var(--space-5);
+  background: var(--color-bar);
+  border-bottom: var(--border);
+}
+
+.brand {
+  margin: 0 var(--space-3) 0 0;
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 로그인 상태 자리(#29가 채운다) */
+.account {
+  margin-left: auto;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-7);
+}
+
+/* 전투 화면처럼 본문 여백 없이 셸 아래 전체를 쓰는 화면 */
+.main:has(> .fullWidth) {
+  display: flex;
+  max-width: none;
+  padding: 0;
+}
+
+.fullWidth {
+  flex: 1;
+  min-width: 0;
+}

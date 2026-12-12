@@ -1,0 +1,24 @@
+{
+  "task_id": "wf-33",
+  "order_id": "WO-wffix-2933-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "bf1a7206abb62debd09c32ebd5b3864026f27f64",
+  "verdict": "PASS",
+  "findings": [],
+  "safety_fact": {
+    "statement": "diff 밖의 app/layout.tsx:16-25와 src/routes.ts:15, src/components/session/session.ts:12-16·41-44, src/components/session/RouteGate.tsx:14-50이 모든 공개 라우트(/leaderboard 포함)를 SessionProvider·RouteGate로 감싸고 있어, state.status === \"error\"일 때 gate(\"public\", state)는 \"content\"를 반환하고 RouteGate가 children 위에 SessionRetry(ko.account.sessionFailed alert + load() 다시 확인 버튼)를 표시한다. 따라서 MyRecord가 error 상태에서 null을 반환해도 오류 안내·재시도 경로가 빠지거나 중복되지 않으며, 재시도 성공 시 state가 signedIn으로 바뀌면서 RecordPanel이 정상 마운트된다. 또한 src/api/fake/client.ts:27·44·222가 impl.session()의 {userId, displayName} 응답을 jsonCopy(JSON.stringify)로 왕복시키고 playwright.config.ts:12가 기본 자동 로그인(dcp.dev.signIn=1)으로 실행하며 src/api/fake/data.ts:122-134의 순위표 행은 키 집합이 다르므로, e2e의 JSON.stringify 1회 예외 주입이 첫 session() 호출만 실패시켜 실제 error 상태를 유도한다.",
+    "level": "ran",
+    "ref": "app/layout.tsx:16-25, src/routes.ts:15, src/components/session/session.ts:12-16·41-44, src/components/session/RouteGate.tsx:14-50, src/api/fake/client.ts:27·44·222, src/api/fake/data.ts:122-134, playwright.config.ts:12; npm run test(session.test.ts 17개 포함 279 passed) 및 E2E_PORT=3156 npx playwright test e2e/results.spec.ts(6 passed)"
+  },
+  "cleared": [
+    "확인 1 (MyRecord error 처리 및 RouteGate/SessionProvider 일관성): src/components/leaderboard/MyRecord.tsx:20이 state.status === \"loading\" || state.status === \"error\"에서 null을 반환해 TS2339와 런타임 state.session.userId 예외를 모두 제거했다. 공개 화면 /leaderboard에서 순위표(Leaderboards)는 그대로 보이고 오류 안내·다시 확인 버튼은 RouteGate의 SessionRetry(ko.account.sessionFailed / ko.account.retry)가 단일하게 담당하며, 같은 공개 화면인 app/page.tsx:16·21(signedIn/signedOut만 분기하고 error에서는 본문·공개 링크만 유지)과 방식이 일치한다.",
+    "확인 2 (다른 useSession() 사용처 전수 점검): grep -rn \"useSession\" src app 및 SessionContext/SessionState/signedIn/signedOut/session() 검색 결과 모든 호출처(src/components/leaderboard/MyRecord.tsx, src/components/session/RouteGate.tsx, app/page.tsx, app/settings/page.tsx, src/components/account/DisplayName.tsx, SignOutButton.tsx, SignInPanel.tsx)를 직접 읽고 확인했다. app/page.tsx:16·21은 === \"signedIn\" / === \"signedOut\"만 사용해 error를 로그아웃으로 오인하지 않으며, app/settings/page.tsx는 signedIn 보호 라우트(RouteGate가 error 때 retry로 차단)인 데다 18행도 === \"signedIn\" 삼항이라 안전하다. account 컴포넌트 셋은 액션 함수만 꺼내 쓰며 state를 읽지 않는다. error를 빠뜨리거나 !== \"signedIn\"으로 오인하는 곳은 남지 않았다.",
+    "확인 3 (추가 e2e의 실제 error 상태 생성 및 관찰 가능 단언): e2e/results.spec.ts:109-131은 addInitScript로 첫 {userId, displayName} 직렬화를 1회 실패시켜 sessionActions.load()가 {status: \"error\"}에 진입하도록 만든다. 실제로 error 상태에서만 렌더되는 RouteGate의 alert(ko.account.sessionFailed) 노출, 공개 PvP 순위표 가시성, 내 전적 region 부재(count 0)를 단언하고, '다시 확인' 버튼 클릭 후 내 전적 행([\"7\", \"2·1·1\", l.notListed(4)]) 복구와 오류 안내 소멸(count 0)까지 검증한다.",
+    "확인 4 (독립 검사 실행, HEAD bf1a720): npm run typecheck(exit 0), npm run lint(exit 0), npm run test(exit 0, 29 files passed | 1 skipped, 279 tests passed | 9 skipped), E2E_PORT=3156 npx playwright test e2e/results.spec.ts(exit 0, 6 passed in 17.2s, 1440×900 Chromium 빌드 앱).",
+    "diff 범위 및 M1 공통 조건: git diff f304d1e..5a0fe04는 2파일(+26 -1: MyRecord.tsx, e2e/results.spec.ts)로 최소 변경이며, bf1a720은 증거 로그·보고서 추가뿐이다. 금지 경로(src/components/session/**, src/api/**, package.json) 수정, 새 의존성, 하드코딩 한국어 UI 문구, GLOSSARY.md 금지 용어, 불필요한 추상화가 없다."
+  ],
+  "not_reviewed": [
+    "npm run engines 및 e2e/results.spec.ts 외 다른 e2e 스펙 실행(검토 지시서 확인 4에 따라 e2e/results.spec.ts만 실행; 보고서 .routing/evidence/wffix-2933/{engines,e2e}.log만 열람)",
+    "향후 실제 HTTP API 교체(M3·M4) 시 e2e/results.spec.ts:111-122의 JSON.stringify 기반 가짜 API 오류 주입 방식 유지 여부(현 M1 가짜 API 범위에서는 정상 동작)"
+  ]
+}

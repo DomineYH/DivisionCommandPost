@@ -1,0 +1,20 @@
+## M1: 정렬에서 와해 부대 맨 아래 규칙 제거 (gone(a) - gone(b) || 삭제)
+     × lowest morale first, destroyed units last 36ms
+     × fewest men first, ties keep the organization order, destroyed units last 6ms
+     × manual units first, each part in organization order, destroyed units last 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 3 passed (6)
+## M2: 그룹 머리줄 ids에 와해 부대 포함 (filter 제거)
+     × by organization: a group head row first where the group first appears, then its units; destroyed units last in their group and not picked by the head row 78ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+## 원복
+      Tests  6 passed (6)
+## M3 (Roster): 와해 부대도 고를 수 있게 — disabled={gone} 삭제, on = !gone && 삭제
+ src/components/battle/roster/Roster.tsx | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+     × a destroyed unit can't be picked or ordered, even if it was picked before 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed (3)
+## 원복
+      Tests  3 passed (3)

@@ -45,3 +45,9 @@ _Avoid_: AI 대전, 모델 대결
 **구간**:
 AI끼리의 전투에서 양측이 상황을 받고 명령을 내는 게임 시간 단위. **리그전**은 30분이다.
 _Avoid_: 턴, 주기
+
+## 관측
+
+**사격 노출**:
+포병이 사격하는 분마다 6% 확률로 그 포병의 위치가 15분 동안 상대에게 포착되는 것(`src/engine/support.ts:34`, `src/engine/vision.ts:24`). 이와 달리 붙어 있는 적(접촉·매복)은 그 자리에서 바로 식별된다(`src/engine/vision.ts:26,44`, `src/engine/combat.ts:72`, `src/engine/move.ts:60,71`).
+_Avoid_: 발포 탐지

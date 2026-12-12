@@ -1,0 +1,477 @@
+{
+ "task_id": "wf-24",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "merged",
+ "task_type": "refactor",
+ "mode": "delivery",
+ "risk": "high",
+ "provisional_risk": false,
+ "workflow_id": "high",
+ "decision_rule_ids": [
+  "CLS-2 (trusted shared_core_change; Jev 0.84)",
+  "CLS-4 (task_type refactor 0.76)",
+  "CLS-7 (needs_context 0.31)",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "refactor",
+    "confidence": 0.76,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.22,
+     "refactor": 0.78,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.0,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.16
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.84
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.1
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.02
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.31
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.48
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.27
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.11
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.76
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.28
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "preserve_behavior",
+    "confidence": 0.65,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.72,
+     "test_first": 0.16,
+     "test_with_change": 0.12,
+     "needs_context": 0.0
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": true,
+  "production_impact": false,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "evidence_packet": {
+   "scope_id": "issue#24",
+   "scope_snapshot": "m1/integration@289be64 (clean)",
+   "change_kind": "change_behavior",
+   "targets": [
+    "src/engine/** (new)",
+    "src/api/fake/sim.ts, battle.ts, seed.ts",
+    "eslint.config.mjs"
+   ],
+   "behavior": {
+    "spec_status": "clear"
+   },
+   "test_seam": {
+    "status": "known",
+    "boundary": "GameApi / running app"
+   },
+   "existing_checks": {
+    "commands": [
+     "five npm scripts"
+    ],
+    "last_result": "pass",
+    "result_ref": "gh run 48463752011"
+   },
+   "source_refs": [
+    "gh issue 24"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "planner",
+  "advisor",
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "planner": {
+   "harness": "claude",
+   "model": "claude-fable-5-2",
+   "effort": "high"
+  },
+  "advisor": {
+   "harness": "codex",
+   "model": "gpt-6.2-astra",
+   "effort": "medium"
+  },
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "planner": "models.roles.planner (all fields)",
+  "advisor": "models.roles.advisor (all fields)",
+  "implementer": "models.roles.implementer (all fields)",
+  "task-verifier": "models.roles.task-verifier (all fields)"
+ },
+ "adapter_preflight": {
+  "all": "pass (resolve_models.py static)"
+ },
+ "authorized_actions": [
+  "push m1/integration, draft PR #39 (user 2026-12-10)",
+  "manual determination; high risk -> high workflow without asking (user 2026-12-10)"
+ ],
+ "acceptance_criteria": [
+  "same seed+commands -> same final hash",
+  "demo comparison recorded on issue",
+  "no DOM/Math.random/now in engine",
+  "FakeServer battles on engine; fog tests pass"
+ ],
+ "verification_target": "m1/integration after merge of ticket #24",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm run typecheck && lint && test && engines && e2e",
+    "required_by": "repository"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance",
+    "command": "per order",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "independent_review",
+    "command": "task-verifier on fixed diff",
+    "required_by": "repository/WF-3"
+   },
+   {
+    "id": "V4",
+    "family": "ci",
+    "command": "GitHub Actions on pushed m1/integration",
+    "required_by": "repository"
+   }
+  ]
+ },
+ "verification_results": [
+  {
+   "check": "order① parity 0 mismatches (basic/night/orders suites + PARITY_LONG 9x2160)",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf24-impl-r1.json"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "order① determinism/forbidden deps",
+   "result": "pass",
+   "evidence": [
+    "src/engine/determinism.test.ts"
+   ]
+  },
+  {
+   "check": "order① independent review (mutation reproduction)",
+   "result": "PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf24-rev-r1.json"
+   ]
+  }
+ ],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 0,
+ "rollout_status": "not_performed",
+ "testing_mode": "preserve_behavior",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice)",
+  "scope_id": "wf-24",
+  "scope_snapshot": "m1/integration@289be64",
+  "probability": 0.72,
+  "confidence": null,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "risk=high, workflow=high, task_type=refactor, testing_mode=preserve_behavior (Jev top 0.72); authorized by user 2026-12-10"
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [],
+   "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
+   "evidence_refs": []
+  },
+  {
+   "id": "product-U",
+   "decision": "user chose all recommended options for planner U-questions (2026-12-10); recorded in host-decisions and issue comment"
+  },
+  {
+   "id": "adv-adopt",
+   "decision": "advisor (나) adopted; per-order changes listed in host-decisions"
+  },
+  {
+   "id": "host-check-A",
+   "decision": "pass: parity 0 mismatches over 9 battles x 2160 min (19,440 min), trace includes rng state and defender commands; excluded fields listed; step() 1.0-1.9 ms; parity suite 17.2 s. decisions.test.ts timeout under parallel load noted (wf-tt covered only two files) -> handle in order ②."
+  },
+  {
+   "id": "rev1-nb",
+   "decision": "F-2 (engine lint gaps: bare node builtins, ../ escape), F-3 ([Demo:N] headers), F-4 (hashState null guard) -> order ②; F-1 (fire/stop accepted for dead units) -> order ③ EngineSim must reject like demo applyOrders."
+  },
+  {
+   "id": "order2-open",
+   "decision": "O1 AI exact reads of identified contacts, O2 snapshot vs live, O4 harness real hex -> order ③ (ledger); O3 re-detection rules kept (game rules); O5 parity timing under load recorded. See orders/wf24-host-decisions.md"
+  },
+  {
+   "id": "accept-order2",
+   "decision": "merged order ②. nb F-1 (two-world tests should assert the hidden difference explicitly), F-2 (ai.goTo should read ledger g.mem not g.units+seen), F-3 (attack_armor estimate() missing from O1 audit list) -> order ③ carry-in."
+  },
+  {
+   "id": "H6-perf",
+   "decision": "perf: first sync after long absence on 2160-min battle blocks browser 2.8-7.6 s; past-1 catch-up 0.4-2 s. M1 fake server runs engine in browser only; M2 moves engine server-side. Accept for M1, record in #24 comment and #36 checklist."
+  },
+  {
+   "id": "loss-granularity",
+   "decision": "loss attribution per minute using that minute's engine observation (consistent with H4 minute-level seen); sub-step ambush loss attributed with the minute's new sight accepted; exact per-moment would change engine state/hash/parity."
+  },
+  {
+   "id": "accept-order3",
+   "decision": "merged order ③ after repair cycle 1. nb: aiOrder attack hex regression not covered by tests (M-NEW2) -> final fix list. All #24 acceptance criteria met; parity record posted to issue."
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [],
+  "researcher_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": ".routing/evidence/WO-wf24-plan-r1.md §1 design_note, overridden by .routing/evidence/wf24-host-decisions.md",
+ "consultations_evaluated": {
+  "advisor_triggers": [
+   "ADV-4"
+  ],
+  "issued": [
+   "WO-wf24-adv-r1"
+  ],
+  "skipped": [],
+  "after_plan": "ADV-3/ADV-4 hold (high risk, costly-to-reverse decisions) -> issued",
+  "before_order2": {
+   "advisor_triggers": [],
+   "note": "ADV-1..5 not triggered: review PASS, no repair, plan+advisor already cover order ②"
+  },
+  "after_order2": {
+   "advisor_triggers": [],
+   "skip_reason": "open items fall inside order ③ scope already advised (C5-C9 ledger); no conflicting evidence"
+  },
+  "after_review2": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS; nb findings fall inside order ③ (ledger) scope"
+  },
+  "before_order3": {
+   "advisor_triggers": [],
+   "skip_reason": "order ③ already covered by WO-wf24-adv-r1 (C5-C9); new items O1-O4/R2 are within that scope"
+  },
+  "before_repair_r3": {
+   "advisor_triggers": [],
+   "skip_reason": "fix direction already decided by adopted advisor items C3/C4/O2 (WO-wf24-adv-r1); defects reproduced by reviewer"
+  },
+  "after_review_r4": {
+   "advisor_triggers": [],
+   "skip_reason": "PASS, single nb test-hardening"
+  }
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf24-plan-r1",
+   "role_id": "planner",
+   "at_stage": "risk_design_recovery_plan",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pG"
+  },
+  {
+   "order_id": "WO-wf24-adv-r1",
+   "role_id": "advisor",
+   "at_stage": "pre_change_risk_check",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pN",
+   "result": "recommendation (나) fix-then-implement, confidence high"
+  },
+  {
+   "order_id": "WO-wf24-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pP",
+   "result": "RESULT_SUBMITTED @9f9a2ff"
+  },
+  {
+   "order_id": "WO-wf24-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pW",
+   "target": "9f9a2ff",
+   "result": "PASS @9f9a2ff (4 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf24-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf24 (m1/24-engine-2)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pZ",
+   "note": "order ② decisions; fresh implementer (previous at 86% context)",
+   "result": "RESULT_SUBMITTED @32037b8 (five checks pass after integration fix)"
+  },
+  {
+   "order_id": "WO-wf24-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "32037b8",
+   "result": "PASS (3 nb) @32037b8"
+  },
+  {
+   "order_id": "WO-wf24-impl-r3",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pZ",
+   "branch": "m1/24-engine-3",
+   "note": "order ③ A1-A8; A1 checkpoint for host check B",
+   "result": "RESULT_SUBMITTED @42d263c"
+  },
+  {
+   "order_id": "WO-wf24-rev-r3",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "42d263c",
+   "result": "FAIL: F-1 block (ledger snapshot dropped at EngineSim->fog: contacts/aim/engagement leak), F-2 block (C4 loss attribution), F-3 nb"
+  },
+  {
+   "order_id": "WO-wf24-repair-r3",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pZ",
+   "repair_cycle": 1,
+   "result": "RESULT_SUBMITTED @35d1a8f"
+  },
+  {
+   "order_id": "WO-wf24-rev-r4",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "target": "35d1a8f",
+   "result": "PASS (1 nb) @35d1a8f"
+  }
+ ],
+ "host_checks": [
+  {
+   "id": "order2",
+   "level": "ran",
+   "statement": "npx vitest run src/engine on 32037b8: 7 files passed, 132 tests passed, 10 skipped (PARITY_LONG)"
+  },
+  {
+   "id": "B",
+   "level": "inspected",
+   "target": "dcddbc3 src/api/types.ts",
+   "statement": "additive only: Replay.duration/end/commanders/inputs/endHash, ReplayInput with (at,order) application order (C5), ReplayView/Unit/Frame/Player with zero-delay rebuild note and exception accessor note (C6), UnitType.units required. No existing field meaning changed. Asked one comment line: side-view frame units = that side only. Allowed test-fixture data fields (map fixture units:1)."
+  },
+  {
+   "id": "order3",
+   "level": "ran",
+   "statement": "npx vitest run src/api on 35d1a8f: 19 files passed, 124 tests passed, 2 skipped; integration after merge typecheck+lint+test 367 passed"
+  }
+ ],
+ "risk_specific_verification": {
+  "by": "host",
+  "level": "ran",
+  "statement": "fog/boundary/leak suites rerun by host on final head; reviewer reproduced F-1/F-2 fixed and tried new mutations (ledger-only contacts on live and replay paths)."
+ }
+}

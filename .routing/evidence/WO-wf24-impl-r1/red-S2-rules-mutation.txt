@@ -1,0 +1,22 @@
+# 변이: weather.ts 구름 확률 0.35→0.5, deploy.ts 공격 축선 분산 2.6→1 (S2 이식이 테스트보다 먼저 쓰여 변이로 빨강 확인)
+   × 날씨 13구간: dabu 시드 1 37ms
+   × 날씨 13구간: dabu 시드 987654321 10ms
+   × 날씨 13구간: baek 시드 1 6ms
+   × 날씨 13구간: baek 시드 987654321 8ms
+   × 날씨 13구간: hoeng 시드 1 6ms
+   × 날씨 13구간: hoeng 시드 987654321 5ms
+   × autoDeploy: dabu에서 rok, 공격·방어 양쪽 94ms
+   × autoDeploy: dabu에서 kpa, 공격·방어 양쪽 72ms
+   × autoDeploy: dabu에서 pva, 공격·방어 양쪽 104ms
+   × autoDeploy: dabu에서 ija, 공격·방어 양쪽 114ms
+   × autoDeploy: baek에서 rok, 공격·방어 양쪽 120ms
+   × autoDeploy: baek에서 kpa, 공격·방어 양쪽 146ms
+   × autoDeploy: baek에서 pva, 공격·방어 양쪽 147ms
+   × autoDeploy: baek에서 ija, 공격·방어 양쪽 101ms
+   × autoDeploy: hoeng에서 rok, 공격·방어 양쪽 104ms
+   × autoDeploy: hoeng에서 kpa, 공격·방어 양쪽 123ms
+   × autoDeploy: hoeng에서 pva, 공격·방어 양쪽 174ms
+   × autoDeploy: hoeng에서 ija, 공격·방어 양쪽 160ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  18 failed | 33 passed (51)

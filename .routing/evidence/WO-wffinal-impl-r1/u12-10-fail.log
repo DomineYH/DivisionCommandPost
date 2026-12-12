@@ -1,0 +1,36 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/result/ResultView.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+ ❯ src/components/result/ResultView.test.ts (5 tests | 1 failed) 61ms
+   ❯ 결과 화면 (5)
+     × 방 유형은 로비 이름으로, 순위표는 「순위표: …」로 따로 보인다 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/result/ResultView.test.ts > 결과 화면 > 방 유형은 로비 이름으로, 순위표는 「순위표: …」로 따로 보인다
+AssertionError: expected ' 다부동 · 사람 대 사람 순위전 · 시간 종료 나 5 : 상대 4…' to contain '다부동 · 순위전 · 순위표: 사람 대 사람 · 시간 종료'
+
+Expected: "다부동 · 순위전 · 순위표: 사람 대 사람 · 시간 종료"
+Received: " 다부동 · 사람 대 사람 순위전 · 시간 종료 나 5 : 상대 4 무승부 결정적 패배 ≤−7 패배 −6~−2 무승부 −1~+1 승리 +2~+6 결정적 승리 ≥+7 점수 = 점유 목표 vp 합 + ⌊상대 손실 인원 ÷ 800⌋. 결정적 승패도 포인트는 승·패와 같다. 점수 내역 항목 나 상대 점유 목표 vp 합 3 2 상대 손실 ÷ 800 2 2 합계 5 4 손실 병력 손실 와해 부대 나 1,940 2 상대 2,610 4 포인트 변동 +1 순위표 사람 대 사람 포인트 +1 순위 14위 → 11위 리플레이 보기 순위표 로비로 "
+
+ ❯ src/components/result/ResultView.test.ts:59:32
+     57|   // 10: 방 유형은 로비와 같은 이름이고, 들어가는 순위표 이름은 따로 붙인다
+     58|   test("방 유형은 로비 이름으로, 순위표는 「순위표: …」로 따로 보인다", () => {
+     59|     expect(text(render(base))).toContain("다부동 · 순위전 · 순위표: 사람 대 사람 · 시…
+       |                                ^
+     60|     expect(text(render({ ...base, standing: null }, "solo"))).toContai…
+     61|     expect(text(render({ ...base, standing: null }, "friendly"))).toCo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  23:19:46
+   Duration  326ms (transform 39%, tests 30%, import 29%, worker 2%)
+

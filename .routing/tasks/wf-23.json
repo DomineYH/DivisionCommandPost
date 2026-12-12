@@ -1,0 +1,449 @@
+{
+ "task_id": "wf-23",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "DONE (merged 1151f00; issue closes with PR #39)",
+ "task_type": "feature",
+ "mode": "delivery",
+ "risk": "high",
+ "provisional_risk": false,
+ "workflow_id": "high",
+ "decision_rule_ids": [
+  "CLS-2 (trusted shared_core_change=true; Jev 0.84)",
+  "CLS-4 (testing_mode 0.62)",
+  "CLS-7 (needs_context 0.26)",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "feature",
+    "confidence": 0.9,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.91,
+     "refactor": 0.0,
+     "ui_ux": 0.0,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.04,
+     "dependency_update": 0.0,
+     "infrastructure": 0.04,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.01,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.21
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.03
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.84
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.05
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.02
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.26
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.4
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.09
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.06
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.34
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.25
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_first",
+    "confidence": 0.52,
+    "probabilities": {
+     "checks_only": 0.0,
+     "preserve_behavior": 0.0,
+     "test_first": 0.62,
+     "test_with_change": 0.38,
+     "needs_context": 0.0
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": true,
+  "production_impact": false,
+  "touches_ui": false,
+  "changes_user_flow": false,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "evidence_packet": {
+   "scope_id": "issue#23",
+   "scope_snapshot": "m1/integration@a2c7ec6 (clean)",
+   "change_kind": "change_behavior",
+   "targets": [
+    "src/api/** (new)",
+    "eslint.config.mjs"
+   ],
+   "behavior": {
+    "spec_status": "clear",
+    "expected_examples": [
+     "unidentified enemy has exactly level/contactId/hex",
+     "L=3: command applies at T+3s not T+2.999s"
+    ]
+   },
+   "test_seam": {
+    "status": "greenfield",
+    "boundary": "GameApi interface; Vitest fake timers via injected clock",
+    "setup_observation": "Vitest present; no API layer"
+   },
+   "existing_checks": {
+    "commands": [
+     "five npm scripts"
+    ],
+    "last_result": "pass",
+    "result_ref": "gh run 48450885013"
+   },
+   "source_refs": [
+    "gh issue 23",
+    "PRD ch.4,7,10,13",
+    "gh issue 13/10/8/2 comments"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "planner",
+  "advisor",
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "planner": {
+   "harness": "claude",
+   "model": "claude-fable-5-2",
+   "effort": "high"
+  },
+  "advisor": {
+   "harness": "codex",
+   "model": "gpt-6.2-astra",
+   "effort": "medium"
+  },
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "planner": "models.roles.planner (all fields)",
+  "advisor": "models.roles.advisor (all fields)",
+  "implementer": "models.roles.implementer (all fields)",
+  "task-verifier": "models.roles.task-verifier (all fields)"
+ },
+ "adapter_preflight": {
+  "all": "pass (resolve_models.py static); codex effort passed as -c model_reasoning_effort=medium"
+ },
+ "authorized_actions": [
+  "push m1/integration, draft PR #39 (user 2026-12-10)",
+  "manual determination; high workflow chosen by user 2026-12-10"
+ ],
+ "acceptance_criteria": [
+  "인터페이스 타입과 가짜 서버 단위 테스트",
+  "안개 테스트: 매 sync에 미포착 적 없음, 미식별 적에 위치 외 정보 없음",
+  "지연 설정 변경 시 명령 반영·적 갱신 시점이 그만큼 바뀜",
+  "화면 코드가 가짜 서버를 직접 import 못함(lint)"
+ ],
+ "verification_target": "m1/integration after merge of m1/23-gameapi",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [
+   "screens↔GameApi",
+   "GameApi↔fake",
+   "fake↔BattleSim",
+   "truth↔side view (fog)",
+   "lint config"
+  ],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm run typecheck && lint && test && engines && e2e",
+    "required_by": "repository"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance:fog",
+    "command": "src/api/fake fog e2e test over scripted battle, L=0 and L=1",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "acceptance:latency",
+    "command": "delay test L in {0,1,3}",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V4",
+    "family": "acceptance:boundary",
+    "command": "src/api/boundary.test.ts (ESLint API)",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V5",
+    "family": "risk:compat",
+    "command": "JSON round-trip samples; poll-frequency independence; per-side event seq",
+    "required_by": "risk (ADV-4 findings)"
+   },
+   {
+    "id": "V6",
+    "family": "independent_review",
+    "command": "task-verifier on fixed diff",
+    "required_by": "repository/WF-3"
+   },
+   {
+    "id": "V7",
+    "family": "ci",
+    "command": "GitHub Actions on pushed m1/integration",
+    "required_by": "repository"
+   }
+  ]
+ },
+ "verification_results": [
+  {
+   "check": "V1 five checks",
+   "result": "pass",
+   "evidence": [
+    ".routing/evidence/WO-wf23-repair-r1.json",
+    "reviewer r2 re-ran"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "V2-V5 acceptance+risk",
+   "result": "pass",
+   "evidence": [
+    "src/api/fake/*.test.ts (73 tests)",
+    "WO-wf23-rev-r2.json"
+   ],
+   "label": "newly_executed"
+  },
+  {
+   "check": "V6 independent review",
+   "result": "r1 FAIL (5 blocking) -> repair 1 -> r2 PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf23-rev-r1.json",
+    ".routing/evidence/WO-wf23-rev-r2.json"
+   ]
+  },
+  {
+   "check": "V7 CI",
+   "result": "pass",
+   "evidence": [
+    "gh run 48463752011 (push e0aa7bd)"
+   ],
+   "label": "newly_executed (CI)"
+  },
+  {
+   "check": "host local",
+   "result": "pass",
+   "evidence": [
+    "integration worktree: typecheck ok, vitest 73 passed"
+   ]
+  }
+ ],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 1,
+ "rollout_status": "not_performed",
+ "testing_mode": "test_first",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice p=0.62)",
+  "scope_id": "wf-23",
+  "scope_snapshot": "m1/integration@a2c7ec6",
+  "probability": 0.62,
+  "confidence": 0.52,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10 (high workflow)"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "Jev 1회: feature 0.91, delivery 1.0, shared_core 0.84(+trusted true) → risk high. needs_context 0.26, testing_mode test_first 0.62 미달. 사용자(2026-12-10)가 high 워크플로 수동 판정을 선택. 증거가 바뀌지 않아 2차 호출은 하지 않음."
+  },
+  {
+   "id": "user-decisions",
+   "decision": "Q1 접촉 번호 싣기, Q2 잔상 ②③만, Q3 control pace, Q9 양측 편성 제출 뒤 상대 진영 공개 — 모두 사용자 2026-12-10"
+  },
+  {
+   "id": "host-scope",
+   "decision": "Q4~Q8, Q10, Q11 planner 권장안 채택 (~/wt/DivisionCommandPost/orders/wf23-host-decisions.md)"
+  },
+  {
+   "id": "ADV-4",
+   "decision": "advisor WO-wf23-adv-r1 recommendation (나) 수정 후 고정, confidence high. 수정 1~10 채택; 미식별 접촉 번호 제거 권고는 사용자 결정 Q1로 기각, 대신 수정 4·8로 보완."
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [],
+   "skip_reason": "no trigger holds: targets 2, spec clear, flags set",
+   "evidence_refs": []
+  },
+  {
+   "id": "review-1",
+   "decision": "Accept all 5 blocking findings (host confirmed F-3 at fog.ts:81 and F-4 at fog.ts:44-46 by reading). Repair also cheap non-blocking F-6/F-7/F-8. ADV evaluation before repair: ADV-1 false (repair_cycles was 0), ADV-2 false (no finding disputed or left unrepaired)."
+  },
+  {
+   "id": "Q-2-score",
+   "decision": "implementer NEEDS_DECISION: in-battle score.enemyLosses leaked unseen losses. Host approved: count only losses observed within own detection, published at refresh boundary; exact value in result. BT-3 (P0) precedence. Same-hex tie numbering accepted as residual risk."
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [],
+  "researcher_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": "planner WO-wf23-plan-r1 §1 (sha256 9d259da2…) + host decisions wf23-host-decisions.md (sha256 8365a25e…)",
+ "consultations_evaluated": {
+  "advisor_triggers": [
+   "ADV-3",
+   "ADV-4"
+  ],
+  "issued": [
+   "WO-wf23-adv-r1 (ADV-4)"
+  ],
+  "skipped": [
+   {
+    "trigger": "ADV-3",
+    "reason": "prior_consultation_covers_question: WO-wf23-adv-r1 covered the shape candidates; filtering location F1 decided in plan with reasons"
+   }
+  ],
+  "before_repair_1": {
+   "advisor_triggers": [],
+   "note": "ADV-1/ADV-2 do not hold"
+  },
+  "after_review_2": {
+   "advisor_triggers": [],
+   "note": "PASS, no findings"
+  }
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf23-plan-r1",
+   "role_id": "planner",
+   "at_stage": "risk_design_recovery_plan",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pA",
+   "result": "~/wt/DivisionCommandPost/reviews/WO-wf23-plan-r1.md"
+  },
+  {
+   "order_id": "WO-wf23-adv-r1",
+   "role_id": "advisor",
+   "at_stage": "pre_change_risk_check",
+   "decision_question": "13 costly-to-reverse contract decisions safe to freeze?",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pB",
+   "result": "~/wt/DivisionCommandPost/reviews/WO-wf23-adv-r1.json"
+  },
+  {
+   "order_id": "WO-wf23-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf23 (m1/23-gameapi)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pC"
+  },
+  {
+   "order_id": "WO-wf23-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "note": "② fake server; host contract review of ① accepted with retreat-event fix",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pC",
+   "result": "5cc1181"
+  },
+  {
+   "order_id": "WO-wf23-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pD",
+   "result": "FAIL: 5 blocking (F-1..F-5) with run proofs, 3 non-blocking"
+  },
+  {
+   "order_id": "WO-wf23-repair-r1",
+   "role_id": "implementer",
+   "at_stage": "conditional_repair",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pC"
+  },
+  {
+   "order_id": "WO-wf23-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pD",
+   "result": "PASS @20d831a"
+  }
+ ]
+}

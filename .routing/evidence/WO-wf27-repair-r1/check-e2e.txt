@@ -1,0 +1,175 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+Running 90 tests using 4 workers
+
+  ✓   3 [chromium] › e2e/account.spec.ts:18:1 › E1: Google sign-in on the first screen, then the display-name step, then the lobby (2.8s)
+  ✓   5 [chromium] › e2e/account.spec.ts:31:1 › E2: email sign-in rejects a bad address, waits for the link, and never shows the address afterwards (2.2s)
+  ✓   1 [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit (7.6s)
+  ✓   6 [chromium] › e2e/account.spec.ts:50:1 › E3: a protected route is blocked at its own URL and opens there after sign-in; public screens need no sign-in (3.7s)
+  ✓   2 [chromium] › e2e/battle-map.spec.ts:4:1 › battle map draws with the legend for the three enemy marks and fog (11.9s)
+  ✓   8 [chromium] › e2e/account.spec.ts:67:1 › E4: signing out from the display-name step blocks protected screens again; signing in again works (3.3s)
+  ✓   7 [chromium] › e2e/army.spec.ts:102:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed (6.7s)
+  ✓  10 [chromium] › e2e/account.spec.ts:88:1 › E5: the display-name step shows the server's length and duplicate errors and keeps the typed name (2.5s)
+  ✓  12 [chromium] › e2e/account.spec.ts:101:1 › a signed-in user without a display name sees the name step on public screens too (2.3s)
+  ✓  11 [chromium] › e2e/army.spec.ts:134:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings (5.2s)
+  ✓  14 [chromium] › e2e/army.spec.ts:156:1 › AI-8: a ranked match offers no external AI and says why (3.4s)
+  ✓   9 [chromium] › e2e/battle-map.spec.ts:15:1 › map clicks and right-clicks are passed out as hex events, and label modes toggle (11.9s)
+  ✓  15 [chromium] › e2e/army.spec.ts:165:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval (5.1s)
+  ✓  17 [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1): one user sets external AI for both sides in turn; a side whose provider has no key is stopped (5.3s)
+  ✓  18 [chromium] › e2e/army.spec.ts:211:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress (4.8s)
+  ✓   4 [chromium] › e2e/battle.spec.ts:47:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed (43.6s)
+  ✘  16 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (30.8s)
+  ✓  19 [chromium] › e2e/deploy.spec.ts:42:1 › OR-3: the defender places, moves and takes back units only inside its zone, then confirms (23.5s)
+  ✓  21 [chromium] › e2e/battle-map.spec.ts:54:1 › leaving the battle screen while the map module is still loading leaks nothing (10.9s)
+  -  23 [chromium] › e2e/battle-map.spec.ts:90:1 › frame rate with 200 markers and detailed labels while zooming and panning
+  -  24 [chromium] › e2e/key-heap.spec.ts:43:1 › L3: after a normal submit the heap holds no key; a deliberately kept key is found
+  ✓  22 [chromium] › e2e/deploy.spec.ts:78:1 › OR-3: against a human defender the attacker waits, and its turn opens after the defender's (9.6s)
+  ✓  25 [chromium] › e2e/key-leak.spec.ts:26:1 › L2: the scanner finds a planted marker on every surface it reads, under that surface's name (4.0s)
+  ✓  13 [chromium] › e2e/command.spec.ts:78:1 › AI-1·AI-2·AI-5: a friendly offers all three modes; external AI shows provider, model, four efforts, interval, caps, key status and the notices (1.0m)
+  ✓  27 [chromium] › e2e/key-leak.spec.ts:93:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting (6.3s)
+  ✓  26 [chromium] › e2e/deploy.spec.ts:99:1 › OR-4: when my five minutes run out the server places my units and the screen shows that (9.8s)
+  ✓  29 [chromium] › e2e/lobby.spec.ts:22:1 › lobby shows the three tabs and auto matching (2.1s)
+  ✓  20 [chromium] › e2e/battle.spec.ts:85:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it (41.8s)
+  ✓  31 [chromium] › e2e/lobby.spec.ts:29:1 › MM-1: room kinds show their leaderboard and allowed speeds; the created room opens its waiting room (4.1s)
+  ✓  33 [chromium] › e2e/lobby.spec.ts:85:1 › MM-2: entering a room code joins that room; a wrong code shows why (3.9s)
+  ✓  30 [chromium] › e2e/deploy.spec.ts:113:1 › OR-3: after confirming, the defender waits for the attacker with its own placement shown (10.7s)
+  ✓  35 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (1.5s)
+  ✓  34 [chromium] › e2e/lobby.spec.ts:108:1 › MM-2: an invite link opens the room straight away, after sign-in at the same URL when signed out (4.1s)
+  ✓  37 [chromium] › e2e/lobby.spec.ts:130:1 › MM-3: joining from the open list; when both are ready the match starts and the army screen opens (2.9s)
+  ✓  36 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (5.3s)
+  ✓  38 [chromium] › e2e/lobby.spec.ts:143:1 › MM-4: auto matching pairs with a waiting player and opens the army screen (3.1s)
+  ✓  40 [chromium] › e2e/lobby.spec.ts:150:1 › MM-5: a third person cannot enter a full room and the screen says why (4.1s)
+  ✓  41 [chromium] › e2e/lobby.spec.ts:167:1 › a one-person room (solo practice) is never public and shows no invite link or room code (F-3) (4.0s)
+  ✓  42 [chromium] › e2e/lobby.spec.ts:183:1 › someone who is not in a public room can look at it but gets no ready or leave button (F-2) (3.3s)
+  ✓  43 [chromium] › e2e/lobby.spec.ts:193:1 › without a clipboard (an insecure page) copying says it failed instead of breaking (F-5) (2.8s)
+  ✓  44 [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link (4.9s)
+  ✓  45 [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet (2.0s)
+  ✓  39 [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views (24.5s)
+  ✓  46 [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in (2.4s)
+  ✓  48 [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways (3.1s)
+  ✓  49 [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result (4.8s)
+  ✓  50 [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record (2.6s)
+  ✓  47 [chromium] › e2e/replay.spec.ts:63:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again (14.7s)
+  ✓  52 [chromium] › e2e/replay.spec.ts:84:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped (15.8s)
+  ✓  53 [chromium] › e2e/replay.spec.ts:84:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped (16.5s)
+  ✓  54 [chromium] › e2e/replay.spec.ts:109:1 › a battle still in progress has no replay yet (2.0s)
+  ✘  32 [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay (1.5m)
+  ✓  55 [chromium] › e2e/replay.spec.ts:114:1 › at 375px wide the replay can be watched without sideways overflow (10.2s)
+  ✓  57 [chromium] › e2e/settings.spec.ts:29:3 › signed out at start › E4: a named user signs out from settings, protected screens close again, and signing in again skips the name step (2.9s)
+  ✓  58 [chromium] › e2e/settings.spec.ts:48:1 › E6: changing the display name in settings saves it; a taken name is refused and the old name stays (2.9s)
+  ✓  59 [chromium] › e2e/settings.spec.ts:64:1 › E7: registering a key uses a hidden, unnamed, non-autocompleting input and then shows only the registration date (2.7s)
+  ✓  60 [chromium] › e2e/settings.spec.ts:87:1 › E8: replacing opens an empty input; cancelling keeps the registration, saving replaces it (3.4s)
+  ✓  61 [chromium] › e2e/settings.spec.ts:104:1 › E9: deleting asks once in the same row, then the key is unregistered (2.4s)
+  ✓  62 [chromium] › e2e/settings.spec.ts:115:1 › E10: a malformed key shows the fixed error, clears the input and keeps the old registration (2.9s)
+  ✓  63 [chromium] › e2e/settings.spec.ts:129:1 › E11: the withdraw button is disabled and described by its notice (2.0s)
+  ✓  64 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (3.3s)
+  ✓  65 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (2.6s)
+  ✓  66 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (3.1s)
+  ✓  67 [chromium] › e2e/ui.spec.ts:71:1 › modal keeps focus inside after clicking its text, and the close button closes it (3.1s)
+  ✓  68 [chromium] › e2e/ui.spec.ts:88:1 › toast announces as a status (2.4s)
+  ✓  69 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.9s)
+  ✓  28 [chromium] › e2e/command.spec.ts:104:1 › apply: external AI without a key is refused with the reason; manual is applied after the delay and shows in the status bar (2.4m)
+  ✓  70 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (2.4s)
+  ✓  72 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (2.3s)
+  ✘  51 [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map (1.5m)
+  ✓  73 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.9s)
+  ✓  74 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (3.2s)
+  ✓  71 [chromium] › e2e/command.spec.ts:122:1 › ranked: external AI is disabled with the reason shown; manual and built-in AI stay selectable (12.3s)
+  ✓  56 [chromium] › e2e/battle.spec.ts:121:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders (1.5m)
+  ✓  75 [chromium] › e2e/roster.spec.ts:100:1 › with the drawer open the map still takes clicks, orders, zoom and drag (51.1s)
+  ✓  78 [chromium] › e2e/roster.spec.ts:140:1 › solo: the roster can be a modal that pauses the battle while open and restores the pace on close (19.5s)
+  ✓  76 [chromium] › e2e/command.spec.ts:133:1 › AA-1: in practice both sides are mine, external AI only; each side's setup is applied to that side (1.3m)
+  ✓  79 [chromium] › e2e/roster.spec.ts:177:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused (11.8s)
+  ✓  77 [chromium] › e2e/battle.spec.ts:155:1 › BT-1: a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it (44.5s)
+  ✓  81 [chromium] › e2e/roster.spec.ts:199:1 › versus: no modal choice, and the battle keeps running with the drawer open (14.3s)
+  ✓  82 [chromium] › e2e/battle.spec.ts:197:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice (13.0s)
+  ✓  84 [chromium] › e2e/battle.spec.ts:209:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back (36.9s)
+  ✓  85 [chromium] › e2e/battle.spec.ts:222:1 › score shows the total, and hovering splits it into objectives and enemy losses (19.3s)
+  ✓  80 [chromium] › e2e/command.spec.ts:158:1 › AI-4·AI-5: the league log lists external and fallback orders with reasons, and filters them (1.3m)
+  ✓  86 [chromium] › e2e/battle.spec.ts:233:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue (12.1s)
+  ✓  83 [chromium] › e2e/roster.spec.ts:209:1 › AI-3: units are taken into manual and handed back to the built-in AI from the roster, in bulk and one by one (1.3m)
+  ✓  87 [chromium] › e2e/command.spec.ts:188:1 › AA-2·AA-4: the league setup is read-only, with this battle's calls and tokens against the caps (14.4s)
+  ✓  88 [chromium] › e2e/command.spec.ts:199:1 › solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused (13.5s)
+  ✓  89 [chromium] › e2e/command.spec.ts:226:1 › solo: leaving the battle screen with the window open restores the pace it paused, and only that (10.7s)
+  ✓  90 [chromium] › e2e/command.spec.ts:251:1 › key leak: a registered key appears nowhere in the DOM, the fake server's responses, or any other surface while both tabs are used (31.9s)
+
+
+  1) [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: mouse.move: Test timeout of 30000ms exceeded.
+
+      39 |     await page.mouse.move(x, y);
+      40 |     await page.mouse.down();
+    > 41 |     await page.mouse.move(x + 60, y, { steps: 5 });
+         |                      ^
+      42 |     if (cancel) {
+      43 |       await canvas.dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true });
+      44 |       await page.mouse.move(x + 260, y + 100, { steps: 5 });
+        at hexAfter (/home/dominelinux/wt/DivisionCommandPost/wf27/e2e/battle-map.spec.ts:41:22)
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/battle-map.spec.ts:50:37
+
+    Error Context: test-results/battle-map-a-cancelled-pointer-ends-the-drag-chromium/error-context.md
+
+  2) [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByRole('complementary', { name: '명령 패널' }).getByRole('region', { name: '선택' }).getByText(/^현재 명령 이동 \(\d+,\d+\)$/)
+    Expected: visible
+    Received: undefined
+
+
+      113 |     await group(page, INF).click();
+      114 |     await only(page, new RegExp(`^${name}만 고르기$`)).click();
+    > 115 |     await expect(selection(page).getByText(new RegExp(`^${t.current} ${t.orders.move} \\(\\d+,\\d+\\)$`))).toBeVisible();
+          |                                                                                                            ^
+      116 |     dests.add((await selection(page).getByText(new RegExp(`^${t.current}`)).innerText()).replace(/^.*\(/, ""));
+      117 |   }
+      118 |   expect(dests.size).toBe(3);
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/battle.spec.ts:115:108
+
+    Error Context: test-results/battle-BT-1-BT-2-a-move-to-42490--target-after-the-1-s-delay-chromium/error-context.md
+
+  3) [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '부대 현황' }).getByRole('button', { name: '접기' })
+        - locator resolved to <button type="button" aria-expanded="true" class="_8RiFmG_button ">접기</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+
+
+      71 |
+      72 |   // 접으면 한 줄 요약, 펼치면 표
+    > 73 |   await d.getByRole("button", { name: r.fold }).click();
+         |                                                 ^
+      74 |   await expect(table(d)).toHaveCount(0);
+      75 |   for (const label of [r.men, r.morale, r.ready, r.ammo]) await expect(d.getByRole("term").filter({ hasText: label })).toBeVisible();
+      76 |   await expect(d.getByRole("term").filter({ hasText: r.command })).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/roster.spec.ts:73:49
+
+    Error Context: test-results/roster-BT-5-the-drawer-sho-8a8c1--and-picks-units-on-the-map-chromium/error-context.md
+
+  Slow test file: [chromium] › e2e/command.spec.ts (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 failed
+    [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ───────────────────
+    [chromium] › e2e/battle.spec.ts:104:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay 
+    [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map 
+  2 skipped
+  85 passed (8.1m)
+exit=1

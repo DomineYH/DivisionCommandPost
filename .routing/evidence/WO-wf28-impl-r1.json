@@ -1,0 +1,272 @@
+{
+ "task_id": "wf-28",
+ "order_id": "WO-wf28-impl-r1",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "(the commit that adds this report; see the RESULT_SUBMITTED line)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 전투 화면의 지휘 방식 창과 AI 명령 기록(탭 두 개인 모달 하나), 이슈 #28",
+ "playbook_id": "feature",
+ "input_version": "m1/integration@37953d7 (끝내기 전 git merge m1/integration: Already up to date)",
+ "changes": [
+  {
+   "path": "src/components/battle/command/rules.ts",
+   "what": "allowedModes(kind) 허용 표와 filterLog(entries, filter, selection) 순수 함수"
+  },
+  {
+   "path": "src/components/battle/command/rules.test.ts",
+   "what": "허용 표 5종×3방식 전체와 거부 이유, 필터 4종 Vitest"
+  },
+  {
+   "path": "src/components/battle/command/CommandWindow.tsx",
+   "what": "모달 본문: 대전 띠/1인 대전 일시정지 안내, 제어형 탭 둘(열린 탭은 BattleView의 dialog), aiModels() 읽기"
+  },
+  {
+   "path": "src/components/battle/command/SetupTab.tsx",
+   "what": "진영별 폼: 편성 화면 CommandSetup을 import(편성 파일은 수정 안 함), fieldset disabled로 읽기 전용, 키 상태(keyStatus의 등록 여부·날짜만), 사용량/상한, 안내 두 문구, control(setup) 적용·대기 표시·실패 시 같은 id 재시도. 연습전은 다른 진영을 sync({as})로 읽고 control에 as. 대전은 상대 지휘 방식 숨김, 1인 대전은 '상대 진영: 내장 AI'"
+  },
+  {
+   "path": "src/components/battle/command/AiLogTab.tsx",
+   "what": "요약 타일 5개, 필터 4개, 기록 표(게임 시각·지휘자·부대·명령·이유, 최근 것이 위). sync rev마다 aiLog() 다시 읽기"
+  },
+  {
+   "path": "src/components/battle/BattleView.tsx",
+   "what": "모달 본문 자리를 CommandWindow로, openDialog/closeDialog: 고정 배속이 아니고(1인 대전) 진행 중이면 열 때 pace paused:true, 창이 멈춘 경우에만 닫을 때 paused:false. 다른 곳(서랍 등)은 손대지 않음"
+  },
+  {
+   "path": "src/components/battle/battle.module.css",
+   "what": ".window .band .sideForm .bare .tiles .logTable 추가"
+  },
+  {
+   "path": "src/messages/ko.ts",
+   "what": "ko.battle.window 문구 묶음 추가(띠·안내는 이슈 문구 그대로)"
+  },
+  {
+   "path": "src/api/fake/seed.ts",
+   "what": "가짜 자료만: ranked(순위전, 수동), practice(연습전, 양 진영 개발 사용자·외부 AI), league(리그전, 양측 외부 AI 구간 30분, 100분 전 시작 → 외부 4회 호출 중 넷째 실패로 대체 행). 셋 다 duration 2160(데모 180분이면 리그전이 연 뒤 80초에 끝나 시험이 깨짐)"
+  },
+  {
+   "path": "src/api/fake/seed.test.ts",
+   "what": "세 전투가 battle 단계·종류 맞음, 연습전 방어측 as 읽기, 리그전 기록에 external·builtin_fallback 행과 fallbacks=1"
+  },
+  {
+   "path": "e2e/command.spec.ts",
+   "what": "8개 시험: 친선전 표시(AI-1·2·5), 적용(키 없음 거부·수동 반영), 순위전 외부 비활성, 연습전 AA-1, 리그전 기록·필터(AI-4·5), 리그전 읽기 전용·사용량(AA-2·4), 1인 대전 일시정지, 키 누설"
+  },
+  {
+   "path": ".routing/evidence/WO-wf28-impl-r1/",
+   "what": "스크린숏 5장(1280×900 잘라냄), 변이 diff·실행 기록 2개, 다섯 검사 기록, 실패했던 e2e 실행 기록 3개"
+  }
+ ],
+ "units": [
+  {
+   "commit": "e8ecf1b",
+   "unit": "seed 전투 셋",
+   "check": "npx vitest run src/api (19 files passed, 125 tests passed, 2 skipped)",
+   "result": "pass"
+  },
+  {
+   "commit": "af033a1",
+   "unit": "허용 표·기록 필터 순수 함수",
+   "check": "npx vitest run src/components/battle/command (7 passed); eslint; tsc --noEmit",
+   "result": "pass"
+  },
+  {
+   "commit": "d02b016",
+   "unit": "창 UI와 BattleView 연결, seed 길이 2160",
+   "check": "tsc --noEmit, eslint, seed.test, e2e/command.spec.ts 단독(6 passed, 4.0m, load avg 18)",
+   "result": "pass"
+  },
+  {
+   "commit": "bc62a79",
+   "unit": "e2e command.spec.ts",
+   "check": "E2E_PORT=3161 playwright test e2e/command.spec.ts",
+   "result": "pass (6/6)"
+  },
+  {
+   "commit": "8d3cf4c",
+   "unit": "키 누설 시험: 탭마다 DOM 찍기, 변이 기록, 스크린숏",
+   "check": "정상 코드에서 key leak 통과; /tmp 복사본 변이에서 실패(fake 응답 바늘 0~26 적중, dom.setupTab 적중)",
+   "result": "pass / mutant fails as intended"
+  },
+  {
+   "commit": "e4c7f95",
+   "unit": "e2e 시험 분할·시간 예산 180초, 다섯 검사 기록",
+   "check": "npm run typecheck/lint/test/engines/e2e (E2E_PORT=3161)",
+   "result": "all pass"
+  }
+ ],
+ "reproduction": null,
+ "verification": [
+  {
+   "check": "typecheck",
+   "command": "npm run typecheck",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-typecheck.log"
+  },
+  {
+   "check": "lint",
+   "command": "npm run lint",
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-lint.log"
+  },
+  {
+   "check": "test",
+   "command": "npm run test",
+   "result": "pass — 48 files passed, 2 skipped; 404 tests passed, 12 skipped",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-test.log"
+  },
+  {
+   "check": "engines",
+   "command": "PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc npm run engines",
+   "result": "pass — native hash == wasm hash",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-engines.log"
+  },
+  {
+   "check": "e2e",
+   "command": "E2E_PORT=3161 npm run e2e",
+   "result": "pass — 81 passed, 2 skipped (5.4m, 4 workers, load avg 8–16)",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-e2e.log"
+  },
+  {
+   "check": "key-leak mutation",
+   "command": "/tmp/claude-1000/s/809802529490/scratchpad/mut 복사본에서 mutation.diff 적용 후 E2E_PORT=3163 playwright test -g 'key leak'",
+   "result": "fail as intended: run1(그대로) fake 요청·응답 바늘 적중으로 실패; run2(그 단언만 soft) 추가로 surfaces=['dom.setupTab'] 적중",
+   "ref": [
+    ".routing/evidence/WO-wf28-impl-r1/mutation.diff",
+    ".routing/evidence/WO-wf28-impl-r1/mutation-run1-hard.log",
+    ".routing/evidence/WO-wf28-impl-r1/mutation-run2-soft.log"
+   ]
+  },
+  {
+   "check": "screenshots 1440×900 (1280 폭으로 잘라냄)",
+   "result": "taken",
+   "ref": [
+    ".routing/evidence/WO-wf28-impl-r1/1-setup-ranked.png",
+    ".routing/evidence/WO-wf28-impl-r1/2-setup-friendly-band.png",
+    ".routing/evidence/WO-wf28-impl-r1/3-setup-external.png",
+    ".routing/evidence/WO-wf28-impl-r1/4-ailog-filter-fallback.png",
+    ".routing/evidence/WO-wf28-impl-r1/5-solo-paused.png"
+   ]
+  }
+ ],
+ "acceptance": [
+  {
+   "criterion": "1. AI-1·AI-2·AI-4·AI-5·AA-4 화면 요소 — e2e",
+   "checks": [
+    "AI-1·AI-2·AI-5: friendly 세 방식·제공사/모델/effort 네 단계/구간/상한/키 상태/안내 두 문구 (e2e/command.spec.ts)",
+    "AI-4·AI-5: league 기록 표·요약 타일·외부 AI/내장 AI·대체 행·필터 4종",
+    "AA-2·AA-4: league 읽기 전용, '이번 전투 호출 n / 72회 · 토큰 n / 400,000'",
+    "AA-1: practice 양 진영 폼, 방어측만 적용(as)"
+   ],
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-e2e.log"
+  },
+  {
+   "criterion": "2. 순위전 외부 AI 비활성(이유), 친선전 선택 가능",
+   "checks": [
+    "ranked 시험: 외부 AI radio disabled + '순위전에서는 외부 AI를 쓸 수 없다.'",
+    "friendly 시험: 세 radio enabled, 외부 AI 선택 시 설정 필드",
+    "rules.test.ts 허용 표 전체"
+   ],
+   "result": "pass",
+   "ref": [
+    ".routing/evidence/WO-wf28-impl-r1/check-e2e.log",
+    ".routing/evidence/WO-wf28-impl-r1/check-test.log",
+    ".routing/evidence/WO-wf28-impl-r1/1-setup-ranked.png",
+    ".routing/evidence/WO-wf28-impl-r1/3-setup-external.png"
+   ]
+  },
+  {
+   "criterion": "3. 키 값이 화면·가짜 서버 응답 어디에도 없음(테스트)",
+   "checks": [
+    "key leak 시험: 설정에서 등록 → 클라이언트 이동으로 versus → 지휘 방식 탭(외부 AI 적용)과 AI 기록 탭 → 탭마다 DOM(page.content+innerText), 그 동안의 가짜 서버 JSON 왕복 문자열 전부(바늘 번호만 기록, 키 상태·설정·기록 응답 표지로 훑음 확인), 네트워크·저장소 등 Recorder 표면",
+    "변이로 실패 확인"
+   ],
+   "result": "pass",
+   "ref": [
+    ".routing/evidence/WO-wf28-impl-r1/check-e2e.log",
+    ".routing/evidence/WO-wf28-impl-r1/mutation-run2-soft.log"
+   ]
+  },
+  {
+   "criterion": "4. 대전 띠, 1인 대전 일시정지·닫으면 원래대로",
+   "checks": [
+    "friendly·ranked·league 시험에서 띠 문구",
+    "solo 시험: 열면 일시정지(aria-pressed true, 2.5초 동안 게임 시각 그대로), 닫으면 재개; 이미 멈춘 전투는 닫아도 멈춘 채"
+   ],
+   "result": "pass",
+   "ref": [
+    ".routing/evidence/WO-wf28-impl-r1/check-e2e.log",
+    ".routing/evidence/WO-wf28-impl-r1/2-setup-friendly-band.png",
+    ".routing/evidence/WO-wf28-impl-r1/5-solo-paused.png"
+   ]
+  },
+  {
+   "criterion": "5. 다섯 검사(e2e E2E_PORT=3161)",
+   "checks": [
+    "typecheck, lint, test, engines, e2e"
+   ],
+   "result": "pass",
+   "ref": ".routing/evidence/WO-wf28-impl-r1/check-e2e.log"
+  }
+ ],
+ "choices": [
+  "설계 후보 (a) 채택: 편성 화면 CommandSetup을 import(편성 파일 수정 없음). 그 컴포넌트가 방식 radio와 순위전·AI 대 AI 안내를 직접 그리므로, 비활성 방식의 이유는 그 안내로 보이고 allowedModes는 '고를 수 있는 방식이 있나(없으면 fieldset disabled·적용 버튼 없음 — 리그전)'와 '초안 방식으로 적용할 수 있나'와 그 이유에 쓴다. 두 규칙은 표 전체에서 같다(리그전만 창이 추가로 전부 읽기 전용).",
+  "allowedModes 시그니처를 (matchKind)로 줄임: 지시서의 (matchKind, side, isOwnSide) 중 side·isOwnSide는 표의 어떤 칸도 바꾸지 않는다. 상대 진영은 폼을 그리지 않는 것으로 처리(대전: 숨김 문구, 1인 대전: '상대 진영: 내장 AI', 연습전: 두 진영 폼).",
+  "탭은 ui/Tabs를 쓰지 않고 그 CSS만 써서 제어형으로 만듦: ui/Tabs는 처음 탭을 items[0]으로 고정하고 쓰기 범위 밖이다. 상태바의 'AI 기록' 버튼이 그 탭으로 열려야 해서 열린 탭을 BattleView의 dialog가 갖는다.",
+  "적용 결과의 오류는 BattleView의 control(실패 시 '다시 연결하는 중')을 거치지 않고 창이 직접 getGameApi().control을 부른다: key_missing·external_ai_not_allowed를 이유로 보여야 해서. 그 밖의 실패는 '보내지 못했다' + 같은 초안이면 같은 명령 id로 재전송.",
+  "대기 표시는 ack.appliesInMs로 쓰고, 서버 sync의 설정이 보낸 설정과 같아질 때 사라진다(타이머가 아니라 반영 관측).",
+  "AI 기록은 sync rev가 바뀔 때마다 다시 읽는다(창이 열린 동안만), 최근 행이 위.",
+  "e2e 적용 시험은 개발 설정 지연을 3초로 둔다(localStorage dcp.dev.delaySec): 문구는 ack에서 와서 '3초 뒤 반영'. 전투 화면은 주 스레드가 한 번에 ~0.7초 막혀(창 닫힌 상태에서도 5초에 타이머 12번) 1초 대기 표시가 단언 사이에 사라졌다. 표시 변화는 MutationObserver로 모두 기록해 단언한다. 단언 대상은 그대로이고 기다림(20초)·파일 시간 예산(180초)만 늘림.",
+  "키 누설의 '가짜 서버 응답' 표면: 가짜 서버는 브라우저 안에서 요청·응답을 JSON으로 왕복시킨다(client.ts jsonCopy/viaJson). 시험이 JSON.stringify를 감싸 그 문자열마다 바늘을 찾고 적중한 바늘 번호만 남긴다(전부 쌓으면 페이지가 느려져 처음 시도에서 시험이 흔들렸다). 등록 뒤부터 훑는다(등록 요청 자체는 키를 싣는다 — #29의 영역).",
+  "seed 세 전투의 길이를 2160분으로: 180분이면 리그전이 페이지를 연 뒤 80초에 끝나 느린 실행에서 창이 사라진다."
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "diff 전체(37953d7..HEAD)를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음(grep console./TODO/debugger/zz 0건), 임시 시험 파일(zz-*) 모두 지움",
+   "추측성 추상화·불필요한 방어 코드 없음. 관계없는 수정·포맷 변경 없음. BattleView는 창 연결 22줄만, 서랍 section(#27 영역) 손대지 않음",
+   "쓰기 범위: src/components/army/**·map/**·api/**(seed 제외)·engine/** 수정 없음, 새 의존성 없음, push·PR 없음",
+   "보안 조건: 화면은 putKey·deleteKey를 부르지 않고(grep 0건) keyStatus의 registered·registeredAt만 씀",
+   "newId 한 줄이 BattleView와 SetupTab에 따로 있다(공용으로 빼지 않음)"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "수용 기준 1~5 모두 e2e/Vitest로 확인",
+   "evidence": ".routing/evidence/WO-wf28-impl-r1/check-e2e.log, .routing/evidence/WO-wf28-impl-r1/check-test.log",
+   "label": "measured"
+  },
+  {
+   "claim": "키 누설 시험은 키가 응답이나 DOM 속성에 실리면 실패한다",
+   "evidence": ".routing/evidence/WO-wf28-impl-r1/mutation-run1-hard.log, .routing/evidence/WO-wf28-impl-r1/mutation-run2-soft.log",
+   "label": "measured"
+  },
+  {
+   "claim": "전투 화면 주 스레드가 창과 무관하게 한 번에 ~0.7초 막힌다(창 닫힘 max 724ms, 지휘 방식 탭 645ms, AI 기록 탭 695ms, 5초에 타이머 11~12회)",
+   "evidence": "임시 e2e zz-lag(지운 파일), 단독 실행 1회",
+   "label": "measured"
+  },
+  {
+   "claim": "보내지 못한 적용을 같은 id로 다시 보내는 경로는 시험이 없다(가짜 서버에 control 전송 실패를 일으킬 수단이 없다)",
+   "evidence": "SetupTab.tsx apply()",
+   "label": "inferred"
+  },
+  {
+   "claim": "seed 세 전투 추가로 페이지를 열 때마다 seed 비용이 늘었다(리그전 따라잡기는 처음 읽을 때만)",
+   "evidence": "seed.ts, client.ts matchFor→advance",
+   "label": "inferred"
+  }
+ ],
+ "out_of_scope_findings": [
+  "GameApi.aiLog(matchId)에 as가 없어 연습전에서는 한 진영(mine[0]=공격측)의 기록만 볼 수 있다. 연습전 방어측 AI 기록을 보려면 계약 변경이 필요(이번 범위 밖).",
+  "BattleView의 control()은 어떤 실패든 setLink(false)('다시 연결하는 중')로 처리한다: pace 등 ApiError(forbidden 등)도 연결 끊김으로 보인다. 창의 설정 적용은 이 경로를 쓰지 않아 영향 없음.",
+  "전투 화면(지도 그리기)이 headless 소프트웨어 GL에서 주 스레드를 한 번에 ~0.7초 막는다. 병렬 e2e에서 클릭 하나가 몇 초 걸리고 짧은 표시를 놓치는 원인.",
+  "편성 화면 CommandSetup의 radio name이 'command-mode'로 고정이라 한 form 안에서 두 번 쓰면 묶인다(이 창은 진영마다 form을 따로 둬 피함).",
+  "실패했던 전체 e2e 실행 기록: e2e-run1(90초 시간 초과, 긴 시험), e2e-run2(대기 표시 poll 5초 부족), e2e-run3(90초 시간 초과) — 모두 이 파일의 시험이고 단언 실패가 아니라 대기 시간 문제. 고친 뒤 전체 실행 81 passed."
+ ],
+ "open_decisions": [
+  "allowedModes 시그니처를 (matchKind)로 줄인 것(지시서 설계 노트는 (matchKind, side, isOwnSide)) — host 확인 요망. 필요하면 인자를 되살리는 것은 작은 수정.",
+  "e2e 파일 시간 예산 180초(다른 전투 스펙은 test.slow() 90초) — 리뷰에서 시험을 더 쪼개는 쪽을 원하면 조정 가능."
+ ]
+}

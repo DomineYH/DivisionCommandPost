@@ -1,0 +1,12 @@
+# 빨강: fog.boundary.test.ts를 고치기 전(HEAD 42d263c)에 돌림. 헛돌지 않음 단언(후퇴·명중·와해·관측 여부)은 통과하고 누설 단언에서 실패
+   × F-1: an enemy that retreats out of sight in the minute of the assault is shown, aimed at and reported where it was observed 43ms
+   × F-2 (C4): a hit on an enemy that left my sight this minute does not reach my score 9ms
+   × F-2 (C4): an enemy first spotted and broken in the same minute counts toward my score 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { level: 'identified', …(6) } ] to deeply equal [ { level: 'identified', …(6) } ]
+ ❯ src/api/fake/fog.boundary.test.ts:66:22
+AssertionError: expected 1 to be +0 // Object.is equality
+ ❯ src/api/fake/fog.boundary.test.ts:94:36
+AssertionError: expected +0 to be 1 // Object.is equality
+ ❯ src/api/fake/fog.boundary.test.ts:113:36
+      Tests  3 failed (3)

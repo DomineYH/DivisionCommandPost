@@ -1,0 +1,38 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/map/overlays.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf26
+
+ ❯ src/components/map/overlays.test.ts (4 tests | 1 failed) 24ms
+   × a destroyed unit draws no route or attack arrow 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/map/overlays.test.ts > a destroyed unit draws no route or attack arrow
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/components/map/overlays.test.ts:35:25
+     33|   expect(strokes(sync)).toBeGreaterThan(0);
+     34|   const gone = { ...sync, myUnits: sync.myUnits.map((u) => (u.order.ty…
+     35|   expect(strokes(gone)).toBe(0);
+       |                         ^
+     36| });
+     37|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  22:33:36
+   Duration  204ms (transform 38%, tests 33%, import 23%, worker 6%)
+

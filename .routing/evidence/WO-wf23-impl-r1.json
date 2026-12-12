@@ -1,0 +1,95 @@
+{
+  "task_id": "wf-23",
+  "order_id": "WO-wf23-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "4411f0a447e5d722cb17266e7acc0997685e450d",
+  "head_revision_note": "코드의 마지막 커밋. 이 보고서와 v2 출력은 그 위의 다음 커밋에 들어간다(마지막 줄의 해시).",
+  "input_version": "m1/integration@a2c7ec6",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 GameApi 계약 타입(src/api/types.ts), ApiError(src/api/errors.ts), src/api 밖에서 가짜 서버 import를 막는 lint 경계. 이슈 #23 1단계(계획 S0·S1). 가짜 서버는 만들지 않음.",
+  "playbook_id": "feature",
+  "playbook_sha256_prefix": "628ab04a509bce9e",
+  "changes": [
+    {"path": "eslint.config.mjs", "what": "src/api/** 밖 전부에 no-restricted-imports: @/api/fake, @/api/fake/**, **/api/fake, **/api/fake/**"},
+    {"path": "src/api/boundary.test.ts", "what": "ESLint 클래스의 lintText로 경계 규칙을 검사(10개 경우)"},
+    {"path": "src/api/types.ts", "what": "계약 타입 전부와 GameApi(메서드 32개). 다른 파일 의존 없음"},
+    {"path": "src/api/errors.ts", "what": "ApiError(code: ApiErrorCode, detail?)"},
+    {"path": "src/api/types.test.ts", "what": "@ts-expect-error 타입 수준 테스트 9개 + 응답 타입 전체의 키 값 필드 부재 검사. vitest에서도 실행됨"},
+    {"path": ".routing/evidence/wf23/*", "what": "빨강·초록·다섯 검사 출력 원문"}
+  ],
+  "units": [
+    {
+      "id": "S0",
+      "commit": "87d59ba",
+      "red": {"command": "npx vitest run src/api/boundary.test.ts", "result": "6 failed | 4 passed — 금지 6경우가 메시지 0개(규칙 없음), 허용 4경우는 통과", "ref": ".routing/evidence/wf23/s0-red.txt"},
+      "green": {"command": "npx vitest run src/api/boundary.test.ts && npm run lint && npm run typecheck", "result": "10 passed, lint exit 0, typecheck exit 0", "ref": ".routing/evidence/wf23/s0-green.txt"}
+    },
+    {
+      "id": "S1",
+      "commit": "4411f0a",
+      "red": {"command": "npx tsc --noEmit (초안 적용)", "result": "exit 2 — TS2578 Unused '@ts-expect-error' 8건(미식별 4, 잔상 2, UnitId→ContactId 1, 콜백 인자 1) + TS2322 키 필드 검사 1건('maskedKey')", "ref": ".routing/evidence/wf23/s1-red.txt", "draft": ".routing/evidence/wf23/s1-draft.diff — 최종본에서 상표(T|B), never 금지(unknown), 인자 없는 콜백((hint?)=>void)을 풀고 KeyStatus에 maskedKey를 넣은 판"},
+      "green": {"command": "npm run typecheck; npx vitest run src/api; npm run lint", "result": "typecheck exit 0, 2 files 14 tests passed, lint exit 0", "ref": ".routing/evidence/wf23/s1-green-typecheck.txt, .routing/evidence/wf23/s1-green-test.txt"}
+    }
+  ],
+  "verification": [
+    {"id": "V1", "result": "pass", "detail": "수용 기준 3·4의 빨강→초록: units[].red/green", "ref": ".routing/evidence/wf23/s0-red.txt, s0-green.txt, s1-red.txt, s1-green-*.txt"},
+    {"id": "V2", "result": "pass", "command": "PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc; npm run typecheck && npm run lint && npm run test && npm run engines && npm run e2e", "detail": "깨끗한 작업 트리, git merge m1/integration = Already up to date 뒤 실행. 종료 코드 0. test 3 files 16 passed, engines native=wasm 해시 일치, e2e 2 passed", "ref": ".routing/evidence/wf23/v2-five-checks.txt"},
+    {"id": "V3", "result": "pass", "detail": "claims의 대응표"}
+  ],
+  "acceptance": [
+    {"criterion": 1, "check": "V3 대응표 + typecheck", "result": "pass", "ref": "src/api/types.ts"},
+    {"criterion": 2, "check": "typecheck(타입이 ApiErrorCode)", "result": "pass", "ref": "src/api/errors.ts:3-11"},
+    {"criterion": 3, "check": "npm run typecheck로 types.test.ts 검사, 빨강→초록", "result": "pass", "ref": ".routing/evidence/wf23/s1-red.txt, s1-green-typecheck.txt"},
+    {"criterion": 4, "check": "src/api/boundary.test.ts 빨강→초록", "result": "pass", "ref": ".routing/evidence/wf23/s0-red.txt, s0-green.txt"},
+    {"criterion": 5, "check": "다섯 검사 종료 코드 0, app/**·src/components/**·src/messages/ko.ts 변경 없음(git diff --stat)", "result": "pass", "ref": ".routing/evidence/wf23/v2-five-checks.txt"}
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 전체(git diff m1/integration)를 다시 읽음: 설명조·잔여 주석 없음(주석은 계약의 규칙·근거만), 디버그 출력·주석 처리한 코드·담당자 없는 TODO 없음, 추측성 추상화·방어 코드 없음, 관계없는 수정·포맷 변경 없음, 이름과 구조는 계획 1.1을 따름.",
+      "types.ts가 447줄로 300줄 검토 신호를 넘는다. 계약 타입의 단일 소유자(설계 노트 1.3)라 나누지 않았다.",
+      "@ts-expect-error 시험은 변수를 거쳐 대입해(여분 속성 검사가 꺼진 경로) never 금지가 실제로 막는지 본다."
+    ]
+  },
+  "claims": [
+    {"claim": "Q1 미식별 적 = level, contactId, hex 정확히 세 키, 나머지 속성은 ?: never", "ref": "src/api/types.ts:11-12, 33-43", "label": "measured"},
+    {"claim": "Q2 잔상은 칸·시각만, contactId·level 금지; 삭제 규칙(90분·재관측만) 명시", "ref": "src/api/types.ts:55-60", "label": "measured"},
+    {"claim": "Q3 배속·일시정지는 control의 kind:'pace', 대전에서 forbidden", "ref": "src/api/types.ts:143-149", "label": "measured"},
+    {"claim": "Q9 SyncBase.opponent.faction: FactionId | null (편성 단계 null)", "ref": "src/api/types.ts:158-162", "label": "measured"},
+    {"claim": "Q4·Q5·Q10 표에 없는 메서드·가짜 로그인·자동 매칭은 lobby 알림+queueStatus", "ref": "src/api/types.ts:404-447", "label": "measured"},
+    {"claim": "수정 1 signIn → Promise<SignInResult>, pending 분기", "ref": "src/api/types.ts:273-275, 407", "label": "measured"},
+    {"claim": "수정 2 acks를 SyncBase로, CommandRejectReason에 wrong_phase", "ref": "src/api/types.ts:133, 163", "label": "measured"},
+    {"claim": "수정 3 rev 단조 증가, 상대 밀리초 기준은 응답 생성 순간, 같은 CommandId 재전송 규칙", "ref": "src/api/types.ts:3, 134, 157", "label": "measured"},
+    {"claim": "수정 4 접촉·잔상은 고정 갱신 경계에서만 변함(폴링 무관)", "ref": "src/api/types.ts:190-191", "label": "measured"},
+    {"claim": "수정 5 seq·EventCursor는 진영별 공개 사건열 번호", "ref": "src/api/types.ts:97-98", "label": "measured"},
+    {"claim": "수정 6 {q,r} 유지, visibleHexes = r*mapWidth+q, BattleSync.mapWidth, 미배치는 hex: null(DeployUnit)", "ref": "src/api/types.ts:91, 177, 188-189", "label": "measured"},
+    {"claim": "수정 7 ControlRequest는 kind별 유니온 하나", "ref": "src/api/types.ts:145-149", "label": "measured"},
+    {"claim": "수정 8 Replay 명령 기록은 내부 UnitId 대상, 반영 게임 시각, 같은 분 안 적용 순서; sync 횟수 의존 값 없음", "ref": "src/api/types.ts:226-255", "label": "measured"},
+    {"claim": "수정 9 HTTP·직접 읽기 실패를 ApiError로 바꾸는 것은 실제 어댑터 책임이라고 계약 주석에 적음", "ref": "src/api/types.ts:400-403", "label": "measured"},
+    {"claim": "수정 10 JSON 왕복 규칙을 계약 머리에 적음. 대표 응답 표본의 왕복 테스트는 가짜 서버가 응답을 만드는 지시서 ②의 몫", "ref": "src/api/types.ts:2", "label": "measured"},
+    {"claim": "어떤 GameApi 응답 타입에도 key/Key/secret/Secret을 포함하는 필드 이름이 없다(깊이 검사)", "ref": "src/api/types.test.ts:62-76", "label": "measured"}
+  ],
+  "local_discretion": [
+    "LoadoutId 상표를 더해 deleteLoadout(id: LoadoutId)로 함(계획은 string). 다른 id와 섞이지 않게.",
+    "IdentifiedContact의 금지 목록에 faction을 더함(허용 목록 원칙. 계획 초안에는 없음).",
+    "BattleEvent.retreat의 unitId?: UnitId를 unitId: UnitId | null로(undefined에 뜻 두기 금지 규칙).",
+    "DeployUnit = Omit<OwnUnit,'hex'> & { hex: Hex | null }로 미배치를 배치 단계에만 두어, 전투 화면이 null을 다루지 않게 함.",
+    "Board 타입('pvp'|'ai_league'|'vs_builtin')과 Season 타입(데모 WG.SEASONS 네 개)을 따로 이름 붙임.",
+    "ApiErrorCode는 타입이라 types.ts에 두고 errors.ts가 import type으로 씀(types.ts 무의존 유지). ApiError에 name='ApiError'.",
+    "테스트 파일 이름은 계획과 같음(src/api/types.test.ts, src/api/boundary.test.ts). 경계 테스트에 '@/api/fake'(하위 경로 없음)와 src/api/index.ts의 './fake/server'도 더함."
+  ],
+  "out_of_scope_findings": [
+    "S1 빨강은 최종본을 먼저 쓰고 금지를 뺀 초안을 적용해 얻었다(초안 diff 증거 보관). 시간 순서상 테스트가 먼저였으나 초안 파일을 따로 커밋하지는 않았다."
+  ],
+  "open_decisions": [
+    "IsoDateTime(문자열) 절대 시각을 전투 밖 표시에만 씀: KeyStatus.registeredAt, MyRecord.matches[].endedAt. 계획의 '상대 밀리초' 규칙은 전투 시간에 대한 것으로 해석 [#29 등록 상태, #33 지난 전투].",
+    "MatchResult 필드: verdict 5단계(데모 Demo/사단지휘소.html:725 결정적 승리~결정적 패배, 내 진영 기준), losses는 양측 {strengthLost, unitsDestroyed}, standing {board, pointsGained, rankBefore, rankAfter, counted} | null [#33].",
+    "Room: members[].side는 Side | null(무작위 배정이면 시작 전 null), status 'waiting'|'started'|'closed'; RoomSettings.sides 'host_attacker'|'host_defender'|'random'; credits 80|100|130 [#30, 계획 표].",
+    "QueueStatus: idle | waiting{waitedMs} | matched{matchId}. 로비의 '대기 인원' 수는 넣지 않음(필드 추가로 가능) [#30, PRD 10장 lobby 채널].",
+    "Replay에 지휘 방식 변경(control) 기록은 넣지 않음. 내장 AI가 엔진 안에서 결정적으로 명령을 만드는지 기록을 재생하는지는 #24에서 정할 일 [#34, Q8].",
+    "AiLog 항목의 명령은 Command['type'] + 칸(hex | null)로 표시용만 담음. 지난 ContactId는 쓰지 않음 [#28].",
+    "BattleMap: width/height, 칸별 terrain('plain'|'hill'|'mountain'|'river'|'sea', 데모 TER_NAME), elevation, roads/towns/streams(칸 번호 목록), objectives{id,name,hex,points}, history. 배치 구역은 DeploySync.zone에만 [#25, PRD 9장 maps].",
+    "Catalog: Stat<T> = {value, estimated, sources: Citation[]}, Citation.page는 string | null. UnitType 능력치는 PRD 9장 unit_types 열 기준, ammo는 Stat | null. standardLoadouts는 리그전 고정 편성 [#31, #35, PRD 5.5].",
+    "Leaderboard에 시즌 목록은 넣지 않음(season 하나와 rows). AI 리그 행만 ai != null [#33]."
+  ]
+}

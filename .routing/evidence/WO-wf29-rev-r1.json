@@ -1,0 +1,49 @@
+{
+  "task_id": "wf-29",
+  "order_id": "WO-wf29-rev-r1",
+  "order_revision": 1,
+  "reviewed_revision": "6d75fbf288a332b62a7c90b65e78af0d70174984",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-1",
+      "blocking": false,
+      "summary": "첫 화면(/)에서 로그인하면 표시 이름 단계 완료 전에 /lobby로 이동해 이름 단계 중 로그아웃 시 /lobby에 머물며, 요청 도중 언마운트돼도 클로저의 router.push(\"/lobby\")가 실행될 수 있다.",
+      "proof": "src/components/account/SignInPanel.tsx:26-28에서 await step() 성공 직후(표시 이름 단계 진입 시점) if (pathname === \"/\") router.push(\"/lobby\")를 호출하며 언마운트 가드가 없다. 정상 흐름(이름 저장 → /lobby)은 U2·E1을 만족하고 M1 가짜 서버는 1 마이크로태스크로 응답하므로 현재 AC를 깨지 않는다.",
+      "file_line": "src/components/account/SignInPanel.tsx:26-28"
+    },
+    {
+      "id": "F-2",
+      "blocking": false,
+      "summary": "DisplayNameForm.save()가 catch에서만 setBusy(false)를 호출해, 지시서 ②의 설정 화면처럼 성공 뒤에도 마운트를 유지하는 곳에서 재사용하면 저장 버튼이 비활성으로 남는다.",
+      "proof": "src/components/account/DisplayName.tsx:32-42에서 try 블록 완료 후 setBusy(false)가 없다. 지시서 ①에서는 NameStep이 성공 즉시 RouteGate에 의해 언마운트되므로 결함이 발현하지 않으며, 지시서 ②에서 설정 화면에 재사용할 때 보완이 필요하다.",
+      "file_line": "src/components/account/DisplayName.tsx:32-42"
+    },
+    {
+      "id": "F-3",
+      "blocking": false,
+      "summary": "SessionProvider의 초기 actions.confirm()과 NameStep의 signOut()에 reject 처리가 없어, M3 실제 어댑터에서 네트워크 오류가 나면 미처리 프로미스 거부와 loading 고착이 발생할 수 있다.",
+      "proof": "src/components/session/SessionProvider.tsx:14(useEffect(() => void actions.confirm(), [actions]))와 src/components/account/DisplayName.tsx:18(onClick={() => void signOut()})에 .catch 처리가 없다. M1 가짜 서버의 session()/signOut()은 실패하지 않아 현재는 발현하지 않는다(구현자 out_of_scope_findings에도 기록됨).",
+      "file_line": "src/components/session/SessionProvider.tsx:14"
+    }
+  ],
+  "safety_fact": {
+    "statement": "app/ 아래 모든 보호 화면(lobby, army, deploy, battle, result, replay, settings)은 서버 컴포넌트에서 사용자 자료를 조회·직렬화하지 않는 얇은 셸이며, 브라우저 자료 접근자인 getGameApi()는 서버 렌더링 시 즉시 예외를 던진다(src/api/index.ts:12). 따라서 RouteGate가 클라이언트 관문으로서 loading·signedOut·nameStep 상태에서 {children}을 렌더링하지 않으면 보호 화면의 SSR HTML과 클라이언트 마운트 양쪽 모두에 사용자 자료 노출이나 보호 화면 클라이언트 컴포넌트의 getGameApi() 호출이 일어나지 않는다.",
+    "level": "ran",
+    "ref": "app/lobby/page.tsx:1-5, app/army/page.tsx:1-5, app/deploy/page.tsx:1-5, app/battle/page.tsx:1-5, app/result/page.tsx:1-5, app/replay/page.tsx:1-5, app/settings/page.tsx:1-5, src/api/index.ts:11-15; 프로덕션 빌드 서버 SSR HTML(<main><p role=\"status\">로그인 확인 중</p></main>) 및 Playwright 런타임 검증"
+  },
+  "cleared": [
+    "AC-1·AC-2(첫 로그인 이름) e2e E1~E5 및 U4(이름 없는 사용자의 공개 화면 이름 단계) 통과; 기존 e2e/navigation.spec.ts·e2e/units.spec.ts 무수정 통과 (npm run e2e: 13 passed)",
+    "관문(RouteGate): 보호 라우트 7개(/lobby, /army, /deploy, /battle, /result, /replay, /settings)와 미등록 경로(/no-such-screen, /settings/extra)가 리디렉션 없이 같은 URL에서 막힘; SSR 및 첫 클라이언트 렌더는 loading→wait라 보호 화면 클라이언트 컴포넌트가 마운트되지 않음(getGameApi() 미호출); 공개 라우트(/, /leaderboard, /units)는 로그아웃에서도 접근 가능하며 이름 없는 로그인 사용자는 공개 화면에서도 NameStep이 먼저 표시됨; 보호 화면은 key=userId로 사용자 교체 시 재마운트·로그아웃 시 언마운트됨",
+    "세션 단일 소유자: SessionProvider 외 어떤 화면도 api.session()/signIn()/signOut()/setDisplayName()을 직접 호출하지 않음; sessionActions의 세대 번호(gen)가 늦은 session()·setDisplayName() 응답의 덮어쓰기를 차단하며 session.test.ts가 deferred()로 실제 역전 순서를 만들고 confirm()===null 갈래도 검증함; SessionProvider는 마운트 시 confirm()을 1회만 호출해 이메일 대기 중 가짜 session() 확정 부작용을 일으키지 않음(런타임 600ms 대기 검증)",
+    "개발 스위치(dcp.dev.signIn): src/api/index.ts:13 초기화에서만 getAutoSignIn()을 읽음; 스위치가 꺼지거나 \"1\" 외 값(\"0\", \"true\")일 때 보호 라우트 진입 경로 없음; src/api/dev.ts는 여전히 가짜 서버를 내보내지 않음(F-7, index.test.ts 통과)",
+    "이메일 비노출 및 오류 표시: 이메일 대기 확정 뒤 NameStep과 로비 DOM(page.content()) 어디에도 이메일 주소가 남지 않음; errorText(errors.ts)가 코드→고정 문구 표만 사용하고 error.message·detail·원시 코드를 그리지 않음을 코드와 전 ApiErrorCode 대상 errors.test.ts로 확인",
+    "제약·공통 조건: 새 의존성 없음(package.json·lock 무변경), Server Action·Route Handler 없음, 화면은 @/api만 import, types.ts·가짜 서버 로직 무변경, 한국어 문구는 src/messages/ko.ts에 분리되고 GLOSSARY.md 금지 용어 없음, 1440×900 스크린숏 4매 확인",
+    "다섯 검사: typecheck(exit 0), lint(exit 0), engines(exit 0, native==wasm hash 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7), e2e(exit 0, 13 passed), test(13/15 파일·91/93 통과; 실패 2건은 지시서에 명시된 기존 부하 의존 5s 시간 초과인 src/api/boundary.test.ts·src/api/fake/fog.e2e.test.ts뿐이며, 두 파일만 --testTimeout=60000으로 재실행해 13/13 통과 확인)"
+  ],
+  "not_reviewed": [
+    "지시서 ② 범위인 설정 화면(app/settings/page.tsx 본문, E6 표시 이름 변경, E4의 이름 있는 사용자 재로그인, API 키 보호·누설 검사, 탈퇴 버튼 자리)",
+    "실제 Supabase Auth(M3) 리디렉션·PKCE·네트워크 실패 경로 및 브라우저 비밀번호 관리자 수동 확인(V8)",
+    ".routing/tasks/wf-24.json·.routing/evidence/wf24-host-decisions.md 등 m1/integration 병합으로 유입된 타 작업 라우팅 기록"
+  ]
+}

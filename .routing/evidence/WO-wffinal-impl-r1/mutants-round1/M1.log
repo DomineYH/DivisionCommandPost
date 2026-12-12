@@ -1,0 +1,38 @@
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+  1) [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: row text is only the allowed labels
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /^Anthropic 등록됨 · \d{4}-\d{2}-\d{2} 등록 교체 삭제$/
+    Received string:  "Anthropic 등록됨 · 2026-12-11 등록 sk-ant-LEAKTEST-<masked> 교체 삭제"
+
+      19 |   await expect(row.getByRole("button", { name: k.replace })).toBeVisible();
+      20 |   const text = (await row.innerText()).replace(/\s+/g, " ").trim();
+    > 21 |   expect(text, "row text is only the allowed labels").toMatch(
+         |                                                       ^
+      22 |     new RegExp(`^${k.providers.anthropic} ${k.registered} · \\d{4}-\\d{2}-\\d{2} ${k.registeredOn} ${k.replace} ${k.remove}$`),
+      23 |   );
+      24 | }
+        at saved (/tmp/wffinal-mut/e2e/key-leak.spec.ts:21:55)
+        at /tmp/wffinal-mut/e2e/key-leak.spec.ts:113:3
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L1 --retries=0 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1

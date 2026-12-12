@@ -1,0 +1,41 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/decisions.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/decisions.test.ts (8 tests | 1 failed) 618ms
+   × 수정 4: what a side learns does not depend on how often it polls 170ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/decisions.test.ts > 수정 4: what a side learns does not depend on how often it polls
+AssertionError: attacker @7: expected { contacts: [], ghosts: [] } to deeply equal undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "contacts": [],
+  "ghosts": [],
+}
+
+ ❯ src/api/fake/decisions.test.ts:73:79
+     71|   for (const side of ["attacker", "defender"] as const) {
+     72|     expect(rarely[side].size).toBeGreaterThan(10);
+     73|     for (const [asOf, view] of rarely[side]) expect(view, `${side} @${…
+       |                                                                               ^
+     74|   }
+     75|   expect([...often.attacker.values()].some((v) => v.contacts.some((c) …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  11:52:42
+   Duration  845ms (tests 86%, transform 10%, import 4%, worker 1%)
+

@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/fog.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/fog.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/fog.test.ts [ src/api/fake/fog.test.ts ]
+Error: Cannot find package '@/api/fake/fog' imported from /home/dominelinux/wt/DivisionCommandPost/wf23/src/api/fake/fog.test.ts
+ ❯ src/api/fake/fog.test.ts:4:1
+      2| import { expect, test } from "vitest";
+      3| import type { Hex, Side, UnitId, UnitTypeId } from "@/api/types";
+      4| import { createFog, recordEvents, refresh } from "@/api/fake/fog";
+       | ^
+      5| import { typeOf } from "@/api/fake/seed-catalog";
+      6| import { makeUnit, type Level, type SimUnit, type Truth } from "@/api/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:41:57
+   Duration  200ms (worker 96%, environment 4%)
+

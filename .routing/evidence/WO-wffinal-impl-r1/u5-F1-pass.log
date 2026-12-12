@@ -1,0 +1,17 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/replayScore.test.ts src/api/replay.test.ts src/components/replay src/api/fake/
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wffinal
+
+
+ Test Files  19 passed | 1 skipped (20)
+      Tests  97 passed | 2 skipped (99)
+   Start at  22:30:23
+   Duration  5.57s (tests 87%, import 8%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~304ms startup each (spawn + environment, per file)
+             at least ~564ms faster with isolate: false — reuses workers across files instead of one per file
+

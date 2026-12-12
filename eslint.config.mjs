@@ -1,0 +1,90 @@
+import { builtinModules } from "node:module";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const engineGlobals = ["window", "document", "navigator", "localStorage", "sessionStorage", "Date", "performance", "setTimeout", "setInterval", "requestAnimationFrame", "fetch", "console", "crypto"];
+const transcendental = ["pow", "sin", "cos", "tan", "exp", "log", "sqrt", "hypot", "atan", "atan2"];
+const engineMessage = "규칙 엔진은 자기 폴더의 모듈만 import한다.";
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  {
+    // 화면은 GameApi(@/api)만 본다. 가짜 서버와 엔진을 직접 import하는 곳은 src/api 안뿐이다 (#23, #24).
+    ignores: ["src/api/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/api/fake", "@/api/fake/**", "**/api/fake", "**/api/fake/**"],
+              message: "가짜 서버는 @/api(GameApi)로만 쓴다.",
+            },
+            {
+              group: ["@/engine", "@/engine/**", "**/engine", "**/engine/**"],
+              message: "규칙 엔진은 @/api(GameApi)로만 쓴다.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // 각본 대역(ScriptedSim과 그 각본)은 테스트 전용이다. 운영 경로는 EngineSim만 만든다 (#24 계획 7장 K2).
+    files: ["src/api/**"],
+    ignores: ["src/api/**/*.test.ts", "src/api/fake/testkit.ts", "src/api/fake/scripted.ts", "src/api/fake/script.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["@/api/fake/scripted", "@/api/fake/script", "**/scripted", "**/script"], message: "각본 대역은 테스트에서만 쓴다." }] },
+      ],
+    },
+  },
+  {
+    // 규칙 엔진: DOM·현재 시각·무작위·앱 코드 없이 상대 경로로만 (#24). 초월함수는 num.ts 한 곳.
+    files: ["src/engine/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*", "@/**", "**/api", "**/api/**", "react", "react/**", "react-dom", "react-dom/**", "next", "next/**", "pixi.js", "node:*"],
+              message: engineMessage,
+            },
+          ],
+          paths: builtinModules.map((name) => ({ name, message: engineMessage })),
+        },
+      ],
+      "import/no-restricted-paths": ["error", { zones: [{ target: "./src/engine", from: ".", except: ["./src/engine"], message: engineMessage }] }],
+      "no-restricted-globals": ["error", ...engineGlobals],
+      "no-restricted-properties": [
+        "error",
+        { object: "Math", property: "random", message: "난수는 rng.ts의 시드 난수만 쓴다." },
+        ...transcendental.map((property) => ({ object: "Math", property, message: "초월함수는 num.ts에만 둔다." })),
+      ],
+    },
+  },
+  {
+    files: ["src/engine/num.ts"],
+    rules: {
+      "no-restricted-properties": ["error", { object: "Math", property: "random", message: "난수는 rng.ts의 시드 난수만 쓴다." }],
+    },
+  },
+  {
+    // 오라클과 테스트는 node에서 데모 HTML을 읽고 시간을 잰다.
+    files: ["src/engine/testkit/**", "src/engine/**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["@/*", "@/**", "**/api", "**/api/**"], message: engineMessage }] },
+      ],
+      "import/no-restricted-paths": "off",
+      "no-restricted-globals": "off",
+      "no-restricted-properties": "off",
+    },
+  },
+  globalIgnores([".next/**", "next-env.d.ts", "target/**", "test-results/**", "playwright-report/**"]),
+]);

@@ -1,0 +1,249 @@
+{
+  "task_id": "wf-32",
+  "order_id": "WO-wf32-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "c15907a",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 배치 화면(#32): /battle?match= 에서 배치 단계면 방어측→공격측 배치 화면, 전투 지도 렌더러를 고치지 않고 조합",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "app/battle/page.tsx",
+      "what": "?fixture 없고 match가 있으면 MatchScreen(단계 분기), 아니면 기존 BattleScreen(fixture 경로 그대로)"
+    },
+    {
+      "path": "src/components/deploy/DeployScreen.tsx",
+      "what": "MatchScreen: sync로 단계 분기(deploy면 배치, 그 밖이면 BattleScreen), 알림(onNotify)+화면 복귀(visibilitychange)+남은 시간 0일 때 한 번 읽기, rev 가드, 언마운트 가드. Deploy: 구역 표시·놓기·옮기기·빼기·남은 부대·놓은 부대·남은 시간·방어측 진지 안내·외부 AI/자동 배치/확정 안내·배치 확정"
+    },
+    {
+      "path": "src/components/deploy/deploy.ts",
+      "what": "순수 로직: place/remove(구역은 sync의 zone만), notice(서버 상태만으로 external/auto/submitted), mapInput(DeploySync→렌더러용 BattleSync: 놓은 내 부대만, 구역=visibleHexes, 상대 자료 없음), clock(m:ss)"
+    },
+    {
+      "path": "src/components/deploy/deploy.module.css",
+      "what": "배치 화면 배치(UI #40 토큰)"
+    },
+    {
+      "path": "src/components/deploy/deploy.test.ts",
+      "what": "로직 단위 테스트 5개"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "ko.deploy 문구 추가(title 유지)"
+    },
+    {
+      "path": "src/api/fake/deploy.test.ts",
+      "what": "새 읽기 전용 테스트: 공격측 배치 중 sync·submitDeploy 응답(성공·거부)에 방어측 부대 id·칸·typeId 없음"
+    },
+    {
+      "path": "src/api/fake/seed.ts",
+      "what": "가짜 자료만: 배치 단계 친선전 deploy-atk(개발 사용자 공격측)·deploy-def(개발 사용자 방어측), 상대는 배치하지 않는 seed 사람"
+    },
+    {
+      "path": "e2e/deploy.spec.ts",
+      "what": "OR-3·OR-4 e2e 4개"
+    }
+  ],
+  "units": [
+    {
+      "id": "U1",
+      "commit": "df5b925",
+      "what": "AC2 가짜 서버 응답 테스트(가짜 서버 동작 변경 없음)",
+      "check": "npx vitest run src/api/fake/deploy.test.ts",
+      "result": "pass (이름 단언은 진영 간 같은 이름 '보병대대 1'이라 판별력이 없어 빼고 id·typeId·칸만 단언)"
+    },
+    {
+      "id": "U2",
+      "commit": "7cb752f",
+      "what": "seed 배치 단계 전투 2개",
+      "check": "npx vitest run src/api",
+      "result": "pass 76/76"
+    },
+    {
+      "id": "U3",
+      "commit": "7d221e6",
+      "what": "배치 순수 로직 + 단위 테스트",
+      "check": "npx vitest run src/components/deploy; npm run typecheck; npm run lint",
+      "result": "pass 5/5, typecheck·lint 0"
+    },
+    {
+      "id": "U4",
+      "commit": "1de8e81",
+      "what": "배치 화면·/battle 단계 분기·문구",
+      "check": "npm run typecheck; npm run lint; 실행 중 앱(next start :3160)에서 /battle?match=deploy-def 직접 조작·스크린숏 확인",
+      "result": "pass"
+    },
+    {
+      "id": "U5",
+      "commit": "ce58f4b",
+      "what": "e2e OR-3·OR-4",
+      "check": "E2E_PORT=3160 npx playwright test e2e/deploy.spec.ts",
+      "result": "첫 실행 1건 30초 초과(로비·편성 경유+가짜 지연 1초) → test.slow() 후 3/3 pass"
+    },
+    {
+      "id": "U6",
+      "commit": "9fc2ed1",
+      "what": "e2e가 가짜 자료 import 금지 규칙(no-restricted-imports)에 걸려 지도 크기·구역 칸을 상수로",
+      "check": "npm run lint; 전체 e2e",
+      "result": "lint 0, e2e 57 pass 2 skip"
+    },
+    {
+      "id": "U7",
+      "commit": "b00b7c1",
+      "what": "자기 검토에서 찾은 버그: 확정 뒤 차례가 넘어가 Deploy가 새로 마운트되면 submitted가 사라져 '자동 배치됐다'로 잘못 안내 → submitted를 MatchScreen으로 올림 + e2e 추가",
+      "check": "E2E_PORT=3160 npx playwright test e2e/deploy.spec.ts; typecheck; lint",
+      "result": "4/4 pass, 0, 0"
+    },
+    {
+      "id": "U8",
+      "commit": "c15907a",
+      "what": "selection 배열을 useMemo로 고정: 1초 타이머 다시 그리기가 매초 지도 scene.update를 부르던 것 제거",
+      "check": "전체 다섯 검사",
+      "result": "모두 exit 0 (e2e 58 pass 2 skip)"
+    },
+    {
+      "id": "U9",
+      "commit": "c15907a",
+      "what": "git merge m1/integration",
+      "check": "Already up to date (e84c6aa)",
+      "result": "변경 없음"
+    }
+  ],
+  "reproduction": null,
+  "verification": [
+    {
+      "id": "AC1",
+      "criterion": "OR-3·OR-4 흐름 e2e",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf32-impl-r1/check-e2e.txt (deploy.spec 4개: 방어측 놓기·옮기기·빼기·구역 밖 거부·확정→전투 / 공격측 대기→방어측 5분 초과 자동 배치→공격측 차례·확정→전투 / 내 5분 초과→서버 자동 배치 안내 / 방어측 확정 뒤 '배치를 확정했다'·상대 배치 중)"
+    },
+    {
+      "id": "AC2",
+      "criterion": "공격측 배치 중 sync·배치 응답에 방어측 부대 id·칸·typeId 없음(가짜 서버 응답 직접 검사)",
+      "result": "pass",
+      "ref": "src/api/fake/deploy.test.ts, .routing/evidence/WO-wf32-impl-r1/check-test.txt"
+    },
+    {
+      "id": "AC3a",
+      "criterion": "배치 구역 표시",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf32-impl-r1/01·02·03 png (구역 밖은 안개로 어둡게), deploy.test.ts 'map input … zone as the visible area'"
+    },
+    {
+      "id": "AC3b",
+      "criterion": "놓기·옮기기·빼기, 남은 부대 목록",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf32-impl-r1/check-e2e.txt deploy.spec:41, .routing/evidence/WO-wf32-impl-r1/01-defender-deploying.png"
+    },
+    {
+      "id": "AC3c",
+      "criterion": "제한 시간 5분 표시(remainingMs)",
+      "result": "pass",
+      "ref": "e2e 남은 시간 /^[45]:\\d\\d$/ 단언, deploy.test.ts clock"
+    },
+    {
+      "id": "AC3d",
+      "criterion": "시간 초과면 서버 자동 배치 결과를 보여 줌",
+      "result": "pass",
+      "ref": "deploy.spec:98 OR-4, .routing/evidence/WO-wf32-impl-r1/05-timeout-auto-placed.png"
+    },
+    {
+      "id": "AC3e",
+      "criterion": "방어측 '진지 최대로 시작' 안내",
+      "result": "pass",
+      "ref": "deploy.spec:41 defenderNote, 공격측에는 없음(deploy.spec:77)"
+    },
+    {
+      "id": "AC3f",
+      "criterion": "외부 AI 진영은 자동 배치됨 표시(M1 가짜)",
+      "result": "partial — 표시 로직은 단위 테스트 pass, e2e not_run",
+      "ref": "deploy.test.ts 'notices come only from server state' (league·practice 내 차례=external, 내가 내지 않았는데 다 놓임/차례 넘어감=auto)"
+    },
+    {
+      "id": "AC3g",
+      "criterion": "구역 밖 거부",
+      "result": "pass",
+      "ref": "deploy.spec:41 alert out_of_zone, .routing/evidence/WO-wf32-impl-r1/04-out-of-zone-rejected.png"
+    },
+    {
+      "id": "AC4",
+      "criterion": "다섯 검사(e2e E2E_PORT=3160)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf32-impl-r1/check-typecheck.txt, check-lint.txt, check-test.txt(316 pass 10 skip), check-engines.txt(native=wasm hash), check-e2e.txt(58 pass 2 skip) — 모두 exit 0, HEAD c15907a"
+    }
+  ],
+  "not_run": [
+    {
+      "what": "외부 AI 자동 배치 e2e",
+      "reason": "host 결정 H8: 외부 AI 진영의 서버 autoDeploy는 #24 지시서 ③(A4)에 있어 병합 전에는 돌 수 없다. 안내 표시 로직은 단위 테스트로 확인"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 전체(e84c6aa..c15907a)를 다시 읽음: 설명조·잔여 주석 없음, console·debugger·담당자 없는 TODO·주석 처리한 코드 없음(grep 확인)",
+      "추측성 추상화·불필요한 방어 코드 없음: 화면 대신 submitDeploy를 보내지 않음(H8), as는 연습전 sync에만",
+      "관계없는 수정·포맷 변경 없음. 렌더러(src/components/map/**)·types.ts·가짜 서버 로직·engine 수정 없음",
+      "이름과 구조는 주변(Army.tsx의 live 가드·armyError, BattleScreen의 툴바/본문/옆 패널 배치)을 따름",
+      "자기 검토로 버그 1(U7)·성능 1(U8)을 찾아 고침"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "렌더러를 고치지 않고 배치 구역·놓은 부대를 그린다",
+      "evidence": "deploy.ts mapInput이 BattleSync 입력을 만들고 BattleMapView를 그대로 씀; git diff e84c6aa -- src/components/map 비어 있음; 스크린숏 01~05",
+      "label": "measured"
+    },
+    {
+      "claim": "화면은 구역을 하드코딩하지 않는다",
+      "evidence": "deploy.ts place/mapInput은 s.zone만 사용. e2e만 가짜 구역(q≤4, q≥39)을 상수로 앎 — #24 ③이 구역 규칙을 바꾸면 e2e 상수 갱신 필요",
+      "label": "measured"
+    },
+    {
+      "claim": "폴링 루프 없음",
+      "evidence": "DeployScreen: onNotify + visibilitychange + 남은 시간 0에서 받은 sync마다 한 번 읽기. setInterval은 표시용 setNow만",
+      "label": "measured"
+    },
+    {
+      "claim": "세션 네 상태는 /battle의 RouteGate(signedIn 라우트)가 처리하고 배치 화면은 signedIn에서만 마운트된다(사용자마다 key로 새로 마운트)",
+      "evidence": "src/routes.ts /battle access signedIn, RouteGate.tsx gate()",
+      "label": "measured"
+    },
+    {
+      "claim": "전체 e2e의 첫 두 번 실행에서 battle-map 'cancelled pointer'와 deploy OR-3 첫 테스트가 시간 초과로 실패했고, 둘 다 단독 실행은 pass. U8(매초 scene.update 제거) 뒤 전체 e2e 58 pass",
+      "evidence": ".routing/evidence/WO-wf32-impl-r1/check-e2e-run1-load.txt, .routing/evidence/WO-wf32-impl-r1/check-e2e-run2-load.txt(부하 평균 16~18, 8코어), .routing/evidence/WO-wf32-impl-r1/check-e2e.txt",
+      "label": "measured"
+    },
+    {
+      "claim": "U8이 두 실패의 원인이었다",
+      "evidence": "매초 scene.update가 소프트웨어 GL에서 다른 캔버스 테스트와 경쟁 — 수정 뒤 통과했지만 부하가 달라 인과는 단정 못 함",
+      "label": "inferred"
+    },
+    {
+      "claim": "U7의 새 e2e는 수정 전 코드에서 실패한다",
+      "evidence": "수정 전 코드는 새 마운트에서 submitted=false → notice()가 'auto'를 돌려줌(deploy.test.ts 단언과 같은 규칙). 수정 전 코드로 직접 돌려 보지는 않음",
+      "label": "inferred"
+    },
+    {
+      "claim": "스크린숏 5장은 1440×900 레이아웃을 deviceScaleFactor 1280/1440로 찍어 폭 1280",
+      "evidence": ".routing/evidence/WO-wf32-impl-r1/01-defender-deploying.png ~ 05-timeout-auto-placed.png (1280×800). U7·U8 이전 빌드로 찍었고 두 변경은 이 다섯 화면의 모양을 바꾸지 않음",
+      "label": "measured"
+    }
+  ],
+  "choices": [
+    "렌더러 입력: 지도 API가 BattleSync만 받으므로 deploy.ts에서 DeploySync→BattleSync로 맞춤(멈춘 pace, 빈 contacts·ghosts·events, 구역을 visibleHexes로). 자기 층(별도 캔버스)보다 코드가 작고 렌더러를 건드리지 않음",
+    "놓기 조작: 고른 부대가 없으면 남은 부대의 첫째를 놓는다(클릭 수 절약). 놓은 부대는 지도 표지나 목록 버튼으로 골라 다른 칸을 누르면 옮기고, '빼기'로 뺀다",
+    "확정 전 지역 배치는 서버에 없으므로 시간 초과 시 서버가 전부 자동 배치한다(계약대로). 화면에 '놓지 않은 부대 n개는 확정하면 서버가 자동 배치' 안내",
+    "연습전은 sync 뒤 차례 진영으로 as를 붙여 다시 읽고, 알림은 두 진영 채널을 구독(Army.tsx openSlot과 같은 방식). submitDeploy에는 as를 쓰지 않음(연습전은 외부 AI 전용이라 화면이 내지 않음)",
+    "e2e 첫 흐름은 로비→편성→배치를 클라이언트 이동으로 잇고(혼자 연습, 방어측), 사람 상대 차례·시간 초과는 seed 전투를 page.goto로 열고 page.clock으로 5분을 넘김(seed는 문서를 열 때 새로 만들어지므로 초기화가 문제되지 않음)",
+    "/battle에서 loadout·battle·ended 단계는 지시대로 지금의 BattleScreen(아직 match를 받지 않고 demo 고정, #26)"
+  ],
+  "out_of_scope_findings": [
+    "DeploySync에 지휘 방식(command.setup)이 없어 화면이 친선전·혼자 연습의 외부 AI 진영을 알 수 없다(host 지시로 기록, #23/#24)",
+    "BattleScreen은 match를 받지 않고 'demo' 고정·1초 폴링 — 배치→전투 전환 뒤 다른 전투를 보인다(#26 범위)",
+    "/deploy 라우트(app/deploy/page.tsx, routes.ts, 내비 '배치')가 빈 자리표시로 남아 있다. 설계 노트가 별도 라우트를 기각했으니 정리 필요(쓰기 범위 밖)",
+    "가짜 서버 deployUnits의 방어측 entrench가 1이다 — '진지 최대로 시작' 안내와 배치 중 표시 값이 다르다(#24 ③이 엔진 규칙으로 바꾸는지 확인 필요)",
+    "남은 시간 0에서 서버가 아직 차례를 넘기지 않은 채 remainingMs 0을 계속 주면 받은 응답마다 한 번씩 다시 읽는다(실제 서버 M3에서 서버 쪽 알림으로 대체 검토)"
+  ],
+  "open_decisions": []
+}

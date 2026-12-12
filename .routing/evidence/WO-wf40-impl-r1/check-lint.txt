@@ -1,0 +1,3 @@
+npm notice run lint
+npm notice run eslint .
+lint exit=0

@@ -1,0 +1,17 @@
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf24
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > dabu rok:kpa 239ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > baek rok:pva 90ms
+ ✓ src/engine/parity.test.ts > 시작 상태(배치, 진지, 첫 시야) > hoeng pva:rok 56ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 백마고지, 국군:중국군, 이동·공격·사격·정찰대·정지 3936ms
+ ✓ src/engine/parity.test.ts > 명령: 양측 수동 180분 > 다부동, 국군:북한군, 매복·도로·지휘 방식 전환·수동 지정 4022ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 12345 6766ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > dabu rok:kpa 시드 2024 4476ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 12345 3345ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > baek rok:pva 시드 2024 3465ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 12345 3814ms
+ ✓ src/engine/parity.test.ts > 기본: 내장 AI 대 내장 AI 240분 > hoeng pva:rok 시드 2024 2939ms
+ ✓ src/engine/parity.test.ts > 야간 > 다부동 0→960분(일몰 20시를 지난다) 18715ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  13:33:18
+   Duration  54.04s (tests 98%, import 1%, transform 1%)

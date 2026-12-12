@@ -1,0 +1,135 @@
+{
+  "task_id": "wf-23",
+  "order_id": "WO-wf23-repair-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "507106e",
+  "head_revision_note": "코드·증거의 마지막 커밋. 이 보고서는 그 위의 다음 커밋에 들어간다.",
+  "input_version": "m1/23-gameapi@5cc1181, merge m1/integration: Already up to date",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 가짜 서버 수리: 독립 검토 WO-wf23-rev-r1의 정보 누설 F-1~F-5(차단)와 F-6~F-8(비차단).",
+  "playbook_id": "feature",
+  "findings": [
+    {
+      "id": "F-1",
+      "cause": "src/api/fake/sim.ts(5cc1181) chase(): 대상의 진짜 위치 e.hex로 path를 매 분 다시 깔고(193행), 대상이 없거나 와해면 order를 즉시 hold로(187-188행). 엔진이 명령한 진영의 지식을 몰랐던 것이 처음 잘못이다.",
+      "fix": "sim.ts: 공격 명령에 목표 칸 toward를 싣고(SimCommand) chase는 toward 옆까지만 간다. BattleSim.aim(unitId, hex|null) 추가. battle.ts refreshAll: 갱신 경계마다 attackContacts를 새 장부로 풀어 aim — 장부에 있으면 그 칸, 사라지면 null → 마지막 목표 칸으로 가는 move, 도착하면 hold(기존 move 규칙). 교전 사건은 대상이 실제로 붙어 있을 때만(붙은 적은 늘 보인다).",
+      "commit": "a9ebbb0",
+      "red": ".routing/evidence/wf23/r1-leaks-red.txt (F-1 test, leaks.test.ts:48 두 세계 toEqual 실패)",
+      "green": ".routing/evidence/wf23/r1-leaks-green.txt"
+    },
+    {
+      "id": "F-2",
+      "cause": "src/api/fake/sim.ts(5cc1181) 208-212행 check()의 attack 분기가 대상의 생존(e.status)을 진실에서 봤고, battle.ts 118·152행이 접수·반영 때 그 check를 불렀다.",
+      "fix": "sim.check의 attack은 병과만 본다. battle.ts toOrder가 resolveContact(장부)로 대상 id와 장부 칸을 풀고, 없으면 target_not_visible — 접수(acceptCommands)와 반영(applyQueued) 모두. fog.ts resolveContact는 {unitId, hex}를 돌려준다. 리플레이 기록에는 toward를 빼고 ReplayOrder만.",
+      "commit": "a9ebbb0",
+      "red": "r1-leaks-red.txt (F-2 test, leaks.test.ts:62)",
+      "green": "r1-leaks-green.txt"
+    },
+    {
+      "id": "F-3",
+      "cause": "src/api/fake/fog.ts(5cc1181) 81행 seenHex가 u.status를 보지 않았다.",
+      "fix": "와해된 아군 제외(관측 칸 계산 truth().visible과 같은 기준).",
+      "commit": "94309d3",
+      "red": "r1-leaks-red.txt (F-3 test, leaks.test.ts:75)",
+      "green": "r1-leaks-green.txt"
+    },
+    {
+      "id": "F-4",
+      "cause": "src/api/fake/fog.ts(5cc1181) 44-46행이 t.seen Map 삽입 순(엔진 부대 배열 순)으로 번호를 발급했다.",
+      "fix": "refresh가 포착 목록을 좌표 순(r, q)으로 정렬한 뒤 번호를 준다.",
+      "commit": "ba6f089",
+      "red": "r1-leaks-red.txt (F-4 test, leaks.test.ts:83)",
+      "green": "r1-leaks-green.txt"
+    },
+    {
+      "id": "F-5",
+      "cause": "src/api/fake/rooms.ts(5cc1181) 238-245행 toDeploy가 서버 전역 srv.nextId('unit')를 공격측부터 썼다.",
+      "fix": "진영별 계수기: id = '<side>-<n>'.",
+      "commit": "5ff6d34",
+      "red": "r1-leaks-red.txt (F-5 test, leaks.test.ts:94)",
+      "green": "r1-leaks-green.txt"
+    },
+    {
+      "id": "F-6",
+      "cause": "s6-fog9 변이가 방어측 자기 부대 목록을 바꿔 submitDeploy에서 먼저 실패했고, s5 지연 변이 diff는 변이를 되돌린 뒤 떠서 비어 있었다.",
+      "fix": "배치 안개 변이를 '공격측 응답에만 방어측 부대를 덧붙임'으로 바꿔 문자열 훑기 단언(fog.e2e.test.ts:143 not.toContain '\"defender-1\"')에서 실패함을 남겼다. 지연 변이(applyAt = now, 매 분 갱신)를 수리 시점 코드 위에서 다시 적용해 diff(4 KB)와 출력(7 failed | 7 passed, 새 8번 포함)을 함께 남겼다.",
+      "commit": "0709982",
+      "red": ".routing/evidence/wf23/s6-fog9-red.txt, s6-fog9-red-mutation.diff, s5-delay-red.txt, s5-delay-red-mutation.diff"
+    },
+    {
+      "id": "F-7",
+      "cause": "src/api/dev.ts(5cc1181) 22행이 fakeServer()를 내보냈다.",
+      "fix": "싱글턴을 src/api/fake/seed.ts devServer(delaySec)로 옮김. dev.ts는 DELAYS·getDelay·setDelay만, index.ts만 devServer를 쓴다.",
+      "commit": "그 앞 커밋(F-7·F-8)",
+      "red": ".routing/evidence/wf23/r1-f78-red.txt (index.test.ts:52)",
+      "green": ".routing/evidence/wf23/r1-f78-green.txt"
+    },
+    {
+      "id": "F-8",
+      "cause": "src/api/fake/server.ts(5cc1181) setDelay가 갱신 경계 기준(fogAt)을 그대로 두었다.",
+      "fix": "지연이 바뀌면 전투 중인 경기마다 그 순간 refreshAll(새 경계). delay.test.ts 8번(3→0, 1→3).",
+      "commit": "그 앞 커밋(F-7·F-8)",
+      "red": "r1-f78-red.txt (delay.test.ts:128, asOf 6 ≠ 11)",
+      "green": "r1-f78-green.txt"
+    },
+    {
+      "id": "Q-2 (host 결정)",
+      "cause": "src/api/fake/fog.ts(5cc1181) battleView의 score가 matchResult와 같은 진실 손실 t.lost로 계산되어 시야 밖 와해가 점수로 즉시 드러났다(r1-score-leak.txt: 두 세계 차이가 score.mine.enemyLosses 0 대 3뿐).",
+      "fix": "fog.ts: FogState.seenLoss·enemyLoss. recordLosses(before, after)가 게임 1분 동안 병력이 준 적 부대 중 그 분 앞이나 뒤에 그 진영의 포착(seen)에 있던 것만 seenLoss에 더하고, refresh가 enemyLoss = seenLoss로 경계에 반영. battle.ts catchUp이 분 진행 앞뒤 truth로 부른다. 전투 중 score.mine = {공개 목표 점수, ⌊enemyLoss/800⌋}. 끝난 뒤 result.score는 그대로 진실의 정확한 값.",
+      "score_enemy_rule": "score.enemy.objectives는 목표 지점 소유가 공개(목표 사건이 양측에 감)이므로 그대로. score.enemy.enemyLosses는 상대가 내 손실을 얼마나 봤는지 내가 알 수 없고, 그 값을 주면 상대의 관측(정찰 위치)이 드러나므로 쓰지 않는다. 대신 ⌊내 실제 손실/800⌋을 준다: 내 부대(myUnits의 strength)로 이미 아는 값이라 새 정보가 없고, 끝난 뒤 상대가 실제로 받을 값과 같다(상대가 본 값의 상한). 내 부대는 늘 최신이므로 경계를 기다리지 않는다.",
+      "commit": "507106e",
+      "red": ".routing/evidence/wf23/r1-q2-red.txt (Q-2 test leaks.test.ts:42 enemyLosses 3 ≠ 0, 두 세계 F-1:56·F-2:69 score 포함 실패)",
+      "green": ".routing/evidence/wf23/r1-q2-green.txt"
+    }
+  ],
+  "verification": [
+    {
+      "id": "V-five",
+      "result": "pass",
+      "command": "npm run typecheck && npm run lint && npm run test && npm run engines && npm run e2e (engines 환경 변수 포함)",
+      "detail": "종료 0. test 12 files 73 passed, native=wasm 해시 일치, e2e 2 passed (Q-2 반영 후 재실행)",
+      "ref": ".routing/evidence/wf23/r1-five-checks.txt"
+    },
+    {
+      "id": "V-scope",
+      "result": "pass",
+      "command": "git diff --stat 5cc1181..HEAD -- app src/components src/messages src/api/types.ts eslint.config.mjs package.json",
+      "detail": "변경 없음(계약 이름 변경·삭제 없음)",
+      "label": "measured"
+    }
+  ],
+  "acceptance": [
+    {
+      "criterion": "PROBE 1~4, 7, 8(+9)을 저장소 테스트로, 두 세계 응답 동일 단언",
+      "check": "src/api/fake/leaks.test.ts 5개: 적 생존·이동 위치 다름·시야 밖 와해(F-1, L=0), 생존 vs 와해 접수·반영(F-2, L=3), 후퇴 사건 유무(F-3), 편성 순서(F-4), 공격측 편성 크기(F-5); Q-2: 본 와해는 다음 갱신 경계부터 점수에 들어간다",
+      "result": "pass — score 포함 응답 전체를 두 세계에서 같다고 단언(Q-2 반영)",
+      "ref": "r1-leaks-red.txt → r1-leaks-green.txt"
+    },
+    {
+      "criterion": "기존 수용 기준과 다섯 검사 유지",
+      "check": "V-five",
+      "result": "pass"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "변이·임시 파일은 모두 되돌림(cmp로 확인, git status 깨끗).",
+      "a9ebbb0의 battle.ts에 refreshAll export가 같이 들어갔다(F-8 커밋이 쓴다). 같은 hunk라 나누지 않았다.",
+      "Q-2 테스트의 첫 기대값(score.enemy.objectives 3)은 내 실수였다(이 세계엔 목표 지점이 없음). 0으로 고친 뒤 빨강을 다시 떴고, 남은 실패는 enemyLosses 3 ≠ 0뿐이다."
+    ]
+  },
+  "local_discretion": [
+    "F-1 규칙의 표시: 접촉이 장부에서 사라지면 내 부대 order는 { type: move, to: 마지막 칸 }으로 보이고 도착하면 hold. 공격 대상 접촉 번호가 더는 없으므로 attack으로 남기지 않았다.",
+    "규칙은 BattleSim.aim(진영 지식을 넘기는 쪽)으로 구현해 #24 엔진도 같은 인터페이스로 따를 수 있다."
+  ],
+  "contract_changes": [],
+  "out_of_scope_findings": [],
+  "open_decisions": [],
+  "host_decisions_applied": [
+    "Q-2: 전투 중 점수의 적 손실은 그 진영이 본 것만 갱신 경계에, 정확한 값은 result.score — 권장안 승인대로 구현"
+  ],
+  "accepted_risks": [
+    "같은 칸에 겹친 적 둘이 같은 경계에서 처음 포착되면 그 둘 사이의 접촉 번호 순서는 엔진 배열 순이다(host가 잔여 위험으로 받아들임)."
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "task_id": "wf-33",
+  "order_id": "WO-wf33-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "(이 보고서 커밋의 부모: 9d163a2)",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 결과 화면, 순위표 3종, 내 전적·지난 전투 목록 (#33)",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "src/api/fake/seed.ts",
+      "what": "가짜 자료만: 내 전적의 past-1을 끝난 순위전(개발 사용자=방어측, 상대 다부동, 국군 대 북한군)으로 seed. 각본 사본의 이동·사건만 바꿔 끝까지 돌리고 기존 finish()로 끝낸다. 계약·계산 로직 불변"
+    },
+    {
+      "path": "src/components/result/{MatchResult,ResultView}.tsx, ResultView.module.css",
+      "what": "/result?match=<id>: sync()의 ended 응답을 그대로 그림. 점수 합계·내역, 5단계 판정(현재 판정 강조), 손실, 포인트·순위 변동, 반영되지 않은 판 배지, 리플레이 보기·순위표·로비 링크. 없는 match/실패/진행 중 상태"
+    },
+    {
+      "path": "app/result/page.tsx",
+      "what": "제목 + Suspense(MatchResult)"
+    },
+    {
+      "path": "src/components/leaderboard/{Leaderboards,BoardTable,MyRecord}.tsx, season.ts, Leaderboard.module.css",
+      "what": "순위표 3종(Tabs) + 시즌 선택 + 규칙 패널, AI 리그는 제공사·모델·effort·판당 평균 호출. 640px 이하에서 부가 열을 접어 이름 아래 한 줄로. 로그인 사용자에게 내 전적(순위표별 포인트·승무패·순위/미등재 N/10판)과 지난 전투(결과 보기 링크), 로그아웃이면 안내"
+    },
+    {
+      "path": "app/leaderboard/page.tsx",
+      "what": "제목 + Leaderboards + MyRecord (공개 라우트 그대로)"
+    },
+    {
+      "path": "src/messages/ko.ts",
+      "what": "result·leaderboard 문구 키 추가"
+    },
+    {
+      "path": "e2e/results.spec.ts",
+      "what": "BT-6, 진행 중 전투, RK-1·RK-2(로그아웃), 375px 넘침 없음, AC-4"
+    },
+    {
+      "path": "src/components/result/ResultView.test.ts, src/components/leaderboard/season.test.ts",
+      "what": "반영되지 않은 판·순위 null·standing null 표시(가짜 서버가 만들지 않는 상태), 시즌 선택지"
+    }
+  ],
+  "units": [
+    {
+      "unit": "seed past-1",
+      "commit": "99073c3",
+      "checks": [
+        "scratch vitest로 past-1 sync 응답 확인(verdict win, 6:1, 손실 800/1400) — measured",
+        "npx vitest run src: 22 passed/1 skipped"
+      ]
+    },
+    {
+      "unit": "결과 화면",
+      "commit": "10679f9",
+      "checks": [
+        "tsc --noEmit 0",
+        "eslint 0",
+        "vitest src/components/result 4 passed"
+      ]
+    },
+    {
+      "unit": "순위표·내 전적·e2e",
+      "commit": "461fec6",
+      "checks": [
+        "tsc 0, eslint 0, vitest src/components 24 passed",
+        "E2E_PORT=3149 playwright e2e/results.spec.ts 5 passed",
+        "빨강 확인: 640px 이하 .wide 숨김을 지우면 375px 테스트가 실패(Expected true, Received false) 후 원복"
+      ]
+    },
+    {
+      "unit": "스크린숏",
+      "commit": "a9f8659",
+      "checks": [
+        "next build + start 후 1280×800/375 폭으로 촬영, 이미지 직접 확인"
+      ]
+    },
+    {
+      "unit": "m1/integration 병합 + 다섯 검사",
+      "commit": "16ebc0c",
+      "checks": [
+        "typecheck 0",
+        "lint 0",
+        "test: 첫 실행 decisions.test.ts 1건 5s 시간 초과(부하 평균 18, seed 미사용 파일) → 단독 8 passed, 전체 재실행 24 files passed/255 tests",
+        "engines 0 (native=wasm hash 924e7efa…)",
+        "e2e E2E_PORT=3149: 23 passed"
+      ]
+    },
+    {
+      "unit": "결과 페이지 'use client' 제거",
+      "commit": "9d163a2",
+      "checks": [
+        "tsc 0",
+        "eslint app 0",
+        "next build 0",
+        "e2e/results.spec.ts 5 passed"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "criterion": "AC1 BT-6·RK-1·RK-2·AC-4 화면 e2e",
+      "check": "e2e/results.spec.ts (BT-6 / RK-1, RK-2 / AC-4 테스트)",
+      "result": "pass",
+      "ref": "npm run e2e 23 passed @16ebc0c; results.spec 5 passed @9d163a2"
+    },
+    {
+      "criterion": "AC2 375px에서 순위표가 가로로 넘치지 않음",
+      "check": "e2e 'at 375px wide…': 세 탭마다 table·tabpanel·main의 scrollWidth <= clientWidth, 빨강 확인 완료",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf33-impl-r1/06-leaderboard-375-ai-league.png, .routing/evidence/WO-wf33-impl-r1/07-leaderboard-375-pvp.png"
+    },
+    {
+      "criterion": "AC3 결과: 점수(합계·내역), 승무패(무승부 −1~+1), 손실, 포인트·순위 변동, 리플레이 링크",
+      "check": "e2e BT-6 + ResultView.test.ts(반영 안 된 판, 순위 null, standing null)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf33-impl-r1/01-result.png"
+    },
+    {
+      "criterion": "AC4 순위표 3종, 승3·무1·패0, 시즌 3개월, 10판 미만 미등재 표시, 하루 3판 제한 표시, 표시 이름만, 로그인 없이",
+      "check": "e2e RK-1, RK-2(로그아웃 storageState) + AC-4(미등재 N/10판)",
+      "result": "pass",
+      "ref": ".routing/evidence/WO-wf33-impl-r1/02-leaderboard-pvp.png, .routing/evidence/WO-wf33-impl-r1/03-leaderboard-ai-league.png, .routing/evidence/WO-wf33-impl-r1/04-leaderboard-vs-builtin.png, .routing/evidence/WO-wf33-impl-r1/05-my-record.png"
+    },
+    {
+      "criterion": "AC5 다섯 검사",
+      "check": "typecheck, lint, test, engines, e2e(E2E_PORT=3149)",
+      "result": "pass",
+      "ref": "@16ebc0c; 9d163a2 이후에는 typecheck·lint·build·results e2e만 재실행(페이지 지시어 한 줄 삭제)"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 전체를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·TODO 없음",
+      "추측성 추상화·불필요한 방어 코드 없음. 쓰지 않는 문구 키(played, scoreLabel) 제거",
+      "관계없는 수정·포맷 변경 없음. app/settings, src/api/types.ts, 가짜 서버 계산 로직, 의존성 미변경",
+      "이름·구조는 UnitCodex/units 페이지 패턴(클라이언트 로더 + Suspense, getGameApi, useSession)을 따름. 화면은 @/api만 import"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "화면은 포인트·순위·판정을 다시 계산하지 않고 받은 값을 그린다(합계 = 받은 두 항목의 합, 미등재 판수 = 승+무+패만 화면에서 더함)",
+      "evidence": "src/components/result/ResultView.tsx, src/components/leaderboard/MyRecord.tsx",
+      "label": "measured"
+    },
+    {
+      "claim": "375px에서 순위표 3종 모두 가로 넘침 없음",
+      "evidence": "e2e/results.spec.ts + .routing/evidence/WO-wf33-impl-r1/06-leaderboard-375-ai-league.png",
+      "label": "measured"
+    },
+    {
+      "claim": "past-1 seed는 기존 seed·가짜 서버 테스트와 e2e를 깨지 않는다",
+      "evidence": "npm run test 255 passed, npm run e2e 23 passed",
+      "label": "measured"
+    }
+  ],
+  "local_choices": [
+    "내 전적은 /leaderboard 아래 영역(로그인 시 표, 로그아웃 시 안내)에 둠 — 설계 노트의 선택지 중 하나. 설정 화면의 「내 전적」 카드는 #29 ② 병합 뒤로 미룸(이번엔 손대지 않음)",
+    "좁은 화면: 640px 이하에서 주 진영·제공사·모델·effort·호출 열을 숨기고 이름 아래 한 줄(국군 · Anthropic · claude-opus-5-5 · 높음)로 보여 줌 — 행 펼침보다 코드가 적고 정보가 남음",
+    "시즌 선택지: 받은 시즌 문자열 '연도-분기'(가짜 서버 2026-4)를 풀어 이번 시즌과 앞 세 분기. 형식이 다르면 받은 시즌 하나만",
+    "진영 이름은 catalog() 호출 대신 ko.leaderboard.factions 문구로 둠(호출 하나 절약)",
+    "끝난 경기 자료: 기존 수단(데모 전투 180분 실시간 진행)은 e2e에 너무 느려 seed.ts에 past-1만 더함 — data.ts의 내 전적이 이미 가리키던 id와 내용(방어측, 국군 대 북한군, 승리)에 맞춤",
+    "반영되지 않은 판·순위 변동 숫자는 가짜 서버가 만들지 않으므로(counted 항상 true, rank null) 렌더 단위 테스트로 확인"
+  ],
+  "out_of_scope_findings": [
+    "375px에서 공통 상단바(Nav, #40)가 줄바꿈되고 문서 폭이 넘친다(첫 375 스크린숏 폭 413px이 그 흔적). 순위표·main은 넘치지 않음. 셸 담당 이슈에서 다룰 일",
+    "vitest decisions.test.ts '수정 5'가 높은 부하에서 5s 기본 시간 초과로 한 번 실패(재실행 통과). m1/fix-test-timeouts 브랜치가 있는 것으로 보아 알려진 문제일 수 있음",
+    "AI 모델 리그의 '모델별 합산 성적(보조 통계, #16)'은 계약에 없어 그리지 않음"
+  ],
+  "open_decisions": [
+    "계약의 Leaderboard.season은 형식 없는 string이다. 시즌 선택지를 '연도-분기'로 가정했다 — 계약에 시즌 목록(또는 형식)을 넣을지 결정 필요(M3)",
+    "MyRecord.matches에 counted가 없어 지난 전투 목록에서는 '반영되지 않은 판'을 표시할 수 없다(결과 화면에서만 표시). 계약에 넣을지 결정 필요",
+    "Leaderboard에 미등재(10판 미만) 행이 오지 않아 순위표 화면은 규칙 문구로, 내 전적은 '미등재 (N/10판)'으로만 표시한다. 프로토타입의 '미등재 목록' 패널을 원하면 계약 확장 필요",
+    "설정 화면의 「내 전적」 카드: #29 ② 병합 뒤 MyRecord를 한 줄로 붙이는 후속 작업"
+  ]
+}

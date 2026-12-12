@@ -1,0 +1,72 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/roster.spec.ts --fully-parallel --workers=2 --reporter=line -g destroyed unit|leaving the battle
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 2 tests using 2 workers
+
+[1/2] [chromium] › e2e/roster.spec.ts:184:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused
+[2/2] [chromium] › e2e/roster.spec.ts:241:1 › BT-5: a destroyed unit stays in the roster, dimmed at the bottom, and can't be picked or ordered — a click only moves the map
+  1) [chromium] › e2e/roster.spec.ts:241:1 › BT-5: a destroyed unit stays in the roster, dimmed at the bottom, and can't be picked or ordered — a click only moves the map 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: '부대 현황' }).getByRole('table', { name: '아군 부대' }).locator('tbody tr').filter({ has: getByRole('button') }).filter({ has: getByRole('button', { name: '제19연대 1대대', exact: true }) })
+    Expected: "true"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: '부대 현황' }).getByRole('table', { name: '아군 부대' }).locator('tbody tr').filter({ has: getByRole('button') }).filter({ has: getByRole('button', { name: '제19연대 1대대', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '부대 현황' }).getByRole('table', { name: '아군 부대' }).locator('tbody tr').filter({ has: getByRole('button') }).filter({ has: getByRole('button', { name: '제19연대 1대대', exact: true }) })
+
+
+      243 |   await openRoster(page, "/battle?match=worn");
+      244 |   const d = drawer(page), lost = row(d, LOST);
+    > 245 |   await expect(lost).toHaveAttribute("data-gone", "true");
+          |                      ^
+      246 |   await expect(lost.getByText(r.destroyed, { exact: true })).toBeVisible();
+      247 |   await expect(d.getByRole("checkbox", { name: r.pickUnit(LOST) })).toBeDisabled();
+      248 |   await expect(lost.getByRole("button", { name: t.toManual })).toHaveCount(0);
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/roster.spec.ts:245:22
+
+    Error Context: test-results/roster-BT-5-a-destroyed-un-c0748--a-click-only-moves-the-map-chromium/error-context.md
+
+
+  2) [chromium] › e2e/roster.spec.ts:184:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+    Expected: "false"
+    Received: "true"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' }) with timeout 5000ms
+      - waiting for getByRole('group', { name: '배속' }).getByRole('button', { name: '일시정지' })
+        5 × locator resolved to <button type="button" aria-label="일시정지" aria-pressed="true" class="_8RiFmG_button _8RiFmG_primary">Ⅱ</button>
+          - unexpected value "true"
+
+
+      201 |   await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
+      202 |   await expect(page.getByRole("dialog", { name: t.roster })).toHaveCount(0);
+    > 203 |   await expect(pause).toHaveAttribute("aria-pressed", "false");
+          |                       ^
+      204 | });
+      205 |
+      206 | test("versus: no modal choice, and the battle keeps running with the drawer open", async ({ page }) => {
+        at /home/dominelinux/wt/DivisionCommandPost/wf27/e2e/roster.spec.ts:203:23
+
+    Error Context: test-results/roster-solo-leaving-the-ba-a1e5e-not-leave-the-battle-paused-chromium/error-context.md
+
+
+  2 failed
+    [chromium] › e2e/roster.spec.ts:184:1 › solo: leaving the battle screen with the roster modal open does not leave the battle paused 
+    [chromium] › e2e/roster.spec.ts:241:1 › BT-5: a destroyed unit stays in the roster, dimmed at the bottom, and can't be picked or ordered — a click only moves the map 
+exit=1

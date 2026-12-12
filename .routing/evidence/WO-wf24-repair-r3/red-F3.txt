@@ -1,0 +1,6 @@
+# 빨강(F-3): 고치기 전(HEAD 42d263c). 대체 구간 안의 설정 변경 테스트만 실패(60분 경계에 external 입력이 또 생김). tokenCap·잔상 칸 단언은 지금 동작을 지키는 것이라 통과 — 변이로 확인(mutations-F3.txt)
+   × external AI: changing the setup inside a fallback interval ends that fallback 97ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'builtin', 'manual', …(2) ] to deeply equal [ 'builtin', 'manual', 'external' ]
+ ❯ src/api/fake/commander.test.ts:80:17
+      Tests  1 failed | 3 passed | 6 skipped (10)

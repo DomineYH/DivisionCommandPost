@@ -1,0 +1,23 @@
+npm notice run e2e
+npm notice run playwright test
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+Running 11 tests using 3 workers
+
+  ✓   3 [chromium] › e2e/navigation.spec.ts:5:1 › first screen loads (1.4s)
+  ✓   2 [chromium] › e2e/ui.spec.ts:22:1 › Tab reaches each basic component with a visible focus ring (2.3s)
+  ✓   1 [chromium] › e2e/units.spec.ts:25:1 › OR-5: a unit entry shows its stats, description and sources (2.5s)
+  ✓   5 [chromium] › e2e/ui.spec.ts:43:1 › tabs move with the arrow keys (1.5s)
+  ✓   6 [chromium] › e2e/units.spec.ts:43:1 › one value shows several sources with grades and the estimate mark (1.9s)
+  ✓   4 [chromium] › e2e/navigation.spec.ts:10:1 › common navigation reaches all ten screens (3.5s)
+  ✓   8 [chromium] › e2e/units.spec.ts:57:1 › a value without sources says the source is unconfirmed (1.3s)
+  ✓   7 [chromium] › e2e/ui.spec.ts:55:1 › modal keeps focus inside and closes with Escape (2.6s)
+  ✓   9 [chromium] › e2e/units.spec.ts:64:1 › the screen explains the grades and the estimate mark (1.3s)
+  ✓  10 [chromium] › e2e/ui.spec.ts:71:1 › toast announces as a status (1.5s)
+  ✓  11 [chromium] › e2e/units.spec.ts:71:1 › /units?unit=<id> opens that entry and the list keeps the URL in step (1.6s)
+
+  11 passed (30.6s)
+e2e exit=0

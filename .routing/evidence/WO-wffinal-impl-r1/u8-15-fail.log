@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts -g clearing a cap --retries=0 --reporter=line
+[WebServer] npm notice run build
+
+[WebServer] npm notice run next build
+
+[WebServer] npm notice run start
+
+[WebServer] npm notice run next start -p 3162 -H 127.0.0.1
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/army.spec.ts:241:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value
+  1) [chromium] › e2e/army.spec.ts:241:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('전투당 호출 상한 (회)')
+    Expected: ""
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('전투당 호출 상한 (회)') with timeout 5000ms
+      - waiting for getByLabel('전투당 호출 상한 (회)')
+        14 × locator resolved to <input min="1" step="1" value="0" required="" type="number" class="bfn3sa_control"/>
+           - unexpected value "0"
+
+
+      243 |   const cap = page.getByLabel(t.command.callCap);
+      244 |   await cap.fill("");
+    > 245 |   await expect(cap).toHaveValue("");
+          |                     ^
+      246 |   await cap.pressSequentially("15");
+      247 |   await expect(cap).toHaveValue("15");
+      248 |   const tokens = page.getByLabel(t.command.tokenCap);
+        at /home/dominelinux/wt/DivisionCommandPost/wffinal/e2e/army.spec.ts:245:21
+
+    Error Context: test-results/army-clearing-a-cap-input--55254-ping-again-gives-that-value-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/army.spec.ts:241:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value 

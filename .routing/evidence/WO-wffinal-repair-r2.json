@@ -1,0 +1,147 @@
+{
+ "task_id": "wf-final",
+ "order_id": "WO-wffinal-repair-r2",
+ "order_revision": 1,
+ "status": "RESULT_SUBMITTED",
+ "head_revision": "581a7ae (시험·수정 커밋. 이 보고서·증거 커밋이 그 위에 하나 있다)",
+ "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」 M1 마지막 수정 묶음 2차 수리: 병합 뒤 CI e2e BT-1·BT-3(battle.spec.ts:176) 불안정 원인 규명과 최소 수정",
+ "playbook_id": "bug_fix",
+ "changes": [
+  {
+   "path": "src/components/map/scene.ts",
+   "what": "update()에서 캔버스 data-contacts를 뗀다(새 입력은 아직 그리지 않았다). frame()이 그릴 때 v.screen을 정한 바로 뒤, 미끄러지는 적 표지가 없으면 캔버스에 data-contacts(id·q·r·level JSON)를 달고 있으면 뗀다(285행 부근)"
+  },
+  {
+   "path": "src/components/map/motion.ts",
+   "what": "atRest(track, now): 출발=도착이거나 0.3초 미끄럼이 끝났다"
+  },
+  {
+   "path": "src/components/map/BattleMapView.tsx",
+   "what": "29가 단 지도 div의 data-contacts(받은 sync 좌표)를 뺐다. 읽는 곳은 battle.spec 하나였고 이제 캔버스의 것을 읽는다"
+  },
+  {
+   "path": "e2e/battle.spec.ts",
+   "what": "contactHexes가 캔버스 data-contacts가 달릴 때까지 expect.poll로 시계를 16ms씩 돌린 뒤 읽는다. 고정 대기 runFor(ENEMY_TWEEN_MS + 100)와 그 import를 뺐다. 단언은 그대로, 시간 제한도 그대로(expect 기본)"
+  },
+  {
+   "path": "src/components/map/scene.test.ts",
+   "what": "새 시험: 받은 직후엔 없음 → 첫 프레임 뒤 표지 좌표 → 새 sync 받으면 없음 → 미끄러지는 동안 없음 → 끝난 프레임 뒤 새 좌표. 가짜 app에 canvas.dataset을 더했다"
+  }
+ ],
+ "units": [
+  {
+   "item": "r2 시험 먼저",
+   "commit": "999ef5c",
+   "mode": "failing_test_first",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-repair-r2/unit-red.log(새 시험 1 실패: 첫 프레임 뒤 listed()가 undefined) → .routing/evidence/WO-wffinal-repair-r2/unit-green.log(8 통과)"
+  },
+  {
+   "item": "r2 수정",
+   "commit": "581a7ae",
+   "mode": "fix",
+   "fail_to_pass": ".routing/evidence/WO-wffinal-repair-r2/head-forced32.log(대기를 뺀 강제 변형 1/32 실패) · .routing/evidence/WO-wffinal-repair-r2/probe-forced2.log(1/8 실패) → .routing/evidence/WO-wffinal-repair-r2/repro-fixed.log(지시서 재현 명령 30/30 통과)"
+  }
+ ],
+ "reproduction": "지시서 명령 taskset -c 0,1 npx playwright test e2e/battle.spec.ts -g \"BT-1, BT-3\" --repeat-each=30 --retries=0 --workers=2. 91bfba6 원래 시험으로는 4조건 92회 모두 통과(재현 안 됨). 같은 결함은 '받은 좌표를 읽은 뒤 프레임 없이 누름'으로 강제해 재현: 대기 줄(runFor)을 빼면 91bfba6 2/40, bcc5c87 1/48 실패, 실패 순간 장면은 표지를 그린 적이 없다(v.screen=(0,0), 적중 목록 비어 있음)",
+ "report_evidence": {
+  "repro_and_broken_behaviour": {
+   "ci": ".routing/evidence/WO-wffinal-repair-r2/ci-48808862403-failed.log: battle.spec.ts:176 '현재 명령 공격' 5초 안에 안 보임(108 통과·1 실패, 워커 2, HEAP_CHECK=1로 힙 스냅숏 시험이 옆 워커에서 돎). CI 산출물은 없다(사용자 정정)",
+   "local_original": [
+    ".routing/evidence/WO-wffinal-repair-r2/repro-head-91bfba6.log(지시서 명령 30/30 통과)",
+    ".routing/evidence/WO-wffinal-repair-r2/probe-1core-summary.txt(1코어 30/30)",
+    ".routing/evidence/WO-wffinal-repair-r2/probe-mixed-summary.txt(2코어, scenarios·battle-map과 섞어 144/144)",
+    ".routing/evidence/WO-wffinal-repair-r2/probe-heap.log·probe-heap-summary.txt(HEAP_CHECK=1 L3과 함께 40/40)"
+   ],
+   "forced": [
+    ".routing/evidence/WO-wffinal-repair-r2/probe-forced2.log·probe-forced2-summary.txt(91bfba6 + 계측, runFor 줄 삭제: 7 통과 1 실패. 실패 회차: near [] · 표지 화면 좌표가 클릭 픽셀에서 (-568.5,-540.1) 곧 (0,0) · 장면 dirty True · 시계 정지 · 선택창은 이전 명령 '이동 (23,14)' 그대로 = 클릭이 빈 땅에 떨어져 공격 명령이 안 나감)",
+    ".routing/evidence/WO-wffinal-repair-r2/head-forced32.log(91bfba6 1/32 실패)",
+    ".routing/evidence/WO-wffinal-repair-r2/bcc-forced.log 0/16·.routing/evidence/WO-wffinal-repair-r2/bcc-forced32.log 1/32 실패(병합 전 bcc5c87도 같은 결함)"
+   ],
+   "probe": ".routing/evidence/WO-wffinal-repair-r2/probe-instrumentation.diff.txt(밖 복사본에만 넣은 계측: 장면을 globalThis에 노출, 클릭 직전 클릭 픽셀·표지 화면 좌표·적중 목록·tracks·receivedAt·wasLive·dirty 기록). 강제 변형은 이 복사본에서 runFor 줄을 sed로 지우거나 ENEMY_TWEEN_MS - 200으로 바꿔 돌렸다(뒤의 것 8/8 통과: 미끄럼 없는 새 표지는 첫 프레임에 제자리)"
+  },
+  "cause": [
+   "e2e/battle.spec.ts:69(91bfba6) contactHexes가 받은 sync 좌표(지도 div data-contacts, BattleMapView.tsx:67 — bcc5c87은 같은 값을 fiber props에서 읽었다)를 읽고 그 픽셀을 누른다",
+   "src/components/map/scene.ts:370(91bfba6) 클릭 판정 hitAt은 v.screen을 쓰고, v.screen은 frame()(279행)에서만 정해진다. frame은 Pixi ticker(rAF, 102행)로만 돈다. page.clock이 멈춰 있으면 rAF가 없다",
+   "e2e/battle.spec.ts:166(91bfba6) 고정 대기 runFor(400)는 그 창 안에 장면이 새 sync를 받는다는 가정이다. 장면은 React passive effect(BattleMapView.tsx:55)로 받으므로 실시간 작업이고, runFor는 타이머마다 한 번만 양보한다. 계측 기록에서 장면이 표지를 처음 받은 시각(track start)이 runFor 시작 무렵인 회차가 16/20(probe-heap)·다수(probe-1core). 부하로 그 효과가 창 뒤로 밀리면 프레임 없이 누르게 되어 빗맞는다"
+  ],
+  "candidates_separated": {
+   "33(R1 live 판정)": "원인 아님. 계측의 wasLive·dirty와 무관하게 실패 회차는 장면이 표지를 아예 그린 적이 없다(v.screen (0,0)). 멈춘 판에서 live 판정은 33 전후 같고, 같은 강제 변형이 33 이전 bcc5c87에서도 실패(1/48)",
+   "29(data-contacts)": "원인 아님(값의 출처가 fiber props → div 속성으로 바뀌었을 뿐 둘 다 React 커밋 시점의 sync). 다만 '받은 값'을 읽는다는 점이 결함의 절반이라 이번 수정에서 '그린 값'으로 옮겼다",
+   "30·S-2": "이 시험 경로(키 저장·누출 수집기)와 닿지 않는다. 계측 실패 회차의 단계는 클릭 판정에서 갈렸다",
+   "판정": "병합으로 생긴 회귀가 아니라 앞부터 있던 시험 경합. CI 한 번 실패는 낮은 확률 경합이 부하(HEAP_CHECK 힙 스냅숏 동시 실행) 아래 드러난 것"
+  },
+  "fail_to_pass_raw": {
+   "unit_red": "FAIL scene.test.ts > ... the canvas lists enemy marks only where they are drawn and clickable ... expect(listed()).toBe(JSON.stringify([{ id: \"c1\", q: 8, r: 4, leve… / Tests 1 failed | 7 passed (8)  (.routing/evidence/WO-wffinal-repair-r2/unit-red.log)",
+   "unit_green": "Tests 8 passed (8) (.routing/evidence/WO-wffinal-repair-r2/unit-green.log)",
+   "e2e_before": "91bfba6 강제(대기 없음): 1 failed / 31 passed (head-forced32.log), 1 failed / 7 passed (probe-forced2.log)",
+   "e2e_after": "30 passed (4.1m) (repro-fixed.log, 지시서 명령 그대로)"
+  },
+  "same_defect_elsewhere": [
+   "e2e/battle.spec.ts:181(현재 줄 번호 기준 비슷한 자리) 같은 enemy를 우클릭: 이미 그려진 자리를 읽은 뒤이고 판이 멈춰 표지가 움직이지 않으므로 이번 수정으로 함께 덮인다",
+   "표지 적중(v.screen)이 아닌 빈 칸 클릭(battle.spec 104·135·140·146·160·188·238, deploy.spec 51·56·62·70·93·103·116, scenarios.spec 79·90)은 hexOf가 update()에서 맞춘 카메라(scene.ts fit, 122행)를 쓰므로 프레임과 무관하다. 고치지 않았다",
+   "제품 쪽: 실제 브라우저에서는 rAF가 계속 돌아 그린 자리와 판정 자리가 한 프레임 안에서 같아진다. 사람이 보는 자리로 판정하는 것이 맞아 제품 결함은 아니다"
+  ]
+ },
+ "verification": [
+  {
+   "id": "V1",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r2/typecheck-lint.log(typecheck exit 0, lint exit 0)",
+   "label": "measured"
+  },
+  {
+   "id": "V2",
+   "surface": "cli",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r2/test.log(53 파일 통과·2 건너뜀, 436 통과·12 건너뜀)",
+   "label": "measured"
+  },
+  {
+   "id": "V3",
+   "surface": "e2e",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r2/repro-fixed.log(지시서 재현 명령 30/30)",
+   "label": "measured"
+  },
+  {
+   "id": "V4",
+   "surface": "e2e",
+   "result": "pass",
+   "evidence": ".routing/evidence/WO-wffinal-repair-r2/e2e-affected.log(battle·scenarios·deploy·roster·battle-map·replay 한 번: 43 통과, 1 건너뜀 = battle-map FPS 측정 MEASURE_FPS 전용, 원래부터)",
+   "label": "measured"
+  }
+ ],
+ "self_review": {
+  "hygiene_checked": true,
+  "notes": [
+   "git merge m1/integration: 91bfba6으로 빨리감기(.routing/repo_checks.json만)",
+   "보안 조건: ApiKeys.tsx·client.ts·leak.ts 무변경(이 수리 diff는 map 셋·scene.test·battle.spec뿐)",
+   "단언 약화·시간 제한 늘림 없음. 고정 대기 한 줄을 조건 대기(그린 상태)로 바꿨다",
+   "data-contacts 이동: 지도 div(받은 값) → 캔버스(그린 값). 다른 읽는 곳 없음(grep)",
+   "canvas.dataset 쓰기는 그린 프레임과 update에서만, 값이 같아도 다시 쓴다(프레임이 쉬는 동안은 안 돈다)",
+   "CI 산출물 경로는 없어서(사용자 정정) 로그와 로컬 재현만 썼다. 계측 복사본은 worktree 밖 scratch에서 돌렸다"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "원인은 시험이 받은 좌표를 읽고 그려지기 전에 누를 수 있는 경합이며 병합 전부터 있었다",
+   "evidence": "report_evidence.forced, candidates_separated",
+   "label": "measured"
+  },
+  {
+   "claim": "수정 뒤 지시서 재현 명령 30/30, 영향 e2e 묶음 통과",
+   "evidence": "V3, V4",
+   "label": "measured"
+  },
+  {
+   "claim": "CI 실패 회차와 같은 경로(창 뒤로 밀린 장면 갱신)였다",
+   "evidence": "CI 산출물이 없어 직접 확인 불가. 같은 증상(공격 명령 미표시)과 계측의 받은 시각 분포로 추정",
+   "label": "inferred"
+  }
+ ],
+ "out_of_scope_findings": [],
+ "open_decisions": [
+  "원래 시험은 로컬 92회에서 재현되지 않았다. 강제 변형으로만 재현했고 CI 실패 회차의 내부 상태는 산출물이 없어 보지 못했다"
+ ]
+}

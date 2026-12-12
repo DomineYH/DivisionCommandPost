@@ -1,0 +1,10 @@
+# after (c52e78b + uncommitted F-1/32 edits not on the /battle path), 8 cores, no throttle
+{"run":1,"rate":1,"longtask_sum_ms_in_6s":5001,"longtask_count":14,"longtask_median_ms":358,"click_to_result_ms":3429}
+{"run":2,"rate":1,"longtask_sum_ms_in_6s":4194,"longtask_count":16,"longtask_median_ms":260,"click_to_result_ms":3300}
+{"run":3,"rate":1,"longtask_sum_ms_in_6s":4272,"longtask_count":18,"longtask_median_ms":234,"click_to_result_ms":3092}
+# after, CPU 8x throttle
+{"run":1,"rate":8,"longtask_sum_ms_in_6s":5796,"longtask_count":15,"longtask_median_ms":379,"click_to_result_ms":4481}
+{"run":2,"rate":8,"longtask_sum_ms_in_6s":5311,"longtask_count":10,"longtask_median_ms":441,"click_to_result_ms":12003}
+# after, taskset -c 0,1
+{"run":1,"rate":1,"longtask_sum_ms_in_6s":4856,"longtask_count":11,"longtask_median_ms":423,"click_to_result_ms":4510}
+{"run":2,"rate":1,"longtask_sum_ms_in_6s":4459,"longtask_count":11,"longtask_median_ms":415,"click_to_result_ms":4050}

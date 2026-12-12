@@ -1,0 +1,55 @@
+npm notice run npx
+npm notice run 'vitest' run src/components/battle/outbox.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf26
+
+ ❯ src/components/battle/outbox.test.ts (6 tests | 1 failed) 404ms
+   × overlapping syncs report a rejected command once and keep later commands 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/battle/outbox.test.ts > overlapping syncs report a rejected command once and keep later commands
+AssertionError: expected [ { command: { …(4) }, …(1) }, …(1) ] to deeply equal [ { command: { …(4) }, …(1) } ]
+
+- Expected
++ Received
+
+@@ -9,6 +9,18 @@
+        "type": "fire",
+        "unitId": "attacker-2",
+      },
+      "reason": "wrong_branch",
+    },
++   {
++     "command": {
++       "at": {
++         "q": 26,
++         "r": 2,
++       },
++       "id": "cmd-bad",
++       "type": "fire",
++       "unitId": "attacker-2",
++     },
++     "reason": "wrong_branch",
++   },
+  ]
+
+ ❯ src/components/battle/outbox.test.ts:77:42
+     75|   expect(a.response.acks).toEqual([{ id: bad.id, accepted: false, reas…
+     76|   expect(b.response.acks).toEqual(a.response.acks);
+     77|   expect([...a.rejected, ...b.rejected]).toEqual([{ command: bad, reas…
+       |                                          ^
+     78|   expect(box.commands).toEqual([]);
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:01:34
+   Duration  589ms (tests 88%, transform 8%, import 3%, worker 1%)
+

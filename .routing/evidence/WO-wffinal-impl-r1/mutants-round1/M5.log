@@ -1,0 +1,44 @@
+
+
+
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting
+  1) [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('table', { name: '제공사별 키 등록 상태' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Anthropic', exact: true }) }).getByRole('alert')
+    Expected: "키 형식이 맞지 않는다. 다시 붙여넣는다."
+    Received: "키 형식이 맞지 않는다. 다시 붙여넣는다.xcMWRBl"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('table', { name: '제공사별 키 등록 상태' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Anthropic', exact: true }) }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('table', { name: '제공사별 키 등록 상태' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Anthropic', exact: true }) }).getByRole('alert')
+        14 × locator resolved to <p role="alert" class="NKPs4W_error">키 형식이 맞지 않는다. 다시 붙여넣는다.xcMWRBl</p>
+           - unexpected value "키 형식이 맞지 않는다. 다시 붙여넣는다.xcMWRBl"
+
+
+      135 |   await keyInput(page).fill(short);
+      136 |   await row.getByRole("button", { name: k.save }).click();
+    > 137 |   await expect(row.getByRole("alert")).toHaveText(k.invalid);
+          |                                        ^
+      138 |   await expect(keyInput(page)).toHaveValue("");
+      139 |   await check("T5 malformed key", [...both, short]);
+      140 |   await row.getByRole("button", { name: k.cancel }).click();
+        at /tmp/wffinal-mut/e2e/key-leak.spec.ts:137:40
+
+    Error Context: test-results/key-leak-L1-a-key-typed-in-ce725-ere-at-all-after-submitting-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › e2e/key-leak.spec.ts:96:1 › L1: a key typed into settings is found nowhere but its own input, and nowhere at all after submitting 
+npm notice run npx
+npm notice run 'playwright' test e2e/key-leak.spec.ts -g L1 --retries=0 --reporter=line
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3164 -H 127.0.0.1

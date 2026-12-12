@@ -1,0 +1,38 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf23
+
+ ❯ src/api/fake/server.test.ts (9 tests | 1 failed) 52ms
+   × subscriptions: room changes notify members; unsubscribe stops callbacks 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/fake/server.test.ts > subscriptions: room changes notify members; unsubscribe stops callbacks
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/api/fake/server.test.ts:167:17
+    165|   await b.setReady(room.id, true);
+    166|   clock.advance(0);
+    167|   expect(calls).toBe(1);
+       |                 ^
+    168| });
+    169|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  11:54:11
+   Duration  270ms (transform 39%, tests 38%, import 20%, worker 3%)
+

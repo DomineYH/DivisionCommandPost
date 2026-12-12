@@ -1,0 +1,202 @@
+{
+  "task_id": "wf-22",
+  "order_id": "WO-wf22-impl-r1",
+  "order_revision": 1,
+  "status": "RESULT_SUBMITTED",
+  "head_revision": "44dbdbb (마지막 코드 커밋, V1을 새 클론에서 돌린 커밋; 보고서·스크린숏 커밋은 그 위에 하나 더 있다)",
+  "goal": "웹 브라우저 역사·군사 교육 게임 「사단 지휘소」의 앱 뼈대: Next.js 앱, crates/core Rust 코어 자리, 다섯 검사 스크립트와 CI (#22)",
+  "playbook_id": "feature",
+  "changes": [
+    {
+      "path": "Cargo.toml, Cargo.lock, crates/core/**",
+      "what": "workspace와 rules-core 크레이트. SplitMix64 정수 계산(시드 22, 10000단계)의 SHA-256 hex를 내는 smoke_hash(); wasm32에서만 wasm-bindgen 의존성과 smokeHash export; examples/smoke_hash가 네이티브 해시 출력"
+    },
+    {
+      "path": "scripts/engines.sh",
+      "what": "cargo test → 네이티브 해시 → wasm32 release 빌드 → wasm-bindgen --target nodejs → Node 해시 → 비교, 다르면 exit 1"
+    },
+    {
+      "path": "package.json, package-lock.json",
+      "what": "정확한 판 고정(^ 없음), 스크립트 typecheck/lint/test/engines/e2e"
+    },
+    {
+      "path": "app/**, src/routes.ts, src/messages/ko.ts, src/components/Nav.tsx",
+      "what": "라우트 10개(제목만), 공통 내비게이션, 문구 한 파일(as const, 화면별 키), 라우트 목록 한 곳"
+    },
+    {
+      "path": "tsconfig.json, eslint.config.mjs, vitest.config.ts, playwright.config.ts",
+      "what": "검사 도구 설정"
+    },
+    {
+      "path": "src/routes.test.ts, e2e/navigation.spec.ts",
+      "what": "Vitest(경로 10개·고유 한국어 제목), Playwright(첫 화면 + 내비게이션으로 10개 라우트 순회)"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "what": "job 5개 typecheck/lint/test/engines/e2e (ubuntu-latest, Node 24)"
+    },
+    {
+      "path": ".routing/repo_checks.json",
+      "what": "required_ci, commands, e2e 채움, unknowns 비움"
+    },
+    {
+      "path": ".gitignore",
+      "what": "빌드 산출물 무시"
+    }
+  ],
+  "units": [
+    {
+      "commit": "5999f56",
+      "unit": "rules-core 크레이트 + engines 스크립트",
+      "checks": [
+        "scripts/engines.sh exit 0, 두 해시 924e7efa…0be7 일치",
+        "돌연변이: WASM 해시 첫 글자를 바꾼 사본 → 'engines: native and WASM hashes differ' exit 1"
+      ]
+    },
+    {
+      "commit": "3cfffaf",
+      "unit": "Next 앱 뼈대, typecheck·lint",
+      "checks": [
+        "npm run typecheck exit 0, npm run lint exit 0",
+        "돌연변이: 일부러 넣은 any → lint error; 타입 오류 파일 → typecheck TS2322"
+      ]
+    },
+    {
+      "commit": "74ae3bc",
+      "unit": "Vitest 테스트",
+      "checks": [
+        "npm run test 2 passed",
+        "돌연변이: /units 경로 삭제 → 1 failed"
+      ]
+    },
+    {
+      "commit": "93ab888",
+      "unit": "Playwright e2e",
+      "checks": [
+        "npm run e2e 2 passed",
+        "돌연변이: /units 페이지 제목을 편성으로 → 1 failed (Expected 부대 도감, Received 편성)"
+      ]
+    },
+    {
+      "commit": "fbb0502",
+      "unit": "CI + repo_checks.json",
+      "checks": [
+        "repo_checks.json이 .routing/repo_checks.schema.json에 맞음(jsonschema)",
+        "ci.yml jobs = [typecheck, lint, test, engines, e2e]"
+      ]
+    },
+    {
+      "commit": "44dbdbb",
+      "unit": "engines를 bash로 실행",
+      "checks": [
+        "새 클론에서 scripts/engines.sh 'Permission denied'(core.fileMode=false라 실행 비트 없음) 발견 → 'bash scripts/engines.sh'로 바꾼 뒤 새 클론 V1 전체 통과"
+      ]
+    }
+  ],
+  "reproduction": "이 장비(C 툴체인 없음)에서는 다음 환경 변수를 주고 돌린다: PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$HOME/.cache/wf22-toolchain/zigcc (zigcc는 ~/.cache/wf22-toolchain/zig-x86_64-linux-0.17.1/zig cc -target x86_64-linux-gnu 를 부르는 래퍼, wasm-bindgen 0.2.130은 ~/.cargo/bin/wasm-bindgen 심볼릭 링크). cc가 있는 장비와 CI에는 필요 없다.",
+  "verification": [
+    {
+      "id": "V1",
+      "surface": "cli",
+      "result": "pass",
+      "evidence": "새 클론(git clone --branch m1/22-skeleton, 커밋 44dbdbb)에서 위 환경 변수로: npm ci exit 0 / typecheck exit 0 '✓ Types generated successfully' / lint exit 0 / test exit 0 'Tests 2 passed' / engines exit 0 'native hash: 924e7efa…' 'wasm hash: 924e7efa…' / e2e exit 0 '2 passed (14.2s)'",
+      "label": "measured"
+    },
+    {
+      "id": "V2",
+      "surface": "cli",
+      "result": "pass",
+      "evidence": "engines 출력: native hash: 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7 / wasm hash: 924e7efaba5c28cc713fd9596bbd7be6e3c3c19c9b1c694acce81aca6c090be7",
+      "label": "measured"
+    },
+    {
+      "id": "V3",
+      "surface": "ui",
+      "result": "pass",
+      "evidence": "next build && next start, 1440×900 Chromium에서 내비게이션 링크를 눌러 /lobby→/army→/deploy→/battle→/result→/leaderboard→/replay→/units→/settings→/ 순회, 각 h1이 해당 한국어 제목. 스크린숏(1280×800 clip): .routing/evidence/WO-wf22-impl-r1/01-home.png, .routing/evidence/WO-wf22-impl-r1/02-leaderboard.png",
+      "label": "measured"
+    },
+    {
+      "id": "V4",
+      "surface": "file",
+      "result": "pass",
+      "evidence": "yaml.safe_load(ci.yml)['jobs'] = ['typecheck','lint','test','engines','e2e']",
+      "label": "measured"
+    },
+    {
+      "id": "CI",
+      "surface": "ci",
+      "result": "inconclusive",
+      "evidence": "push 금지라 GitHub Actions에서 돌리지 못함. host가 push 후 확인",
+      "label": "inferred"
+    }
+  ],
+  "self_review": {
+    "hygiene_checked": true,
+    "notes": [
+      "diff 전체(락 파일 제외)를 다시 읽음: 설명조·잔여 주석 없음, 디버그 출력·주석 처리 코드·담당자 없는 TODO 없음(engines의 console.log와 example의 println은 해시 출력용)",
+      "추측성 추상화·불필요한 방어 코드 없음: i18n 라이브러리, Messages 타입, 현재 페이지 표시, CSS 넣지 않음",
+      "관계없는 수정·포맷 변경 없음: Demo/, PRD/, GLOSSARY.md, .routing 정책 파일 손대지 않음(repo_checks.json만)",
+      "이름과 구조: create-next-app 16 템플릿의 tsconfig/eslint.config 모양을 따름"
+    ]
+  },
+  "claims": [
+    {
+      "claim": "수용 기준 1: 새 클론에서 npm ci 뒤 다섯 스크립트 통과",
+      "evidence": "V1",
+      "label": "measured"
+    },
+    {
+      "claim": "수용 기준 2: ci.yml에 다섯 job, ubuntu 러너용",
+      "evidence": "V4; 실제 CI 통과는 미확인",
+      "label": "measured (job 이름) / inferred (CI 통과)"
+    },
+    {
+      "claim": "수용 기준 3: engines가 cargo test + wasm-bindgen WASM 해시를 Node에서 네이티브와 비교, 다르면 실패",
+      "evidence": "V2, unit 5999f56의 돌연변이 검사",
+      "label": "measured"
+    },
+    {
+      "claim": "수용 기준 4: 라우트 10개가 열리고 공통 내비게이션으로 오감, 한국어 제목만",
+      "evidence": "V3, e2e/navigation.spec.ts",
+      "label": "measured"
+    },
+    {
+      "claim": "수용 기준 5: repo_checks.json 채움, unknowns 비움, 스키마 통과",
+      "evidence": "unit fbb0502",
+      "label": "measured"
+    },
+    {
+      "claim": "수용 기준 6: next 16.5.1, react/react-dom 19.3.1, pixi.js 8.23.0, wasm-bindgen =0.2.130, eslint-config-next 16.5.1, vitest 5.1.2, @playwright/test 1.65.2 정확한 판 고정",
+      "evidence": "package.json, crates/core/Cargo.toml",
+      "label": "measured"
+    },
+    {
+      "claim": "wasm-bindgen CLI 판이 크레이트 판과 다르면 wasm-bindgen 자체가 스키마 판 불일치로 실패한다(별도 판 검사를 두지 않은 이유)",
+      "evidence": "wasm-bindgen 알려진 동작",
+      "label": "inferred"
+    },
+    {
+      "claim": "wasm-bindgen 경로가 동작하므로 원시 ABI로 바꾸지 않았다",
+      "evidence": "V2",
+      "label": "measured"
+    }
+  ],
+  "local_discretion": [
+    "TypeScript 6.0.3(7.0.2 아님): eslint-config-next 16.5.1과 typescript-eslint 8.75.0의 peer가 typescript '>=4.8.4 <6.1.0'",
+    "ESLint 9.39.5(10.16.0 아님): eslint-plugin-react 7.37.5, eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y 6.10.2의 peer 상한이 ^9",
+    "@types/node 24.x: CI·로컬 Node 24에 맞춤. @types/react 19.3.3, @types/react-dom 19.3.0",
+    "cc 없음 해결: 저장소에는 로컬 전용 설정을 넣지 않고, 사용자 캐시(~/.cache/wf22-toolchain)에 zig 0.17.1(sha256 확인)을 받아 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER 환경 변수로 링커를 준다. wasm-bindgen의 프로시저 매크로와 sha2의 빌드 스크립트가 호스트 링크를 요구하기 때문(musl+rust-lld로는 호스트 프로시저 매크로를 링크할 수 없음)",
+    "wasm-bindgen CLI 0.2.130: 공식 릴리스의 미리 빌드된 musl 바이너리(sha256 9687f3bb… 확인). CI도 같은 바이너리를 내려받는다(cargo install보다 빠름)",
+    "wasm-bindgen은 wasm32 대상 전용 의존성: 네이티브 코어와 테스트가 wasm-bindgen 없이 빌드된다",
+    "SHA-256은 sha2 0.11.3(default-features=false)",
+    "크레이트 이름 rules-core: 'core'는 Rust 표준 core 크레이트와 충돌",
+    "engines는 bash 스크립트, e2e는 next build && next start(포트 3100, 127.0.0.1)를 Playwright webServer로 띄움, Vitest는 src만 대상(e2e/*.spec.ts와 분리), Vite 8의 resolve.tsconfigPaths로 @/ 별칭 해결",
+    "화면 페이지는 라우트마다 별도 파일(app/<경로>/page.tsx): 뒤 이슈들이 화면별 파일을 따로 고치도록"
+  ],
+  "out_of_scope_findings": [
+    "CI는 push와 pull_request 둘 다에서 돌므로 PR 브랜치에서 두 번 돈다. 줄이려면 push를 main/m1/integration으로 한정할 수 있다(host 판단)",
+    "이 장비에서 cargo가 PATH에 없다(~/.cargo/bin). 검증 작업자도 위 reproduction의 환경 변수가 필요하다"
+  ],
+  "open_decisions": []
+}

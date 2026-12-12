@@ -1,0 +1,340 @@
+{
+ "task_id": "wf-40",
+ "revision": 1,
+ "state_digest": null,
+ "policy_version": "2.5.7-draft",
+ "router_requested_model": "jev-1.13.0",
+ "router_actual_model": "jev-1.13.0",
+ "status": "DONE (merged 0e4061f; issue closes with PR #39)",
+ "task_type": "ui_ux",
+ "mode": "delivery",
+ "risk": "standard",
+ "provisional_risk": false,
+ "workflow_id": "standard",
+ "decision_rule_ids": [
+  "CLS-2b (Jev shared_core 0.21 > 0.1; host trusted shared_core_change=false: new presentational layer, no shared module/interface/state change)",
+  "CLS-4 (ui_ux 0.99)",
+  "CLS-11-manual"
+ ],
+ "jev_answers": {
+  "call1": {
+   "task_type": {
+    "type": "choice",
+    "choice": "ui_ux",
+    "confidence": 0.99,
+    "probabilities": {
+     "docs": 0.0,
+     "bug_fix": 0.0,
+     "feature": 0.01,
+     "refactor": 0.0,
+     "ui_ux": 0.99,
+     "database": 0.0,
+     "security": 0.0,
+     "api_integration": 0.0,
+     "dependency_update": 0.0,
+     "infrastructure": 0.0,
+     "tests": 0.0,
+     "performance": 0.0,
+     "analysis": 0.0,
+     "mixed": 0.0,
+     "other": 0.0
+    }
+   },
+   "work_mode": {
+    "type": "choice",
+    "choice": "delivery",
+    "confidence": 1.0,
+    "probabilities": {
+     "delivery": 1.0,
+     "exploration": 0.0,
+     "emergency": 0.0,
+     "other": 0.0
+    }
+   },
+   "security_sensitive": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "data_sensitive": {
+    "type": "noul",
+    "noul": 0.02
+   },
+   "shared_core_change": {
+    "type": "noul",
+    "noul": 0.21
+   },
+   "production_impact": {
+    "type": "noul",
+    "noul": 0.06
+   },
+   "minor_eligible": {
+    "type": "noul",
+    "noul": 0.36
+   },
+   "needs_context": {
+    "type": "noul",
+    "noul": 0.37
+   },
+   "needs_design": {
+    "type": "noul",
+    "noul": 0.63
+   },
+   "touches_ui": {
+    "type": "noul",
+    "noul": 0.98
+   },
+   "touches_external_api": {
+    "type": "noul",
+    "noul": 0.04
+   },
+   "changes_user_flow": {
+    "type": "noul",
+    "noul": 0.41
+   },
+   "needs_special_test": {
+    "type": "noul",
+    "noul": 0.29
+   },
+   "testing_mode": {
+    "type": "choice",
+    "choice": "test_with_change",
+    "confidence": 0.37,
+    "probabilities": {
+     "checks_only": 0.3,
+     "preserve_behavior": 0.06,
+     "test_first": 0.12,
+     "test_with_change": 0.5,
+     "needs_context": 0.02
+    }
+   }
+  }
+ },
+ "trusted_evidence": {
+  "security_sensitive": false,
+  "data_sensitive": false,
+  "shared_core_change": false,
+  "production_impact": false,
+  "touches_external_api": false,
+  "require_independent_review": true,
+  "touches_ui": true,
+  "changes_user_flow": true,
+  "evidence_packet": {
+   "scope_id": "issue#40",
+   "scope_snapshot": "m1/integration@289be64 (clean)",
+   "change_kind": "change_behavior",
+   "targets": [
+    "app/layout.tsx",
+    "app/globals.css",
+    "src/styles/**",
+    "src/components/ui/**"
+   ],
+   "behavior": {
+    "spec_status": "clear"
+   },
+   "test_seam": {
+    "status": "known",
+    "boundary": "GameApi / running app"
+   },
+   "existing_checks": {
+    "commands": [
+     "five npm scripts"
+    ],
+    "last_result": "pass",
+    "result_ref": "gh run 48463752011"
+   },
+   "source_refs": [
+    "gh issue 35"
+   ],
+   "unknowns": [],
+   "external_contracts": {
+    "status": "not_applicable",
+    "refs": []
+   }
+  }
+ },
+ "assigned_roles": [
+  "implementer",
+  "task-verifier"
+ ],
+ "resolved_role_settings": {
+  "implementer": {
+   "harness": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "task-verifier": {
+   "harness": "agy",
+   "model": "gemini-4-neon",
+   "effort": "high"
+  }
+ },
+ "setting_sources": {
+  "implementer": "models.roles.implementer (all fields)",
+  "task-verifier": "models.roles.task-verifier (all fields)"
+ },
+ "adapter_preflight": {
+  "all": "pass (resolve_models.py static)"
+ },
+ "authorized_actions": [
+  "push m1/integration, draft PR #39 (user 2026-12-10)",
+  "manual determination; high risk -> high workflow without asking (user 2026-12-10)"
+ ],
+ "acceptance_criteria": [
+  "/dev/ui swatch (not in nav, notFound in production)",
+  "1440x900 screenshots match prototype tone",
+  "WCAG contrast unit test + focus e2e",
+  "five checks"
+ ],
+ "verification_target": "m1/integration after merge of ticket #35",
+ "verification_plan": {
+  "target_snapshot": null,
+  "affected_boundaries": [],
+  "impact_unknowns": [],
+  "required_check_refs": [],
+  "checks": [
+   {
+    "id": "V1",
+    "family": "repository_checks",
+    "command": "npm run typecheck && lint && test && engines && e2e",
+    "required_by": "repository"
+   },
+   {
+    "id": "V2",
+    "family": "acceptance",
+    "command": "per order",
+    "required_by": "acceptance_criterion"
+   },
+   {
+    "id": "V3",
+    "family": "independent_review",
+    "command": "task-verifier on fixed diff",
+    "required_by": "repository/WF-3"
+   },
+   {
+    "id": "V4",
+    "family": "ci",
+    "command": "GitHub Actions on pushed m1/integration",
+    "required_by": "repository"
+   }
+  ]
+ },
+ "verification_results": [
+  {
+   "check": "five checks",
+   "result": "pass (e2e on E2E_PORT)",
+   "evidence": [
+    ".routing/evidence/WO-wf40-impl-r2.json"
+   ]
+  },
+  {
+   "check": "contrast unit test (all text x background pairs, forbidden list)",
+   "result": "pass",
+   "evidence": [
+    "src/styles/*.test.ts"
+   ]
+  },
+  {
+   "check": "independent review r1, r2",
+   "result": "PASS, PASS",
+   "evidence": [
+    ".routing/evidence/WO-wf40-rev-r1.json",
+    ".routing/evidence/WO-wf40-rev-r2.json"
+   ]
+  }
+ ],
+ "not_run_with_reasons": [],
+ "unresolved_blockers": [],
+ "repair_cycles": 0,
+ "rollout_status": "not_performed",
+ "testing_mode": "test_with_change",
+ "testing_decision": {
+  "source": "host_manual (Jev top choice)",
+  "scope_id": "wf-40",
+  "scope_snapshot": "m1/integration@289be64",
+  "probability": 0.5,
+  "confidence": null,
+  "exception": "CLS-11 manual determination authorized by user 2026-12-10"
+ },
+ "host_execution": "current_session",
+ "role_work_items": {},
+ "pending_questions": [],
+ "coordinator_decisions": [
+  {
+   "id": "CLS-11-manual",
+   "decision": "risk=standard, workflow=standard, task_type=ui_ux, testing_mode=test_with_change (Jev top 0.50); new ticket #40 created on user decision 2026-12-10 (shared styles first)"
+  },
+  {
+   "decision": "skip_evidence_order",
+   "role_id": "inspector",
+   "trigger_ids": [],
+   "skip_reason": "no INS trigger holds (targets known, spec clear, flags set)",
+   "evidence_refs": []
+  },
+  {
+   "id": "ND-1 dev-ui gate",
+   "decision": "e2e runs on production build; /dev/ui notFound() unless DEV_UI=1, set only in playwright webServer env (one-line write to playwright.config.ts authorized). Pre-existing src/api/boundary.test.ts flake under load: record, do not fix."
+  },
+  {
+   "id": "e2e-port",
+   "decision": "parallel worktrees collided on e2e port 3100; implementer added E2E_PORT env (41c0a62) under the same order. boundary.test.ts timeout under load is pre-existing (also at 289be64); queued for the final fix order."
+  },
+  {
+   "id": "post-pass",
+   "decision": "host merge hit conflict in src/routes.ts (product code) -> aborted; host does not resolve product conflicts. Issued r2 to the same implementer incl. nb findings F-1..F-4; delta review follows."
+  },
+  {
+   "id": "ND-2 dev-ui status",
+   "decision": "/dev/ui without DEV_UI renders Next 404 page (noindex, no sample content) but HTTP 200 because RouteGate starts streaming first; accepted (b): goal is not serving sample content in production; no proxy.ts. AC-1 judged as 'sample content not served'."
+  }
+ ],
+ "inherited_risk_floor": null,
+ "evidence_orders_evaluated": {
+  "inspector_triggers": [],
+  "researcher_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "playbook_id": "feature",
+ "playbook_sha256": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",
+ "design_note": "WO-wf40-impl-r1 §설계 노트: CSS custom properties sourced from src/styles/tokens.ts, CSS Modules per component in src/components/ui; candidates (a) CSS vars+Modules adopted, (b) Tailwind rejected (new dependency)",
+ "consultations_evaluated": {
+  "advisor_triggers": [],
+  "issued": [],
+  "skipped": []
+ },
+ "work_orders": [
+  {
+   "order_id": "WO-wf40-impl-r1",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "workspace": "~/wt/DivisionCommandPost/wf40 (m1/40-style)",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pK"
+  },
+  {
+   "order_id": "WO-wf40-rev-r1",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pR",
+   "target": "246d3c8",
+   "result": "PASS @246d3c8 (4 non-blocking)"
+  },
+  {
+   "order_id": "WO-wf40-impl-r2",
+   "role_id": "implementer",
+   "at_stage": "implement_and_verify",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pK",
+   "note": "order revision (not a repair cycle): merge conflict with #29 in src/routes.ts + 4 non-blocking findings (F-3 placeholder contrast below AA)"
+  },
+  {
+   "order_id": "WO-wf40-rev-r2",
+   "role_id": "task-verifier",
+   "at_stage": "independent_review_and_ci",
+   "launch_channel": "herdr_pane",
+   "pane_id": "wN:pY",
+   "result": "PASS @950ea49 (1 non-blocking: Firefox placeholder opacity -> final fix list)"
+  }
+ ]
+}
