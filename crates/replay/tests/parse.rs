@@ -8,8 +8,8 @@ use rules_core::types::{MapId, NationId, Side};
 use rules_replay::{ParseError, Replay, parse};
 use serde_json::{Value, json};
 
-const DABU: &str = include_str!("../fixtures/replay-dabu-core-1.json");
-const BAEK: &str = include_str!("../fixtures/replay-baek-core-1.json");
+const DABU: &str = include_str!("../fixtures/replay-dabu-core-2.json");
+const BAEK: &str = include_str!("../fixtures/replay-baek-core-2.json");
 
 /// The shorter fixed replay with one change.
 fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, ParseError> {
@@ -118,6 +118,7 @@ fn the_order_of_one_minute_reaches_the_battle() {
 #[test]
 fn other_versions_are_refused() {
     let refused = |key: &str, version: &str| with(|v| v[key] = json!(version)).unwrap_err();
+    assert_eq!(refused("ruleVersion", "core-1"), ParseError::RuleVersion("core-1".into()));
     assert_eq!(refused("ruleVersion", "demo-engine-1"), ParseError::RuleVersion("demo-engine-1".into()));
     assert_eq!(refused("dataVersion", "demo-data-1"), ParseError::DataVersion("demo-data-1".into()));
 }

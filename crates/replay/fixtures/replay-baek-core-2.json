@@ -1,6 +1,6 @@
 {
  "matchId": "match-baek-36h",
- "ruleVersion": "core-1",
+ "ruleVersion": "core-2",
  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
  "seed": 12345,
  "mapId": "baek",
@@ -421,5 +421,5 @@
   "defender": "builtin"
  },
  "inputs": [],
- "endHash": "a89b30de3a2c4c52000efd20530cb4e5d095fd5a1edfc5ad13394aa5cf7f2d20"
+ "endHash": "b70ffc15bf1148848a646cc6f9bf47dbce19e3658e67d847008058af6ca53328"
 }

@@ -1,6 +1,6 @@
 {
  "matchId": "match-2",
- "ruleVersion": "core-1",
+ "ruleVersion": "core-2",
  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
  "seed": 3,
  "mapId": "dabu",
@@ -153,5 +153,5 @@
    "order": 1
   }
  ],
- "endHash": "0b0dbcbf7bbd1d927193c78e036e924b6e953284244124999c4079082223e71a"
+ "endHash": "3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8"
 }

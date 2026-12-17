@@ -5,6 +5,7 @@ use rules_core::battle::{Battle, EndReason, Setup};
 use rules_core::canon::Canon;
 use rules_core::data::DEMO;
 use rules_core::decode::decode;
+use rules_core::fx::Fx;
 use rules_core::probe::auto_setup;
 use rules_core::replay::{Command, Input, TimedInput};
 use rules_core::state::{Commander, Hex, Order, Unit};
@@ -168,12 +169,17 @@ fn d7_a_restored_battle_goes_on_like_the_one_that_was_saved() {
     assert!(any(&|u| matches!(u.order, Some(Order::Attack { ai: true, .. }))));
     assert!(s.ai_tgt[1].iter().any(Option::is_some));
     assert!(s.mem.iter().all(|m| m.iter().count() > 0) && s.ghosts.iter().all(|g| !g.is_empty()));
+    assert!(s.sight.iter().all(|x| !x.contacts.is_empty() && !x.ghosts.is_empty() && x.seen_loss > Fx::ZERO));
+    let issued = s.sight.each_ref().map(|x| x.issued);
     let saved = b.save();
     let mut back = Battle::restore(&DEMO, MapId::Baek, &saved).unwrap();
     play(&mut b, &inputs, SAVED + 60);
     play(&mut back, &inputs, SAVED + 60);
     assert_ne!(b.save(), saved);
     assert_eq!(back.hash(), b.hash());
+    // New contacts got the numbers after the saved ones, the same in both.
+    assert!(b.state().sight.iter().zip(issued).all(|(x, n)| x.contacts.iter().any(|c| c.no > n)));
+    assert_eq!(back.state().sight, b.state().sight);
 }
 
 /// Three battles of 36 hours between built-in AIs: `restore` takes every state the rules make, and writes the same bytes

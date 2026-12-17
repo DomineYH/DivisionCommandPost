@@ -11,6 +11,7 @@ use crate::hex::{Map, prep_map};
 use crate::movement::move_units;
 use crate::rng::Rng;
 use crate::save::{self, RestoreError};
+use crate::sight;
 use crate::state::*;
 use crate::support;
 use crate::types::{MapId, Nation, NationId, SIDES, Scenario, Side, UnitItem};
@@ -182,6 +183,7 @@ impl Battle {
             ghosts: Default::default(),
             vis: Default::default(),
             ai_tgt: [vec![None; n], vec![None; n]],
+            sight: Default::default(),
         };
         let mut b = Battle { env, s, out: Out::default() };
         set_env(&b.env, &mut b.s);
@@ -191,6 +193,7 @@ impl Battle {
                 ai::assign(&b.env, &mut b.s, side);
             }
         }
+        sight::update(&mut b.s, &vec![Fx::ZERO; n]);
         Ok(b)
     }
 
@@ -203,12 +206,14 @@ impl Battle {
         if self.s.phase == Phase::End {
             return;
         }
+        let lost: Vec<Fx> = self.s.units.iter().map(|u| u.lost).collect();
         for _ in 0..TICKS_PER_MIN {
             move_units(&self.env, &mut self.s, &mut self.out);
             self.s.t += 1;
         }
         self.s.minute += 1;
         self.minute_tick();
+        sight::update(&mut self.s, &lost);
     }
 
     fn minute_tick(&mut self) {

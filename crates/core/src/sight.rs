@@ -4,7 +4,18 @@
 use crate::coef::{GHOST_MIN, TICKS_PER_MIN};
 use crate::fx::Fx;
 use crate::state::{Contact, Ghost, Mem, Sight, State, UnitIx};
-use crate::types::Side;
+use crate::types::{SIDES, Side};
+
+/// Brings what both sides have been shown up to the present minute. `lost` has the losses of every unit when it began.
+pub fn update(s: &mut State, lost: &[Fx]) {
+    for side in SIDES {
+        let k = side as usize;
+        let mut sight = std::mem::take(&mut s.sight[k]);
+        count_losses(&mut sight, s, side, lost);
+        refresh(&mut sight, observed(s, side), &s.vis[k], s.t - TICKS_PER_MIN, s.t);
+        s.sight[k] = sight;
+    }
+}
 
 /// The ledger entries that make contacts: a unit routed in this minute is still observed, but no contact.
 pub fn observed(s: &State, side: Side) -> impl Iterator<Item = (UnitIx, &Mem)> {

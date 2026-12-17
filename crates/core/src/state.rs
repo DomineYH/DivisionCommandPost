@@ -179,6 +179,8 @@ state_struct! {
         pub vis: [Vec<bool>; 2],
         /// By unit.
         pub ai_tgt: [Vec<Option<Hex>>; 2],
+        /// Written at the end of `Battle::new` and of every minute played, and at no other time.
+        pub sight: [Sight; 2],
     }
 }
 
