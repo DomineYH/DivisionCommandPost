@@ -2,8 +2,7 @@ import type { FactionId, GameApi, MatchId, MatchKind, Side, SideCommandSetup, Un
 import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
-import { autoBattle } from "@/api/fake/engineSim";
-import { createMatch, createRoom, enterQueue, joinRoom, setReady, submitLoadout } from "@/api/fake/rooms";
+import { autoBattle, createMatch, createRoom, enterQueue, joinRoom, setReady, submitLoadout } from "@/api/fake/rooms";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
 import type { BattleSim } from "@/api/fake/sim";
@@ -14,7 +13,7 @@ const DEV_NAME = "칠곡의밤";
 // 두 명이 이미 찬 공개 방의 코드. 생성 코드(4자)와 겹치지 않게 6자로 둔다
 const SEED_FULL_ROOM_CODE = "CHEOLW";
 
-// 전투 하나를 지금 시작한다(다부동, 180분). 편성·배치를 건너뛴다: 진영마다 데모 내장 AI의 편성(aiPick)과 엔진 자동 배치.
+// 전투 하나를 지금 시작한다(다부동, 180분). 편성·배치를 건너뛴다: 진영마다 데모 내장 AI의 편성(aiPick)과 코어의 자동 배치.
 // sim을 넘기면(테스트 대역) 그 전투를 쓰고, 편성은 그 부대들로 적는다.
 export function seedDemoMatch(
   srv: FakeServer,
@@ -46,19 +45,18 @@ export function seedDemoMatch(
     m.sides[side].faction = factions[side];
     if (o.commanders) m.sides[side].setup = o.commanders[side];
   }
-  let sim = o.sim;
-  if (sim) {
+  const at = o.startedAt ?? srv.clock.now();
+  if (o.sim) {
     for (const side of SIDES) {
       const counts = new Map<string, number>();
-      for (const u of sim.truth().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
+      for (const u of o.sim.all().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
       m.sides[side].loadout = [...counts].map(([typeId, count]) => ({ typeId: typeId as UnitTypeId, count }));
     }
+    startBattle(srv, m, o.sim, at);
   } else {
     for (const side of SIDES) m.sides[side].loadout = aiLoadout(factions[side], creditsFor(m, side));
-    const sides = Object.fromEntries(SIDES.map((s) => [s, { faction: factions[s], loadout: m.sides[s].loadout! }])) as Record<Side, { faction: FactionId; loadout: NonNullable<typeof m.sides.attacker.loadout> }>;
-    sim = autoBattle({ mapId: m.mapId, seed: m.seed, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode }, sides });
+    autoBattle(srv, m, at);
   }
-  startBattle(srv, m, sim, o.startedAt ?? srv.clock.now());
   return m.id;
 }
 
@@ -112,7 +110,7 @@ function seedDuel(srv: FakeServer) {
 
 // 지휘 방식 창(#28)의 경기 종류별 전투. ranked: 순위전(외부 AI 불가). practice: 연습전, 개발 사용자가 양 진영(외부 AI).
 // league: 리그전, 양측 외부 AI 구간 30분. 100분 전에 시작해 두어 외부 AI 호출 넷째(실패 → 내장 AI 대체)까지 기록이 있다.
-// 셋 다 엔진 길이(36시간)대로 둔다: 데모 180분이면 리그전은 연 뒤 80초 만에 끝난다
+// 셋 다 규칙의 길이(36시간)대로 둔다: 데모 180분이면 리그전은 연 뒤 80초 만에 끝난다
 function seedAiMatches(srv: FakeServer) {
   const ai = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
   const rival = "user-seed-3" as UserId;
@@ -157,13 +155,17 @@ function seedPastMatch(srv: FakeServer) {
 let dev: FakeServer | null = null;
 
 // 브라우저의 개발용 가짜 서버 하나. 처음 부를 때의 지연으로 만들고 seed한다.
-export function devServer(delaySec: Delay): FakeServer {
+function devServer(delaySec: Delay): FakeServer {
   if (!dev) {
-    dev = new FakeServer({ clock: systemClock, delaySec });
-    seed(dev);
+    const srv = new FakeServer({ clock: systemClock, delaySec });
+    seed(srv);
+    dev = srv; // seed가 던지면 다음 호출이 처음부터 다시 만든다
   }
   return dev;
 }
+
+// 이미 만든 서버. 아직 없으면 null(만들지 않는다)
+export const liveServer = (): FakeServer | null => dev;
 
 // 접근자의 시작 클라이언트. 자동 로그인이면 표시 이름이 있는 개발 사용자, 아니면 로그아웃(구글 사용자는 이름 없이 첫 로그인)
 export function devClient(delaySec: Delay, signedIn: boolean): GameApi {

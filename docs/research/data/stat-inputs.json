@@ -1,0 +1,210 @@
+{
+  "units": {
+    "rok/reg": {
+      "regiment_men": {"record": "rok-003", "read": "value"},
+      "per_division": {"record": "rok-001", "number": 3, "quote": "had 3 regiments"}
+    },
+    "rok/m3": {
+      "range_yd": {"record": "rok-016", "read": "value"},
+      "per_division": {"record": "rok-014", "read": "value"},
+      "guns": {"record": "rok-013", "read": "value"},
+      "caliber_mm": {"record": "rok-012", "number": 105, "quote": "M3 105mm 곡사포"}
+    },
+    "rok/m2": {
+      "range_yd": {"record": "rok-086", "read": "value"},
+      "per_division": {"record": "rok-055", "number": 3, "quote": "105mm 3개 대대"}
+    },
+    "rok/h155": {
+      "range_yd": {"record": "rok-087", "read": "value"},
+      "per_division": {"record": "rok-055", "number": 1, "quote": "155mm 1개 대대"}
+    },
+    "rok/mor": {
+      "range_yd": {"record": "rok-123", "read": "value"},
+      "guns": {"record": "rok-114", "read": "value", "note": "한 중대의 실제 사례"},
+      "caliber_in": {"record": "rok-114", "number": 4.2, "quote": "국군 제9중박격포중대(4.2인치)"}
+    },
+    "rok/eng": {
+      "per_division": {"record": "rok-024", "read": "value"}
+    },
+    "rok/tank": {
+      "per_division": {"record": "rok-052", "number": 1, "quote": "전차는 사단 중형전차 중대 1개"},
+      "vehicles": {"record": "rok-117", "read": "value"},
+      "vehicle": {"record": "rok-117", "text": "전차", "quote": "M36 medium tanks"},
+      "caliber_mm": {"record": "rok-117", "number": 90, "quote": "mounting 90-mm. guns"},
+      "penetration_in": {"record": "rok-092", "read": "value", "note": "관통 측정 거리 1,700야드"}
+    },
+    "kpa/hq": {
+      "men": {"record": "kpa-054", "read": "value"}
+    },
+    "kpa/reg": {
+      "men": {"record": "kpa-048", "read": "value"},
+      "per_division": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"},
+      "regiment_rifles": {"record": "kpa-047", "read": "value"},
+      "regiment_smgs": {"record": "kpa-047", "number": 414, "quote": "기관단총 414"},
+      "regiment_lmgs": {"record": "kpa-047", "number": 81, "quote": "경기관총 81"},
+      "regiment_hmgs": {"record": "kpa-047", "number": 45, "quote": "중기관총 45"},
+      "regiment_mortars": {"record": "kpa-047", "number": 27, "quote": "82mm 27"},
+      "regiment_infantry_guns": {"record": "kpa-047", "number": 4, "quote": "76mm 곡사포 4"},
+      "guns": {"record": "kpa-007", "number": 2, "quote": "45mm 대전차포 2"},
+      "penetration_in": {"record": "kpa-064", "read": "value", "note": "관통 측정 거리 550야드"}
+    },
+    "kpa/a76": {
+      "men": {"record": "kpa-049", "read": "value"},
+      "range_yd": {"record": "kpa-059", "read": "value"},
+      "per_division": {"record": "kpa-049", "number": 2, "quote": "76mm 대대 2(각 12문)"},
+      "guns": {"record": "kpa-049", "number": 12, "quote": "76mm 대대 2(각 12문)"},
+      "caliber_mm": {"record": "kpa-049", "number": 76, "quote": "76mm 대대 2(각 12문)"}
+    },
+    "kpa/a122": {
+      "men": {"record": "kpa-049", "read": "value"},
+      "range_yd": {"record": "kpa-060", "read": "value"},
+      "per_division": {"record": "kpa-049", "number": 1, "quote": "122mm 대대 1(12문)"},
+      "guns": {"record": "kpa-049", "number": 12, "quote": "122mm 대대 1(12문)"},
+      "caliber_mm": {"record": "kpa-049", "number": 122, "quote": "122mm 대대 1(12문)"}
+    },
+    "kpa/mor": {
+      "men": {"record": "kpa-050", "read": "value"},
+      "range_yd": {"record": "kpa-062", "read": "value"},
+      "regiments": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"},
+      "regiment_tubes": {"record": "kpa-006", "read": "value"},
+      "company_tubes": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"},
+      "guns": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"},
+      "caliber_mm": {"record": "kpa-006", "number": 120, "quote": "120mm 박격포 6"}
+    },
+    "kpa/su76": {
+      "men": {"record": "kpa-100", "number": 110, "quote": "Approx 110 men"},
+      "per_division": {"record": "kpa-003", "number": 1, "quote": "자주포대대 1개"},
+      "vehicles": {"record": "kpa-100", "read": "value"},
+      "vehicle": {"record": "kpa-100", "text": "자주포", "quote": "16 SP Guns"},
+      "caliber_mm": {"record": "kpa-067", "number": 76, "quote": "76mm M1942 포"},
+      "armor_mm": {"record": "kpa-067", "number": 36, "quote": "최대 장갑 1.4인치(36mm)"},
+      "road_mph": {"record": "kpa-067", "number": 25, "quote": "도로 25mph"},
+      "field_mph": {"record": "kpa-067", "number": 15, "quote": "야지 15mph"}
+    },
+    "kpa/t34": {
+      "vehicles": {"record": "kpa-014", "read": "value"},
+      "vehicle": {"record": "kpa-014", "text": "전차", "quote": "each having 13 tanks"},
+      "caliber_mm": {"record": "kpa-016", "read": "value"},
+      "penetration_in": {"record": "kpa-068", "number": 4.2, "quote": "500야드 관통 4.2인치", "note": "관통 측정 거리 500야드"},
+      "armor_in": {"record": "kpa-068", "number": 3, "quote": "최대 장갑 3인치"},
+      "road_mph": {"record": "kpa-068", "number": 30, "quote": "최고 30mph"},
+      "field_mph": {"record": "kpa-068", "number": 15, "quote": "야지 15mph"}
+    },
+    "kpa/at": {
+      "men": {"record": "kpa-051", "read": "value"},
+      "guns": {"record": "kpa-005", "number": 12, "quote": "45mm 대전차포 12", "also": ["kpa-051"]},
+      "penetration_in": {"record": "kpa-064", "read": "value", "note": "관통 측정 거리 550야드"}
+    },
+    "kpa/eng": {
+      "men": {"record": "kpa-053", "read": "value"}
+    },
+    "pva/reg": {
+      "men": {"undecided": [{"record": "pva-009", "read": "value"}, {"record": "pva-003", "read": "value", "as": "regiment_men"}]},
+      "regiment_rifles": {"record": "pva-011", "read": "value"},
+      "regiment_smgs": {"record": "pva-012", "read": "value"},
+      "regiment_lmgs": {"record": "pva-013", "read": "value"},
+      "regiment_hmgs": {"record": "pva-014", "read": "value"},
+      "regiment_light_mortars": {"record": "pva-016", "read": "value"},
+      "regiment_mortars": {"record": "pva-015", "read": "value"},
+      "regiment_infantry_guns": {"record": "pva-019", "read": "value"}
+    },
+    "pva/pack": {
+      "range_m": {"record": "pva-031", "read": "value"},
+      "guns": {"record": "pva-027", "read": "value"},
+      "caliber_mm": {"record": "pva-031", "number": 75, "quote": "94식 75mm 산포"}
+    },
+    "pva/mor": {
+      "range_m": {"record": "pva-036", "read": "value"}
+    },
+    "pva/a76": {
+      "range_yd": {"record": "kpa-059", "read": "value", "also": ["pva-039"]},
+      "guns": {"record": "pva-026", "read": "value", "estimated": true, "note": "포종을 가리지 않은 대대 문수"},
+      "caliber_mm": {"record": "pva-029", "read": "value"}
+    },
+    "pva/a122": {
+      "range_yd": {"record": "kpa-060", "read": "value", "also": ["pva-040"]},
+      "guns": {"record": "pva-028", "read": "value", "estimated": true, "note": "포종을 가리지 않은 대대 문수"},
+      "caliber_mm": {"record": "kpa-005", "number": 122, "quote": "122mm 곡사포 12"}
+    },
+    "pva/kat": {
+      "traction": {"record": "pva-042", "text": "truck", "quote": "장전트럭 2"}
+    },
+    "ija/hq": {
+      "men": {"record": "ija-003", "read": "value"}
+    },
+    "ija/reg": {
+      "men": {"record": "ija-006", "read": "value"},
+      "per_division": {"record": "ija-005", "number": 3, "quote": "사단에 3개"},
+      "rifles": {"record": "ija-034", "read": "value"},
+      "lmgs": {"record": "ija-034", "number": 37, "quote": "경기 37"},
+      "hmgs": {"record": "ija-034", "number": 12, "quote": "중기 12(8)"},
+      "light_mortars": {"record": "ija-034", "number": 36, "quote": "척탄통 36"},
+      "infantry_guns": {"record": "ija-034", "number": 2, "quote": "70mm 2문"}
+    },
+    "ija/fa75": {
+      "company_men": {"record": "ija-029", "number": 180, "quote": "about 180 officers and enlisted men"},
+      "companies": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"},
+      "range_m": {"record": "ija-076", "read": "value"},
+      "per_division": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"},
+      "company_guns": {"record": "ija-029", "read": "value"},
+      "caliber_mm": {"record": "ija-029", "number": 75, "quote": "75mm 4문"}
+    },
+    "ija/h105": {
+      "range_m": {"record": "ija-079", "read": "value"},
+      "traction": {"record": "ija-053", "text": "horse", "quote": "towed by six horses"}
+    },
+    "ija/rec": {
+      "men": {"record": "ija-009", "read": "value"},
+      "rifles": {"record": "ija-036", "number": 260, "quote": "소총 260"},
+      "lmgs": {"record": "ija-036", "number": 28, "quote": "경기 28"},
+      "hmgs": {"record": "ija-036", "number": 4, "quote": "중기 4"},
+      "light_mortars": {"record": "ija-036", "number": 16, "quote": "척탄통 16"}
+    },
+    "ija/tank": {
+      "armor_mm": {"record": "ija-055", "read": "value"},
+      "road_mph": {"record": "ija-057", "read": "value"},
+      "vehicle": {"record": "ija-014", "text": "전차", "quote": "48 medium tanks"}
+    },
+    "ija/eng": {
+      "men": {"record": "ija-011", "read": "value", "note": "900~1,000명의 하한"}
+    }
+  },
+  "factions": {
+    "rok": {
+      "supply": {"level": 0, "evidence": [{"record": "rok-041", "quote": "would be exhausted by a few days of combat."}]},
+      "night_attack": {"note": "개전 뒤 사례 한 건과 변화 시점 사례뿐이다", "evidence": [{"record": "rok-076", "quote": "최초로 야간기습을 시도해"}, {"record": "rok-115", "quote": "역습은 자정 무렵 성공"}]},
+      "infiltration": {"note": "정찰 침투 사례 한 건뿐이다", "evidence": [{"record": "rok-075", "quote": "led a 9-man patrol 6,000 yards behind the North Korean lines"}]},
+      "offensive_days": {"note": "며칠이라고만 하고 일수가 없다", "evidence": [{"record": "rok-041", "quote": "would be exhausted by a few days of combat."}]},
+      "discretion": {"note": "재량을 직접 말하는 기록은 변화 시점(1951년)뿐이다: 낮음. 기준 시점의 rok-037은 참모에 대한 서술이다", "evidence": [{"record": "rok-101", "quote": "juniors were usually reluctant to act lest they offend their superiors."}, {"record": "rok-037", "quote": "Most staff officers did not function as advisors"}]},
+      "collapse": {"note": "엇갈린다: 높음(rok-102, 한 연대의 공황) 대 낮음(rok-094, 장비를 지킨 철수)", "evidence": [{"record": "rok-102", "quote": "one regiment of the ROK 8th Division panicked when an enemy tank got behind its lines."}, {"record": "rok-094", "quote": "successfully executed its withdrawal"}]}
+    },
+    "kpa": {
+      "night": {"level": 2, "note": "6사단 한 곳의 훈련 기록이다", "evidence": [{"record": "kpa-039", "quote": "particular emphasis placed on mountain warfare tactics and night combat."}]},
+      "supply": {"note": "엇갈린다: 보통(kpa-026, 줄었지만 이어짐) 대 양호(kpa-116, 초기에는 충분). 포병 탄약만 따로 말하지 않는다", "evidence": [{"record": "kpa-026", "quote": "continued to arrive at the front, though in diminished quantity."}, {"record": "kpa-116", "quote": "야음을 이용해 운반된 탄약은 충분하게 보급되었다."}]},
+      "mtnf": {"level": 1, "note": "6사단과 2사단의 훈련 기록이다", "evidence": [{"record": "kpa-039", "quote": "particular emphasis placed on mountain warfare tactics and night combat."}, {"record": "kpa-107", "quote": "대대~사단급 공지협동훈련(산악전 중점)"}]},
+      "night_attack": {"level": 2, "evidence": [{"record": "kpa-021", "quote": "commence attacks soon after sunset. Concentrate your battle actions mostly at night"}]},
+      "infiltration": {"level": 2, "evidence": [{"record": "kpa-020", "quote": "frontal holding attack, envelopment of the flank, and infiltration to the rear."}]},
+      "offensive_days": {"note": "변화 시점(1951년 1월) 사례 한 건뿐이다: 약 10일(추정)", "evidence": [{"record": "kpa-096", "quote": "near exhaustion of his ammunition and other supplies eliminated his chances"}]},
+      "collapse": {"note": "변화 시점(1950년 9월) 기록뿐이다: 높음", "evidence": [{"record": "kpa-030", "quote": "No more than 30 percent of the original troops of the divisions remained."}]}
+    },
+    "pva": {
+      "supply": {"level": 0, "evidence": [{"record": "pva-087", "quote": "artillery ammunition has been continually in short supply."}]},
+      "stealth": {"level": 1, "evidence": [{"record": "pva-118", "quote": "항공기 출현 시 전원 정지"}, {"record": "pva-121", "quote": "moved 300,000 men into position in October and November"}]},
+      "nmove": {"level": 1, "note": "공격 전 접근 절차(pva-065)와 한 사단의 야간 행군 사례(pva-119)다", "evidence": [{"record": "pva-065", "quote": "Pass IP at 1900 hours or at first dark"}, {"record": "pva-119", "quote": "averaged 18 miles a day for 18 days."}]},
+      "night_attack": {"level": 2, "evidence": [{"record": "pva-063", "quote": "the night attack was the favored assault."}, {"record": "pva-064", "quote": "consequently night envelopment must be employed."}]},
+      "infiltration": {"level": 2, "evidence": [{"record": "pva-054", "quote": "One unit attacked the front as two others hit the rear from different directions."}, {"record": "pva-075", "quote": "ordinarily accomplished by three to four men at night."}]},
+      "offensive_days": {"note": "변화 시점(1951년 4·5월) 기록뿐이다: 5~7일", "evidence": [{"record": "pva-108", "quote": "five to seven days' combat rations"}, {"record": "pva-109", "quote": "This attack continued for five days."}, {"record": "pva-110", "quote": "broken up after seven days"}]},
+      "discretion": {"note": "변화 시점(1951년) 기록뿐이다: 낮음", "evidence": [{"record": "pva-103", "quote": "Method of attack and the time element were controlled by the division commander."}, {"record": "pva-104", "quote": "be no flexibility permitted commanders of battalion or lower size units"}]},
+      "collapse": {"note": "사례 한 건(낮음)과 변화 시점의 탈영 기록뿐이다", "evidence": [{"record": "pva-124", "quote": "once given a mission, Communist commanders adhered to it despite their losses."}, {"record": "pva-123", "quote": "there are usually a few soldiers who will desert"}]}
+    },
+    "ija": {
+      "night": {"note": "변화 시점 기록뿐이다: 숙련병이 신병으로 바뀌자 야간 전술이 무너졌다", "evidence": [{"record": "ija-144", "quote": "broke down entirely when well-trained Japanese troops were replaced by hastily trained recruits."}]},
+      "supply": {"note": "임팔 한 사례뿐이다: 부족. 포병 탄약만 따로 말하지 않는다", "evidence": [{"record": "ija-142", "quote": "suffering from an acute shortage of weapons and ammunition as well as food"}]},
+      "night_attack": {"level": 2, "evidence": [{"record": "ija-087", "quote": "The Japanese Army has a strong partiality for the night attack."}]},
+      "infiltration": {"level": 2, "evidence": [{"record": "ija-090", "quote": "Advance infiltration units usually precede the main attack to neutralize the enemy."}]},
+      "offensive_days": {"note": "휴행 식량 일수이지 공세 일수가 아니다", "evidence": [{"record": "ija-115", "quote": "varying from 3 to 10- days rations"}]},
+      "discretion": {"note": "엇갈린다: 높음(ija-108, 교범) 대 낮음(ija-126, 미군의 병사 평가)", "evidence": [{"record": "ija-108", "quote": "部下指揮官ニ對シ大イニ獨斷活用ノ餘地ヲ與フルニ在リ"}, {"record": "ija-126", "quote": "carry out instructions to the letter."}]},
+      "collapse": {"level": 0, "evidence": [{"record": "ija-123", "quote": "fight to the last or commit suicide rather than be taken prisoner"}, {"record": "ija-125", "quote": "joined in a final desperate charge"}]}
+    }
+  }
+}

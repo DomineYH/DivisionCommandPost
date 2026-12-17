@@ -1,7 +1,6 @@
 import type { CommandRejectReason, EndReason, FactionId, Hex, LoadoutLine, Replay, ReplayInput, ReplayOrder, Side, UnitId, UnitTypeId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import {
-  autoDeploy,
   buildRoster,
   createBattle,
   MAPS,
@@ -17,16 +16,16 @@ import {
   type State,
   type UnitItem,
 } from "@/engine";
-import type { BattleSim, CommanderMode, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
+import type { TruthSim } from "@/api/fake/fromTruth";
+import type { CommanderMode, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
 
-// 규칙 엔진(src/engine)을 BattleSim으로 감싼다: 칸 번호 ↔ 좌표, 엔진 상태 → Truth, 엔진 사건 → 전투 사건, 입력 기록.
+// 테스트 대역: 옛 TS 규칙 엔진(src/engine)을 TruthSim으로 감싼다. 실행 경로는 규칙 코어(WasmSim)다. #55가 엔진과 함께 지운다.
+// 하는 일은 칸 번호 ↔ 좌표, 엔진 상태 → Truth, 엔진 사건 → 전투 사건, 입력 기록.
 // 기록(inputs)은 바깥에서 엔진에 넣은 것 전부다: 엔진의 apply·aim·setCommander·setManual을 부른 순서 그대로(리플레이 C5).
-export const RULE_VERSION = "demo-engine-1";
-export const DATA_VERSION = "demo-data-1";
 type EngineUnit = State["units"][number];
 
 // 편성 → 엔진 부대 목록(buildRoster: 연대 = 대대 셋, 본부 자동). id는 진영마다 따로 센다: 상대 편성의 크기·순서가 내 id에 드러나지 않게.
-export function rosterOf(side: Side, faction: FactionId, loadout: LoadoutLine[]): { id: UnitId; item: UnitItem; name: string; grp: string }[] {
+function rosterOf(side: Side, faction: FactionId, loadout: LoadoutLine[]): { id: UnitId; item: UnitItem; name: string; grp: string }[] {
   const picks: Record<string, number> = {};
   for (const l of loadout) {
     if (!l.typeId.startsWith(`${faction}-`)) throw new ApiError("unavailable", "loadout");
@@ -36,7 +35,7 @@ export function rosterOf(side: Side, faction: FactionId, loadout: LoadoutLine[])
   return buildRoster(faction, picks).map((e, k) => ({ id: `${side}-${k + 1}` as UnitId, item: e.item, name: e.name, grp: e.grp }));
 }
 
-// 편성·배치·시드 → 엔진 설정. 방 경로와 리플레이가 같이 쓴다. 엔진의 부대 번호는 공격측 먼저, 편성 순서다.
+// 편성·배치·시드 → 엔진 설정. 엔진의 부대 번호는 공격측 먼저, 편성 순서다.
 // 배치에 없는 부대는 놓이지 못한 것(시작과 함께 빠진다). 배치의 typeId가 편성에서 나온 부대와 다르면 열지 않는다.
 export function setupOf(r: Pick<Replay, "mapId" | "seed" | "sides" | "commanders">): BattleSetup {
   const m = MAPS[r.mapId as BattleSetup["map"]];
@@ -60,20 +59,8 @@ export function setupOf(r: Pick<Replay, "mapId" | "seed" | "sides" | "commanders
 }
 type Input = ReplayInput extends infer I ? (I extends unknown ? Omit<I, "at" | "order"> : never) : never;
 
-// 편성만으로 양측을 엔진 자동 배치(데모 autoDeploy)해 전투를 만든다. 개발용 시드 전투와 측정이 쓴다.
-export function autoBattle(r: Pick<Replay, "mapId" | "seed" | "commanders"> & { sides: Record<Side, { faction: FactionId; loadout: LoadoutLine[] }> }) {
-  const m = MAPS[r.mapId as BattleSetup["map"]];
-  const side = (s: Side) => {
-    const { faction, loadout } = r.sides[s], roster = rosterOf(s, faction, loadout), at = autoDeploy(m, s, roster.map((u) => u.item));
-    const deployment = roster.flatMap((u, k) =>
-      at[k] < 0 ? [] : [{ unitId: u.id, typeId: `${faction}-${u.item.id}` as UnitTypeId, hex: { q: at[k] % m.cols, r: Math.floor(at[k] / m.cols) } }],
-    );
-    return { displayName: "", faction, loadout, deployment };
-  };
-  return new EngineSim(setupOf({ ...r, sides: { attacker: side("attacker"), defender: side("defender") } }));
-}
-
-export class EngineSim implements BattleSim {
+export class EngineSim implements TruthSim {
+  readonly versions = { rule: "demo-engine-1", data: "demo-data-1" };
   private b: Battle;
   private m: EngineMap;
   private memo: { s: State; t: Truth } | null = null;
@@ -189,8 +176,9 @@ export class EngineSim implements BattleSim {
 
   aim(unitId: UnitId, toward: Hex | null) {
     const u = this.state().units.find((x) => x.id === unitId);
-    if (!u || !u.alive || u.order?.k !== "attack" || (toward && u.order.toward === this.idx(toward))) return;
+    if (!u || !u.alive || u.order?.k !== "attack" || (toward && u.order.toward === this.idx(toward))) return false;
     this.feed({ kind: "aim", unitId, toward });
+    return true;
   }
 
   setCommander(side: Side, mode: CommanderMode) {

@@ -1,7 +1,7 @@
 {
  "matchId": "match-2",
- "ruleVersion": "demo-engine-1",
- "dataVersion": "demo-data-1",
+ "ruleVersion": "core-2",
+ "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
  "seed": 3,
  "mapId": "dabu",
  "season": "summer",
@@ -119,78 +119,6 @@
    ]
   }
  },
- "commands": [
-  {
-   "at": 3,
-   "order": 0,
-   "side": "attacker",
-   "unitId": "attacker-2",
-   "issuer": "human",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 26,
-     "r": 5
-    }
-   }
-  },
-  {
-   "at": 6,
-   "order": 0,
-   "side": "attacker",
-   "unitId": "attacker-4",
-   "issuer": "builtin_ai",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 23,
-     "r": 8
-    }
-   }
-  },
-  {
-   "at": 7,
-   "order": 0,
-   "side": "attacker",
-   "unitId": "attacker-3",
-   "issuer": "builtin_ai",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 26,
-     "r": 13
-    }
-   }
-  },
-  {
-   "at": 36,
-   "order": 0,
-   "side": "attacker",
-   "unitId": "attacker-4",
-   "issuer": "builtin_ai",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 26,
-     "r": 13
-    }
-   }
-  },
-  {
-   "at": 37,
-   "order": 0,
-   "side": "attacker",
-   "unitId": "attacker-3",
-   "issuer": "builtin_ai",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 23,
-     "r": 8
-    }
-   }
-  }
- ],
  "duration": 90,
  "end": {
   "reason": "resign",
@@ -225,5 +153,5 @@
    "order": 1
   }
  ],
- "endHash": "3814a6d11947efa7"
+ "endHash": "3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8"
 }

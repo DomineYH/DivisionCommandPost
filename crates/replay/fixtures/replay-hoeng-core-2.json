@@ -1,0 +1,285 @@
+{
+  "commanders": {
+    "attacker": "builtin",
+    "defender": "builtin"
+  },
+  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
+  "duration": 949,
+  "end": {
+    "by": null,
+    "reason": "annihilation"
+  },
+  "endHash": "a0915d1049ec9b62055282893a4687c08ee6534143813d350a7f3f0893c9f4a3",
+  "inputs": [],
+  "mapId": "hoeng",
+  "matchId": "recorded",
+  "ruleVersion": "core-2",
+  "season": "summer",
+  "seed": 4,
+  "sides": {
+    "attacker": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 37,
+            "r": 0
+          },
+          "typeId": "pva-hq",
+          "unitId": "attacker-1"
+        },
+        {
+          "hex": {
+            "q": 28,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-2"
+        },
+        {
+          "hex": {
+            "q": 30,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-3"
+        },
+        {
+          "hex": {
+            "q": 26,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-4"
+        },
+        {
+          "hex": {
+            "q": 32,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-5"
+        },
+        {
+          "hex": {
+            "q": 30,
+            "r": 2
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-6"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-7"
+        },
+        {
+          "hex": {
+            "q": 38,
+            "r": 3
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-8"
+        },
+        {
+          "hex": {
+            "q": 24,
+            "r": 2
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-9"
+        },
+        {
+          "hex": {
+            "q": 32,
+            "r": 2
+          },
+          "typeId": "pva-reg",
+          "unitId": "attacker-10"
+        },
+        {
+          "hex": {
+            "q": 20,
+            "r": 0
+          },
+          "typeId": "pva-pack",
+          "unitId": "attacker-11"
+        },
+        {
+          "hex": {
+            "q": 27,
+            "r": 2
+          },
+          "typeId": "pva-mor",
+          "unitId": "attacker-12"
+        },
+        {
+          "hex": {
+            "q": 29,
+            "r": 2
+          },
+          "typeId": "pva-mor",
+          "unitId": "attacker-13"
+        },
+        {
+          "hex": {
+            "q": 20,
+            "r": 1
+          },
+          "typeId": "pva-a76",
+          "unitId": "attacker-14"
+        },
+        {
+          "hex": {
+            "q": 30,
+            "r": 1
+          },
+          "typeId": "pva-a76",
+          "unitId": "attacker-15"
+        },
+        {
+          "hex": {
+            "q": 38,
+            "r": 0
+          },
+          "typeId": "pva-a122",
+          "unitId": "attacker-16"
+        },
+        {
+          "hex": {
+            "q": 38,
+            "r": 1
+          },
+          "typeId": "pva-kat",
+          "unitId": "attacker-17"
+        },
+        {
+          "hex": {
+            "q": 29,
+            "r": 3
+          },
+          "typeId": "pva-rec",
+          "unitId": "attacker-18"
+        },
+        {
+          "hex": {
+            "q": 31,
+            "r": 3
+          },
+          "typeId": "pva-rec",
+          "unitId": "attacker-19"
+        },
+        {
+          "hex": {
+            "q": 34,
+            "r": 3
+          },
+          "typeId": "pva-rec",
+          "unitId": "attacker-20"
+        },
+        {
+          "hex": {
+            "q": 35,
+            "r": 3
+          },
+          "typeId": "pva-eng",
+          "unitId": "attacker-21"
+        },
+        {
+          "hex": {
+            "q": 28,
+            "r": 2
+          },
+          "typeId": "pva-at",
+          "unitId": "attacker-22"
+        }
+      ],
+      "displayName": "attacker",
+      "faction": "pva",
+      "loadout": [
+        {
+          "count": 3,
+          "typeId": "pva-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-pack"
+        },
+        {
+          "count": 2,
+          "typeId": "pva-mor"
+        },
+        {
+          "count": 2,
+          "typeId": "pva-a76"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-a122"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-kat"
+        },
+        {
+          "count": 3,
+          "typeId": "pva-rec"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-eng"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-at"
+        }
+      ]
+    },
+    "defender": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 30,
+            "r": 29
+          },
+          "typeId": "rok-hq",
+          "unitId": "defender-1"
+        },
+        {
+          "hex": {
+            "q": 28,
+            "r": 28
+          },
+          "typeId": "rok-reg",
+          "unitId": "defender-2"
+        },
+        {
+          "hex": {
+            "q": 30,
+            "r": 14
+          },
+          "typeId": "rok-reg",
+          "unitId": "defender-3"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 21
+          },
+          "typeId": "rok-reg",
+          "unitId": "defender-4"
+        }
+      ],
+      "displayName": "defender",
+      "faction": "rok",
+      "loadout": [
+        {
+          "count": 1,
+          "typeId": "rok-reg"
+        }
+      ]
+    }
+  }
+}

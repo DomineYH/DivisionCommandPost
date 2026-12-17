@@ -1,7 +1,6 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { aiLog } from "@/api/fake/commander";
-import { DATA_VERSION, EngineSim, RULE_VERSION } from "@/api/fake/engineSim";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
 import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
@@ -154,12 +153,12 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         loadout: m.sides[s].loadout ?? [],
         deployment: m.deployment[s],
       });
-      // 엔진 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
-      const engine = m.sim instanceof EngineSim;
+      // 코어의 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
+      const { rule, data } = m.sim!.versions;
       return {
         matchId: m.id,
-        ruleVersion: engine ? RULE_VERSION : "fake-script-1",
-        dataVersion: engine ? DATA_VERSION : "fake-data-1",
+        ruleVersion: rule,
+        dataVersion: data,
         seed: m.seed,
         mapId: m.mapId,
         season: m.season,
@@ -177,13 +176,13 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
       return aiLog(m, side);
     },
 
-    maps: () => maps.map((m) => ({ id: m.id, name: m.name, subtitle: m.subtitle })),
+    maps: () => maps().map((m) => ({ id: m.id, name: m.name, subtitle: m.subtitle })),
     map(mapId) {
       const m = mapOf(mapId);
       if (!m) throw new ApiError("invalid_request");
       return m;
     },
-    catalog: () => catalog,
+    catalog,
     aiModels: () => aiModels,
     leaderboard(board, season) {
       if (!BOARDS.includes(board)) throw new ApiError("invalid_request");
@@ -194,7 +193,7 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
     saveLoadout(req) {
       const u = user();
       const name = String(req?.name ?? "").trim();
-      if (!name || name.length > 30 || !catalog.factions.some((f) => f.id === req.faction) || !Array.isArray(req.units))
+      if (!name || name.length > 30 || !catalog().factions.some((f) => f.id === req.faction) || !Array.isArray(req.units))
         throw new ApiError("invalid_request");
       // 카탈로그에 없는 typeId(엔진 이전의 rok-inf 등)는 사용 불가 판정이다. 새 id로 몰래 바꾸지 않는다(C8)
       if (req.units.some((l) => typeOf(l?.typeId)?.faction !== req.faction)) throw new ApiError("invalid_loadout", "unknown_unit");

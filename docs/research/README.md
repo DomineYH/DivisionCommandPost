@@ -10,6 +10,7 @@
 | [factions/rok.md](factions/rok.md), [kpa.md](factions/kpa.md), [pva.md](factions/pva.md), [ija.md](factions/ija.md) | 진영별 조사 노트(여덟 항목) |
 | [unit-data.md](unit-data.md) | 부대 38개의 현재값, 근거, 판정 |
 | [doctrine-profiles.md](doctrine-profiles.md) | 교리 프로필 |
+| [stat-formulas.md](stat-formulas.md) | 능력치 산정식과 비용 계산식, 결과표 |
 | [sources.md](sources.md) | 출처 목록, C등급만 있는 값, 열지 못한 자료 |
 | [conflicts.md](conflicts.md) | 상충 기록 |
 | [validation-cases.md](validation-cases.md) | 다부동·횡성·백마고지 검증 사례 |

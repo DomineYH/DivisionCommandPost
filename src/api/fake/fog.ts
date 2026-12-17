@@ -1,13 +1,7 @@
 import type {
-  BattleEvent,
-  BattleSync,
-  CommandId,
-  CommandRejectReason,
   ContactId,
-  DeployUnit,
   EndReason,
   EnemyContact,
-  EventCursor,
   GameMinute,
   Ghost,
   Hex,
@@ -19,30 +13,28 @@ import type {
   UnitId,
   Verdict,
 } from "@/api/types";
-import type { RawEvent, SimUnit, Truth } from "@/api/fake/sim";
+import type { AllView, AttackLinks, RawEvent, SideEvent, SideView, SimUnit, Truth } from "@/api/fake/sim";
 
 // 진영별 걸러내기. 전체 상태에서 그 진영이 볼 수 있는 것만 허용 목록으로 골라 새 객체를 조립한다.
-// 전투 정보를 내는 응답은 모두 이 파일의 함수를 거친다.
+// 테스트 대역 FromTruth(fromTruth.ts)가 쓴다. 실행 경로의 전투는 규칙 코어가 거르고, 서버는 여기서 결과(matchResult)만 쓴다.
 export type FogState = {
   ledger: Map<UnitId, EnemyContact>; // 마지막 갱신 경계에서 포착한 적
   issued: number; // 진영별 접촉 번호 계수기
   ghosts: Ghost[];
   asOf: GameMinute;
-  refreshedAt: number; // 현실 ms
-  events: BattleEvent[];
   seenLoss: number; // 내가 포착한 적 부대가 잃은 병력(명), 다음 갱신 경계에 반영
   enemyLoss: number; // 마지막 갱신 경계까지 반영한 seenLoss
 };
 
 export const createFog = (): FogState =>
-  ({ ledger: new Map(), issued: 0, ghosts: [], asOf: 0, refreshedAt: 0, events: [], seenLoss: 0, enemyLoss: 0 });
+  ({ ledger: new Map(), issued: 0, ghosts: [], asOf: 0, seenLoss: 0, enemyLoss: 0 });
 
 const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 const byPlace = (a: { hex: Hex }, b: { hex: Hex }) => a.hex.r - b.hex.r || a.hex.q - b.hex.q;
 const GHOST_MIN = 90;
 
 // 갱신 경계 한 번. 응답은 다음 경계까지 이 결과를 그대로 쓴다.
-export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
+export function refresh(fog: FogState, t: Truth, side: Side) {
   const next = new Map<UnitId, EnemyContact>();
   // 접촉은 진영 장부(관측 순간의 사본)로만 만든다: 그 뒤 옮겨 간 칸·교전 뒤 병력·진지를 읽지 않는다(C3·O2)
   const seen = [...t.ledger[side]].map(([id, c]) => ({ id, c, hex: c.hex }));
@@ -62,7 +54,6 @@ export function refresh(fog: FogState, t: Truth, side: Side, now: number) {
   fog.ledger = next;
   fog.enemyLoss = fog.seenLoss;
   fog.asOf = t.time;
-  fog.refreshedAt = now;
 }
 
 // 접촉 번호를 마지막 갱신 경계의 장부로만 푼다. 그 뒤 대상이 어디로 갔는지, 살아 있는지는 보지 않는다.
@@ -71,26 +62,25 @@ export function resolveContact(fog: FogState, contactId: ContactId): { unitId: U
   return null;
 }
 
-type Unnumbered<E> = E extends unknown ? Omit<E, "seq"> : never;
-const push = (fog: FogState, e: Unnumbered<BattleEvent>) => fog.events.push({ seq: fog.events.length + 1, ...e });
-
 // 사건이 일어난 순간의 내 시야로 고른다. 적 부대 id·병과는 싣지 않는다.
-export function recordEvents(fog: FogState, raw: RawEvent[], t: Truth, side: Side) {
+export function sideEvents(raw: RawEvent[], t: Truth, side: Side): SideEvent[] {
+  const out: SideEvent[] = [];
   const seenHex = (h: Hex) =>
     t.visible[side].has(h.r * t.width + h.q) || t.units.some((u) => u.side === side && u.status !== "destroyed" && u.hex.q === h.q && u.hex.r === h.r);
   for (const e of raw) {
     if (e.kind === "engagement") {
       const own = e.units.find((id) => t.units.find((u) => u.id === id)?.side === side);
-      if (own) push(fog, { at: e.at, kind: "engagement", hex: e.hex, unitId: own });
+      if (own) out.push({ at: e.at, kind: "engagement", hex: e.hex, unitId: own });
     } else if (e.kind === "shelling") {
-      if (e.by === side || seenHex(e.hex)) push(fog, { at: e.at, kind: "shelling", hex: e.hex, by: e.by === side ? "mine" : "enemy" });
+      if (e.by === side || seenHex(e.hex)) out.push({ at: e.at, kind: "shelling", hex: e.hex, by: e.by === side ? "mine" : "enemy" });
     } else if (e.kind === "retreat") {
-      if (e.side === side) push(fog, { at: e.at, kind: "retreat", hex: e.hex, who: "mine", unitId: e.unitId });
-      else if (seenHex(e.hex)) push(fog, { at: e.at, kind: "retreat", hex: e.hex, who: "enemy" });
+      if (e.side === side) out.push({ at: e.at, kind: "retreat", hex: e.hex, who: "mine", unitId: e.unitId });
+      else if (seenHex(e.hex)) out.push({ at: e.at, kind: "retreat", hex: e.hex, who: "enemy" });
     } else {
-      push(fog, { at: e.at, kind: "objective", objectiveId: e.objectiveId, owner: e.owner });
+      out.push({ at: e.at, kind: "objective", objectiveId: e.objectiveId, owner: e.owner });
     }
   }
+  return out;
 }
 
 // 게임 1분 동안의 적 손실(엔진의 부대별 lost 증가분, 와해 가산 포함) 중 그 분에 내가 관측하던 부대의 것만 센다(C4).
@@ -103,11 +93,7 @@ export function recordLosses(fog: FogState, before: Truth, after: Truth, side: S
   }
 }
 
-export function commandFailed(fog: FogState, at: GameMinute, commandId: CommandId, reason: CommandRejectReason) {
-  push(fog, { at, kind: "command_failed", commandId, reason });
-}
-
-export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
+function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
   const o = u.order;
   const order: OwnUnit["order"] =
     o.type === "attack"
@@ -142,75 +128,65 @@ export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUn
   };
 }
 
-export function deployUnits(roster: SimUnit[], side: Side, placed: Map<UnitId, Hex>): DeployUnit[] {
-  return roster
-    .filter((u) => u.side === side)
-    .map((u) => ({ ...ownUnit(u, undefined), hex: placed.get(u.id) ?? null }));
-}
-
-export type ViewOptions = {
-  since?: EventCursor;
-  now: number;
-  delaySec: number;
-  points: Record<string, number>;
-  attackContacts: Map<UnitId, ContactId>;
-};
-
 const LOSS_UNIT = 800;
 const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =>
   t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0);
-// 끝난 전투의 정확한 점수(결과·리플레이).
-export const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
+// 끝난 전투의 정확한 점수(결과).
+const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
   objectives: objectivePoints(t, side, points),
   enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
 });
 
-export type BattleView = Pick<
-  BattleSync,
-  "gameTime" | "myUnits" | "mapWidth" | "visibleHexes" | "contacts" | "ghosts" | "enemy" | "events" | "cursor" | "score" | "objectives"
->;
-
-export function battleView(fog: FogState, t: Truth, side: Side, o: ViewOptions): BattleView {
-  const since = Number(o.since ?? 0);
+export function sideView(fog: FogState, t: Truth, side: Side, links: AttackLinks, points: Record<string, number>): SideView {
   return {
     gameTime: t.time,
-    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, o.attackContacts.get(u.id))),
+    myUnits: t.units.filter((u) => u.side === side).map((u) => ownUnit(u, links.get(u.id))),
     mapWidth: t.width,
     visibleHexes: [...t.visible[side]].sort((a, b) => a - b),
     contacts: [...fog.ledger.values()].sort(byPlace),
     ghosts: [...fog.ghosts].sort(byPlace),
-    enemy: { asOf: fog.asOf, ageMs: o.delaySec === 0 ? 0 : o.now - fog.refreshedAt, refreshMs: 2000 * o.delaySec },
-    events: fog.events.filter((e) => e.seq > since),
-    cursor: String(fog.events.length) as EventCursor,
+    asOf: fog.asOf,
     // 전투 중 점수(host 결정 Q-2): 목표 지점은 공개. 내 몫의 적 손실은 내가 본 것만 갱신 경계에.
     // 상대 몫의 적 손실은 상대가 무엇을 봤는지 알 수 없으므로 내 실제 손실(내 부대로 이미 아는 값)로 준다.
     score: {
-      mine: { objectives: objectivePoints(t, side, o.points), enemyLosses: Math.floor(fog.enemyLoss / LOSS_UNIT) },
-      enemy: { objectives: objectivePoints(t, other(side), o.points), enemyLosses: Math.floor(t.lost[side] / LOSS_UNIT) },
+      mine: { objectives: objectivePoints(t, side, points), enemyLosses: Math.floor(fog.enemyLoss / LOSS_UNIT) },
+      enemy: { objectives: objectivePoints(t, other(side), points), enemyLosses: Math.floor(t.lost[side] / LOSS_UNIT) },
     },
     objectives: t.objectives.map((x) => ({ ...x })),
+    weather: { ...t.env.weather },
+    night: t.env.night,
+    sunsetAt: t.env.sunsetAt,
+  };
+}
+
+// 서버만 보는 전체: 양측 부대, 실제 점수와 손실.
+export function allView(t: Truth, points: Record<string, number>): AllView {
+  const losses = (s: Side) => ({
+    strengthLost: Math.round(t.lost[s]),
+    unitsDestroyed: t.units.filter((u) => u.side === s && u.status === "destroyed").length,
+  });
+  return {
+    units: t.units,
+    score: { attacker: score(t, "attacker", points), defender: score(t, "defender", points) },
+    losses: { attacker: losses("attacker"), defender: losses("defender") },
   };
 }
 
 const BOARD: Partial<Record<MatchKind, "pvp" | "ai_league" | "vs_builtin">> = { ranked: "pvp", league: "ai_league", solo: "vs_builtin" };
 
 // 끝난 전투의 결과. 끝난 뒤에는 양측이 공개되므로 손실을 양쪽 다 준다.
-export function matchResult(t: Truth, side: Side, reason: EndReason, kind: MatchKind, points: Record<string, number>, resigned: Side | null): MatchResult {
-  const mine = score(t, side, points), enemy = score(t, other(side), points);
+export function matchResult(all: AllView, side: Side, reason: EndReason, kind: MatchKind, resigned: Side | null): MatchResult {
+  const mine = all.score[side], enemy = all.score[other(side)];
   const diff = mine.objectives + mine.enemyLosses - enemy.objectives - enemy.enemyLosses;
   const verdict: Verdict = resigned
     ? resigned === side ? "loss" : "win"
     : diff >= 7 ? "decisive_win" : diff >= 2 ? "win" : diff > -2 ? "draw" : diff > -7 ? "loss" : "decisive_loss";
-  const losses = (s: Side) => ({
-    strengthLost: Math.round(t.lost[s]),
-    unitsDestroyed: t.units.filter((u) => u.side === s && u.status === "destroyed").length,
-  });
   const board = BOARD[kind];
   return {
     verdict,
     endReason: reason,
     score: { mine, enemy },
-    losses: { mine: losses(side), enemy: losses(other(side)) },
+    losses: { mine: all.losses[side], enemy: all.losses[other(side)] },
     standing: board
       ? { board, pointsGained: verdict.endsWith("win") ? 3 : verdict === "draw" ? 1 : 0, rankBefore: null, rankAfter: null, counted: true }
       : null,

@@ -1,5 +1,6 @@
 import type { Branch, CommandRejectReason, EndReason, FactionId, GameMinute, Hex, ObjectiveState, ReplayInput, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
-import type { BattleSim, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimUnit, Truth } from "@/api/fake/sim";
+import type { TruthSim } from "@/api/fake/fromTruth";
+import type { Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimUnit, Truth } from "@/api/fake/sim";
 
 // 테스트 대역: 정확히 짠 전환(몇 분에 미식별, 몇 분에 식별…)으로 안개·지연·누설을 시험한다(계획 7장 K2).
 // 운영 경로(rooms.ts, seed.ts)는 import하지 않는다(boundary.test.ts). 부대 종류도 대역 전용이다(병력 2400 보병 등).
@@ -78,7 +79,8 @@ export function makeUnit(id: UnitId, side: Side, type: UnitType, name: string, g
 
 // 지형·시선·날씨·은폐가 없는 단순 포착: 관측 거리 안이면 미식별, 거리 1 이하·정찰 관측자·관측 거리 절반 안이면 식별.
 // 난수를 쓰지 않는다. 교전 피해는 각본 사건으로만 일어난다.
-export class ScriptedSim implements BattleSim {
+export class ScriptedSim implements TruthSim {
+  readonly versions = { rule: "fake-script-1", data: "fake-data-1" };
   time: GameMinute = 0;
   private units: SimUnit[];
   private objectives: ObjectiveState[];
@@ -158,7 +160,7 @@ export class ScriptedSim implements BattleSim {
 
   aim(unitId: UnitId, toward: Hex | null) {
     const u = this.unit(unitId);
-    if (!u || u.status === "destroyed" || u.order.type !== "attack") return;
+    if (!u || u.status === "destroyed" || u.order.type !== "attack" || (toward && same(u.order.toward, toward))) return false;
     if (toward) u.order = { ...u.order, toward };
     else {
       u.order = { type: "move", to: u.order.toward };
@@ -166,6 +168,7 @@ export class ScriptedSim implements BattleSim {
       u.nextHexAt = u.path.length ? (u.nextHexAt ?? this.time + MIN_PER_HEX) : null;
       if (!u.path.length) u.order = { type: "hold" };
     }
+    return true;
   }
 
   // 대역은 지휘 방식·내장 AI·입력 기록이 없다. 수동 지정만 truth에 싣는다.

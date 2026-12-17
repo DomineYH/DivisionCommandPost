@@ -1,4 +1,5 @@
 import type {
+  BattleEvent,
   Command,
   CommandAck,
   ControlRequest,
@@ -11,11 +12,11 @@ import type {
 import { ApiError } from "@/api/errors";
 import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
 import { deployZone, mapOf } from "@/api/fake/data";
-import { battleView, commandFailed, deployUnits, matchResult, recordEvents, recordLosses, refresh, resolveContact, type FogState } from "@/api/fake/fog";
+import { matchResult } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
-import type { BattleSim, SimCommand } from "@/api/fake/sim";
+import type { BattleSim, NewEvent, SimCommand } from "@/api/fake/sim";
 
-// 전투 경로: 요청이 올 때 따라잡기, 명령 접수와 반영, 진영별 응답 조립(전투 정보는 fog.ts를 거친다).
+// 전투 경로: 요청이 올 때 따라잡기, 명령 접수와 반영, 진영별 응답 조립(전투 정보는 BattleSim이 진영별로 걸러 낸 것만 쓴다).
 export const SIDES: readonly Side[] = ["attacker", "defender"];
 export const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 export const matchKey = (m: Match, side: Side) => `match:${m.id}:${side}`;
@@ -30,17 +31,15 @@ export function notifyBoth(ctx: Ctx, m: Match, delayMs = 0) {
   for (const side of SIDES) ctx.notifier.notify(matchKey(m, side), delayMs);
 }
 
+export function addEvents(log: BattleEvent[], events: NewEvent[]) {
+  for (const e of events) log.push({ seq: log.length + 1, ...e });
+}
+
 // 갱신 경계마다 공격 중인 부대의 목표 칸을 새 장부로 바꾼다. 장부에서 사라진 대상은 마지막 칸까지만 쫓는다.
 export function refreshAll(m: Match, at: number) {
-  const sim = m.sim!, t = sim.truth();
   for (const side of SIDES) {
-    const s = m.sides[side];
-    refresh(s.fog, t, side, at);
-    for (const [unitId, contactId] of s.attackContacts) {
-      const known = resolveContact(s.fog, contactId);
-      sim.aim(unitId, known?.hex ?? null);
-      if (!known) s.attackContacts.delete(unitId);
-    }
+    const links = m.sides[side].attackContacts;
+    for (const unitId of m.sim!.refresh(side, links).cut) links.delete(unitId);
   }
   m.fogAt = at;
 }
@@ -50,7 +49,7 @@ export function startBattle(ctx: Ctx, m: Match, sim: BattleSim, at: number) {
   m.pace.anchorReal = at;
   m.pace.anchorGame = 0;
   refreshAll(m, at);
-  const units = sim.truth().units;
+  const { units } = sim.all();
   for (const side of SIDES)
     // 놓이지 못해 시작과 함께 빠진 부대는 배치에 넣지 않는다(리플레이가 같은 판을 다시 만든다)
     m.deployment[side] = units.filter((u) => u.side === side && u.status !== "destroyed").map((u) => ({ unitId: u.id, typeId: u.typeId, hex: { ...u.hex } }));
@@ -83,15 +82,10 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
     const t = Math.min(tStep, tCmd, tFog);
     if (t > now) return;
     if (t === tStep) {
-      commandTick(ctx, m, t, (q) => (q.applyAt <= t ? applyQueued(m, q) : m.queue.push(q)));
-      const before = sim.truth();
-      const raw = sim.step();
+      commandTick(m, t, (q) => (q.applyAt <= t ? applyQueued(m, q) : m.queue.push(q)));
+      sim.step();
       collectAi(m);
-      const truth = sim.truth();
-      for (const side of SIDES) {
-        recordEvents(m.sides[side].fog, raw, truth, side);
-        recordLosses(m.sides[side].fog, before, truth, side);
-      }
+      for (const side of SIDES) addEvents(m.sides[side].events, sim.takeEvents(side));
       if (ctx.delaySec === 0) refreshAll(m, t);
       const end = sim.ended() ?? (sim.time >= m.duration ? "time" : null); // 전투 시간(m.duration)이 엔진의 36시간보다 짧을 수 있다
       if (end) finish(ctx, m, end, null);
@@ -104,10 +98,10 @@ export function catchUp(ctx: Ctx, m: Match, now: number) {
   }
 }
 
-function toOrder(fog: FogState, c: Command): SimCommand | null {
+function toOrder(sim: BattleSim, side: Side, c: Command): SimCommand | null {
   switch (c.type) {
     case "attack": {
-      const known = resolveContact(fog, c.target);
+      const known = sim.resolve(side, c.target);
       return known && { type: "attack", target: known.unitId, toward: known.hex };
     }
     case "move":
@@ -133,15 +127,15 @@ function applyQueued(m: Match, q: Queued) {
     if (r.kind === "manual") for (const id of r.unitIds) m.sim!.setManual(id, r.manual);
     return;
   }
-  const sim = m.sim!, c = q.command, order = toOrder(s.fog, c), external = q.by === "external";
+  const sim = m.sim!, c = q.command, order = toOrder(sim, q.side, c), external = q.by === "external";
   // 가짜 외부 AI는 그 사이 수동 지정된 부대를 건너뛴다 [Demo:858]. 거부된 AI 명령은 사건으로 알리지 않는다
-  if (external && sim.truth().units.find((u) => u.id === c.unitId)?.manual) return;
+  if (external && sim.all().units.find((u) => u.id === c.unitId)?.manual) return;
   const reason = order ? sim.apply(q.side, c.unitId, order) : "target_not_visible";
-  if (reason) return external ? undefined : commandFailed(s.fog, sim.time, c.id, reason);
+  if (reason) return external ? undefined : addEvents(s.events, [{ at: sim.time, kind: "command_failed", commandId: c.id, reason }]);
   if (c.type === "attack") s.attackContacts.set(c.unitId, c.target);
   else if (c.type !== "patrol") s.attackContacts.delete(c.unitId);
   // AI가 지휘하던 부대에 사람이 명령하면 수동 지정
-  if (!external && s.setup.mode !== "manual" && !sim.truth().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
+  if (!external && s.setup.mode !== "manual" && !sim.all().units.find((u) => u.id === c.unitId)!.manual) sim.setManual(c.unitId, true);
   showCommand(m, q.side, c.unitId, external ? "external_ai" : "human", order!.type === "attack" ? { type: "attack", target: order!.target } : order!);
 }
 
@@ -169,7 +163,7 @@ export function acceptCommands(ctx: Ctx, m: Match, side: Side, commands: Command
     let ack: CommandAck;
     if (m.phase !== "battle") ack = { id: c.id, accepted: false, reason: m.phase === "ended" ? "match_ended" : "wrong_phase" };
     else {
-      const order = toOrder(m.sides[side].fog, c);
+      const order = toOrder(m.sim!, side, c);
       const reason = order ? m.sim!.check(side, c.unitId, order) : "target_not_visible";
       ack = reason ? { id: c.id, accepted: false, reason } : { id: c.id, accepted: true, appliesInMs: applyAt - now };
       if (!reason) {
@@ -209,7 +203,7 @@ export function control(ctx: Ctx, m: Match, side: Side, userId: UserId, req: Con
     notifyBoth(ctx, m);
   } else if (req.kind === "setup" || req.kind === "manual") {
     if (req.kind === "setup") checkSetup(ctx, m, userId, req.setup);
-    const own = new Set(m.sim!.truth().units.filter((u) => u.side === side).map((u) => u.id));
+    const own = new Set(m.sim!.all().units.filter((u) => u.side === side).map((u) => u.id));
     if (req.kind === "manual" && !req.unitIds.every((id) => own.has(id))) ack = { id: req.id, accepted: false, reason: "not_your_unit" };
     else {
       applyAt = now + ctx.delaySec * 1000;
@@ -246,29 +240,22 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
       turn: d.turn,
       remainingMs: Math.max(0, d.turnStart + DEPLOY_MS - now),
       zone: deployZone(m.mapId, side).map((i) => ({ q: i % w, r: Math.floor(i / w) })),
-      myUnits: deployUnits(d.roster, side, d.placed),
+      myUnits: d.roster[side].map((u) => ({ ...u, hex: d.placed.get(u.id) ?? null })),
     };
   }
   const sim = m.sim!;
   if (m.phase === "ended")
-    return { ...base, phase: "ended", result: matchResult(sim.truth(), side, m.end!.reason, m.kind, m.points, m.end!.resigned) };
-  const truth = sim.truth();
-  const view = battleView(s.fog, truth, side, {
-    since,
-    now,
-    delaySec,
-    points: m.points,
-    attackContacts: s.attackContacts,
-  });
+    return { ...base, phase: "ended", result: matchResult(sim.all(), side, m.end!.reason, m.kind, m.end!.resigned) };
+  const { asOf, ...view } = sim.view(side, s.attackContacts);
   return {
     ...base,
     phase: "battle",
     ...view,
+    enemy: { asOf, ageMs: delaySec === 0 ? 0 : now - m.fogAt, refreshMs: 2000 * delaySec },
+    events: s.events.filter((e) => e.seq > Number(since ?? 0)),
+    cursor: String(s.events.length) as EventCursor,
     remainingMin: m.duration - sim.time,
     pace: { speed: m.pace.speed, paused: m.pace.paused, fixed: m.pace.fixed },
-    weather: { ...truth.env.weather },
-    night: truth.env.night,
-    sunsetAt: truth.env.sunsetAt,
     command: { setup: s.setup, usage: usageOf(m, side) },
     pending: m.queue.flatMap((q) => (q.side === side && q.kind === "command" ? [{ command: q.command, appliesInMs: q.applyAt - now }] : [])),
   };
