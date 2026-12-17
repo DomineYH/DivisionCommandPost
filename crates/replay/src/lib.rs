@@ -11,12 +11,16 @@ use rules_core::types::{MapId, Nation, NationId, RawMap, Side};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-const SIDES: [(&str, Side); 2] = [("attacker", Side::Attacker), ("defender", Side::Defender)];
-const MAPS: [(&str, MapId); 3] = [("dabu", MapId::Dabu), ("baek", MapId::Baek), ("hoeng", MapId::Hoeng)];
-const NATIONS: [(&str, NationId); 4] =
+/// The names that replays and the API use.
+pub const SIDES: [(&str, Side); 2] = [("attacker", Side::Attacker), ("defender", Side::Defender)];
+pub const MAPS: [(&str, MapId); 3] = [("dabu", MapId::Dabu), ("baek", MapId::Baek), ("hoeng", MapId::Hoeng)];
+pub const NATIONS: [(&str, NationId); 4] =
     [("rok", NationId::Rok), ("kpa", NationId::Kpa), ("pva", NationId::Pva), ("ija", NationId::Ija)];
-const COMMANDERS: [(&str, Commander); 3] =
+pub const COMMANDERS: [(&str, Commander); 3] =
     [("manual", Commander::Manual), ("builtin", Commander::Builtin), ("external", Commander::External)];
+/// Why a battle was over. The rules know the first two only, the server ends it for the others.
+const END_REASONS: [(&str, &str); 5] =
+    [("time", "time"), ("annihilation", "annihilation"), ("resign", "resign"), ("forfeit", "forfeit"), ("void", "void")];
 
 #[derive(Debug)]
 pub struct Replay {
@@ -24,6 +28,7 @@ pub struct Replay {
     /// In the order in which they take effect.
     pub inputs: Vec<TimedInput>,
     pub duration: i32,
+    pub end_reason: &'static str,
     pub end_hash: String,
 }
 
@@ -61,9 +66,21 @@ pub fn parse(data: &DataSet, json: &str) -> Result<Replay, ParseError> {
     if version != data_version(data) {
         return Err(ParseError::DataVersion(version.into()));
     }
-    let map = named(&v, "mapId", &MAPS)?;
+    let setup = setup(data, &v)?;
+    Ok(Replay {
+        inputs: inputs(&data.maps[setup.map as usize], &v)?,
+        setup,
+        duration: minute(&v, "duration")?,
+        end_reason: named(field(&v, "end")?, "reason", &END_REASONS)?,
+        end_hash: text(&v, "endHash")?.into(),
+    })
+}
+
+/// The battle that the `mapId`, `seed`, `sides` and `commanders` of a replay set up.
+pub fn setup(data: &DataSet, v: &Value) -> Result<Setup, ParseError> {
+    let map = named(v, "mapId", &MAPS)?;
     let m = &data.maps[map as usize];
-    let (all, commanders) = (field(&v, "sides")?, field(&v, "commanders")?);
+    let (all, commanders) = (field(v, "sides")?, field(v, "commanders")?);
     let mut units = Vec::new();
     let mut side = |(key, side): (&'static str, Side)| {
         let own = field(all, key)?;
@@ -74,13 +91,12 @@ pub fn parse(data: &DataSet, json: &str) -> Result<Replay, ParseError> {
     let [attacker, defender] = SIDES;
     let sides = [side(attacker)?, side(defender)?];
     // The low 32 bits of the seed (ADR 0001, decision 3).
-    let setup = Setup { map, seed: int(&v, "seed")? as u32, sides, units };
-    Ok(Replay { setup, inputs: inputs(m, &v)?, duration: minute(&v, "duration")?, end_hash: text(&v, "endHash")?.into() })
+    Ok(Setup { map, seed: int(v, "seed")? as u32, sides, units })
 }
 
 /// The units that the loadout of a side buys, `attacker-1` and so on, where the deployment puts them. A unit that the
 /// deployment leaves out found no room.
-fn roster(n: &Nation, m: &RawMap, (key, side): (&str, Side), own: &Value) -> Result<Vec<UnitSetup>, ParseError> {
+pub fn roster(n: &Nation, m: &RawMap, (key, side): (&str, Side), own: &Value) -> Result<Vec<UnitSetup>, ParseError> {
     let faction = text(own, "faction")?;
     let mut picks = vec![0u8; n.items.len()];
     for line in list(own, "loadout")? {
@@ -133,7 +149,7 @@ fn inputs(m: &RawMap, v: &Value) -> Result<Vec<TimedInput>, ParseError> {
 fn input(m: &RawMap, x: &Value) -> Result<Vec<Input>, ParseError> {
     let unit = || Ok(text(x, "unitId")?.to_string());
     Ok(vec![match text(x, "kind")? {
-        "order" => Input::Order { side: named(x, "side", &SIDES)?, unit: unit()?, cmd: command(m, x)? },
+        "order" => Input::Order { side: named(x, "side", &SIDES)?, unit: unit()?, cmd: command(m, field(x, "command")?, x)? },
         "aim" => {
             let toward = field(x, "toward")?;
             Input::Aim { unit: unit()?, toward: if toward.is_null() { None } else { Some(hex(m, toward)?) } }
@@ -148,8 +164,8 @@ fn input(m: &RawMap, x: &Value) -> Result<Vec<Input>, ParseError> {
     }])
 }
 
-fn command(m: &RawMap, x: &Value) -> Result<Command, ParseError> {
-    let c = field(x, "command")?;
+/// The order `c`. The hex at which an attack is aimed is the `toward` of `x`.
+pub fn command(m: &RawMap, c: &Value, x: &Value) -> Result<Command, ParseError> {
     Ok(match text(c, "type")? {
         "move" => Command::Move { to: hex(m, field(c, "to")?)? },
         "attack" => Command::Attack { target: text(c, "target")?.into(), toward: hex(m, field(x, "toward")?)? },

@@ -32,6 +32,17 @@ fn the_fixed_replays_end_in_the_hash_they_record() {
     }
 }
 
+/// A battle that a player gave up, or that the server ended earlier than the rules do, cannot be told from its state.
+#[test]
+fn the_recorded_reason_of_the_end_is_kept() {
+    for reason in ["time", "annihilation", "resign", "forfeit", "void"] {
+        assert_eq!(with(|v| v["end"]["reason"] = json!(reason)).unwrap().end_reason, reason);
+    }
+    let other = with(|v| v["end"]["reason"] = json!("moon")).unwrap_err();
+    assert_eq!(other, ParseError::Unknown("reason", "moon".into()));
+    assert_eq!(with(|v| _ = v.as_object_mut().unwrap().remove("end")).unwrap_err(), ParseError::Field("end"));
+}
+
 /// The TypeScript engine chose the loadout and the deployment in the file, the core makes the same ones.
 #[test]
 fn the_setup_is_the_one_the_core_makes_itself() {
