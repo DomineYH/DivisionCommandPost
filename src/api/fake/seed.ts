@@ -159,13 +159,16 @@ function seedPastMatch(srv: FakeServer) {
 let dev: FakeServer | null = null;
 
 // 브라우저의 개발용 가짜 서버 하나. 처음 부를 때의 지연으로 만들고 seed한다.
-export function devServer(delaySec: Delay): FakeServer {
+function devServer(delaySec: Delay): FakeServer {
   if (!dev) {
     dev = new FakeServer({ clock: systemClock, delaySec });
     seed(dev);
   }
   return dev;
 }
+
+// 이미 만든 서버. 아직 없으면 null(만들지 않는다)
+export const liveServer = (): FakeServer | null => dev;
 
 // 접근자의 시작 클라이언트. 자동 로그인이면 표시 이름이 있는 개발 사용자, 아니면 로그아웃(구글 사용자는 이름 없이 첫 로그인)
 export function devClient(delaySec: Delay, signedIn: boolean): GameApi {
