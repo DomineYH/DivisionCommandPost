@@ -144,6 +144,11 @@ pub fn spot_now(env: &Env, s: &mut State, side: Side, e: UnitIx) {
     unit.id_until = unit.id_until.max(until);
 }
 
+/// The contacts that a side observes now, by unit number.
+pub fn contacts(s: &State, side: Side) -> impl Iterator<Item = (UnitIx, &Mem)> {
+    (0..s.units.len() as UnitIx).filter_map(move |e| s.mem[side as usize].get(&e).map(|c| (e, c)))
+}
+
 pub fn hex_observed(s: &State, side: Side, i: Hex) -> bool {
     s.vis[side as usize][i as usize] || s.mem[side as usize].iter().any(|(_, c)| c.idx == i)
 }

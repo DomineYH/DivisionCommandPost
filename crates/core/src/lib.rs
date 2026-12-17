@@ -21,6 +21,7 @@ pub mod replay;
 pub mod rng;
 pub mod save;
 pub mod state;
+mod support;
 pub mod types;
 pub mod units;
 pub mod vision;

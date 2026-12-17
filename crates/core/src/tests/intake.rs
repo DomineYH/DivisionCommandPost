@@ -1,8 +1,9 @@
 //! Orders from outside, from `src/engine/battle.test.ts`: why they are refused, and that refusals change nothing.
 
-use super::kit::{MANUAL, hex as at};
-use crate::battle::{Battle, OffMap, Reject};
+use super::kit::{MANUAL, hex as at, mini, steps};
+use crate::battle::{Battle, Event, OffMap, Reject};
 use crate::data::DEMO;
+use crate::orders::order_fire;
 use crate::probe::auto_setup;
 use crate::replay::{Command, Input};
 use crate::types::Side::{Attacker, Defender};
@@ -47,6 +48,38 @@ fn a_rejected_order_leaves_the_state_unchanged() {
     assert_eq!(b.apply(Attacker, "u15", &Command::Fire { to: at(12, 20) }), Ok(Some(Reject::OutOfRange)));
     assert_eq!(b.apply(Defender, "u2", &Command::Move { to: at(20, 8) }), Ok(Some(Reject::NotOwn)));
     assert_eq!(b.hash(), before);
+}
+
+/// Guns limber up for half their emplacement time (orders.ts:10): five minutes, or 20 ticks, for an `m2`.
+#[test]
+fn guns_limber_up_before_they_march() {
+    let mut b = mini(&[(Attacker, "m2", 24, 3)], MANUAL);
+    assert_eq!(b.item(0).emp, 10);
+    assert_eq!(b.apply(Attacker, "u1", &Command::Move { to: at(24, 5) }), Ok(None));
+    assert_eq!(b.s.units[0].delay, 20);
+    steps(&mut b, 5);
+    assert_eq!(b.s.units[0].next, None);
+    b.step();
+    assert!(b.s.units[0].next.is_some());
+}
+
+/// Minutes before the first round and minutes of fire (orders.ts:27).
+#[test]
+fn fire_missions_start_sooner_on_a_hex_that_is_observed() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Attacker, "m2", 24, 16)], MANUAL);
+    let (seen, unseen) = (at(24, 11), at(24, 5));
+    assert!(b.s.vis[0][seen as usize] && !b.s.vis[0][unseen as usize]);
+    for (to, fpf, delay, left, obs) in [(seen, false, 3, 5, true), (unseen, false, 6, 5, false), (seen, true, 1, 4, true)] {
+        assert!(order_fire(&b.env, &mut b.s, 1, to, fpf));
+        let m = b.s.units[1].mission.clone().unwrap();
+        assert_eq!((m.idx, m.delay, m.left, m.obs, m.fpf), (to, delay, left, obs, fpf));
+    }
+    // An order from outside takes the same way: three minutes pass, the fourth brings the first round.
+    assert_eq!(b.apply(Attacker, "u2", &Command::Fire { to: seen }), Ok(None));
+    steps(&mut b, 3);
+    assert_eq!(b.take_events(), []);
+    b.step();
+    assert_eq!(b.take_events(), [Event::Fire { unit: 1, idx: seen }]);
 }
 
 /// A hex the map does not have is an error of the caller, not a refusal by the rules.

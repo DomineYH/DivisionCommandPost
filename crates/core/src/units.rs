@@ -24,6 +24,12 @@ pub fn alive(s: &State) -> impl Iterator<Item = (UnitIx, &Unit)> {
     s.units.iter().enumerate().filter(|(_, u)| u.alive).map(|(i, u)| (i as UnitIx, u))
 }
 
+/// The units of one branch among those of a side.
+pub fn branch<'a>(env: &Env, s: &'a State, side: Side, t: UnitKind) -> impl Iterator<Item = (UnitIx, &'a Unit)> {
+    let items = nation(env, s, side).items;
+    own(s, side).filter(move |(_, u)| items[u.item as usize].t == t)
+}
+
 /// The hex of a unit in the battle.
 pub fn at(u: &Unit) -> usize {
     u.idx.expect("a living unit stands on a hex") as usize

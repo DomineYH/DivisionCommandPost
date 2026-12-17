@@ -1,6 +1,7 @@
 //! What the ledger of contacts holds, from `src/engine/knowledge.test.ts`.
 
 use super::kit::*;
+use crate::battle::Battle;
 use crate::fx::Fx;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
@@ -26,4 +27,30 @@ fn o2_ledger_entry_is_a_copy_of_the_moment_of_observation() {
     assert_eq!(b.s.mem[0], want);
     b.step();
     assert_eq!(b.s.mem[0].get(&1), Some(&Mem { idx: hex(24, 11), t: 8, ident: ident(100, true) }));
+}
+
+/// What the attacker sees, and the hex its battery fires at.
+type Minute = (Vec<u8>, Option<Hex>);
+
+/// u1 and u2 identify u4 and u5 two hexes away. The battery u3 fires on its own at one of them.
+fn auto_fire(ent: i32) -> (Battle, [Minute; 6]) {
+    let units = [(Attacker, "reg", 24, 13), (Attacker, "reg", 27, 13), (Attacker, "m2", 24, 16), (Defender, "reg", 24, 11), (Defender, "reg", 27, 11)];
+    let mut b = mini(&units, [Commander::External, Commander::Manual]);
+    edit(&mut b, |s| s.units[3].ent = ent);
+    let log = [(); 6].map(|_| {
+        b.step();
+        (b.s.seen[0].clone(), b.s.units[2].mission.as_ref().map(|m| m.idx))
+    });
+    (b, log)
+}
+
+#[test]
+fn o1_entrenchment_below_level_two_does_not_change_auto_fire() {
+    let ((plain, plain_log), (dug, dug_log)) = (auto_fire(0), auto_fire(270));
+    assert_eq!([&plain, &dug].map(|b| b.s.units[3].ent / 180), [0, 1]); // The battles do differ.
+    for b in [&plain, &dug] {
+        assert_eq!(b.s.seen[0][..5], [0, 0, 0, 2, 2]);
+    }
+    assert_eq!(dug_log, plain_log);
+    assert_eq!(plain_log[5].1, Some(hex(24, 11))); // Equally worth it: the contact with the lower number.
 }

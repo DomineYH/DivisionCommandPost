@@ -80,7 +80,7 @@ pub fn can_place(m: &Map, side: Side, t: &UnitItem, i: usize, occ: &[u8]) -> boo
 }
 
 /// The best of `items` by `score`; the first one wins a tie.
-fn best_by<T, S: Ord>(items: impl Iterator<Item = T>, score: impl Fn(&T) -> S) -> Option<T> {
+pub(crate) fn best_by<T, S: Ord>(items: impl Iterator<Item = T>, score: impl Fn(&T) -> S) -> Option<T> {
     let mut best: Option<(S, T)> = None;
     for x in items {
         let s = score(&x);

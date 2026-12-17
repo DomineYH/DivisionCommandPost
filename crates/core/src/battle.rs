@@ -11,6 +11,7 @@ use crate::movement::move_units;
 use crate::rng::Rng;
 use crate::save::{self, RestoreError};
 use crate::state::*;
+use crate::support;
 use crate::types::{MapId, Nation, NationId, SIDES, Scenario, Side, UnitItem};
 use crate::units::{item, maneuver, nation, own};
 use crate::vision;
@@ -209,6 +210,9 @@ impl Battle {
         set_env(env, s);
         vision::update(env, s);
         combat::tick(env, s, out);
+        support::artillery_tick(env, s, out);
+        support::patrol_tick(env, s);
+        support::recover_tick(env, s);
         let holds = |side| own(s, side).any(|(_, u)| maneuver(item(env, s, u).t));
         if s.minute >= DUR_MIN || !SIDES.into_iter().all(holds) {
             s.phase = Phase::End;

@@ -167,3 +167,93 @@ fn d2b_retreat_direction_uses_known_enemies_only() {
     };
     assert_eq!(retreat_to(24, 13), retreat_to(2, 4));
 }
+
+// C3: what a side knows is what it saw at the start of the minute, whatever the assaults and retreats of that minute did.
+
+/// In fog u1 attacks u2. u4 is a battery that fires on its own, u5 one under manual command, u6 infantry to be moved.
+const C3_UNITS: [Put; 6] = [
+    (Attacker, "reg", 24, 10),
+    (Defender, "reg", 24, 11),
+    (Attacker, "reg", 2, 4),
+    (Attacker, "m2", 24, 3),
+    (Attacker, "m2", 30, 3),
+    (Attacker, "reg", 21, 12),
+];
+
+fn c3_battle() -> Battle {
+    let mut b = mini(&C3_UNITS, [Commander::External, Commander::Manual]);
+    b.set_manual("u5", true);
+    b
+}
+
+/// Two minutes of it: the assault, the retreat of u2 if its organization is low, and the choice of a target for u4.
+fn c3_world(org: i32) -> Battle {
+    let mut b = c3_battle();
+    edit(&mut b, |s| {
+        fog(s);
+        s.units[1].org = Fx::from_int(org);
+        s.units[3].cool = 2;
+    });
+    b.step();
+    assert_eq!(b.apply(Attacker, "u1", &attack("u2", hex(24, 11))), Ok(None));
+    b.step();
+    b
+}
+
+#[test]
+fn c3_auto_fire_targets_the_last_seen_hex_in_both_worlds() {
+    let (fled, held) = (c3_world(10), c3_world(60));
+    assert_eq!(fled.s.units[1].retreat_at, 8);
+    assert_ne!(fled.s.units[1].idx, Some(hex(24, 11)));
+    assert_eq!(held.s.units[1].idx, Some(hex(24, 11)));
+    let mission = |b| attacker_view(b).units.into_iter().find(|u| u.unit == 3).unwrap().mission;
+    assert_eq!(mission(&fled), mission(&held));
+    assert_eq!(mission(&fled).unwrap().idx, hex(24, 11));
+}
+
+#[test]
+fn c3_hidden_position_and_death_do_not_change_decisions() {
+    let mut s = c3_world(10).s;
+    let y = s.units[1].idx.unwrap();
+    assert_eq!(s.seen[0][1], 2); // Seen at (24, 11) at the start of the minute.
+    // Without the rules that would let the attacker see u2 again: tracking after contact, and exposure by firing.
+    (s.units[1].id_until, s.units[1].fired_at) = (-4, -396);
+    let world = |change: fn(&mut State)| {
+        let mut b = c3_battle();
+        edit(&mut b, |x| {
+            *x = s.clone();
+            change(x);
+        });
+        b
+    };
+    let mut worlds = [world(|_| {}), world(|s| put(s, 2, 24, 14)), world(|s| s.units[1].alive = false)];
+    let hidden = worlds.each_ref().map(|b| (b.s.units[1].idx.unwrap(), b.s.units[1].alive));
+    assert_eq!(hidden, [(y, true), (hex(24, 14), true), (y, false)]);
+    assert_ne!(y, hex(24, 14));
+
+    let same = |x: [(Vec<Option<Reject>>, View); 3]| {
+        assert_eq!(x[1], x[0]);
+        assert_eq!(x[2], x[0]);
+    };
+    same(worlds.each_mut().map(|b| {
+        let mut answers = Vec::new();
+        for (unit, cmd) in [("u5", Command::Fire { to: y }), ("u6", Command::Move { to: hex(27, 12) })] {
+            answers.push(b.check(Attacker, unit, &cmd).unwrap());
+            answers.push(b.apply(Attacker, unit, &cmd).unwrap());
+        }
+        (answers, attacker_view(b))
+    }));
+    let mut compared = 0;
+    for _ in 0..30 {
+        let views = worlds.each_mut().map(|b| {
+            b.step();
+            attacker_view(b)
+        });
+        if views.iter().any(|v| v.seen != views[0].seen) {
+            break; // In contact again: from here they do see different things.
+        }
+        same(views.map(|v| (Vec::new(), v)));
+        compared += 1;
+    }
+    assert!(compared > 3);
+}

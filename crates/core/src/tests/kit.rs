@@ -61,3 +61,38 @@ pub fn put(s: &mut State, n: usize, q: i32, r: i32) {
 pub fn steps(b: &mut Battle, n: usize) {
     (0..n).for_each(|_| b.step());
 }
+
+/// What the attacker has decided and what it knows. Equal in two battles that differ only in what it cannot see. The
+/// losses its missions caused are results, so they are left out.
+#[derive(Clone, PartialEq, Debug)]
+pub struct View {
+    pub seen: Vec<u8>,
+    mem: OrdMap<UnitIx, Mem>,
+    ghosts: Vec<Ghost>,
+    vis: Vec<bool>,
+    pub units: Vec<Decision>,
+}
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct Decision {
+    pub unit: UnitIx,
+    idx: Option<Hex>,
+    next: Option<Hex>,
+    path: Vec<Hex>,
+    order: Option<Order>,
+    pub mission: Option<Mission>,
+}
+
+pub fn attacker_view(b: &Battle) -> View {
+    let s = &b.s;
+    let decision = |(i, u): (usize, &Unit)| Decision {
+        unit: i as UnitIx,
+        idx: u.idx,
+        next: u.next,
+        path: u.path.clone(),
+        order: u.order.clone(),
+        mission: u.mission.clone().map(|m| Mission { men: Default::default(), hit: Default::default(), ..m }),
+    };
+    let units = s.units.iter().enumerate().filter(|(_, u)| u.side == Attacker).map(decision).collect();
+    View { seen: s.seen[0].clone(), mem: s.mem[0].clone(), ghosts: s.ghosts[0].clone(), vis: s.vis[0].clone(), units }
+}
