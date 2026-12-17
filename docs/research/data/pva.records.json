@@ -1,0 +1,4895 @@
+{
+ "order_id": "EO-wf20-R3-r1",
+ "order_revision": 1,
+ "faction": "pva",
+ "status": "RESULT_SUBMITTED",
+ "summary": {
+  "a_grade_sources_used": [
+   "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "Department of the Army, DA Pamphlet 30-7-4, Foreign Military Weapons and Equipment, Vol. III Infantry Weapons"
+  ],
+  "records_total": 162,
+  "a_grade_numeric_records": 95,
+  "gaps": [
+   "『중국군의 한국전쟁사』 1~3권과 『6·25전쟁사』 원본 미열람: imhc.mil.kr·archives.imhc.mil.kr 접속 시간초과(curl·WebFetch 반복), Wayback 사본 없음. 중국 공간사 값은 『군사』 논문(B) 재인용뿐",
+   "요청→탄착까지의 시간(분): 8군·9군단 보고서, Hermes에서 요청 경로만 확인. 게임의 '포병 반응 지연'은 단계 수(보병대대장→포대장→관측반)와 전령 통신에 근거한 추정이 필요",
+   "1950년 10월 사단 실충원(병력·화포 실보유): 사단 약 10,000명(A)과 소화기 부족(A)만 확인. 사단별 실병력·실보유 화포는 미확인",
+   "산포대대 '75mm 12문, 노새 운반'은 직접 확인 못 함: 12문은 군 직할 포병대대 편제(A), 노새가 아니라 6바리 분해(A). 게임 값은 추정 표시",
+   "kat(BM-13): 제원은 Wikipedia(C)뿐, 지원군 로켓포 사단 편제·대대 문수·탄약 소진 근거 없음. PVA 보유는 로켓포 73→162문(B)만",
+   "a76(ZiS-3)·a122(M-30) 제원은 C뿐: TM 30-430 스캔의 해당 장에서 제원표를 찾지 못함. 지원군 76mm·122mm 대대의 편제 문수와 투입 시점 A근거 없음",
+   "mor(82mm 박격포 중대) 편제 인원·문수: 연대 81/82mm 12문(A)만. 중대 단위 편제표 미확인, 82mm 사거리는 C(일제 81mm는 A)",
+   "hq·eng·at 고유 편제(인원·장비표) 근거 얕음. 지휘부 반경(10헥스/5km) 사기 회복을 직접 뒷받침하는 자료 없음",
+   "대전차 전용화기: 편성표의 AT guns 6은 포종 불명, 무반동총·노획 바주카 구성비 미확인",
+   "붕괴 사례(180사단)는 C등급만. 미 공간사(Mossman)는 OCR 품질이 낮아 해당 대목을 확인 못 함",
+   "영어·한국어만 조사(중국어 원문 제외). 군사 학술지 추가 논문(참전 초기 보급·편제)은 검색에서 찾지 못함"
+  ],
+  "notes": "범위: 1950-10 진입기 중심, 1951~53은 period=change, 백마고지는 period=case. 주의: S1·S2는 1951년 유엔군이 추정한 적 교리·편제라 1950년 10월과 시점 차가 있고, 1951년 후반 관찰은 change로 분류했으나 일부 교리 기록(baseline)도 1951년 문서에서 온다. PDF 쪽과 인쇄 쪽은 S1·S2·S6·S7의 인용 페이지를 렌더 이미지로 대조했다. S3·S4·S5·S8·S9는 PDF 텍스트층으로 확인(S4는 OCR 잡음 교정). S10~S14(C)의 인용은 위키 원문(raw) 기준이며 infobox 값은 필드를 옮겨 적은 것이다. 게임 파라미터 제안: 야간공격 선호 높음, 병력비 6:1은 선호값(실전 백마고지는 열세 공격), 공세 지속 5~7일, 대대 이하 재량 낮음, 1950~51 포병 지원 약함·1952 강화. 저장소 파일은 이 보고서 외에 수정하지 않았다."
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "citation": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "전쟁 당시 미 8군 공식 조사보고(포로 심문·노획문서 종합). 적 측 추정이라는 한계",
+   "license_note": "미 정부 저작물(기밀해제)",
+   "opened": true
+  },
+  {
+   "id": "S2",
+   "citation": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "전쟁 당시 미 9군단 정보참모부 문서. 편성표는 포로 심문 합성",
+   "license_note": "미 정부 저작물(기밀해제)",
+   "opened": true
+  },
+  {
+   "id": "S3",
+   "citation": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "url": "https://archive.org/details/cmh-pub-20-3",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "미 육군 공간사",
+   "license_note": "퍼블릭 도메인",
+   "opened": true
+  },
+  {
+   "id": "S4",
+   "citation": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "url": "https://archive.org/details/DTIC_ADA232745",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "미 육군 공간사",
+   "license_note": "퍼블릭 도메인",
+   "opened": true
+  },
+  {
+   "id": "S5",
+   "citation": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "미 육군 공간사",
+   "license_note": "퍼블릭 도메인",
+   "opened": true
+  },
+  {
+   "id": "S6",
+   "citation": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "미 육군 공식 외국무기 편람(당대 1차 자료). 1955년 발행",
+   "license_note": "미 정부 저작물",
+   "opened": true
+  },
+  {
+   "id": "S7",
+   "citation": "Department of the Army, DA Pamphlet 30-7-4, Foreign Military Weapons and Equipment, Vol. III Infantry Weapons",
+   "url": "https://archive.org/details/Dapam30-7-4",
+   "language": "영어",
+   "grade": "A",
+   "grade_reason": "미 육군 공식 외국무기 편람",
+   "license_note": "미 정부 저작물",
+   "opened": true
+  },
+  {
+   "id": "S8",
+   "citation": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "language": "한국어",
+   "grade": "B",
+   "grade_reason": "학술지 논문. 중국 공간사 번역본을 쪽수와 함께 인용",
+   "license_note": "KCI 공개 PDF(저작권 보호, 짧은 인용만)",
+   "opened": true
+  },
+  {
+   "id": "S9",
+   "citation": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "language": "한국어",
+   "grade": "B",
+   "grade_reason": "학술지 논문",
+   "license_note": "KCI 공개 PDF(저작권 보호, 짧은 인용만)",
+   "opened": true
+  },
+  {
+   "id": "S10",
+   "citation": "Wikipedia, \"76 mm divisional gun M1942 (ZiS-3)\"",
+   "url": "https://en.wikipedia.org/wiki/76_mm_divisional_gun_M1942_(ZiS-3)",
+   "language": "영어",
+   "grade": "C",
+   "grade_reason": "백과사전. 각주 원전은 열람하지 않음",
+   "license_note": "CC BY-SA",
+   "opened": true
+  },
+  {
+   "id": "S11",
+   "citation": "Wikipedia, \"122 mm howitzer M1938 (M-30)\"",
+   "url": "https://en.wikipedia.org/wiki/122_mm_howitzer_M1938_(M-30)",
+   "language": "영어",
+   "grade": "C",
+   "grade_reason": "백과사전. 각주 원전 미열람",
+   "license_note": "CC BY-SA",
+   "opened": true
+  },
+  {
+   "id": "S12",
+   "citation": "Wikipedia, \"82-BM-37\"",
+   "url": "https://en.wikipedia.org/wiki/82-BM-37",
+   "language": "영어",
+   "grade": "C",
+   "grade_reason": "백과사전. 각주 원전 미열람",
+   "license_note": "CC BY-SA",
+   "opened": true
+  },
+  {
+   "id": "S13",
+   "citation": "Wikipedia, \"Katyusha rocket launcher\"",
+   "url": "https://en.wikipedia.org/wiki/Katyusha_rocket_launcher",
+   "language": "영어",
+   "grade": "C",
+   "grade_reason": "백과사전. 각주 원전 미열람",
+   "license_note": "CC BY-SA",
+   "opened": true
+  },
+  {
+   "id": "S14",
+   "citation": "Wikipedia, \"People's Volunteer Army\"",
+   "url": "https://en.wikipedia.org/wiki/People%27s_Volunteer_Army",
+   "language": "영어",
+   "grade": "C",
+   "grade_reason": "백과사전. 각주 원전 미열람",
+   "license_note": "CC BY-SA",
+   "opened": true
+  }
+ ],
+ "records": [
+  {
+   "id": "pva-001",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "보병연대 총원",
+   "fact": "보병연대 추정 총원 2,961명",
+   "value": {
+    "number": 2961,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "ESTIMATED REGIMENTAL AGGREGATE: OFFICERS & EM 2961",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-002",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대의 대대 수",
+   "fact": "보병연대 편성표: 보병대대 3, 보병중대 9",
+   "value": {
+    "number": 3,
+    "unit": "개 대대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "INF BN (3) ... INF CO (9)",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점. 표 열 제목 판독",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-003",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 규모(공간사)",
+   "fact": "보병사단은 삼각편제, 연대 평균 약 3,000명",
+   "value": {
+    "number": 3000,
+    "unit": "명"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.79 / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "division was triangular and an average regiment consisted of approximately 3,000 men",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-009"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-004",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "군(軍) 규모",
+   "fact": "군은 3개 사단, 완전편성 시 21,000~30,000명",
+   "value": {
+    "number": 30000,
+    "unit": "명(상한, 하한 21,000)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.77 / PDF p.100",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "At full strength it had between 21,000 and 30,000 men",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-005",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "rec",
+    "eng"
+   ],
+   "question": "군 직할부대",
+   "fact": "군은 3개 사단 + 보통 포병연대·경계·정찰·공병·수송대대, 통신중대, 야전병원",
+   "value": {
+    "number": 3,
+    "unit": "개 사단"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.77 / PDF p.100",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "usually included an artillery regiment, security, reconnaissance, engineer, and transport battalions, a signal company",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "2단 조판의 연속 문장을 이어 인용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-006",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "군·연대 규모(Mossman)",
+   "fact": "표: 군 21,000~30,000명, 연대 3,000명 (근사치)",
+   "value": {
+    "number": 3000,
+    "unit": "명(연대)"
+   },
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.54 / PDF p.71",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Army 21,000-30,000 Regiment 3,000",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 품질이 낮음. 표 제목 Approximate Strengths",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-007",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "사단 병력",
+   "fact": "완전편성 사단 약 10,000명, 군은 보통 3개 사단(일부 4개)",
+   "value": {
+    "number": 10000,
+    "unit": "명"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.751 / PDF p.790",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A full-strength Chinese division had approximately 10,000 soldiers.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-008"
+   ],
+   "recommended": "1950년 진입 시 사단은 약 10,000명(A)을 권장. 9,500명(C)은 명목 편제값"
+  },
+  {
+   "id": "pva-008",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "명목 편제",
+   "fact": "사단 명목 9,500명, 연대 3,000명, 대대 850명",
+   "value": {
+    "number": 9500,
+    "unit": "명"
+   },
+   "source_id": "S14",
+   "source_url": "https://en.wikipedia.org/wiki/People%27s_Volunteer_Army",
+   "source_title": "Wikipedia, \"People's Volunteer Army\"",
+   "page": "웹: Organization 절",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "nominal strength of a PLA division was 9,500 men, with a regiment comprising 3,000 and a battalion consisting of 850",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-007"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-009",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "대대 규모",
+   "fact": "대대 명목 850명(3개 대대 2,550명 + 연대 직할)",
+   "value": {
+    "number": 850,
+    "unit": "명"
+   },
+   "source_id": "S14",
+   "source_url": "https://en.wikipedia.org/wiki/People%27s_Volunteer_Army",
+   "source_title": "Wikipedia, \"People's Volunteer Army\"",
+   "page": "웹: Organization 절",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "a regiment comprising 3,000 and a battalion consisting of 850",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-003"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-010",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "38군 예하",
+   "fact": "38군 = 112사단(334·335·336연대), 113사단(337·338·339), 114사단(340·341·342)",
+   "value": {
+    "number": 9,
+    "unit": "개 연대"
+   },
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.54 / PDF p.71",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "38th Army 112th Div (334th, 335th, 336th Regts) 113th Div ... 114th Div",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "OCR 잡음 교정 판독. 1950-11-23 기준 전투서열",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-011",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 소총",
+   "fact": "보병연대 추정 보유 소총 614정",
+   "value": {
+    "number": 614,
+    "unit": "정"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "RIFLES 614",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-012",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 기관단총",
+   "fact": "보병연대 추정 보유 기관단총 168정",
+   "value": {
+    "number": 168,
+    "unit": "정"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "SMG 168",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-013",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 경기관총",
+   "fact": "보병연대 추정 보유 경기관총 94정",
+   "value": {
+    "number": 94,
+    "unit": "정"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "LMG 94",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-014",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 중기관총",
+   "fact": "보병연대 추정 보유 중기관총 27정",
+   "value": {
+    "number": 27,
+    "unit": "정"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "HMG 27",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-015",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "mor"
+   ],
+   "question": "연대 81/82mm 박격포",
+   "fact": "보병연대 추정 보유 81/82mm 박격포 12문",
+   "value": {
+    "number": 12,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "81-82MM MORT 12",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-016",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "mor"
+   ],
+   "question": "연대 60mm 박격포",
+   "fact": "보병연대 추정 보유 60mm 박격포 28문",
+   "value": {
+    "number": 28,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "60MM MORT 28",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-017",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at",
+    "reg"
+   ],
+   "question": "연대 대전차포",
+   "fact": "보병연대 추정 보유 대전차포 6문",
+   "value": {
+    "number": 6,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "AT GUNS 6",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-018",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at"
+   ],
+   "question": "연대 바주카",
+   "fact": "보병연대 추정 보유 바주카 4문",
+   "value": {
+    "number": 4,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "BAZOOKAS 4",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [
+    "pva-024"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-019",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "reg"
+   ],
+   "question": "연대 75mm 포",
+   "fact": "보병연대 추정 보유 75mm 포 3문",
+   "value": {
+    "number": 3,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "75MM GUNS 3",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-020",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "pack"
+   ],
+   "question": "연대 말",
+   "fact": "보병연대 추정 보유 말 405필",
+   "value": {
+    "number": 405,
+    "unit": "필"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "HORSES 405",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-021",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 수레",
+   "fact": "보병연대 추정 보유 수레 42량",
+   "value": {
+    "number": 42,
+    "unit": "량"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "CARTS 42",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-022",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "연대 무전기",
+   "fact": "보병연대 추정 보유 무전기 5대",
+   "value": {
+    "number": 5,
+    "unit": "대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "RADIOS 5 (X)",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-023",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "연대 전화기",
+   "fact": "보병연대 추정 보유 전화기 20대",
+   "value": {
+    "number": 20,
+    "unit": "대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "차트 No.3 (쪽번호 없음) / PDF p.7",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "TELEPHONES 20 (X)",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "포로 심문 합성 추정. 원문 주석: 같은 사단의 연대 사이에도 편성·장비 편차가 크다. 1951년 9월 시점",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-024",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "mor",
+    "at"
+   ],
+   "question": "연대 화기(공간사, DA Pam 30-51 인용)",
+   "fact": "연대: 권총180, 소총·카빈400, 기관단총217, 경기60, 중기18, 12.7mm9, 60mm박27, 81/82mm12, 120mm4, 57mm무반동6, 로켓발사기18, 70mm보병포4",
+   "value": {
+    "number": 400,
+    "unit": "정(소총·카빈)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.79 / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "400 rifles and carbines, 217 submachine guns, 60 light machine guns, 18 heavy machine guns",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "원문 표현은 might be drawn from(가능한 화기 목록). 1952년 9월 편람 기반, 시점이 늦다",
+   "conflicts_with_other_sources": [
+    "pva-011",
+    "pva-013",
+    "pva-014",
+    "pva-012"
+   ],
+   "recommended": "1950~51년 게임값은 S2 편성표(소총+카빈 776, 경기 94)를 권장, 1952년 이후는 S3"
+  },
+  {
+   "id": "pva-025",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76",
+    "a122",
+    "hq"
+   ],
+   "question": "사단 포병연대",
+   "fact": "각 사단 배속 포병연대: 보통 3개 대대 36문, 75~155mm(소·일·미제)",
+   "value": {
+    "number": 36,
+    "unit": "문"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.79 / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The artillery regiment, which was attached to each division, usually consisted of three battalions and contained 36 pieces.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-026",
+    "pva-027"
+   ],
+   "recommended": "참전 초기 사단 포병은 적게(연대·사단 소수 산포), 1952년은 사단 36문. S2는 포병연대를 군 직할로 본다"
+  },
+  {
+   "id": "pva-026",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "a122",
+    "hq"
+   ],
+   "question": "군 포병연대",
+   "fact": "군마다 포병연대 1(3개 대대×3개 중대), 편제상 대대당 12문이나 실제 미달 사례",
+   "value": {
+    "number": 12,
+    "unit": "문/대대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.36 / PDF p.49",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "According to the CCF TO & E, each battalion is equipped with 12 guns or howitzers.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "1~2개 대대가 야포 부족으로 박격포·고사화기로 대체된 보고 있음",
+   "conflicts_with_other_sources": [
+    "pva-025",
+    "pva-028"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-027",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack"
+   ],
+   "question": "산포대대 12문",
+   "fact": "대대 편제 12문(포종 guns or howitzers). 75mm 산포 노새 운반 12문이라는 게임 가정 자체는 직접 확인 못 함",
+   "value": {
+    "number": 12,
+    "unit": "문"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.36 / PDF p.49",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "each battalion is equipped with 12 guns or howitzers. In actuality, however, this does not necessarily hold true.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": true,
+   "estimate_basis": "군 직할 포병대대 편제값을 게임 pack 유닛에 전용",
+   "only_c_grade": false,
+   "confidence": "low",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-028",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76"
+   ],
+   "question": "1951년 말 대대 문수",
+   "fact": "야간작전 사단 포병대대 18문(중대 6문×3)",
+   "value": {
+    "number": 18,
+    "unit": "문"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.63 / PDF p.76",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The eighteen guns in the battalion were normally assigned a general target area approximately 200 feet in diameter.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-026"
+   ],
+   "recommended": "편제 12문(1951-09)과 18문(1951-12)이 다름: 게임 pack=12, 1952년 대대=18 허용"
+  },
+  {
+   "id": "pva-029",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "a122",
+    "a76"
+   ],
+   "question": "포병중대 구성",
+   "fact": "중대 = 3개 소대×2문(원문 예시는 105mm 곡사포, 포병사단 소속). 보병사단 고유 포병은 대부분 75~76mm",
+   "value": {
+    "number": 76,
+    "unit": "mm(구경 상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.60 / PDF p.73",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Most CCF infantry division organic artillery had 75-76mm guns.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "각주 문장",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-030",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76",
+    "a122"
+   ],
+   "question": "1951년 7월 전선 포",
+   "fact": "전선 적 포 약 350문, 대다수 75·76mm, 일부 105·122mm",
+   "value": {
+    "number": 350,
+    "unit": "문"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.79 / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the enemy had about 350 artillery pieces spread along the front in July. The majority were 75-mm. and 76-mm.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "북한군 포함 적 전체. 원문은 about 350",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-031",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack"
+   ],
+   "question": "94식 75mm 산포 사거리",
+   "fact": "최대 수평사거리 8,230m(90식 고폭)",
+   "value": {
+    "number": 8230,
+    "unit": "m"
+   },
+   "source_id": "S6",
+   "source_url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "source_title": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "page": "인쇄 p.46 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum horizontal range (Type 90 HE pointed) 8,230 m (9,000 yds)",
+   "version_or_date_of_source": "1955-08-29",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "PVA 보유 일본제 산포 제원. 1955년 편람",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-032",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack"
+   ],
+   "question": "산포 분해 운반",
+   "fact": "11개 부분으로 분해, 6바리(pack load), 가장 무거운 짐 210파운드",
+   "value": {
+    "number": 6,
+    "unit": "바리/문"
+   },
+   "source_id": "S6",
+   "source_url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "source_title": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "page": "인쇄 p.45 / PDF p.45",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "can be rapidly disassembled into 11 units which make six pack loads, the heaviest of which weighs 210 pounds",
+   "version_or_date_of_source": "1955-08-29",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-033",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack"
+   ],
+   "question": "중공군 사용 여부",
+   "fact": "94식 산포는 중공군에서 상당수 운용",
+   "source_id": "S6",
+   "source_url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "source_title": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "page": "인쇄 p.45 / PDF p.45",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "It is in service in significant quantity in the Chinese Communist Army.",
+   "version_or_date_of_source": "1955-08-29",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-034",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack"
+   ],
+   "question": "산포 발사속도·중량",
+   "fact": "분당 10~12발, 방열 중량 536kg",
+   "value": {
+    "number": 12,
+    "unit": "발/분(상한)"
+   },
+   "source_id": "S6",
+   "source_url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "source_title": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "page": "인쇄 p.46 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Rate of fire 10 to 12 rpm",
+   "version_or_date_of_source": "1955-08-29",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-035",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "reg"
+   ],
+   "question": "41식 75mm 연대포",
+   "fact": "최대사거리 10,964m, 분당 8발, 방열중량 917kg, 중공군 운용",
+   "value": {
+    "number": 10964,
+    "unit": "m"
+   },
+   "source_id": "S6",
+   "source_url": "https://archive.org/details/da-pam-30-4-4-foreign-military-weapons-and-equipment-vol.-1-artillery-1955",
+   "source_title": "Department of the Army, DA Pamphlet 30-4-4, Foreign Military Weapons and Equipment, Vol. I Artillery (Section IV), 1955",
+   "page": "인쇄 p.44 / PDF p.44",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum horizontal range (HE Type 90) 10,964 m (11,990 yds)",
+   "version_or_date_of_source": "1955-08-29",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR의 단위 표기 mn은 m 판독 오류로 봄. 41식 운용 문장은 p.43",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-036",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "mor"
+   ],
+   "question": "97식 81mm 박격포 사거리",
+   "fact": "고폭 경탄 최대 3,000m, 중탄 1,312m, 분당 18~30발(추정)",
+   "value": {
+    "number": 3000,
+    "unit": "m"
+   },
+   "source_id": "S7",
+   "source_url": "https://archive.org/details/Dapam30-7-4",
+   "source_title": "Department of the Army, DA Pamphlet 30-7-4, Foreign Military Weapons and Equipment, Vol. III Infantry Weapons",
+   "page": "인쇄 p.66 / PDF p.67",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum range: HE (light) 3,000 m (3,280 yd aprx)",
+   "version_or_date_of_source": "1954(아카이브 설명), 표지에 연도 미확인",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "PVA가 대량 노획 운용. 쪽번호는 앞 쪽(65)에서 이어지는 66",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-037",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "mor"
+   ],
+   "question": "일제 박격포 운용",
+   "fact": "중공군이 2차대전 후 97식을 대량 획득, 82mm(중국 20식·소련 41식)로 교체 중으로 판단",
+   "source_id": "S7",
+   "source_url": "https://archive.org/details/Dapam30-7-4",
+   "source_title": "Department of the Army, DA Pamphlet 30-7-4, Foreign Military Weapons and Equipment, Vol. III Infantry Weapons",
+   "page": "인쇄 p.65 / PDF p.66",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Large numbers of the Type 97 mortar were acquired by the Chinese Communists at the conclusion of World War II.",
+   "version_or_date_of_source": "1954(아카이브 설명), 표지에 연도 미확인",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-038",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "mor"
+   ],
+   "question": "82mm 박격포(BM-37) 사거리",
+   "fact": "최대 3,040m, 분당 25~30발",
+   "value": {
+    "number": 3040,
+    "unit": "m"
+   },
+   "source_id": "S12",
+   "source_url": "https://en.wikipedia.org/wiki/82-BM-37",
+   "source_title": "Wikipedia, \"82-BM-37\"",
+   "page": "웹: Specifications(infobox)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "max_range 3040 m; rate 25–30 rpm",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-039",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "a76"
+   ],
+   "question": "ZiS-3 제원",
+   "fact": "최대 13.29km, 최대 분당 25발, 조작 7명",
+   "value": {
+    "number": 13290,
+    "unit": "m"
+   },
+   "source_id": "S10",
+   "source_url": "https://en.wikipedia.org/wiki/76_mm_divisional_gun_M1942_(ZiS-3)",
+   "source_title": "Wikipedia, \"76 mm divisional gun M1942 (ZiS-3)\"",
+   "page": "웹: Specifications(infobox)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "max_range 13.29 km; rate up to 25 rounds per minute; crew 7",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-040",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "a122"
+   ],
+   "question": "M-30 제원",
+   "fact": "최대 11.8km, 분당 5~6발, 조작 8명",
+   "value": {
+    "number": 11800,
+    "unit": "m"
+   },
+   "source_id": "S11",
+   "source_url": "https://en.wikipedia.org/wiki/122_mm_howitzer_M1938_(M-30)",
+   "source_title": "Wikipedia, \"122 mm howitzer M1938 (M-30)\"",
+   "page": "웹: Specifications(infobox)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "max_range 11.8 km; rate 5–6 rounds per minute; crew 8",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "게임 가정 11.8km와 일치",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-041",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "kat"
+   ],
+   "question": "BM-13 일제사격",
+   "fact": "4문 포대가 7~10초에 고폭 1.4t, 면적 400,000㎡",
+   "value": {
+    "number": 10,
+    "unit": "초(상한)"
+   },
+   "source_id": "S13",
+   "source_url": "https://en.wikipedia.org/wiki/Katyusha_rocket_launcher",
+   "source_title": "Wikipedia, \"Katyusha rocket launcher\"",
+   "page": "웹: 본문(발사 성능 단락)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A battery of four BM-13 launchers could fire a salvo in 7–10 seconds that delivered 1.4 tonnes",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "2차대전 소련 일반 제원, PVA 특정 아님",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-042",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "kat"
+   ],
+   "question": "BM-13 재장전·포대",
+   "fact": "포대 = 발사차량 4 + 장전트럭 2, 재장전 3~4분, 발사 후 진지변환이 표준",
+   "value": {
+    "number": 4,
+    "unit": "분(상한)"
+   },
+   "source_id": "S13",
+   "source_url": "https://en.wikipedia.org/wiki/Katyusha_rocket_launcher",
+   "source_title": "Wikipedia, \"Katyusha rocket launcher\"",
+   "page": "웹: 본문",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Reloading was executed in 3–4 minutes",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-043",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "kat"
+   ],
+   "question": "PVA 로켓포 증가",
+   "fact": "1951-07→1952-09 로켓포 73→162문",
+   "value": {
+    "number": 162,
+    "unit": "문"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.64 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "로켓포는 73문에서 162문으로 증가",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "『중국군의 한국전쟁사』 3권 p.398 재인용. 지원군 전체",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-044",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122",
+    "hq"
+   ],
+   "question": "PVA 화포 증가",
+   "fact": "1951-07→1952-09 산포·야포·유탄포 1,141→1,493문(야포 388→507, 유탄포 347→578, 산포 변화 없음)",
+   "value": {
+    "number": 1493,
+    "unit": "문"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.64 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "산포(山砲), 야포, 유탄포 총계가 1,141문에서 1,493문으로 증가",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "3권 p.398 재인용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-045",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "at"
+   ],
+   "question": "대전차 화기 증가",
+   "fact": "1951-07→1952-09 로켓발사기 752→3,028, 무반동포 443→1,030",
+   "value": {
+    "number": 3028,
+    "unit": "개"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.64 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "로켓발사기는 752개에서 3,028개로 증가",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "3권 p.398 재인용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-046",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950년 실충원(화기)",
+   "fact": "제13병단: 화기 구경 잡다, 일부 보병부대는 3분의 2가 소화기 없음",
+   "value": {
+    "number": 67,
+    "unit": "%(소화기 미보유 상한)"
+   },
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.56 / PDF p.73",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "small arms to such a degree that as many as two-thirds of some infantry units lacked them",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 교정 판독",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-047",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "pack",
+    "a76"
+   ],
+   "question": "1950년 1차 공세 화력",
+   "fact": "1차 공세는 박격포보다 큰 화기 지원이 대체로 없었던 숙련 경보병",
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.718 / PDF p.757",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "highly skilled enemy light infantry troops had carried out the Chinese attacks, generally unaided by any weapons larger than mortars.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-048",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at",
+    "eng"
+   ],
+   "question": "대전차 폭약조",
+   "fact": "대전차조 4명이 20파운드 2개·5파운드 2개 휴대",
+   "value": {
+    "number": 4,
+    "unit": "명/조"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.720 / PDF p.759",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Antitank sections consisted of four men carrying two 20-pound and two 5-pound charges.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "39군 노획 팸플릿(1950-11) 내용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-049",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at"
+   ],
+   "question": "미 전차 대응",
+   "fact": "1950년 11월 중공군은 미 전차에 유효한 무기가 없다고 자인",
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.720 / PDF p.759",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Chinese admitted they did not have an effective weapon against the American tank",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-050",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "rec"
+   ],
+   "question": "정찰소대 무장",
+   "fact": "권총 2, 소총 9(160~170발), 기관단총 21(300발), 수류탄 1인 2~4",
+   "value": {
+    "number": 21,
+    "unit": "정(기관단총)"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.8 / PDF p.16",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "9 rifles – 160–170 rounds per weapon ... 21 SMGs – 300 rounds per weapon",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 진술 합의치",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-051",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "rec"
+   ],
+   "question": "정찰부대 편성",
+   "fact": "병단~연대 사령부에 정찰부대(병단 대대~연대 소대). 기본단위 장교 2 + 10인 분대 3",
+   "value": {
+    "number": 32,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.8 / PDF p.16",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "built up from a basic unit of two officers, and three ten-man squads.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "32명은 원문 구성의 합",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-052",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "공격 필요 병력비",
+   "fact": "수적 우세 최소 6:1 없이는 공격하지 않음",
+   "value": {
+    "number": 6,
+    "unit": ":1"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.15 / PDF p.28",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the CCF will not attack without the numerical superiority ratio of at least six to one",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-160",
+    "pva-053"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-053",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "병력 집중 원칙",
+   "fact": "모택동 10대 원칙 4: 매 전투에서 적의 2~6배 병력을 집중해 사방에서 포위",
+   "value": {
+    "number": 6,
+    "unit": "배(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.vii / PDF p.8",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "In every battle, concentrate superior forces (double, triple, quadruple, even five or six times that of the enemy)",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-054",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "포위 교리",
+   "fact": "기본 교리 = 양익포위: 1개 부대 정면, 2개 부대가 다른 방향에서 후방 타격",
+   "value": {
+    "number": 3,
+    "unit": "방향"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.47 / PDF p.59",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "One unit attacked the front as two others hit the rear from different directions.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-055",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "우회 지점",
+   "fact": "우회부대 돌파지점은 정면공격 지점에서 약 3마일",
+   "value": {
+    "number": 3,
+    "unit": "마일"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.47 / PDF p.59",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "was generally selected about three miles from the point where the frontal assault",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-056",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "후방 차단",
+   "fact": "후방 진출 후 선두 차량 매복으로 도로차단, 박격포·자동화기 운용",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.48 / PDF p.60",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "established road blocks to cut off fleeing forces.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-057",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "공격 정면",
+   "fact": "군 12마일 이상, 사단 보통 최대 6마일(돌파 시 3마일), 대대 400~600야드, 중대 100~600야드",
+   "value": {
+    "number": 6,
+    "unit": "마일"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.35 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The maximum division front was usually six miles",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-059"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-058",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "대대 공격 정면·종심",
+   "fact": "대대 400~600야드 정면, 사례: 300야드 정면·400야드 종심",
+   "value": {
+    "number": 600,
+    "unit": "야드(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.35 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "An enemy infantry battalion usually attacked on a 400 to 600 yard front",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-059",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "공격 정면·예비",
+   "fact": "군 정면 20km 이상, 사단 최소 10km, 예비사단은 행군 3시간 거리",
+   "value": {
+    "number": 10,
+    "unit": "km"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.17 / PDF p.29",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The minimum division front is 10 kilometers. The reserve division is located approximately three hours marching distance",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-057"
+   ],
+   "recommended": "접촉 정면 사단 10km, 돌파 지점 3마일(약 5km)"
+  },
+  {
+   "id": "pva-060",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "공격 전 집결",
+   "fact": "사단 집결지 전선 25km, 전야에 연대는 10km, 대대는 1~2km에서 휴식",
+   "value": {
+    "number": 25,
+    "unit": "km"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.17 / PDF p.29",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the CCF division occupies an assembly area which is normally 25 kilometers from enemy front lines.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-061",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "접근 속도",
+   "fact": "집결지→공격지점 야간 접근 시속 약 2,500야드, 대대 종대 여럿, 도로·평지 회피",
+   "value": {
+    "number": 2500,
+    "unit": "야드/시"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.33 / PDF p.44",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the rate of advance was reduced to about 2500 yards per hour.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-062",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "공격 개시선",
+   "fact": "분대가 유엔선 800야드까지 포복 접근 후 신호 대기",
+   "value": {
+    "number": 800,
+    "unit": "야드"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.34 / PDF p.45",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "squads crawled as close as 800 yards to United Nations lines where they awaited the signal for attack.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-063",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "야간공격 선호",
+   "fact": "대부분의 공격에서 야간공격이 선호 방식, 동트기 전 목표 확보 지향",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.67 / PDF p.80",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "In the preponderance of enemy attacks, the night attack was the favored assault.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-064",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "야간전 이유",
+   "fact": "\"공군력이 없어 주간전은 재앙, 야간 포위를 써야 한다\"(CCF 군장)",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.67 / PDF p.80",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Daylight warfare had become disastrous for the CCF because of a lack of air power, consequently night envelopment must be employed.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-065",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "야간공격 시간표",
+   "fact": "1900 출발(2km까지), 2100 공격, 2200 확보·휴식, 0300~0400 1시간 돌격",
+   "value": {
+    "number": 1900,
+    "unit": "시각(출발)"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.19-20 / PDF p.32-33",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Pass IP at 1900 hours or at first dark, and advance to approximately 2 kilometers from UN lines.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "중국 장성 진술 재인용. 2100·2200·0300 항목은 p.20",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-066",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "월광 선택",
+   "fact": "대공세(10/31, 11/25, 12/31, 11/27)는 보름~하현 사이 밝은 밤에 개시",
+   "value": {
+    "number": 4,
+    "unit": "건(사례)"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.20 / PDF p.33",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "each attack commenced on a night when moonlight could be expected to provide maximum illumination.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-067",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "돌격 방식",
+   "fact": "수류탄조(1인 20~30발) + 기관단총 지원, 방어측 탄약 소진까지 손실 감수",
+   "value": {
+    "number": 30,
+    "unit": "발(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.39 / PDF p.50",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "armed with bags of 20 to 30 potato-masher type hand grenades, attacked United Nations strong points",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-068",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "1951년 5월 전술 변화",
+   "fact": "대병력 집중 대신 미군 1개 중대를 3개 중대로, 대대를 3개 대대로 섬멸",
+   "value": {
+    "number": 3,
+    "unit": ":1"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.39 / PDF p.50",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "attacking one US company with three CCF companies or one US battalion with three CCF battalions.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "26군 포로 진술",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-069",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "eng",
+    "reg"
+   ],
+   "question": "공병 부족",
+   "fact": "공병 인력 부족으로 각 전투부대가 자기 구역의 장애물·지뢰를 제거, 공병은 주공 구역에만 투입",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.40 / PDF p.51",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Because of the shortage of engineer personnel, each combat unit was required to clear obstacles and mine fields in its own sector.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-070",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "eng",
+    "reg"
+   ],
+   "question": "진지전 방어",
+   "fact": "1951년 가을~12월 진지전 전환: 반사면 교통호 깊이 5~6피트, 15~20피트마다 1인 대피호, 산 관통 갱도",
+   "value": {
+    "number": 6,
+    "unit": "피트(상한)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.180 / PDF p.205",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "their trenches followed the contours and were 5 to 6 feet deep.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-071",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "eng"
+   ],
+   "question": "종심 방어",
+   "fact": "1952년 5월 방어진지가 여러 곳에서 후방 20마일까지",
+   "value": {
+    "number": 20,
+    "unit": "마일"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.284 / PDF p.310",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The enemy defensive positions in many places extended twenty miles to the rear",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-072",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "eng",
+    "reg"
+   ],
+   "question": "지형 이용",
+   "fact": "반사면 숙소·보급 벙커와 깊은 갱도, 같은 구역에 장기 주둔",
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.351 / PDF p.378",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the enemy used the reverse of slopes for his sleeping and supply bunkers and dug tunnels deep into the hills.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-073",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "기동방어",
+   "fact": "진지 고수보다 적 섬멸: 유인→지연전→깊이 들어오면 반격",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.59-60 / PDF p.76-77",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the underlying strategy was to invite attack; fight a delaying action",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "2쪽에 걸친 문장, OCR 교정",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-074",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "rec"
+   ],
+   "question": "선행 정찰",
+   "fact": "3인조가 본대 앞 3km 이내, 매시간 1회 보고",
+   "value": {
+    "number": 3,
+    "unit": "km"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.9 / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "dispatches three-man teams to precede the main body by a distance not to exceed 3 Kms.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-075",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "rec"
+   ],
+   "question": "침투 정찰",
+   "fact": "민간복 3~4명이 야간에 전선 탐색·부대 경계선 침투",
+   "value": {
+    "number": 4,
+    "unit": "명(상한)"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.9 / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "ordinarily accomplished by three to four men at night.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-076",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "rec"
+   ],
+   "question": "탐색공격 시점",
+   "fact": "간첩은 공세 약 5일 전 귀환, 탐색공격은 2~3일 전",
+   "value": {
+    "number": 5,
+    "unit": "일"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.4 / PDF p.14",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "agents returned to their lines approximately five days before an offensive",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-077",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "mor",
+    "pack",
+    "a76"
+   ],
+   "question": "화력요청 경로",
+   "fact": "보병→보병대대장→포대장→관측반. 전방관측자와 보병 연락 없음",
+   "value": {
+    "number": 3,
+    "unit": "단계"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.61 / PDF p.74",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The infantry requested fire through the infantry battalion commander, who, in turn, relayed the request to the battery commander.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "요청~탄착 소요 분은 기록 없음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-078",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76",
+    "a122"
+   ],
+   "question": "포대 통신",
+   "fact": "포대 전화 1대(대대 본부 연결), 포대 내부는 전령·육성",
+   "value": {
+    "number": 1,
+    "unit": "대/포대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.37 / PDF p.50",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the battery has only one telephone, and that is connected to the artillery battalion headquarters",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-079",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "pack",
+    "a76"
+   ],
+   "question": "화력계획",
+   "fact": "연대 참모가 계획 1개만 작성, 예비계획 없음, 적 이동 시 다음 날까지 갱신 안 함",
+   "value": {
+    "number": 1,
+    "unit": "개"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.61 / PDF p.74",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Only one fire plan was prepared by the regimental staff. No secondary or auxiliary plans were made.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-080",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76",
+    "a122"
+   ],
+   "question": "사격 시간대",
+   "fact": "지원사격은 보통 2000~0300",
+   "value": {
+    "number": 7,
+    "unit": "시간"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.61 / PDF p.74",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Missions were ususally fired between 2000 hours and 0300 hours in support of infantry assaults.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "원문 오타 ususally 그대로",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-081",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76"
+   ],
+   "question": "돌격지원 개시",
+   "fact": "준비사격 없이 돌격파가 적 주저항선 약 100야드에 닿을 때 개시",
+   "value": {
+    "number": 100,
+    "unit": "야드"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.62 / PDF p.75",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "initial barrage occurred when the assault wave reached a point approximately 100 yards from the UN MLR.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-082",
+    "pva-139"
+   ],
+   "recommended": "기습형 공격은 준비사격 생략, 1952년 진지공격(백마고지)은 대량 준비사격"
+  },
+  {
+   "id": "pva-082",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "mor",
+    "pack"
+   ],
+   "question": "돌격 순서(상충)",
+   "fact": "공격 형태에서 보병 돌격은 포·박격포 탄막 뒤",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.39 / PDF p.50",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "In the attack pattern infantry assaults followed an artillery or mortar barrage.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-081"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-083",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "pack"
+   ],
+   "question": "근접 배치",
+   "fact": "야간 포병대대는 적선에서 600야드 이내로 접근하지 않음",
+   "value": {
+    "number": 600,
+    "unit": "야드"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.63 / PDF p.76",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the divisional artillery battalion was no closer than 600 yards from United Nations lines.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-084",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "pack",
+    "a76",
+    "mor"
+   ],
+   "question": "대포병 회피",
+   "fact": "야간에 포마다 5발 쏘고 100~200야드 이동",
+   "value": {
+    "number": 5,
+    "unit": "발"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.63 / PDF p.76",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "general practice for each weapon to fire five rounds and move 100-200 yards to avoid detection.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-085",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "mor"
+   ],
+   "question": "박격포 진지",
+   "fact": "능선 정상 약 10야드 반사면, 사격·이동 반복",
+   "value": {
+    "number": 10,
+    "unit": "야드"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.63 / PDF p.76",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Mortars were habitually emplaced on the reverse slope of a hill about 10 yards from the crest.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-086",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "mor",
+    "pack"
+   ],
+   "question": "화기 임무 구분",
+   "fact": "박격포는 인마 살상, 포병은 진지 파괴",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.63 / PDF p.76",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "mortars had the primary mission of destroying personnel; and artillery, of destroying hostile fortifications.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-087",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "a76",
+    "mor"
+   ],
+   "question": "1950~51 포병 지원",
+   "fact": "포병 지원 최소, 장비 노후·탄약 상시 부족",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.36 / PDF p.49",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Numerous Prisoners of War have stated that artillery ammunition has been continually in short supply.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-088",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "a76",
+    "a122",
+    "hq"
+   ],
+   "question": "포병 배속·집중",
+   "fact": "보통 포병연대가 군, 대대가 사단, 중대가 연대, 소대가 대대 지원. 집중사격 시도 없음. 포 간격 40~80m",
+   "value": {
+    "number": 80,
+    "unit": "m(포 간격 상한)"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.38 / PDF p.51",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "No attempt is made to mass fires.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-089",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "a76",
+    "mor"
+   ],
+   "question": "공격 준비사격",
+   "fact": "공격 전 대규모 포병 집중 없음, 포병은 주로 교란사격",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.38 / PDF p.51",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "No large concentrations of artillery fire are laid down on UN positions as a prelude to CCF attack.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-090",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "pack",
+    "mor"
+   ],
+   "question": "1950년 포병 지원",
+   "fact": "참전 병단은 포병 지원이 거의 없는 보병 대군",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.56 / PDF p.73",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "essentially constituted a mass of infantry with little artillery support",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 교정 판독",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-091",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "mor"
+   ],
+   "question": "공격 화력 주력",
+   "fact": "후기 공세는 포 지원이 눈에 띄지 않고 박격포·자동화기 위주",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.4 / PDF p.14",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "He relied chiefly on mortars and automatic weapons.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-092",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "집중사격 발전",
+   "fact": "1952년 8~10문 집중사격 기법 향상",
+   "value": {
+    "number": 10,
+    "unit": "문(상한)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.284 / PDF p.310",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Using eight to ten pieces, enemy massed-fire techniques also improved.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-093",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "일일 사격량",
+   "fact": "전 전선 일평균 2,388발(1952-04)→6,843발(06)",
+   "value": {
+    "number": 6843,
+    "unit": "발/일"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.284-285 / PDF p.310-311",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "From a daily average of 2,388 rounds in April, the enemy almost tripled his fire in June to 6,843",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-094",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "대포병 회피",
+   "fact": "포 자주 이동, 대체진지·유동포, ROK 2군단 정면 준비진지 약 500",
+   "value": {
+    "number": 500,
+    "unit": "개(준비진지)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.284 / PDF p.310",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "By moving his artillery frequently and not concentrating the guns for long in any one sector",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-095",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "탄약 격차",
+   "fact": "1952 10~11월 유엔 8발 대 적 1발, 12월 19:1",
+   "value": {
+    "number": 8,
+    "unit": ":1(유엔:적)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.352 / PDF p.379",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "UNC gunners fired eight rounds of artillery and four rounds of mortar fire for every enemy round received.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-096",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "무선 제대",
+   "fact": "무선은 연대 이상, 그 아래는 드물게 노획 SCR-300",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.70 / PDF p.83",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Radio communications were used on regimental level and higher.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-097",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "mor",
+    "hq"
+   ],
+   "question": "유선",
+   "fact": "유선망은 대대·화력지원중대까지",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.70 / PDF p.83",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Wire nets extended down to and included battalions and fire support companies.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-098",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "나팔 신호",
+   "fact": "중대·대대 신호(사전 약속된 짧은 신호)와 공포 무기",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.70 / PDF p.83",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Bugles were used at company and battalion levels for signals primarily, and as a fear weapon.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-099",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "전령",
+   "fact": "소대 이상 모든 제대에 전령조(기마·도보), 구두·문서 전달",
+   "value": {
+    "number": 1,
+    "unit": "조/소대 이상"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.72 / PDF p.85",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "each unit from platoon size and up had a group of messengers.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-100",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "무전 보유 사례",
+   "fact": "공격 중대·대대에 노획 무전기 1대씩, 연대 전체 7대, 교전 후 회수",
+   "value": {
+    "number": 7,
+    "unit": "대/연대"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.19 / PDF p.32",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The PW stated that his regiment had a total of seven of these captured radios",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "포로 1명 진술",
+   "conflicts_with_other_sources": [
+    "pva-022"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-101",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "통신 부족 영향",
+   "fact": "부대 통제·공격 중지가 어려워 불리해도 공격 지속",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.69 / PDF p.82",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the enemy had difficulty in either controlling his units or halting an attack.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-102",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "하급 재량",
+   "fact": "예하부대 조정 불허, 대체·부차 임무 없음",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.73 / PDF p.86",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Subordinate units were not permitted to make adjustments which terrain, friendly defenses, or other factors might have indicated",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-103",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "대대·중대장 재량",
+   "fact": "공격 방법·시간은 사단장 통제, 대대·중대장 융통성 없음",
+   "value": {
+    "number": 0,
+    "unit": "재량(대대 이하)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.34 / PDF p.45",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Method of attack and the time element were controlled by the division commander.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-104",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "재량(9군단 판단)",
+   "fact": "대대 이하 공격 방법·시기 융통성 없음, 중간 집결지 점령만 재량",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.17 / PDF p.29",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "be no flexibility permitted commanders of battalion or lower size units with respect to the method of attack",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-105",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "지휘관 위치",
+   "fact": "사단장은 전선 1,000~8,000야드, 연대장 200~2,000야드, 사단 관측소 800~2,000야드. 지휘소 이동은 상급 명령으로만",
+   "value": {
+    "number": 8000,
+    "unit": "야드(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.35 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "or from 1000 to 8000 yards from the front.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "hq 회복 반경 게임값의 근거로는 간접 자료",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-106",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "지휘소 이동",
+   "fact": "지휘·관측소 이동은 차상급 지휘관 명령으로만",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.35 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Movement of command and observation posts was conducted only by orders of the next higher commander.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-107",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "전투식량 비축",
+   "fact": "중대·연대 7일, 사단 10일, 군 반달~1달",
+   "value": {
+    "number": 7,
+    "unit": "일(연대)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.10 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Each enemy company and regiment was required to have seven days' combat rations on hand; each division, ten days'",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-108",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "공격 전 지급",
+   "fact": "전투식량 5~7일분과 기본 탄약 지급",
+   "value": {
+    "number": 7,
+    "unit": "일(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.33 / PDF p.44",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "enemy troops were issued from five to seven days' combat rations",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-109",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "1951년 4월 공세 지속",
+   "fact": "6일분 지급, 4/22 공세 5일 지속",
+   "value": {
+    "number": 5,
+    "unit": "일"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.49 / PDF p.63",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "they had been issued a six-day combat ration. This attack continued for five days.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-110",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "1951년 5월 공세",
+   "fact": "평균 15일분 지급(5/10경), 5/16 개시 때 9일분 잔여, 7일 만에 반격에 격파",
+   "value": {
+    "number": 7,
+    "unit": "일"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.49 / PDF p.63",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The CCF attack was broken up after seven days by a UN counterattack.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-111",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "hq"
+   ],
+   "question": "공세 지속 한계",
+   "fact": "장기 공세를 지탱할 병참 없음",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.73 / PDF p.86",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The enemy lacked sufficient logistical support to sustain an extended offensive.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-112",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "수송 수단",
+   "fact": "인력 운반이 대부분, 가축·수레, 야간트럭은 예외",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.40 / PDF p.53",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "For the most part human carriers are used; where available, beasts of burden and carts have been used extensively.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-113",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "철도 거리",
+   "fact": "중국에서 철도로 북한 약 100마일까지, 이후 차량·인력",
+   "value": {
+    "number": 100,
+    "unit": "마일"
+   },
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.40 / PDF p.53",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Generally this rail travel into Korea averages approximately 100 miles.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-114",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "hq"
+   ],
+   "question": "야간 수송",
+   "fact": "사단 보급소→연대(일부 대대) 야간 트럭은 예외적",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.10 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "This type of supply system was the exception rather than the rule.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-115",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "1950년 병참",
+   "fact": "포병 거의 없는 보병 대군, 장갑·항공 없음, 원시적 병참",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.56 / PDF p.73",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "a mass of infantry with little artillery support, no armor or air support, and primitive, haphazard logistical support.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 교정 판독",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-116",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "전투 경험",
+   "fact": "대부분 국공내전 참전, 선임장교 거의 전원 대일전 경험, 전 국민당군 다수",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.56 / PDF p.73",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Most of the troops were veterans of the recent civil war, and virtually all senior officers had fought the Japanese",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 교정 판독",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-117",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950년 가을 상태",
+   "fact": "1차 공세 병사들은 급식·피복·장비 양호, 일부 털부츠",
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.719 / PDF p.758",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Chinese soldiers engaging in the First Phase Offensive were well-fed, in excellent physical condition, well-clothed, and well-equipped.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-118",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "은폐·기율",
+   "fact": "항공기 출현 시 전원 정지, 위반자 즉결처분 권한",
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.770 / PDF p.809",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Officers were empowered to shoot down immediately any man who violated this order.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "1951년 초 행군 사례이나 초기 부대도 동일 속도로 추정(원문 각주)",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-119",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "산악 야간행군",
+   "fact": "한 사단 18일간 하루 평균 18마일(1900~0300)",
+   "value": {
+    "number": 18,
+    "unit": "마일/일"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.770 / PDF p.809",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "averaged 18 miles a day for 18 days.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "각주 65: 실제 사례는 1951년 초",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-120",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "군 행군",
+   "fact": "3개 사단 군이 안둥→집결지 286마일을 16~19일",
+   "value": {
+    "number": 286,
+    "unit": "마일"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.770 / PDF p.809",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "286 miles to its assembly area in North Korea, in the combat zone, in a period ranging from 16 to 19 days.",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "각주 65: 1951년 초 사례",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-121",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "은밀 투입",
+   "fact": "10~11월 30만 명 투입, 접촉 전 발견 없음",
+   "value": {
+    "number": 300000,
+    "unit": "명"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.770 / PDF p.809",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Chinese Communist Forces moved 300,000 men into position in October and November",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-122",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "정치교육",
+   "fact": "병사에게 작전계획을 알리고 애국적 책임감 고취",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.50 / PDF p.64",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "keeping the individual informed of planned operations and building up his patriotic sense of duty",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-123",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "사기 이탈(공세 전)",
+   "fact": "공세 직전 탈영·낙오 증가(1951-04-17~21, 05-11~15)",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.50 / PDF p.64",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "there are usually a few soldiers who will desert in order to avoid conflict.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-117"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-124",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "손실 감내",
+   "fact": "일단 임무를 받으면 손실에도 고수",
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "once given a mission, Communist commanders adhered to it despite their losses.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-125",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "부대 붕괴",
+   "fact": "백마고지 2일 후 투입 중대 다수가 20명 미만",
+   "value": {
+    "number": 20,
+    "unit": "명 미만/중대"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "many of the companies committed to the attack were reduced to less than twenty men after the second day of fighting.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "중국군 포로 진술",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-126",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "전쟁 목표",
+   "fact": "주된 개입 논리는 압록강 완충국, 최소 목표는 북한 정권 유지(38선 회복 필수 아님)",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.58 / PDF p.75",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A minimal Chinese goal in entering the war, then, was to maintain a Democratic People's Republic of Korea",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 교정. 학술적 해석 포함",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-127",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "만주 집결",
+   "fact": "1950년 10월 중순까지 4·3야전군 40만 이상 만주 집결, 최정예 4야전군 선투입",
+   "value": {
+    "number": 400000,
+    "unit": "명"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.751 / PDF p.790",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "By mid-October the Chinese forces of the Third and Fourth Field Armies had concentrated more than 400,000 troops in Manchuria",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-128",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "도하",
+   "fact": "38·40군이 먼저 함께 입북, 50·66군이 10월 말 지원",
+   "value": {
+    "number": 4,
+    "unit": "개 군(서부)"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "Roy E. Appleman, South to the Naktong, North to the Yalu, U.S. Army OCMH, 1961",
+   "page": "인쇄 p.718 / PDF p.757",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Later in the month, the 50th and 66th Armies crossed into Korea in support",
+   "version_or_date_of_source": "1961",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-129",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "투입 총규모",
+   "fact": "1950-11-23까지 30만 명 초과",
+   "value": {
+    "number": 300000,
+    "unit": "명"
+   },
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/DTIC_ADA232745",
+   "source_title": "Billy C. Mossman, Ebb and Flow: November 1950-July 1951, U.S. Army CMH, 1990",
+   "page": "인쇄 p.54-55 / PDF p.71-72",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The total Chinese commitment in Korea by 23 November thus had risen above 300,000",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-130",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "무장·인원 조달 원칙",
+   "fact": "노획으로 병력·무기 보충(모택동 원칙 9)",
+   "source_id": "S1",
+   "source_url": "https://archive.org/details/enemy_tactics_in_korea_field_study_dec_1951",
+   "source_title": "Eighth US Army Korea(EUSAK) Historical Section & 8th Army Historical Service Detachment, Enemy Tactics, 1951년 12월",
+   "page": "인쇄 p.viii / PDF p.9",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The source of men and arms of our army is mainly at the front.",
+   "version_or_date_of_source": "1951-12",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-131",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "a76",
+    "a122"
+   ],
+   "question": "소련 원조 기대",
+   "fact": "장교·정치장교가 소련의 포·탄약·전차·항공 원조를 말했으나 1951-09까지 확인량은 최소",
+   "source_id": "S2",
+   "source_url": "https://archive.org/details/enemy_tactics_techniques_doctrine_intelligence_studies_1951",
+   "source_title": "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일",
+   "page": "인쇄 p.36 / PDF p.49",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Of this anticipated aid, a bare minimum has been discovered in use by the CCF or NKPA.",
+   "version_or_date_of_source": "1951-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-132",
+   "prd_item": 8,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "eng"
+   ],
+   "question": "작전 개념 전환",
+   "fact": "1951년 가을부터 유동전에서 진지전으로, 12월 완료",
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.180 / PDF p.205",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the Chinese had begun to shift from their customary tactics based upon fluid warfare during the early autumn.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-133",
+   "prd_item": 8,
+   "period": "change",
+   "game_units": [
+    "hq"
+   ],
+   "question": "1952 전선 병력",
+   "fact": "중국군 8개 군 207,800명 일선, 예비 포함 중국군 422,000 추가",
+   "value": {
+    "number": 207800,
+    "unit": "명"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.283 / PDF p.309",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "eight Chinese armies numbering an estimated 207,800 men",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-134",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "투입 병력",
+   "fact": "중국군 보병 약 15,000 + 지원 8,000",
+   "value": {
+    "number": 15000,
+    "unit": "명(보병)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "an estimated 15,000 infantry and 8,000 supporting troops during the ten-day contest",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-135",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "38군 편성",
+   "fact": "38군(강옹휘) 112·113·114사단 약 36,000명, 정면 24km, 113사단 서·114사단 동·112사단 예비",
+   "value": {
+    "number": 36000,
+    "unit": "명"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.63 / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "중국군 제38군은 예하 제112사단, 제113사단, 제114사단 등 3개 사단 약 36,000명 규모",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-136",
+   "prd_item": 2,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "hq"
+   ],
+   "question": "지원 화력",
+   "fact": "포병 1개 연대 증원: 산포·야포·유탄포 116문, 자주포 4, 전차 8",
+   "value": {
+    "number": 116,
+    "unit": "문"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.64 / PDF p.18",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "산포·야포·유탄포 116문, 자동 추진포 4문, 탱크 8대의 지원",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "『중국군의 한국전쟁사』 3권 p.419 재인용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-137",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "eng"
+   ],
+   "question": "포진지",
+   "fact": "식별 포진지 41(야포 22, 대공 19), 유개화",
+   "value": {
+    "number": 41,
+    "unit": "개"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.65 / PDF p.19",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "야포 진지 22개소, 대공포 진지 19개소 등 총 41개의 포진지",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-138",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "사전연습",
+   "fact": "340연대 유사지형 4주 연습, 중대마다 파괴통 60개",
+   "value": {
+    "number": 4,
+    "unit": "주"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.65 / PDF p.19",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "제340연대는 유사한 지형에서 4주간 공격작전에 대한 사전연습",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "귀순 장교 증언 재인용",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-139",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "준비사격",
+   "fact": "10/6 06:30 공격준비사격 2,067발(국군 추산)",
+   "value": {
+    "number": 2067,
+    "unit": "발"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.66 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "10월 6일 06:30, 중국군은 그동안의 침묵을 깨고 국군추산 2,067발",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-081"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-140",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1일차(10/6)",
+   "fact": "340연대 6개 중대+2개 소대, 포 120문·전차 8로 5개 방향 공격",
+   "value": {
+    "number": 120,
+    "unit": "문"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.66 / PDF p.20",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "6개 중대와 별도의 2개 소대를 동원해 각종 화포 120문, 전차 8대의 지원하에",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "3권 p.419 재인용",
+   "conflicts_with_other_sources": [
+    "pva-136"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-141",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "eng"
+   ],
+   "question": "저수지 방류",
+   "fact": "10/6 봉래호 수문 개방(증원 차단 시도), 수위 수 피트 상승했으나 장애 안 됨",
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "they opened the floodgates of the Pongnae-Ho Reservoir",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-142",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1일차 손실",
+   "fact": "첫날 밤 중국군 약 1,500 대 국군 300",
+   "value": {
+    "number": 1500,
+    "unit": "명"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "suffering an estimated 1,500 casualties the first night as against only 300 for the defenders.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-143",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "2일차(10/7)",
+   "fact": "340연대 잔여+증원 2개 대대, 국군 30연대 정상 상실, 2시간 내 28연대 탈환",
+   "value": {
+    "number": 2,
+    "unit": "시간 미만"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Less than two hours after the loss of the peak, two battalions of the ROK 28th Regiment mounted a night attack",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-144",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "3일차(10/8)",
+   "fact": "334연대(112사단) 2개 대대+342연대(114사단) 1개 대대로 교대, 오후 정상 도달 후 야간에 상실",
+   "value": {
+    "number": 3,
+    "unit": "개 대대"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305-306 / PDF p.331-332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "two battalions from the 334th Regiment, 112th Division, and one from the 342d Regiment, 114th Division, relieved",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-145",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "4~5일차(10/9~10)",
+   "fact": "10/9 추가 대대 투입, 335연대는 집결 중 공습 피해. 10/10 새벽 국군 29연대 정상 확보",
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Early on 10 October, the 29th Regiment reported that it was in possession of the crest.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-146",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "10/12 이후",
+   "fact": "10/12 국군 30연대 반격, 28연대 초월공격, 10/15 종결",
+   "value": {
+    "number": 10,
+    "unit": "일"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "By 15 October the battle for White Horse was over.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-147",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "조공(281고지)",
+   "fact": "10/6 대대+6개 중대로 프랑스대대 견제, 10/9·12 재공격 실패",
+   "value": {
+    "number": 7,
+    "unit": "개(대대 1+중대 6, 합산)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "They threw a battalion-sized force at Hill 281",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": true,
+   "estimate_basis": "대대 1 + 추가 중대 6",
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "합산 표기는 조사자",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-148",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "중국군 일평균 탄",
+   "fact": "3일차 이후 포·박격포 일평균 4,500발",
+   "value": {
+    "number": 4500,
+    "unit": "발/일"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.305 / PDF p.331",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Chinese artillery and mortar fire averaged 4,500 rounds a day",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-149",
+    "pva-150"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-149",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "중국군 총탄수",
+   "fact": "국군이 받은 적 포탄 55,000발 이상",
+   "value": {
+    "number": 55000,
+    "unit": "발 이상"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "taken over 55,000 rounds of enemy artillery during the battle.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-150"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-150",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "일자별 탄",
+   "fact": "10/5~15 중국군 총 54,808발. 10/6~7 10,980, 10/8~9 12,024, 이후 3,430~5,768",
+   "value": {
+    "number": 54808,
+    "unit": "발"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.83 / PDF p.37",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "총계 54,808",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-149"
+   ],
+   "recommended": "총량 약 55,000발(두 자료 일치), 일별은 S9 표"
+  },
+  {
+   "id": "pva-151",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "최대 일일 탄",
+   "fact": "10/8 18:00~9 18:00 12,024발",
+   "value": {
+    "number": 12024,
+    "unit": "발"
+   },
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.83 / PDF p.37",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "8일 18:00 ~ 9일 18:00 12,024",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-152",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "a76"
+   ],
+   "question": "포병 약화",
+   "fact": "10/8 이후 대포병 피해로 효과적 화력지원 불능, 5차 공방 후 증원 요청 무전",
+   "source_id": "S9",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002656152",
+   "source_title": "조남준, 「백마고지 전투 간 국군 제9사단의 화력운용 고찰 - 포병운용을 중심으로」, 『군사』 117호, 국방부 군사편찬연구소, 2020.12, 47-92쪽",
+   "page": "인쇄 p.83-84 / PDF p.37-38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "8일 이후부터 전투력이 감소하여 효과적인 화력지원이 불가능",
+   "version_or_date_of_source": "2020-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-153",
+   "prd_item": 4,
+   "period": "case",
+   "game_units": [
+    "hq"
+   ],
+   "question": "유엔 포병",
+   "fact": "IX군단 포병 185,000발, 5공군 주간 669·야간 76소티",
+   "value": {
+    "number": 185000,
+    "unit": "발"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.307 / PDF p.333",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "185,000 rounds of artillery ammunition had been hurled at the Chinese.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "pva-154",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "중국군 손실(미)",
+   "fact": "38군 9개 연대 중 7개 투입, 사상 1만 명 가까이",
+   "value": {
+    "number": 10000,
+    "unit": "명(근사)"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "taken close to 10,000 casualties.",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-155",
+    "pva-156"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-155",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "중국군 손실(중국 공간사)",
+   "fact": "전사 1,748, 부상 3,062, 실종 562, 계 5,372",
+   "value": {
+    "number": 5372,
+    "unit": "명"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.78 / PDF p.34",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "계 15,390 9,567 5,372",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "<표 #3> 셀 값(원문 표의 해당 행). 열 순서: 국군 9사단 전투상보 / 미 9군단 / 중국군 공간사. 3권 p.420 재인용",
+   "conflicts_with_other_sources": [
+    "pva-154",
+    "pva-156"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-156",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "중국군 손실(국군·9군단)",
+   "fact": "국군 9사단 전투상보 15,390, 미 9군단 보고 9,567",
+   "value": {
+    "number": 9567,
+    "unit": "명"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.78 / PDF p.34",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "계 15,390 9,567 5,372",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "<표 #3> 셀 값(원문 표의 해당 행). 열 순서: 국군 9사단 전투상보 / 미 9군단 / 중국군 공간사",
+   "conflicts_with_other_sources": [
+    "pva-155",
+    "pva-154"
+   ],
+   "recommended": "게임 검증값은 약 1만(S3·9군단 근접), 범위 5,372~15,390 병기"
+  },
+  {
+   "id": "pva-157",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "국군 손실",
+   "fact": "국군 9사단 3,412(전사 505, 부상 2,516, 실종 391). 9군단 보고 3,319. S3는 3,500 초과",
+   "value": {
+    "number": 3412,
+    "unit": "명"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.78 / PDF p.34",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "계 117 3,295 3,412 3,319",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "<표 #3> 아군 계 행: 장교·사병·계(전투상보) / 미 9군단 보고서",
+   "conflicts_with_other_sources": [
+    "pva-158",
+    "pva-159"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-158",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "국군 손실(미 공간사)",
+   "fact": "3,500명 초과, 국군 9회·중국군 28회 공격",
+   "value": {
+    "number": 3500,
+    "unit": "명 초과"
+   },
+   "source_id": "S3",
+   "source_url": "https://archive.org/details/cmh-pub-20-3",
+   "source_title": "Walter G. Hermes, Truce Tent and Fighting Front, U.S. Army CMH, 1966 (재판 CMH Pub 20-3)",
+   "page": "인쇄 p.306 / PDF p.332",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Despite ROK losses of over 3,500 soldiers during the nine ROK and twenty-eight Communist attacks",
+   "version_or_date_of_source": "1966",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-157"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-159",
+   "prd_item": 7,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "국군 손실(중국 추산)",
+   "fact": "중국 공간사 추산 약 9,300",
+   "value": {
+    "number": 9300,
+    "unit": "명"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.78 / PDF p.34",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "중국군 공간사에서는 백마고지 전투 중에 발생한 국군 제9사단의 인명 손실을 총 9,300여 명으로 추산",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "각주 59",
+   "conflicts_with_other_sources": [
+    "pva-157"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-160",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "공격 병력비",
+   "fact": "중국군 공격부대는 방어병력의 1/2~1/3, 주로 야간공격",
+   "value": {
+    "number": 0.5,
+    "unit": "배(상한)"
+   },
+   "source_id": "S8",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002290910",
+   "source_title": "나종남, 「백마고지 전투의 재조명: 국군 제9사단의 향상된 전투수행 능력 분석을 중심으로」, 『군사』 105호, 국방부 군사편찬연구소, 2017.12, 45-93쪽",
+   "page": "인쇄 p.77 / PDF p.33",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "중국군의 공격부대는 대체로 아군의 방어병력에 비해 1/2 혹은 1/3수준",
+   "version_or_date_of_source": "2017-12",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-052"
+   ],
+   "recommended": "6:1은 교리, 백마고지 실전은 열세 공격: 게임 AI는 교리 선호값으로만"
+  },
+  {
+   "id": "pva-161",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "부대 붕괴 사례",
+   "fact": "1951년 5월 반격에서 60군 180사단 포위·와해, 약 3,000명 탈출·다수 전사 또는 포로",
+   "value": {
+    "number": 3000,
+    "unit": "명(탈출)"
+   },
+   "source_id": "S14",
+   "source_url": "https://en.wikipedia.org/wiki/People%27s_Volunteer_Army",
+   "source_title": "Wikipedia, \"People's Volunteer Army\"",
+   "page": "웹: 5차 전역 관련 절",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Roughly 3,000 men managed to escape (including the division commander and other high-ranking officers)",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-162"
+   ],
+   "recommended": null
+  },
+  {
+   "id": "pva-162",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "탄약·식량 고갈 붕괴",
+   "fact": "포위 후 연대별 분산 도주, 탄약·식량이 떨어져 약 5,000명 포로",
+   "value": {
+    "number": 5000,
+    "unit": "명"
+   },
+   "source_id": "S14",
+   "source_url": "https://en.wikipedia.org/wiki/People%27s_Volunteer_Army",
+   "source_title": "Wikipedia, \"People's Volunteer Army\"",
+   "page": "웹: 5차 전역 관련 절",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Finally, out of ammunition and food, some 5,000 soldiers were captured.",
+   "version_or_date_of_source": "2026-12-12 판",
+   "grade": "C",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": true,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "pva-161"
+   ],
+   "recommended": null
+  }
+ ]
+}

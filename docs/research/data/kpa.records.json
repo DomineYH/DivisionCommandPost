@@ -1,0 +1,3512 @@
+{
+ "order_id": "EO-wf20-R2-r1",
+ "order_revision": 1,
+ "faction": "kpa",
+ "status": "RESULT_SUBMITTED",
+ "summary": {
+  "a_grade_sources_used": [
+   "Roy E. Appleman, South to the Naktong, North to the Yalu (June–November 1950), Office of the Chief of Military History, Dept. of the Army, 1961 (United States Army in the Korean War). govinfo 수록 PDF",
+   "Headquarters Far East Command, Military Intelligence Section (G-2), History of the North Korean Army, 31 July 1952 (기밀 해제, Fort Leavenworth CARL 소장본; FAS 게시 PDF의 Internet Archive 보존본)",
+   "U.S. War Department, TM 30-430 Handbook on U.S.S.R. Military Forces, 1945–1946 (Internet Archive 스캔)",
+   "Billy C. Mossman, Ebb and Flow, November 1950–July 1951, U.S. Army Center of Military History, 1990 (CMH Pub 20-4). govinfo 수록 PDF",
+   "CIA, Daily Korean Summary, 16 May 1951 (FOIA 공개, HyperWar/ibiblio 게시)",
+   "GHQ FEC ATIS, Interrogation Report No. 1090 (1950-09-16), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "GHQ FEC ATIS, Interrogation Report No. 1061 (1950-09-14), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "GHQ FEC ATIS, Interrogation Report No. 603 (1950-08-19), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "GHQ FEC ATIS, Interrogation Report No. 2007 (1950-10-25), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」"
+  ],
+  "records_total": 116,
+  "a_grade_numeric_records": 77,
+  "gaps": [
+   "항목 4: 화력 요청부터 탄착까지의 시간은 어느 원문에서도 찾지 못함(“artillery response/minutes/fire for effect” 검색). 게임의 지연값은 추정해야 함. 탄약 휴대·보급률도 SP포 60발 외에는 정량 근거 없음",
+   "항목 3: 방어 종심·정면 폭 수치 없음(TM 30-430 검색 실패, Appleman 본문에도 인민군 값 미확인). 방어 교리는 정성 기록만",
+   "항목 5: 대대 이하 무전기 보급률 미확인",
+   "항목 6: 공세 지속 일수는 직접 서술이 없어 원주 1951-01 사례 약 10일을 추정값으로만 기록",
+   "항목 7: 사기 붕괴 임계(손실 %)를 규정한 문서 없음. 사례 수치만 있음",
+   "야간전 보너스·은폐·산악 행군 속도의 정량값 없음. 행군 속도 미조사",
+   "case: 횡성 참가 중국·인민군 병력과 인민군 손실, 일자별 상세(2월 14–15일) 부족",
+   "게임 eng “진지구축 2배”, hq “5km 사기 회복”을 뒷받침하거나 반박할 자료 없음"
+  ],
+  "notes": "국사편찬위·군사편찬연구소 접속 시간 초과로 『6·25전쟁사』, 라주바예프 보고서 등은 직접 열지 못했고 학술지 논문(S10, B등급)의 재인용만 씀. FEC 『History of the North Korean Army』는 FAS 원 주소가 봇 확인을 요구해 Internet Archive 사본을 사용(미 정부 공개 문서). KCI 「1950년 북한군 보병사단 편성에 관한 연구」는 원문 직접 내려받기가 거부되어 사용하지 않음. 접속일 외 저장소의 다른 파일은 수정하지 않음. 2단 편집 PDF라 일부 인용은 쪽 번호·각주 글자를 뺀 형태이며, FEC 제원 수치는 스캔 이미지로 대조(PDF 173, 174, 175, 181, 183, 185, 186, 190, 205)."
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "citation": "Roy E. Appleman, South to the Naktong, North to the Yalu (June–November 1950), Office of the Chief of Military History, Dept. of the Army, 1961 (United States Army in the Korean War). govinfo 수록 PDF",
+   "url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "미 육군 공간사",
+   "license_note": "미 연방정부 저작물(17 U.S.C. §105)",
+   "opened": true
+  },
+  {
+   "id": "S2",
+   "citation": "Headquarters Far East Command, Military Intelligence Section (G-2), History of the North Korean Army, 31 July 1952 (기밀 해제, Fort Leavenworth CARL 소장본; FAS 게시 PDF의 Internet Archive 보존본)",
+   "url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 미군 정보 당국의 1차 보고서(포로 신문·노획 문서 기반). 적성 자료 한계 있음",
+   "license_note": "미 연방정부 저작물. FAS·Internet Archive는 보관소",
+   "opened": true
+  },
+  {
+   "id": "S4",
+   "citation": "U.S. War Department, TM 30-430 Handbook on U.S.S.R. Military Forces, 1945–1946 (Internet Archive 스캔)",
+   "url": "https://archive.org/details/tm-30-430-handbook-on-u.-s.-s.-r.-military-forces-1946",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "미 전쟁부 교범. 대상은 소련군이므로 인민군에는 계통 추정으로만 적용",
+   "license_note": "미 연방정부 저작물",
+   "opened": true
+  },
+  {
+   "id": "S3",
+   "citation": "Billy C. Mossman, Ebb and Flow, November 1950–July 1951, U.S. Army Center of Military History, 1990 (CMH Pub 20-4). govinfo 수록 PDF",
+   "url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "미 육군 공간사",
+   "license_note": "미 연방정부 저작물",
+   "opened": true
+  },
+  {
+   "id": "S5",
+   "citation": "CIA, Daily Korean Summary, 16 May 1951 (FOIA 공개, HyperWar/ibiblio 게시)",
+   "url": "https://www.ibiblio.org/korean-war-cia-foia-releases/1951/DailyReports/1951-05-16a.pdf",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 정보기관 1차 보고(통신정보)",
+   "license_note": "미 연방정부 저작물",
+   "opened": true
+  },
+  {
+   "id": "S6",
+   "citation": "GHQ FEC ATIS, Interrogation Report No. 1090 (1950-09-16), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0920",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 포로신문 1차 문서. 개인 진술 한계",
+   "license_note": "국사편찬위원회 게시(원문 미 정부 문서)",
+   "opened": true
+  },
+  {
+   "id": "S7",
+   "citation": "GHQ FEC ATIS, Interrogation Report No. 1061 (1950-09-14), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0630",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 포로신문 1차 문서. 개인 진술 한계",
+   "license_note": "국사편찬위원회 게시(원문 미 정부 문서)",
+   "opened": true
+  },
+  {
+   "id": "S8",
+   "citation": "GHQ FEC ATIS, Interrogation Report No. 603 (1950-08-19), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0010_0050",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 포로신문 1차 문서. 개인 진술 한계",
+   "license_note": "국사편찬위원회 게시(원문 미 정부 문서)",
+   "opened": true
+  },
+  {
+   "id": "S9",
+   "citation": "GHQ FEC ATIS, Interrogation Report No. 2007 (1950-10-25), 국사편찬위원회 한국사데이터베이스 「포로신문보고서」",
+   "url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0150_0090",
+   "language": "en",
+   "grade": "A",
+   "grade_reason": "당시 포로신문 1차 문서. 개인 진술 한계",
+   "license_note": "국사편찬위원회 게시(원문 미 정부 문서)",
+   "opened": true
+  },
+  {
+   "id": "S10",
+   "citation": "「북한군 제2보병사단의 6·25전쟁 초기 작전 – 전투일지, 함흥에서 낙동강까지 –」, 『軍史』 제116호, 국방부 군사편찬연구소, 2020.9 (KCI 원문 PDF)",
+   "url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "language": "ko",
+   "grade": "B",
+   "grade_reason": "학술지 논문. 노획문서(RG242)·국군 전투상보·라주바예프 보고서 인용",
+   "license_note": "학술지 저작권. 수치·사실만 인용",
+   "opened": true
+  }
+ ],
+ "records": [
+  {
+   "id": "kpa-001",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "개전 시 인민군 지상군 총병력",
+   "fact": "인민군과 국경경비대를 합쳐 약 135,000명(돌격 보병사단 7개 77,838명, 전차여단 6,000명, 독립보병연대 3,000명, 모터사이클연대 2,000명, 예비사단 3개 23,000명, 경비대 18,600명, 군·군단 사령부 5,000명)",
+   "value": {
+    "number": 135000,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.10–11 / PDF p.38–39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The North Korean ground forces—the NKPA and the Border Constabulary—in June 1950 numbered about 135,000 men.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "미군 정보 추정(포로 신문 기반). 같은 쪽 각주: KMAG 117,357명, 국군 G-2 175,000명",
+   "conflicts_with_other_sources": [
+    "kpa-002",
+    "kpa-040"
+   ],
+   "recommended": "135,000명(미 공간사)을 게임 배경 설명에 쓰되, 한국 공간사 계열의 다른 집계는 본 조사에서 원문을 열지 못했음을 함께 적는다"
+  },
+  {
+   "id": "kpa-002",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "개전 시 총병력의 다른 추정(KMAG)",
+   "fact": "KMAG 1950-06-15 반기 보고: 북한 지상군 117,357명(인민군 64,372명, 국경경비대 27,600명 포함)",
+   "value": {
+    "number": 117357,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 각주 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The KMAG report for the semiannual period ending 15 June 1950 gives a total North Korean ground force estimate of 117,357 men",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-001",
+    "kpa-040"
+   ],
+   "recommended": "135,000(kpa-001, 공간사 본문·국경경비대 포함) 권장. 117,357은 개전 전 KMAG 추정"
+  },
+  {
+   "id": "kpa-003",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "보병사단 정원과 구조",
+   "fact": "완편 보병사단 11,000명, 보병연대 3개(연대당 대대 3개)의 삼각 편제, 포병연대 1개와 자주포대대 1개, 의무·통신·대전차·공병·교육대대, 정찰·수송중대",
+   "value": {
+    "number": 11000,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The North Korean infantry division at full strength numbered 11,000 men.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-044"
+   ],
+   "recommended": "개전 시 값은 11,000명(정원). 1952년 극동군 편제표의 10,381명은 변화 시점 값"
+  },
+  {
+   "id": "kpa-004",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "보병연대 정원",
+   "fact": "완편 소총연대 2,794명(장교 204, 부사관 711, 병 1,879)",
+   "value": {
+    "number": 2794,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A North Korean rifle regiment at full strength numbered 2,794 men—204 officers, 711 noncommissioned officers, and 1,879 privates.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-046",
+    "kpa-104"
+   ],
+   "recommended": "개전 시 reg 병력은 2,794명(정원). 1952년 편제표 2,590명은 변화 시점"
+  },
+  {
+   "id": "kpa-005",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a76",
+    "a122",
+    "su76",
+    "at"
+   ],
+   "question": "사단 포병·대전차 장비 정수",
+   "fact": "1950년 사단: 122mm 곡사포 12, 76mm 포 24, SU-76 자주포 12, 45mm 대전차포 12, 14.5mm 대전차총 36(연대·대대 화기 별도)",
+   "value": {
+    "number": 12,
+    "unit": "문(122mm 곡사포; 76mm 24, SU-76 12, 45mm 12, 대전차총 36)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A division had 12 122-mm. howitzers, 24 76-mm. guns, 12 SU-76 self-propelled guns, 12 45-mm. antitank guns, and 36 14.5-mm. antitank rifles.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-045",
+    "kpa-073",
+    "kpa-100",
+    "kpa-109"
+   ],
+   "recommended": "편제 총론은 12문(SU-76)·12문(45mm)이나 사단 직할만 센 값. SP는 16문 근거(kpa-073, kpa-100)가 구체적. 게임에는 122mm 12·76mm 사단포 24·SP 16 권장"
+  },
+  {
+   "id": "kpa-006",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "mor",
+    "at"
+   ],
+   "question": "연대 직할 화기",
+   "fact": "연대마다 120mm 박격포 6, 76mm 곡사포(연대포) 4, 45mm 대전차포 6",
+   "value": {
+    "number": 6,
+    "unit": "문(120mm 박격포; 76mm 4, 45mm 6)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Each regiment, for instance, had 6 120-mm. mortars, 4 76-mm. howitzers, and 6 45-mm. antitank guns.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-007",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "at"
+   ],
+   "question": "대대 직할 화기",
+   "fact": "대대마다 82mm 박격포 9, 45mm 대전차포 2, 14.5mm 대전차총 9, 중대에는 61mm 박격포",
+   "value": {
+    "number": 9,
+    "unit": "문(82mm 박격포; 45mm 2, 대전차총 9)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.11 / PDF p.39",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Each battalion had 9 82-mm. mortars, 2 45-mm. antitank guns, and 9 14.5-mm. antitank rifles. The companies had their own 61-mm. mortars.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-008",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a76",
+    "a122",
+    "su76"
+   ],
+   "question": "사단 화포 총수(국군과 비교)",
+   "fact": "평균적인 인민군 사단은 122mm 곡사포와 76mm 자주·견인포를 합쳐 48문, 국군 사단은 105mm M3 15문",
+   "value": {
+    "number": 48,
+    "unit": "문"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.18 각주 33 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The average North Korean division had 48 122-mm. howitzers, 76-mm. SP and non-SP guns",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-009",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a122",
+    "a76",
+    "su76"
+   ],
+   "question": "소련제 화포 최대 사거리(1950년 6월 사용)",
+   "fact": "122mm 곡사포 12,904야드(11.8km), 76mm 자주포 12,400야드(11.3km), 76mm 사단포 14,545야드(13.3km)",
+   "value": {
+    "number": 12904,
+    "unit": "yd(122mm; 76mm 사단포 14,545, 76mm 자주포 12,400)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.18 각주 33 / PDF p.46",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "122-mm. howitzer, 12,904 yards; 76-mm. SP gun, 12,400 yards; 76-mm. divisional gun, 14,545 yards.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-010",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "중국 내전 참전자 비율",
+   "fact": "중공군 출신 조선인이 1950년 6월 인민군의 약 3분의 1. 5·6·7(12)사단에 특히 많음",
+   "value": {
+    "number": 33,
+    "unit": "% (약 1/3)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.9 / PDF p.37",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Korean veterans of the Chinese Communist Forces made up about one third of the North Korea People's Army in June 1950",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-011",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "실전 경험을 갖춘 부대 수",
+   "fact": "개전 시 8개 완편 보병사단, 2개 반편 사단 등 가운데 보병사단 5개와 전차여단이 잘 훈련된 전투병을 보유",
+   "value": {
+    "number": 5,
+    "unit": "개 사단"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.8 / PDF p.36",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Five of the infantry divisions and the armored brigade had well-trained combat personnel.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-012",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "t34"
+   ],
+   "question": "개전 시 부대 수와 충원 상태",
+   "fact": "완편 보병사단 8, 약 절반 병력의 신편 사단 2, 독립 보병연대 1, 모터사이클 정찰연대 1, 전차여단 1",
+   "value": {
+    "number": 8,
+    "unit": "개 완편 사단"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.8 / PDF p.36",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "eight infantry divisions at full strength, two more infantry divisions activated at an estimated half strength",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-013",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "제105전차여단 병력과 전차",
+   "fact": "여단 6,000명, T-34 120대. 전차연대 3개(107·109·203, 각 40대)와 기계화보병연대 206(약 2,500명)",
+   "value": {
+    "number": 120,
+    "unit": "대"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.10 / PDF p.38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the 105th Armored Regiment had become the 105th Armored Brigade with a strength of 6,000 men and 120 T34 tanks.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-015",
+    "kpa-057"
+   ],
+   "recommended": "1950년 6월 개전값은 여단 120대·전군 150대(S1) 권장. 144대(1952 문서)는 문서 작성 시점의 실보유로 다른 시기"
+  },
+  {
+   "id": "kpa-014",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "전차대대 편제",
+   "fact": "전차연대 = 중형전차대대 3개, 대대 13대(중대 3개×4대 + 대대장 전차), 승무원 5명",
+   "value": {
+    "number": 13,
+    "unit": "대/대대"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.10 / PDF p.38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "A tank regiment had three medium tank battalions, each having 13 tanks. The battalions each had three tank companies with 4 tanks to a company.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-015",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "전군 T-34 총수",
+   "fact": "105여단 120대 외에 별도 30대가 6월 말 7(12)사단에 합류하여 총 150대",
+   "value": {
+    "number": 150,
+    "unit": "대"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.10 / PDF p.38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "This gave North Korea a total of 150 Russian-built T34 tanks in June 1950.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-013",
+    "kpa-057"
+   ],
+   "recommended": "150대(미 공간사). 한국 공간사 계열 242대는 본 조사에서 원문 미확인(2차 인용만 있음)"
+  },
+  {
+   "id": "kpa-016",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "T-34/85 주포와 기관총",
+   "fact": "무게 32톤, 85mm 포 1문, 7.62mm 기관총 2정(차체·동축)",
+   "value": {
+    "number": 85,
+    "unit": "mm"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.12 / PDF p.40",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "It mounted an 85-mm. gun and carried two 7.62-mm. machine guns, one mounted on the bow and the other coaxially with the gun.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-017",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "장비 조달: 소련 지원",
+   "fact": "1950년 봄 소련이 대량의 무기·보급품을 보냄. 트럭·지프·무전기·사통·통신·의무 장비도 소련제. 5월 청진에서 블라디보스토크발 선박 하역 목격",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.12 / PDF p.40",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "In the spring of 1950 the Soviet Union made particularly large shipments of arms and military supplies to North Korea.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-018",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "소련 고문 배치",
+   "fact": "1950년 6월 이전 약 3,000명의 소련인이 군 사업에 참여. 보병사단 참모부에 고문 15명까지, 사단장 고문은 대좌",
+   "value": {
+    "number": 15,
+    "unit": "명(사단당 최대)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.7 / PDF p.35",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "In some instances as many as fifteen Soviet officers served as advisers on an N.K. infantry division staff.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-019",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "전술 교리의 계통",
+   "fact": "중공군에서 온 부대도 도착 후 소련식을 바짝 따른 북한식 전술 교리로 재훈련",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.10 / PDF p.38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "were retrained in North Korean tactical doctrine, which closely followed the Russian.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-020",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "선호한 공격 형태(7–8월)",
+   "fact": "정면 고착 공격 + 측면 포위 + 후방 침투의 반복. 연결된 방어선이 생긴 8월 초 낙동강에서 처음으로 실패",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.392–393 / PDF p.425–426",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Enemy action followed the familiar pattern of frontal holding attack, envelopment of the flank, and infiltration to the rear.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-021",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "야간 공격 지침(노획 문서)",
+   "fact": "북한군 6사단 전훈: 야간공격을 23–24시에 시작하면 어둠 속 작전이 4–5시간뿐이므로 낮에 준비를 마치고 일몰 직후 공격, 자정 이후 100–150m까지 접근해 근접전",
+   "value": {
+    "number": 150,
+    "unit": "m(근접전 거리 상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.438 / PDF p.471",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "From now on, use daylight hours for full combat preparation, and commence attacks soon after sunset. Concentrate your battle actions mostly at night",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-022",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "야간 도하 총공세 개시 시각",
+   "fact": "1950-08-31 22:00 북한 I군단 전 전선 공격 명령(6·7사단 등 야간 도하)",
+   "value": {
+    "number": 22,
+    "unit": "시"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.438 / PDF p.471",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The operation order called for the N.K. I Corps to assault all along the line at 2200, 31 August.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-023",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950년 9월 1일 낙동강 전선 병력과 신병",
+   "fact": "공격 병력 약 98,000명, 약 3분의 1이 대부분 남한에서 강제 징집된 훈련 거의 없는 신병",
+   "value": {
+    "number": 98000,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.395 / PDF p.428",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "numbered about 98,000 men. Perhaps a third were raw recruits, most of them forcibly conscripted in South Korea",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-024",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "9월 소화기 부족",
+   "fact": "8월 중순 소화기 청구의 약 3분의 1만 충족, 9월 중순 재보급 중단. 9월 신병 다수는 소총 없음",
+   "value": {
+    "number": 33,
+    "unit": "% (충족률)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.393 / PDF p.426",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Rear areas were able to fill only about one third of the requisitions from the front for small arms in mid-August",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-025",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "8월 말 식량 사정",
+   "fact": "잘해야 하루 1–2끼, 대부분 부대가 일부 현지 조달. 9월 1일 무렵 병사 체력 저하로 전투력 손상",
+   "value": {
+    "number": 2,
+    "unit": "끼/일(상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.393–394 / PDF p.426–427",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "At best there were rations for only one or two meals a day. Most units had to live at least partially off the country.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-026",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "a76",
+    "a122"
+   ],
+   "question": "수송·탄약 우선순위",
+   "fact": "맹렬한 공습에도 전선 수송을 유지. 탄약과 연료가 다른 보급품보다 우선. 화포 보급은 8월 중순부터 꾸준히 감소",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.393 / PDF p.426",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Ammunition and motor fuel, which took precedence over all other types of supply, continued to arrive at the front, though in diminished quantity.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-027",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "포탄 상태와 종류",
+   "fact": "소련 공급 포탄 대부분이 4–5년 묵은 것으로 녹(청록) 낌, 불발 많음. 1950년 10월 무렵까지 고폭탄·철갑탄 두 종류만 사용",
+   "value": {
+    "number": 5,
+    "unit": "년(포탄 연한 상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.264 각주 60 / PDF p.297",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Most of the Russian-supplied artillery ammunition used by the North Koreans was four or five years old",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-028",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "개전 6주 뒤 남은 화포·중박격포",
+   "fact": "1950-08-05까지 남은 포·중박격포는 개전 시의 약 3분의 1. 4사단은 낙동강 도달 때 포 12문뿐",
+   "value": {
+    "number": 33,
+    "unit": "% (잔존)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.264 / PDF p.297",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "it probably was about one-third the number with which the North Koreans started the war.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "각주는 표준 사단 포병을 76mm 24문, 122mm 12문으로 적음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-029",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "t34"
+   ],
+   "question": "전차 손실과 보충",
+   "fact": "8월 15일경 첫 대규모 전차 보충(21대, 승무원 200명). 8월 5일 전선 전차는 약 40대, 기갑 인원 3,000명 이하",
+   "value": {
+    "number": 40,
+    "unit": "대"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.264 / PDF p.297",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The North Koreans probably had no more than 3,000 armored personnel and forty tanks at the front on 5 August.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-030",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "9월 중순 사기와 독전",
+   "fact": "원 병력은 30% 이하. 뒤처지거나 탈영하는 신병을 고참이 사살하는 일이 흔했음. 굶주림이 사기 저하의 첫째 원인. 포로가 되면 죽는다는 두려움으로 탈영은 그때까지 적음",
+   "value": {
+    "number": 30,
+    "unit": "% (원 병력 잔존 상한)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.546 / PDF p.582",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "No more than 30 percent of the original troops of the divisions remained. These veterans tried to impose discipline on the recruits",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-031",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "a122",
+    "su76",
+    "mor"
+   ],
+   "question": "13사단 붕괴 시 실병력(1950-09-21)",
+   "fact": "13사단 약 1,500명: 19연대 약 200, 21연대 약 330, 23연대 약 300명, 70–80%가 남한 징집병. SP포 16문 중 2문, 122mm 9문, 120mm 박격포 5문, 트럭 300대 중 30대 잔존, 식량 절반",
+   "value": {
+    "number": 1500,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.590 / PDF p.627",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "He gave the strength of the division on 21 September as approximately 1,500 men.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "13사단 참모장 이학구 대좌의 투항 진술",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-032",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "사단–연대 통신 두절",
+   "fact": "1950-09-21 13사단 연대들은 사단과 통신이 끊겨 각자 판단으로 흩어짐",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.590 / PDF p.627",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The regiments had lost communication with the division and each, acting on its own impulse",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-033",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950년 9월 대대 실태",
+   "fact": "9월 14일 7사단 소속으로 보이는 대대: 151명, 개인화기 82정, 경기관총 6정(정당 탄약 300발 미만)",
+   "value": {
+    "number": 151,
+    "unit": "명"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.546 / PDF p.582",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The report shows that the enemy battalion on 14 September had 6 officers, 34 noncommissioned officers, and 111 privates for a total of 151 men.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-034",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "중화기 조달 경로",
+   "fact": "중공업이 없어 전차·포를 자체 생산하지 못함. 소련 점령군 잔여 장비, 관동군 노획 장비, 중국에서 돌아온 부대의 장비, 1948년 이후 소련 공급분 비축",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "인쇄 p.4(Section I ¶11) / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the absence of heavy industry precluded the manufacture of heavy items of equipment such as tanks and artillery pieces",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-035",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "탄약 자체 생산",
+   "fact": "평양 기계제작공장에서 소화기 탄약과 기관단총 생산. 주야 가동에도 소련제 반입량에 못 미침",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "인쇄 p.4 / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Snail arms ammunition and submachine guns were produced at the Pyongyang Machinery Manufacturing Plant",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-036",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "개전 전 비축",
+   "fact": "1948년부터 만주·소련 창고에 전쟁 물자 비축, 38선에 대형 지하 엄체호를 만들어 무기·탄약 저장",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "인쇄 p.4(¶12) / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "constructing large underground pillboxes along the 38th Parallel for the housing of weapons and ammunition",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-037",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "hq"
+   ],
+   "question": "전쟁 목표와 일정",
+   "fact": "1950-08-15(광복 5주년)에 전국 선거를 치를 수 있도록 그 전에 남한을 제압한다는 구상. 미국 개입은 없을 것으로 판단",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "인쇄 p.4(¶13) / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the Republic of Korea could be subdued in time for Soviet-type nation-wide elections on 15 August 1950",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-038",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "징집과 훈련 가속",
+   "fact": "1950년 1월 훈련 가속, 4월까지 중공군 출신 수천 명 귀환, 3–6월 청년 총징집으로 증편",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "인쇄 p.4(¶14) / PDF p.17",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the training of the North Korean military machine was slipped into high gear in January 1950",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-039",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "6사단 훈련 내용",
+   "fact": "중공군 166사단 출신 6사단: 1950년 1–2월 산악전 전술과 야간 전투에 중점을 둔 대규모 야외 훈련",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V, 6th Guards Division / PDF p.85",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "extensive field exercises were conducted on a unit level with particular emphasis placed on mountain warfare tactics and night combat.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-040",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "개전 직전 총병력(1952년 FEC 평가)",
+   "fact": "1950년 초 신병과 중공군 귀환자 1만 명으로 15만–18만 명까지 증강",
+   "value": {
+    "number": 150000,
+    "unit": "명(150,000–180,000)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section III / PDF p.38",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The army was expanded to 150-180,000 men with the addition of new conscripts and 10,000 more returnees",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-001",
+    "kpa-002"
+   ],
+   "recommended": "Appleman의 135,000명보다 큼. 정의(경비대 포함 여부)가 불명확해 135,000명을 권함"
+  },
+  {
+   "id": "kpa-041",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "105전차여단 편성",
+   "fact": "전차연대 3(107·109·203), 차량화보병연대(206), 모터사이클연대(83), 전차교육연대(208), 모터사이클교육대대. 6월 초 모터사이클연대 분리",
+   "value": {
+    "number": 3,
+    "unit": "개 전차연대"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V, 105th Tank Division / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the brigade consisted of the 1st, 2d and 3d Tank Regiments, also known as the 107th, 109th and 203d regiments",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-042",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "t34",
+    "reg"
+   ],
+   "question": "개전 시 전차 배속 방식",
+   "fact": "전차연대를 보병사단에 배속: 109연대→3사단, 107연대→4사단, 203연대→개성–서울 축. 6월 28일 서울에서 재집결",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V, 105th Tank Division / PDF p.102",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the 109th Regiment spearheaded the 3d Division's attack across the parallel",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "game t34의 “105여단에서 배속” 설명과 부합",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-043",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "t34"
+   ],
+   "question": "낙동강에서 105사단 손실과 보충",
+   "fact": "8월 15일 21대·200명 보충이 유일한 대규모 보충. 대구 전투에서 사단은 초기 전력의 약 20%로 감소",
+   "value": {
+    "number": 20,
+    "unit": "% (잔존)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V / PDF p.103",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the division was reduced to about 20 per cent of its initial strength.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-044",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "1952년 보병사단 편제표",
+   "fact": "장교 926·사병 9,455(계 10,381명). 보병연대 3, 포병연대, 대전차·고사·정찰·공병대대, 통신중대",
+   "value": {
+    "number": 10381,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4a(Infantry Division – Statistical Table) / PDF p.116",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY DIVISION STATISTICAL TABLE, STRENGTH AND WEAPONS — TOTALS 926 / 9455",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "1952-07-31 시점 편제. 개전 시 값이 아니다. SU-76은 이 표에 없음. 값은 이미지 판독(926+9,455) 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [
+    "kpa-003"
+   ],
+   "recommended": "개전 기준에는 1950년 값(S1) 권장. 이 값은 1952년 편제로 재편기(change)에 사용"
+  },
+  {
+   "id": "kpa-045",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "a76",
+    "a122",
+    "mor",
+    "at"
+   ],
+   "question": "1952년 사단 화기 정수",
+   "fact": "소총 6,986, 기관단총 1,739, 경기관총 288, 중기관총 135, 대전차총 93, 45mm 대전차포 48, 82mm 박격포 81, 120mm 박격포 18, 76mm 포 36, 122mm 곡사포 12, 37mm 고사포 12, 12.7mm 36",
+   "value": {
+    "number": 6986,
+    "unit": "정(소총)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4a / PDF p.116",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY DIVISION STATISTICAL TABLE: TOTALS — rifle 6986, sub-machine gun 1739, anti-tank gun 45mm 48",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "표 이미지 판독 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [
+    "kpa-005",
+    "kpa-109"
+   ],
+   "recommended": "개전 기준에는 1950년 값(S1) 권장. 이 값은 1952년 편제로 재편기(change)에 사용"
+  },
+  {
+   "id": "kpa-046",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1952년 보병연대 편제",
+   "fact": "장교 197·사병 2,393(계 2,590명): 대대 3(각 622명), 연대포중대, 120mm 박격포중대, 대전차중대, 기관단총중대, 공병·통신중대, 고사·경비·정찰소대",
+   "value": {
+    "number": 2590,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 5a / PDF p.123",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY REGIMENT STATISTICAL TABLE: TOTAL — strength 197 officers, 2393 EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "표 이미지 판독 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [
+    "kpa-004",
+    "kpa-104"
+   ],
+   "recommended": "개전 기준에는 1950년 값(S1) 권장. 이 값은 1952년 편제로 재편기(change)에 사용"
+  },
+  {
+   "id": "kpa-047",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "mor",
+    "at"
+   ],
+   "question": "1952년 연대 화기",
+   "fact": "76mm 곡사포 4, 120mm 박격포 6, 82mm 27, 45mm 대전차포 12, 대전차총 27, 중기관총 45, 경기관총 81, 12.7mm 6, 소총 1,779, 기관단총 414",
+   "value": {
+    "number": 1779,
+    "unit": "정(소총)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 5a / PDF p.123",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY REGIMENT: TOTAL — mortar 120mm 6, anti-tank gun 45mm 12, 76mm how 4",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "표 이미지 판독 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-048",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1952년 보병대대 편제",
+   "fact": "장교 43·사병 579(622명): 소총중대 3(각 125명), 기관총중대, 82mm 박격포중대, 45mm 소대(2문), 대전차총 소대(9정)",
+   "value": {
+    "number": 622,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 6a / PDF p.132",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY BATTALION STATISTICAL TABLE: TOTALS — 43 officers, 579 EM, rifle 445, mortar 82mm 9",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "표 이미지 판독 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-049",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "1952년 사단 포병연대 편제",
+   "fact": "장교 115·사병 866(981명): 76mm 대대 2(각 12문), 122mm 대대 1(12문). 대대 292명(장교 29, 사병 263), 포대 3개",
+   "value": {
+    "number": 292,
+    "unit": "명/대대"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 7a, 7c / PDF p.135, 137",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] ARTILLERY REGIMENT STATISTICAL TABLE: 76 MM BN 29/263, gun 76mm 12; 122 MM BN 29/263, 12",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "표 이미지 판독. 122mm는 원문에 gun 12로 표기 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-050",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "mor"
+   ],
+   "question": "연대 120mm 박격포중대 편제",
+   "fact": "장교 5·사병 63(68명), 소대 3개×2문 = 6문",
+   "value": {
+    "number": 68,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 5d(Regimental Mortar Co), 5a / PDF p.126, 123",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] REGIMENTAL MORTAR CO 5-O 63-EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "1952년 편제표. 문수는 Chart 5a 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-051",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "at"
+   ],
+   "question": "사단 대전차대대 편제",
+   "fact": "장교 31·사병 195(226명): 45mm 중대 3개와 대전차총중대 1개(45mm 12문, 대전차총 12정)",
+   "value": {
+    "number": 226,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4c, 4a / PDF p.118, 116",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] DIVISION AT BATTALION 31-O 195-EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-052",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "rec"
+   ],
+   "question": "사단 정찰 부대 편제",
+   "fact": "정찰대대 장교 30·사병 292(322명): 중대 3개, 모터사이클 분대 포함. 기관단총 225, 경기관총 27, 소총 49",
+   "value": {
+    "number": 322,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4d, 4a / PDF p.119, 116",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] DIVISION RCN BN 30-O 292-EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "1952년 편제. 게임의 “정찰중대”보다 큰 대대 규모 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-053",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "eng"
+   ],
+   "question": "사단 공병대대 편제",
+   "fact": "장교 36·사병 297(333명): 공병중대 3개, 본부에 보급·통신·정찰·수송 소대",
+   "value": {
+    "number": 333,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4d / PDF p.119",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] DIVISION ENGR BN 36-O 297-EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-054",
+   "prd_item": 1,
+   "period": "change",
+   "game_units": [
+    "hq"
+   ],
+   "question": "사단 본부 편제",
+   "fact": "장교 83·사병 172(255명). 참모·정치·포병·후방근무 부서. 정치부사단장 별도",
+   "value": {
+    "number": 255,
+    "unit": "명"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4b / PDF p.117",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] INFANTRY DIVISION HEADQUARTERS 83-O 172-EM",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-055",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "정치 조직",
+   "fact": "사단 본부에 정치 담당 부사단장과 정치부(장교 10·사병 10: 선전·문화·민청·당 지도)가 있고 연대에도 정치부연대장(PLTC) 편성",
+   "value": {
+    "number": 20,
+    "unit": "명(사단 정치부)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 4b, 5b / PDF p.117, 124",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] POLIT SEC 10-O 10-EM; ASST DIV COMDR POLIT",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-056",
+   "prd_item": 5,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "a76"
+   ],
+   "question": "연대·대대 통신 수단",
+   "fact": "연대포중대에 유선반(7명)과 무전반(4명), 대대 통신소대는 전화반과 교환반으로 구성(무전반 없음)",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 5c, 6c / PDF p.125, 133",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] REGIMENTAL ARTILLERY CO: WIRE 7-EM, RAD 4-EM; BATTALION SIGNAL PLATOON: TP, SWB",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "편제표에서 조사자가 읽은 해석. “대대 무전 없음”은 표에 무전반이 없다는 뜻일 뿐 지급 여부는 확인 못 함 도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-057",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "t34"
+   ],
+   "question": "1952년 전차사단과 105사단 실전력",
+   "fact": "표준 전차사단 전차 160·자주포 32. 105사단 실보유 T-34 144대, SU-76 44문",
+   "value": {
+    "number": 144,
+    "unit": "대"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 8 / PDF p.139",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] ACTUAL STRENGTH 105th TANK DIV: T-34 TANK 144, SU-76 SP GUN 44",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [
+    "kpa-013",
+    "kpa-015"
+   ],
+   "recommended": "1950년 6월 개전값은 여단 120대·전군 150대(S1) 권장. 144대(1952 문서)는 문서 작성 시점의 실보유로 다른 시기"
+  },
+  {
+   "id": "kpa-058",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "a76",
+    "su76"
+   ],
+   "question": "1952년 차량화·기계화 편성",
+   "fact": "10기계화보병사단 실전력: 45mm 36, 76mm 32, 122mm 12, T-34/85 34, 82mm 36, 120mm 12",
+   "value": {
+    "number": 34,
+    "unit": "대(T-34)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Chart 8 / PDF p.139",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "[도표 판독 요약] 10th MECZ INF DIV: 45mm GUN 36, T-34/85 TANK 34, 120mm MTR 12",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "도표 이미지를 눈으로 판독한 요약이며 section_or_quote는 직접 인용이 아님.",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-059",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a76"
+   ],
+   "question": "76.2mm 사단포 M1942(ZiS-3) 제원",
+   "fact": "최대 사거리 14,545야드(13.3km), 분당 25발, 무게 2,460파운드, 대전차 겸용",
+   "value": {
+    "number": 14545,
+    "unit": "yd(최대 사거리; 발사 속도 25발/분)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.31 / PDF p.185",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum range . . . 14,545 yards. Rate of fire 25 rounds per minute",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "게임 a76 사거리 13km는 맞음(13.3km)"
+  },
+  {
+   "id": "kpa-060",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a122"
+   ],
+   "question": "122mm 곡사포 M1938(M-30) 제원",
+   "fact": "최대 사거리 12,904야드(11.8km), 분당 5–6발, 무게 4,960파운드",
+   "value": {
+    "number": 12904,
+    "unit": "yd(최대 사거리; 5–6발/분)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.32 / PDF p.186",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum range 12,904 yards. Rate of fire 5 to 6 rounds per minute",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "게임 a122 사거리 11.8km는 맞음"
+  },
+  {
+   "id": "kpa-061",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "76.2mm 연대포 M1927 제원",
+   "fact": "최대 사거리 9,143야드(8.4km), 분당 15–20발, 말 견인용 목제 바퀴형 있음",
+   "value": {
+    "number": 9143,
+    "unit": "yd"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.29 / PDF p.183",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Maximum range 9,143 yards ... Rate of fire 15 to 20 rounds per min.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "OCR 숫자 판독. 9,143yd",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-062",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "mor",
+    "reg"
+   ],
+   "question": "120mm 박격포 M1938 제원",
+   "fact": "사거리 최대 6,564야드(6.0km). 축력·차량 견인 또는 3개 짐으로 분해",
+   "value": {
+    "number": 6564,
+    "unit": "yd"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.20 / PDF p.174",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Range ... to 6,564 yards. For pack transport, this weapon breaks down into three loads.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "게임 mor 5.7km보다 조금 긴 6.0km"
+  },
+  {
+   "id": "kpa-063",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "82mm 박격포 M1937 제원",
+   "fact": "사거리 77–3,400야드(3.1km), 분당 18–20발, 3개 짐으로 분해",
+   "value": {
+    "number": 3400,
+    "unit": "yd"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.19 / PDF p.173",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Range ... 77 to 3,400 yards ... Rate of fire ... 18 to 20 rounds per minute",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-064",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at",
+    "reg"
+   ],
+   "question": "45mm 대전차포 M1942 제원",
+   "fact": "45mm M1942 대전차포: 550야드에서 최대 관통 3.2인치, 분당 20–30발. 원문 스캔의 “AP 유효 사거리” 값은 8,700야드로 읽히며 비현실적이어서 게임 수치로 쓰지 말 것",
+   "value": {
+    "number": 3.2,
+    "unit": "in(550yd 최대 관통)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.27 / PDF p.181",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Range (effective, AP projectile) ... 8,700 yards ... Maximum armor penetration ... 3.2 inches at 550 yards",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "유효 사거리 값은 원문 오식 또는 스캔 판독 문제로 보임. M1937 최대 사거리 5,090야드(kpa-065)와 비교할 것",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-065",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "at",
+    "reg"
+   ],
+   "question": "45mm M1937의 보병 지원 용도",
+   "fact": "토치카·야전 진지 공격의 근접지원 화기로 여전히 유용. 최대 사거리 5,090야드",
+   "value": {
+    "number": 5090,
+    "unit": "yd(M1937 최대 사거리)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.26 / PDF p.180",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "is still of value to the infantry as a close-in support weapon in attacks against pillboxes and minor field fortifications",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "게임 at의 “보병 지원 사격에도 썼다”는 근거 있음"
+  },
+  {
+   "id": "kpa-066",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "at"
+   ],
+   "question": "14.5mm 대전차총 PTRD-41",
+   "fact": "유효 사거리 550야드, 550야드에서 관통 1.25인치",
+   "value": {
+    "number": 550,
+    "unit": "yd(유효 사거리)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.24 / PDF p.178",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Armor penetration capability 1.25 inches at 550 yards",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-067",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "su76"
+   ],
+   "question": "SU-76 제원",
+   "fact": "전투중량 12톤, 최대 장갑 1.4인치(36mm), 도로 25mph·야지 15mph, 76mm M1942 포, 사거리 12,400야드, 적재탄 60발. 보병 근접지원용, 얇은 장갑이라 보병 화기에 취약",
+   "value": {
+    "number": 60,
+    "unit": "발(적재 탄약)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.35 / PDF p.189",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "designed for close support of the rifle division. However, its thin armor renders it vulnerable to infantry type weapons.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "게임 su76 설명(근접지원, 얇은 장갑)은 부합"
+  },
+  {
+   "id": "kpa-068",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "T-34/85 제원",
+   "fact": "전투중량 35톤, 최대 장갑 3인치, 최고 30mph·야지 15mph, 행동반경 186마일, 85mm 포, 적재탄 55발, 500야드 관통 4.2인치",
+   "value": {
+    "number": 55,
+    "unit": "발(적재 탄약)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.36 / PDF p.190",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Ammunition carried 55 rounds",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "Appleman은 무게 32톤",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-069",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "12.7mm DShK 제원",
+   "fact": "수평 유효 사거리 2,800야드, 실용 발사 속도 분당 125발, 삼각대·방패 포함 367.4파운드",
+   "value": {
+    "number": 2800,
+    "unit": "yd(수평 유효 사거리; 실용 125발/분)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.21 / PDF p.175",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Range (effective, horizontal) ... 2,800 yards ... Practical rate of fire ... 125 rounds per minute",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-070",
+   "prd_item": 8,
+   "period": "baseline",
+   "game_units": [
+    "t34",
+    "hq"
+   ],
+   "question": "개전 시 국군 대비 전력",
+   "fact": "인민군은 85mm T-34 150대, 국군은 전차 없음. 인민군 76mm 사단포 사거리 14,000야드 이상 대 국군 105mm M3 약 8,200야드",
+   "value": {
+    "number": 150,
+    "unit": "대"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.17 / PDF p.45",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the North Koreans had 150 excellent medium tanks mounting 85-mm. guns, the South Koreans had no tanks",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-071",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "t34"
+   ],
+   "question": "T-34가 준 충격(6월 27–28일 서울)",
+   "fact": "전차 공포가 커서 준비해 둔 폭파가 실시되지 않고 장애물이 방어 사격 없이 방치됨. 개전 당시 남한에 대전차지뢰 없었음",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.31 / PDF p.60",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "so great was the terror spread by the T34 tanks that \"prepared demolitions were not blown, roadblocks were erected but not manned",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "게임 t34 설명 “개전 초 국군에는 막을 수단이 거의 없었다”는 부합",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-072",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "su76",
+    "at"
+   ],
+   "question": "춘천 전투에서 2사단 손실",
+   "fact": "2사단 사상률 40% 이상, 6연대 50% 이상. 국군 포병이 주원인. SU-76 16문 중 7문 파괴",
+   "value": {
+    "number": 40,
+    "unit": "% 이상(사단)"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.27 / PDF p.56",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "its casualty rate reportedly was more than 40 percent, the 6th Regiment alone having incurred more than 50 percent casualties.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-073",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "su76"
+   ],
+   "question": "사단 자주포대대 SU-76 실보유",
+   "fact": "2사단 SP포 16문(춘천에서 7문 손실)",
+   "value": {
+    "number": 16,
+    "unit": "문"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.27 / PDF p.56",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "destruction of 7 of the division's 16 self-propelled SU-76-mm. guns",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-005"
+   ],
+   "recommended": "편제 수량은 16문 근거(노획 문서 편제 110명·16문, 2사단 76mm 자주포 16문)와 12문(Appleman 총론)이 엇갈림. 16문을 권함. 게임의 12대는 총론값"
+  },
+  {
+   "id": "kpa-074",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "a122"
+   ],
+   "question": "신호 수단: 조명탄",
+   "fact": "1950-07-16 03:00 금강 도하: 적기 1대가 조명탄을 떨어뜨린 것이 협동공격 개시 신호",
+   "value": {
+    "number": 3,
+    "unit": "시"
+   },
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.135 / PDF p.165",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "At 0300 Sunday, 16 July, an enemy plane flew over the Kum and dropped a flare. It was the signal for a co-ordinated attack.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-075",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "a122",
+    "a76"
+   ],
+   "question": "대포병 사격",
+   "fact": "1950년 7월 대전 비행장에 북·북서쪽에서 대포병 사격, 오후 동안 매우 강해짐",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.154 / PDF p.185",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "North Koreans began shelling the Taejon airstrip with counterbattery fire.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "정량 정보 없음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-076",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "a122",
+    "a76",
+    "su76",
+    "mor"
+   ],
+   "question": "대포병전에서의 취약성",
+   "fact": "춘천에서 국군 대포병 사격이 인민군 포병·지원화기에 큰 손실",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.27 / PDF p.56",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "ROK counterbattery fire also inflicted heavy losses on enemy artillery and supporting weapons",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-077",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "낙동강에서의 방어 전환",
+   "fact": "8월 중순 진주 서쪽 6사단은 방어로 전환해 증원을 기다리라는 명령을 받음(13·15·14연대 병진)",
+   "source_id": "S1",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo93269/pdf/GOVPUB-D114-PURL-gpo93269.pdf",
+   "source_title": "South to the Naktong, North to the Yalu",
+   "page": "인쇄 p.365 / PDF p.398",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "received orders from the North Korean command to take up defensive positions and to await reinforcements before continuing the attack.",
+   "version_or_date_of_source": "1961년 초판(govinfo 스캔)",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-078",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "사단·연대 무선망 장비(RBM-1)",
+   "fact": "RBM-1 AM 무전기: 사단·연대 지휘망에 사용, 맑은 낮 통달 10마일(16km), 34파운드",
+   "value": {
+    "number": 10,
+    "unit": "mile(통달거리)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.49 / PDF p.203",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "This set is normally used in division and regimental command nets",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-079",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "휴대 FM 무전기(A-7-A)",
+   "fact": "A-7-A: 1인 휴대 FM, 사단·연대 지휘망, 가시선 5마일, 50파운드",
+   "value": {
+    "number": 5,
+    "unit": "mile(가시선)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.50 / PDF p.204",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The set is normally used in division and regimental command nets",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-080",
+   "prd_item": 4,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "a76",
+    "a122",
+    "mor"
+   ],
+   "question": "유선과 포병 사격지휘",
+   "fact": "야전전화는 보병연대 안 통신에 쓰고 포병 사격지휘 회선에도 사용. 야전선으로 15마일",
+   "value": {
+    "number": 15,
+    "unit": "mile(야전선)"
+   },
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Appendix I, p.51 / PDF p.205",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "used for communications within the infantry regiment, but it may also be used for special security, warning, and artillery fire control circuits.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "대대 이하 무전 보급 근거는 찾지 못함. 포병 요청은 유선 중심으로 보는 것이 타당(추정)"
+  },
+  {
+   "id": "kpa-081",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950년 10월 이후 부대 재편",
+   "fact": "12사단은 11월 해체 후 7·9·12사단 잔여 병력으로 재창설. 1951년 3월 말 연대 규모로 감소",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V, 12th Division / PDF p.94",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "When finally relieved at the end of March 1951, it had been reduced to regimental strength.",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-082",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "(계통 참고) 소련군 야간작전 원칙",
+   "fact": "지형·지뢰·적의 준비로 기습이 불가능하고 주간 피해가 클 때 야간작전 선호. 야간 습격·위력정찰로 포로 획득과 적 화력계획 노출. 사전 계획·협조 필수",
+   "source_id": "S4",
+   "source_url": "https://archive.org/details/tm-30-430-handbook-on-u.-s.-s.-r.-military-forces-1946",
+   "source_title": "TM 30-430",
+   "page": "Chapter V, p.V-104(Operations in Limited Visibility)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Soviets consider that night operations are preferable when terrain, dense minefields, and other obstacles ... make heavy casualties in daytime operations a probability.",
+   "version_or_date_of_source": "Chapter V, 1945-11-01",
+   "grade": "A",
+   "estimated": true,
+   "estimate_basis": "소련군 교범을 인민군(“소련식을 바짝 따른” 교리, S1 p.10)에 적용한 유추",
+   "only_c_grade": false,
+   "confidence": "low",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-083",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "공세 개시 시각과 축선",
+   "fact": "1951-02-11 밤 중국 13병단이 횡성으로 공격. 66군 198사단이 29번 도로를 따라 20:30께 국군 8사단 21연대 정면 타격, 40군 120사단·39군 1개 사단이 남동쪽으로 합류",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.266 / PDF p.286",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the XIII Army Group commander opened an attack on the night of 11 February toward Hoengsong.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-084",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "참가 부대(유엔·국군)와 초기 배치",
+   "fact": "국군 8사단(10·16·21연대)이 횡성 북·북서, 뒤에 미 2사단 지원부대(Support Force 21, 38연대 3대대, Support Team A·B). 국군 3·5사단은 29번 도로 동쪽",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.263 / PDF p.283",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "On and west of Route 29, the ROK 8th Division found lighter resistance",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-085",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "2월 7–9일 인민군의 선제 공격",
+   "fact": "국군 5사단이 약 4,000명의 인민군과 조우, 8일 27연대가 북서·북동에서 공격받아 1개 대대 분산. 9일 새벽 인민군 북서쪽으로 이탈",
+   "value": {
+    "number": 4000,
+    "unit": "명"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.261 / PDF p.281",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the ROK 5th Division, then advancing with two regiments forward, had encountered a North Korean force estimated at four thousand.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-086",
+   "prd_item": 5,
+   "period": "case",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "국군 8사단 지휘통신 붕괴",
+   "fact": "02-12 01:00까지 사단–연대, 연대–예하 통신 모두 두절, 퇴로 차단으로 부대 분산",
+   "value": {
+    "number": 1,
+    "unit": "시"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.268 / PDF p.288",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "By 0100 on 12 February communications were out between ROK 8th Division headquarters and all regiments",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-087",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "국군 8사단 잔여 병력과 손실(2월 13일)",
+   "fact": "낙오자 수용 후 장교 263·병 3,000여 명(약 절반이 근무부대). 사망·실종 장교 323명과 병 7,142명",
+   "value": {
+    "number": 7465,
+    "unit": "명(장교 323+병 7,142)"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.269 / PDF p.289",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Casualties, either dead or missing, stood at 323 officers ... and 7,142 men.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-088",
+   "prd_item": 2,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "국군 8사단 장비 손실",
+   "fact": "포 14문, 대전차포, 트럭 68대, 무전기 249, 박격포 87, 로켓발사기 137, 기관총 164, 자동소총 102, 카빈 2,389, 소총 4,096",
+   "value": {
+    "number": 14,
+    "unit": "문(화포)"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.269 / PDF p.289",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Division equipment losses included 14 artillery pieces",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "2단 편집 OCR이라 대전차포 수는 판독 불확실(5문으로 읽힘)",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-089",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "사단별 인명 손실표(2월 11–13일)",
+   "fact": "국군 3사단 1,238, 5사단 1,141, 8사단 7,465(국군 계 9,844); 미 2사단 등 1,769(네덜란드대대 포함), 7사단 190, 187공수연대전투단 59; 총 11,862",
+   "value": {
+    "number": 11862,
+    "unit": "명"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.279, Table 4 / PDF p.299",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "TABLE 4—LOSSES BY MAJOR UNIT 11–13 FEBRUARY 1951 ... Total casualties 11,862",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "부상·실종 구분 없음. 중국·인민군 손실은 제시되지 않음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-090",
+   "prd_item": 2,
+   "period": "case",
+   "game_units": [
+    "a76",
+    "a122"
+   ],
+   "question": "미·국군 장비 손실 합계",
+   "fact": "국군 3·5·8사단: 105mm 14문, 기타 공용화기 901, 무전기 390, 차량 88. 미군·네덜란드: 105mm 14, 155mm 6, 기타 277, 전차 6, 무전기 195, 차량 280",
+   "value": {
+    "number": 20,
+    "unit": "문(미·네 화포: 105mm 14+155mm 6)"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.279 / PDF p.299",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "American units and the Netherlands battalion lost 14 105-mm. howitzers, 6 155-mm. howitzers, 277 other crew-served weapons",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": true,
+   "estimate_basis": "원문의 105mm 14문 + 155mm 6문을 더한 값",
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-091",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "철수 경과",
+   "fact": "Support Force 21은 21:00대 이후 02:45에야 철수 허가. Support Force 7·Coughlin 종대가 2월 12일 밤 횡성 통과, 네덜란드대대가 01시 직전 접촉 단절 후 원주로",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.277–279 / PDF p.297–299",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Dutch broke contact and followed just before 0100.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-092",
+   "prd_item": 3,
+   "period": "case",
+   "game_units": [
+    "reg"
+   ],
+   "question": "2월 13일 방어선",
+   "fact": "X군단은 원주 앞에 2사단·187공수·국군 18연대 배치, 국군 3·5사단은 후방 선으로. 중국군은 29번 도로를 따라 즉시 추격하지 않음. 인민군 부대가 철수하는 국군을 뒤쫓음",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.282 / PDF p.302",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The Chinese entering Hoengsong made no immediate effort to follow the 2d Division down Route 29.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-093",
+   "prd_item": 1,
+   "period": "case",
+   "game_units": [
+    "reg",
+    "hq"
+   ],
+   "question": "횡성 전투의 인민군 12사단",
+   "fact": "12사단이 1월 초 원주·횡성 부근에서 침투 중 큰 손실, 02-11 횡성 반격에 참가, 3일 뒤 제천 방향 침투를 시도하다 02-19 시내 5마일 앞에서 저지",
+   "source_id": "S2",
+   "source_url": "https://web.archive.org/web/20220920163507id_/https://irp.fas.org/world/dprk/army-hist.pdf",
+   "source_title": "History of the North Korean Army",
+   "page": "Section V, 12th Division / PDF p.94",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "The division then took part in the CCF-NKA counteroffensive of 11 February 1951 near Hoengsong",
+   "version_or_date_of_source": "1952-07-31",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-094",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1950-11 중공군·재건기의 인민군 상태(8개 군단 30개 사단 편제)",
+   "fact": "1950-11 인민군은 서류상 8개 군단·30개 사단이나 실제로는 고갈. 전선 가동은 IV군단 1개 사단·2개 여단",
+   "value": {
+    "number": 30,
+    "unit": "개 사단(서류상)"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.51 / PDF p.71",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "while on paper an impressive organization of eight corps, thirty divisions, and several brigades, was in fact a depleted force.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-095",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "mor",
+    "a76"
+   ],
+   "question": "1951-01 원주 공세의 인민군 V군단 상태",
+   "fact": "사단은 정원 미달, 병사 질은 낙동강 때보다 낮음, 무기는 주로 소총과 일부 자동화기·박격포. 탄약·보급 고갈로 1월 17일 철수 명령",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.223 / PDF p.243",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "His divisions, to begin with, had been understrength, and his troops were by no means of the same high caliber",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-096",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "공세 지속 한계(원주, 1951-01)",
+   "fact": "1월 6일 밤 시작한 원주 공세가 사상자와 탄약·보급의 거의 소진으로 우위를 얻지 못하고 1월 17일 방어로 전환(약 10일)",
+   "value": {
+    "number": 10,
+    "unit": "일(약)"
+   },
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.223 / PDF p.243",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "casualties and the near exhaustion of his ammunition and other supplies eliminated his chances of gaining an edge.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": true,
+   "estimate_basis": "공격 시작(1월 6일 밤, p.219)과 철수 명령(17일, p.223) 사이 일수",
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-097",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "산악 침투 운용(1951-01 II군단)",
+   "fact": "II군단 2·9사단이 교전을 피하며 태백산맥 높은 봉우리를 넘어 영월·제천 방향으로 우회 침투",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.219, 223 / PDF p.239, 243",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "was to seep south through the mountains east of Route 29, avoiding engagements during this move",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-098",
+   "prd_item": 3,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "1951년 2월 고지 방어 방식",
+   "fact": "횡성 북쪽 적은 언덕 정상에 머물러 국군이 포병 집중을 가하고 우회하도록 허용",
+   "source_id": "S3",
+   "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf",
+   "source_title": "Ebb and Flow",
+   "page": "인쇄 p.259 / PDF p.279",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "the defending forces stayed to the tops of hills and allowed the South Koreans to bring down heavy artillery concentrations and to maneuver around them.",
+   "version_or_date_of_source": "1990",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "적 부대의 국적(중·북)은 문장에 특정되지 않음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-099",
+   "prd_item": 4,
+   "period": "change",
+   "game_units": [
+    "a76",
+    "a122",
+    "mor",
+    "su76"
+   ],
+   "question": "포병 지휘의 집중화(1951-05)",
+   "fact": "동부 II·III·V군단의 모든 포병을 II군단 포병사령관 지휘로 집중, 자주포는 그 참모장에게 위임. 4월까지 3개 군단 포병(박격포 포함) 약 600문 확보",
+   "value": {
+    "number": 600,
+    "unit": "문(3개 군단, 박격포 포함)"
+   },
+   "source_id": "S5",
+   "source_url": "https://www.ibiblio.org/korean-war-cia-foia-releases/1951/DailyReports/1951-05-16a.pdf",
+   "source_title": "CIA Daily Korean Summary",
+   "page": "PDF p.1 (항목 4)",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "these three North Korean corps had succeeded in building up their artillery strength to almost 600 pieces, including mortars.",
+   "version_or_date_of_source": "1951-05-16",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "OCR 상태가 나빠 문장 조합해 읽음",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-100",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "su76"
+   ],
+   "question": "자주포대대 편제(15사단 중위 진술)",
+   "fact": "SP포대대 약 110명, 16문. 1문 승무 4명, 문당 탄약 60발(30+25+5 세 종류)",
+   "value": {
+    "number": 16,
+    "unit": "문"
+   },
+   "source_id": "S6",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0920",
+   "source_title": "ATIS Interrogation Report No. 1090",
+   "page": "Report No.1090 ¶3",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Unit: SP Gun Battalion Strength: Approx 110 men Equipment: 16 SP Guns",
+   "version_or_date_of_source": "1950-09-16",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-005"
+   ],
+   "recommended": "16문 권장(1차 문서 2건). 게임의 12대는 총론값"
+  },
+  {
+   "id": "kpa-101",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "su76"
+   ],
+   "question": "SP대대 손실·탄약 고갈(1950-09)",
+   "fact": "6월 28일 도하 이후 SP포 14문 손실·사상 약 85명. 9월 8일까지 탄약 전부 소진, 식량은 점령지에서 징발",
+   "value": {
+    "number": 14,
+    "unit": "문 손실"
+   },
+   "source_id": "S6",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0920",
+   "source_title": "ATIS Interrogation Report No. 1090",
+   "page": "Report No.1090 ¶4, ¶9",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Ammo was all used up all of 8 Sep 50.",
+   "version_or_date_of_source": "1950-09-16",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-102",
+   "prd_item": 2,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "9월 8사단 중대 무장률",
+   "fact": "8사단 2연대 2중대 90명 중 60명만 무장, 소총·기관단총 외 화기 없음. 소총병 실탄 100발, 수류탄 2",
+   "value": {
+    "number": 30,
+    "unit": "명(비무장, 90명 중)"
+   },
+   "source_id": "S7",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0630",
+   "source_title": "ATIS Interrogation Report No. 1061",
+   "page": "Report No.1061",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "2nd Co (90 men) 60 men were armed and 30 men were unarmed, The Co had no other weapons besides rifles and PPSh SMG’s",
+   "version_or_date_of_source": "1950-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-103",
+   "prd_item": 6,
+   "period": "change",
+   "game_units": [
+    "reg"
+   ],
+   "question": "9월 식량·탄약 운반",
+   "fact": "하루 평균 주먹밥 1개. 탄약 대부분은 남한 민간인이 마을에서 마을로 릴레이 운반",
+   "value": {
+    "number": 1,
+    "unit": "개/일"
+   },
+   "source_id": "S7",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0050_0630",
+   "source_title": "ATIS Interrogation Report No. 1061",
+   "page": "Report No.1061",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Received average of one rice ball a day",
+   "version_or_date_of_source": "1950-09-14",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-104",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "reg"
+   ],
+   "question": "연대 원래 병력(5사단 상사 진술)",
+   "fact": "5사단 각 연대 원 병력 3,000–3,500명",
+   "value": {
+    "number": 3000,
+    "unit": "명(3,000–3,500)"
+   },
+   "source_id": "S8",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0010_0050",
+   "source_title": "ATIS Interrogation Report No. 603",
+   "page": "Report No.603",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Each regiment: original strength - 3,000 to 3,500 men",
+   "version_or_date_of_source": "1950-08-19",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "low",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-004",
+    "kpa-046"
+   ],
+   "recommended": "편제값 2,794명(S1) 권장. 진술은 풍문 수준"
+  },
+  {
+   "id": "kpa-105",
+   "prd_item": 1,
+   "period": "baseline",
+   "game_units": [
+    "eng"
+   ],
+   "question": "사단 공병대대 편제(5사단)",
+   "fact": "공병대대는 3개 중대, 중대당 90명(도로보수 2, 도하장비 1). 지뢰 지급 예정",
+   "value": {
+    "number": 90,
+    "unit": "명/중대"
+   },
+   "source_id": "S8",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0010_0050",
+   "source_title": "ATIS Interrogation Report No. 603",
+   "page": "Report No.603",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "Engineer bn composed of three (3) companies of 90 men each.",
+   "version_or_date_of_source": "1950-08-19",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": "1952년 편제표 333명과 개전 시 진술(3×90+본부)은 대체로 부합"
+  },
+  {
+   "id": "kpa-106",
+   "prd_item": 7,
+   "period": "change",
+   "game_units": [
+    "reg",
+    "mor",
+    "at"
+   ],
+   "question": "10월 신편 연대의 붕괴",
+   "fact": "75독립연대 2,200명이 24시간 공습·포격으로 700명 전사 후 철수. 2대대는 소총 500→200, 박격포 9·중기관총 12·45mm 2 전량 상실",
+   "value": {
+    "number": 700,
+    "unit": "명(2,200명 중 전사, 진술)"
+   },
+   "source_id": "S9",
+   "source_url": "https://db.history.go.kr/item/powr/level.do?levelId=powr_001_0150_0090",
+   "source_title": "ATIS Interrogation Report No. 2007",
+   "page": "Report No.2007 ¶3",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "When 700 of the 2,200 were killed orders were received to withdraw",
+   "version_or_date_of_source": "1950-10-25",
+   "grade": "A",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "low",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-107",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "2사단 훈련 수준",
+   "fact": "1949년 말부터 대대~사단급 공지협동훈련(산악전 중점). 개전 때 대부분 6개월 이상 훈련. 1950년 초 검열에서 7개 사단 중 최우수",
+   "value": {
+    "number": 6,
+    "unit": "개월 이상"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.6 / PDF p.6",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "개전 당시 대부분의 병사는 6개월 이상의 훈련을 마친 상태였다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-108",
+   "prd_item": 7,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg"
+   ],
+   "question": "정치교육 비중",
+   "fact": "전술훈련은 전체 시간의 60%를 넘지 못하고 40% 이상이 당 선전교육",
+   "value": {
+    "number": 40,
+    "unit": "% 이상(정치교육)"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.6 / PDF p.6",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "전술교리훈련은 전체시간의 60%를 넘지 못했으며, 40% 이상을 공산당 선전교육에 치중했다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-109",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "a122",
+    "a76",
+    "su76",
+    "at"
+   ],
+   "question": "2사단 실보유 화포",
+   "fact": "122mm 곡사포 12, 76mm 견인포 36, 76mm 자주포 16, 45mm 대전차포 43 (계 107문)",
+   "value": {
+    "number": 107,
+    "unit": "문"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.6 / PDF p.6",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "122㎜ 곡사포 12문, 76㎜ 견인포 36문, 76㎜ 자주포 16문, 45㎜ 대전차포 43문 등 107문",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [
+    "kpa-005",
+    "kpa-045"
+   ],
+   "recommended": "Appleman의 76mm 24문·SP 12문·대전차 12문(사단 직할)은 연대 화기를 빼고 센 값. 연대포 12문을 더하면 견인 76mm 36문으로 일치"
+  },
+  {
+   "id": "kpa-110",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "eng"
+   ],
+   "question": "개전 전 장비 부족",
+   "fact": "공병삽 편제 518 중 318 부족 등 기재 부족. 병력은 충원됐으나 무기·장비 부족이 사단 대부분에서 나타남",
+   "value": {
+    "number": 318,
+    "unit": "자루 부족(공병삽, 편제 518)"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.10–11 / PDF p.10–11",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "인원은 충원되었지만, 무기나 기타 장비 부족 현상은 사단 내 대부분의 부대가 비슷했을 것이다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-111",
+   "prd_item": 2,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "mor",
+    "at"
+   ],
+   "question": "6연대의 마필·차량(도하 계산)",
+   "fact": "6연대 도하 계산: 무장 전사 1,200, 말 43, 마차·우차 30, 자동차 15, 120mm 5, 76mm 4, 45mm 7, 총 308.55톤",
+   "value": {
+    "number": 43,
+    "unit": "필(연대 도하 대상 마필)"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.12, 표4 / PDF p.12",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "무장한 전사 1,200 ... 포마, 치중마 43 ... 마차 및 우차 30 ... 화물차 및 승용차, 포차 15",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "medium",
+   "limitations": "도하 대상 일부일 수 있음(병력 1,200)",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-112",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "a122",
+    "a76",
+    "reg"
+   ],
+   "question": "개전 공격 준비사격",
+   "fact": "2사단: 6월 22일 24시까지 포병 사격준비 완료, 공격준비사격 30분. 화점·관측소 제압과 직접조준·간접사격 분담",
+   "value": {
+    "number": 30,
+    "unit": "분"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.18 / PDF p.18",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "포병사격 준비완료는 6월 22일 24:00까지며, 준비사격 기한은 30분이었다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-113",
+   "prd_item": 3,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "rec"
+   ],
+   "question": "공격 전 야간 수색정찰",
+   "fact": "개전 전 관측과 야간 수색정찰로 국군 참호·관측소·포병 진지·대전차포 위치를 확인하는 임무 부여",
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.14 / PDF p.14",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "공격개시 전에 관측과 야간 수색정찰로 확인해야 할 임무는 참호 및 관측소의 위치",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-114",
+   "prd_item": 5,
+   "period": "baseline",
+   "game_units": [
+    "hq",
+    "reg",
+    "a122"
+   ],
+   "question": "하급 지휘 문제(소련 평가)",
+   "fact": "춘천에서 사단장의 예하 지휘가 제대로 안 됐고 험한 지형과 포병의 후속 실패로 임무 미완",
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.22 / PDF p.22",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "사단장의 예하부대에 대한 지휘가 제대로 되지 않았고, 험한 지형과 포병이 공격부대를 제대로 후속하지 못했기 때문에",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-115",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "su76",
+    "a76"
+   ],
+   "question": "한강 도하 때 보급 적체",
+   "fact": "도하 장비 부족으로 7월 4일까지 자동차 30, 마차 40, 연료 20톤, 식량 80톤, 탄약 68톤, 자주포대대가 못 건넘",
+   "value": {
+    "number": 68,
+    "unit": "t(미도하 탄약)"
+   },
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.23 / PDF p.23",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "자동차 30대, 마차 40대, 연유 20톤, 식량 80톤, 탄환 68톤, 자동포대대는 도하하지 못하고 있었다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  },
+  {
+   "id": "kpa-116",
+   "prd_item": 6,
+   "period": "baseline",
+   "game_units": [
+    "reg",
+    "a122",
+    "mor"
+   ],
+   "question": "초기 작전의 탄약·식량·보충",
+   "fact": "항공폭격으로 보급 차질, 병력 보충 없음·식량 부족, 야간 운반한 탄약은 충분",
+   "source_id": "S10",
+   "source_url": "https://journal.kci.go.kr/imhc/archive/articlePdf?artiId=ART002624303",
+   "source_title": "軍史 第116號",
+   "page": "인쇄 p.25 / PDF p.25",
+   "retrieved_on": "2026-12-12",
+   "section_or_quote": "인명손실에 대한 병력충원은 이루어지지 않았고 식량마저 부족했으나, 야음을 이용해 운반된 탄약은 충분하게 보급되었다.",
+   "version_or_date_of_source": "2020-09",
+   "grade": "B",
+   "estimated": false,
+   "estimate_basis": null,
+   "only_c_grade": false,
+   "confidence": "high",
+   "limitations": "",
+   "conflicts_with_other_sources": [],
+   "recommended": null
+  }
+ ]
+}
