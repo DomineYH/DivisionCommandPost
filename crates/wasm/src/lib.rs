@@ -5,6 +5,7 @@
 pub mod data;
 pub mod live;
 pub mod names;
+pub mod replay;
 
 use names::Fail;
 use rules_core::data::DEMO;
@@ -132,5 +133,24 @@ impl Live {
     }
     pub fn save(&self) -> Vec<u8> {
         self.0.save()
+    }
+}
+
+#[wasm_bindgen]
+pub struct Replay(replay::Replay);
+
+#[wasm_bindgen]
+impl Replay {
+    pub fn open(json: &str) -> Result<Replay, Fail> {
+        replay::Replay::open(json).map(Replay)
+    }
+    pub fn duration(&self) -> i32 {
+        self.0.duration()
+    }
+    pub fn hash(&self) -> String {
+        self.0.hash().into()
+    }
+    pub fn frame(&mut self, at: i32, view: &str) -> Result<String, Fail> {
+        self.0.frame(at, view)
     }
 }
