@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { compute, DOC, load, render, splice, type Cell, type Data } from "../../scripts/stat-table";
+import { ALL_RULE, compute, DOC, load, render, splice, type Cell, type Data } from "../../scripts/stat-table";
 
 const data = load(), cells = compute(data);
 const find = (cs: Cell[], key: string, stat: string) => cs.find((c) => c.key === key && c.stat === stat)!;
@@ -32,7 +32,7 @@ describe("모든 칸에 근거가 있거나 게임 규칙 값이다", () => {
     for (const c of cells) {
       if (c.status === "calc") {
         expect(c.formula, `${c.key} ${c.stat}`).toBeTruthy();
-        expect(c.records.length, `${c.key} ${c.stat}`).toBeGreaterThan(0);
+        if (!c.records.length) expect([c.stat, c.flags], c.key).toEqual(["cost", [ALL_RULE]]);
         for (const id of c.records) expect(data.records, id).toHaveProperty(id);
       } else {
         expect(c.value).toBe(c.demo);
@@ -96,6 +96,8 @@ describe("식마다 손 계산 한 건", () => {
     ["kpa/su76", "vo", 12], // 15mph = 24.1km/h의 절반
     ["kpa/a122", "fp", 6], // 0.363 × 12 × 1.22² = 6.48
     ["ija/fa75", "fp", 2], // 0.363 × (4 × 3) × 0.75² = 2.45
+    ["ija/reg", "cost", 23], // 3 × (0.65×10 + 0.57×2 + 0.01×9) = 23.2
+    ["rok/m3", "cost", 7], // 0.65 + 0.57 + 0.02 + 0.62×6 + 0.15×14 = 7.06
   ])("%s %s = %s", (key, stat, value) => expect(find(cells, key, stat)).toMatchObject({ status: "calc", value }));
 
   test("척도의 기준 부대는 계산값이 데모 값과 같다", () => {
@@ -120,4 +122,16 @@ describe("입력만 바꿔도 다시 계산된다", () => {
     expect(find(compute(d), "rok/m2", "ammo")).toMatchObject({ status: "calc", value: 3, records: ["kpa-100", "rok-086"] }); // 60 ÷ (4 × 5분)
     expect(changed(d)).toEqual(["rok/m2 ammo"]);
   });
+  test("입력 하나를 바꾸면 그 칸과 거기서 나오는 비용만 바뀐다", () => {
+    const d = withInput("rok/m3", "range_yd", { record: "rok-086", read: "value" }); // 8,200 → 12,500야드
+    expect(changed(d)).toEqual(["rok/m3 rng", "rok/m3 cost"]);
+    expect(find(compute(d), "rok/m3", "rng").value).toBe(22);
+  });
+});
+
+test("비용은 본부를 뺀 34칸을 계산하고, 기록이 하나도 없는 비용은 그렇다고 표시한다", () => {
+  const cost = cells.filter((c) => c.stat === "cost");
+  expect(cost.filter((c) => c.status === "calc")).toHaveLength(34);
+  expect(cost.filter((c) => c.status === "rule").map((c) => [c.key, c.value])).toEqual([["rok/hq", 0], ["kpa/hq", 0], ["pva/hq", 0], ["ija/hq", 0]]);
+  expect(cost.filter((c) => c.flags.includes(ALL_RULE)).every((c) => c.records.length === 0)).toBe(true);
 });

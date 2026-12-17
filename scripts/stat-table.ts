@@ -47,6 +47,11 @@ const K = {
   march: { v: 0.5, status: DRAFT, why: "최고 속도에 대한 행군 속도의 비" },
   fp: { v: 0.363, status: DRAFT, why: "척도. 기준 부대 rok/m3(개전 시 대대 15문, rok-013)가 데모 값 6이 되게" },
   fp_exp: { v: 2, status: DRAFT, why: "구경의 지수. 기록에 탄 중량이 있는 포 넷을 견주면 탄 중량은 구경의 약 2.8~3제곱이다. 초안은 그보다 낮은 2다" },
+  cost_sa: { v: 0.65, status: DRAFT, why: "비용 식의 대인 화력 계수. 다섯 계수는 데모 능력치로 데모 비용 34칸을 맞춘 최소제곱(0 이상, 상수항 없음)의 답을 둘째 자리로 반올림한 값이다" },
+  cost_ha: { v: 0.57, status: DRAFT, why: "비용 식의 대장갑 화력 계수" },
+  cost_df: { v: 0.01, status: DRAFT, why: "비용 식의 방호 계수. 데모 비용은 방호에 거의 값을 매기지 않았다" },
+  cost_fp: { v: 0.62, status: DRAFT, why: "비용 식의 임무 화력 계수" },
+  cost_rng: { v: 0.15, status: DRAFT, why: "비용 식의 사거리 계수" },
 } as const;
 
 const WEAPONS = ["rifles", "smgs", "lmgs", "hmgs", "light_mortars", "mortars", "infantry_guns"] as const;
@@ -77,10 +82,12 @@ type Formula = {
   id: string; stat: string; name: string; expr: string;
   optional?: string[]; // 있으면 쓰는 입력
   inputs: string[]; // 하나라도 없으면 이 식은 그 부대에 적용되지 않는다
+  stats?: string[]; // 같은 부대의 능력치. 게임 규칙 값이어도 쓴다
   types?: string[]; // 적용하는 병과(없으면 모두)
   estimated?: boolean;
   calc: (x: Record<string, number>, text: Record<string, string>) => number | string;
 };
+const COST = ["sa", "ha", "df", "fp", "rng"] as const;
 const FOOT = ["inf", "eng", "rec"];
 // 한 능력치에 식이 여럿이면 입력이 모두 있는 첫 식을 쓴다.
 const FORMULAS: Formula[] = [
@@ -104,6 +111,10 @@ const FORMULAS: Formula[] = [
   { id: "vo.march", stat: "vo", name: "야지 최고 속도", expr: `반올림(${K.march.v} × 야지 최고 속도 km/h)`, inputs: ["field_kmh"], calc: (x) => Math.round(K.march.v * x.field_kmh) },
   { id: "fp.guns", stat: "fp", name: "문수와 구경", expr: `반올림(${K.fp.v} × 문수 × (구경 mm ÷ 100)^${K.fp_exp.v})`, inputs: ["guns", "caliber_mm"], calc: (x) => fp(x.guns, x.caliber_mm) },
   { id: "fp.companies", stat: "fp", name: "중대 문수와 구경", expr: "위와 같다. 문수 = 중대당 문수 × 중대 수", inputs: ["company_guns", "companies", "caliber_mm"], estimated: true, calc: (x) => fp(x.company_guns * x.companies, x.caliber_mm) },
+  {
+    id: "cost.linear", stat: "cost", name: "능력치의 일차식", expr: `반올림(항목의 부대 수 × (${COST.map((s) => `${K[`cost_${s}`].v}·\`${s}\``).join(" + ")})). 본부는 0(구조 값)`,
+    inputs: [], stats: [...COST], calc: (x) => Math.round(x.cnt * COST.reduce((sum, s) => sum + K[`cost_${s}`].v * x[s], 0)),
+  },
 ];
 
 // 입력은 기록에 적힌 단위 그대로 두고 여기서 환산한다.
@@ -141,6 +152,7 @@ function read(records: Data["records"], ref: Ref): number | string {
   return ref.number;
 }
 
+export const ALL_RULE = "입력이 모두 게임 규칙 값(고증 근거 없음)";
 type Source = { used: string[]; records: string[]; flags: string[] };
 const merge = (parts: Source[]): Source => {
   const all = (k: keyof Source) => [...new Set(parts.flatMap((p) => p[k]))];
@@ -149,7 +161,7 @@ const merge = (parts: Source[]): Source => {
 
 // second: 이 자리(`부대.입력`)의 미정 입력만 둘째 값으로 바꾼다
 function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[] {
-  const key = `${nation}/${item.id}`, x: Record<string, number> = {}, text: Record<string, string> = {}, from: Record<string, Source> = {};
+  const key = `${nation}/${item.id}`, x: Record<string, number> = { cnt: item.cnt }, text: Record<string, string> = {}, from: Record<string, Source> = {};
   const baselineUnit = !item.n.includes("~"); // 이름에 "1951~"처럼 시기가 붙은 부대는 변화 시점 부대다
   for (const [name, input] of Object.entries(d.inputs.units[key] ?? {})) {
     const ref = "undecided" in input ? input.undecided[second === `${key}.${name}` ? 1 : 0] : input, as = ref.as ?? name, v = read(d.records, ref), r = d.records[ref.record];
@@ -161,16 +173,26 @@ function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[]
     if (typeof v === "string") text[as] = v; else x[as] = v;
     if (CONVERT[as]) { const [to, by] = CONVERT[as]; x[to] = x[as] * by; from[to] = from[as]; }
   }
-  return STATS.map(({ id: stat }) => {
-    const demo = item[stat], rule = (why: Cell["why"]) => ({ key, stat, demo, value: demo, status: "rule" as const, used: [], records: [], flags: [], why });
-    if (structural(stat, item.t)) return rule("구조 값");
+  const done: Record<string, Cell> = {};
+  for (const { id: stat } of STATS) {
+    const demo = item[stat], rule = (why: Cell["why"]): Cell => ({ key, stat, demo, value: demo, status: "rule", used: [], records: [], flags: [], why });
     const own = FORMULAS.filter((f) => f.stat === stat), f = own.find((o) => (!o.types || o.types.includes(item.t)) && o.inputs.every((n) => n in from));
-    if (!f) return rule(own.length ? "입력 기록 없음" : "식 없음");
-    const value = f.calc(x, text), src = merge([...[...f.inputs, ...(f.optional ?? [])].flatMap((n) => from[n] ?? []), { used: [], records: [], flags: f.estimated ? ["추정"] : [] }]);
-    from[stat] = { ...src, used: [`${stat} ${value}`] };
-    x[stat] = Number(value);
-    return { key, stat, demo, value, status: "calc" as const, formula: f.id, ...src };
-  });
+    if (structural(stat, item.t)) done[stat] = rule("구조 값");
+    else if (!f) done[stat] = rule(own.length ? "입력 기록 없음" : "식 없음");
+    else {
+      const stats = (f.stats ?? []).map((s) => done[s]), value = f.calc({ ...x, ...Object.fromEntries(stats.map((c) => [c.stat, Number(c.value)])) }, text);
+      const src = merge([
+        ...[...f.inputs, ...(f.optional ?? [])].flatMap((n) => from[n] ?? []),
+        ...stats.map((c) => ({ used: [`${c.stat} ${c.value}`], records: c.records, flags: c.flags })),
+        { used: [], records: [], flags: f.estimated ? ["추정"] : [] },
+      ]);
+      const bare = stats.filter((c) => c.status === "rule" && c.why !== "구조 값").map((c) => c.stat);
+      if (bare.length) src.flags.push(src.records.length ? `게임 규칙 값 입력: ${bare.join(", ")}` : ALL_RULE);
+      done[stat] = { key, stat, demo, value, status: "calc", formula: f.id, ...src };
+      if (stat === "men") { from.men = { ...src, used: [`men ${value}`] }; x.men = Number(value); } // 도보 방호가 계산한 병력을 입력으로 쓴다
+    }
+  }
+  return Object.values(done);
 }
 
 // 결과 칸 전부. 미정 입력은 하나씩만 둘째 값으로 바꿔 달라진 칸에 alt를 단다(여럿의 조합은 만들지 않는다).
@@ -192,11 +214,11 @@ const label = (stat: string) => STATS.find((s) => s.id === stat)!.label;
 function renderCounts(cells: Cell[]) {
   const line = (name: string, cs: Cell[]) => {
     const calc = cs.filter((c) => c.status === "calc"), why = (w: Cell["why"]) => cs.filter((c) => c.why === w).length, flag = (f: string) => calc.filter((c) => c.flags.includes(f)).length;
-    return [name, cs.length, calc.length, cs.length - calc.length, why("구조 값"), why("식 없음"), why("입력 기록 없음"), flag("추정"), flag("C등급만"), flag("다른 시점")];
+    return [name, cs.length, calc.length, cs.length - calc.length, why("구조 값"), why("식 없음"), why("입력 기록 없음"), flag("추정"), flag("C등급만"), flag("다른 시점"), flag(ALL_RULE)];
   };
   const groups = [{ name: "표시 능력치", ids: STATS.filter((s) => s.scope === "표시") }, { name: "내부 값", ids: STATS.filter((s) => s.scope === "내부") }];
   return table(
-    ["능력치", "칸", "계산", RULE_VALUE, "그중 구조 값", "그중 식 없음", "그중 입력 기록 없음", "계산 중 추정", "계산 중 C등급만", "계산 중 다른 시점"],
+    ["능력치", "칸", "계산", RULE_VALUE, "그중 구조 값", "그중 식 없음", "그중 입력 기록 없음", "계산 중 추정", "계산 중 C등급만", "계산 중 다른 시점", "계산 중 입력이 모두 게임 규칙 값"],
     groups.flatMap((g) => [...g.ids.map((s) => line(s.label, cells.filter((c) => c.stat === s.id))), line(`**${g.name} 합계**`, cells.filter((c) => g.ids.some((s) => s.id === c.stat)))]),
   );
 }
@@ -222,7 +244,7 @@ export function render(d: Data, cells: Cell[]) {
   const used = (id: string) => cells.filter((c) => c.formula === id).length;
   return [
     "### 세기 표", renderCounts(cells),
-    "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, [...f.inputs.map((i) => `\`${i}\``), ...(f.optional ?? []).map((i) => `(\`${i}\`)`)].join(", "), used(f.id)])),
+    "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, [...[...f.inputs, ...(f.stats ?? [])].map((i) => `\`${i}\``), ...(f.optional ?? []).map((i) => `(\`${i}\`)`)].join(", "), used(f.id)])),
     "### 계수 표", table(["계수", "값", "상태", "이유"], Object.entries(K).map(([k, c]) => [`\`${k}\``, c.v, c.status, c.why])),
     "### 한눈에 보기", "굵은 값은 계산값이고 괄호는 다른 데모 값이다. 굵지 않은 값은 게임 규칙 값(고증 근거 없음)이다. `a/b`는 미정 입력의 두 값이다.", renderOverview(d, cells),
     "### 부대별 결과표", ...Object.entries(d.nations).flatMap(([k, n]) => n.items.map((it) => renderUnit(d, `\`${k}/${it.id}\` ${it.n}`, cells.filter((c) => c.key === `${k}/${it.id}`)))),
