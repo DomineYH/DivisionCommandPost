@@ -52,7 +52,9 @@ fn every_kind_of_input_is_read() {
     let hex = json!({"q": 26, "r": 5});
     let order = |order: i32, command: Value| {
         let toward = json!({"q": 43, "r": 0});
-        json!({"at": 1, "order": order, "kind": "order", "side": "defender", "unitId": unit, "command": command, "toward": toward})
+        json!({
+            "at": 1, "order": order, "kind": "order", "side": "defender", "unitId": unit, "command": command, "toward": toward,
+        })
     };
     let read = inputs(json!([
         order(0, json!({"type": "move", "to": hex})),
@@ -105,7 +107,8 @@ fn inputs_are_sorted_and_their_units_taken_one_by_one() {
 #[test]
 fn the_order_of_one_minute_reaches_the_battle() {
     let end = |first: i32, second: i32| {
-        let gun = |order: i32, on: bool| json!({"at": 3, "order": order, "kind": "manual", "unitIds": ["attacker-5"], "manual": on});
+        let units = ["attacker-5"];
+        let gun = |order: i32, on: bool| json!({"at": 3, "order": order, "kind": "manual", "unitIds": units, "manual": on});
         let r = with(|v| v["inputs"] = json!([gun(first, true), gun(second, false)])).unwrap();
         replay_end_hash(&DEMO, &r.setup, &r.inputs, r.duration).unwrap()
     };
@@ -185,7 +188,8 @@ fn loadouts_stay_within_the_table_of_organization() {
     let buy = |lines: &[(&str, i64)]| {
         with(|v| {
             let line = |(id, count): &(&str, i64)| json!({"typeId": id, "count": count});
-            v["sides"]["attacker"] = json!({"faction": "rok", "loadout": lines.iter().map(line).collect::<Vec<_>>(), "deployment": []});
+            let loadout: Vec<Value> = lines.iter().map(line).collect();
+            v["sides"]["attacker"] = json!({"faction": "rok", "loadout": loadout, "deployment": []});
         })
     };
     let max = DEMO.nations[0].items.iter().find(|it| it.id == "reg").unwrap().max as i64;
