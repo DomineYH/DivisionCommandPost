@@ -6,11 +6,12 @@ use kit::*;
 use rules_core::data::DEMO;
 use rules_core::fx::{Fx, round_div};
 use rules_wasm::data::*;
+use rules_wasm::names::narrow;
 use serde_json::{Value, json};
 
 #[test]
 fn every_number_of_the_data_is_an_integer() {
-    assert_integers(&json(&data_json()), "");
+    assert_integers(&json(&data_json().unwrap()), "");
 }
 
 /// Decimals leave in hundredths. Data with a third digit needs another scale, here and in `src/api/core/data.ts`.
@@ -18,12 +19,24 @@ fn every_number_of_the_data_is_an_integer() {
 fn hundredths_lose_nothing_of_the_data() {
     for it in DEMO.nations.iter().flat_map(|n| n.items) {
         for x in [it.sa, it.ha, it.df] {
-            assert_eq!(round_div(hundredths(x) as i64 * Fx::ONE.raw(), 100), x.raw(), "{}", it.n);
+            assert_eq!(round_div(hundredths(x).unwrap() as i64 * Fx::ONE.raw(), 100), x.raw(), "{}", it.n);
         }
     }
     // A value that the scale cannot carry does not come back.
     let finer = Fx::from_raw(Fx::ONE.raw() / 8);
-    assert_ne!(round_div(hundredths(finer) as i64 * Fx::ONE.raw(), 100), finer.raw());
+    assert_ne!(round_div(hundredths(finer).unwrap() as i64 * Fx::ONE.raw(), 100), finer.raw());
+}
+
+/// `i32::MAX` is 21,474,836.47 in hundredths. What is larger is refused instead of wrapping around.
+#[test]
+fn a_number_that_does_not_fit_is_an_error() {
+    assert_eq!(hundredths(Fx::from_int(21_474_836)), Ok(2_147_483_600));
+    for x in [Fx::from_int(21_474_837), Fx::from_int(-21_474_837), Fx::from_raw(i64::MAX), Fx::from_raw(i64::MIN)] {
+        assert_eq!(hundredths(x), Err("number"), "{x:?}");
+    }
+    // The losses of a unit go through the same gate.
+    assert_eq!(narrow(Fx::from_raw(i64::MAX).round()), Err("number"));
+    assert_eq!(narrow(i32::MIN as i64), Ok(i32::MIN));
 }
 
 #[test]

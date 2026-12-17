@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 const DABU: &str = include_str!("../../replay/fixtures/replay-dabu-core-2.json");
 const BAEK: &str = include_str!("../../replay/fixtures/replay-baek-core-2.json");
+const ORDERS: &str = include_str!("../../replay/fixtures/replay-orders-core-2.json");
 const VIEWS: [&str; 3] = ["attacker", "defender", "all"];
 
 fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, &'static str> {
@@ -49,12 +50,47 @@ fn frames_show_the_battle_as_walked_from_the_start() {
             assert_eq!(frame["score"][name]["enemyLosses"], json!(v.score[0].enemy_losses));
         }
         let all = json(&player.frame(minute, "all").unwrap());
+        assert_integers(&all, "all");
         assert_eq!(all["units"].as_array().unwrap().len(), core.state().units.len());
         assert_eq!(all["score"]["attacker"]["enemyLosses"], json!(core.tally()[0].enemy_losses));
         assert!(all.get("contacts").is_none() && all.get("visibleHexes").is_none());
         assert_eq!(all["ended"], if minute == 90 { json!("resign") } else { Value::Null });
         core.step();
     }
+}
+
+/// The same of a battle with every kind of input, what it records of them included.
+#[test]
+fn every_number_of_a_battle_with_orders_is_an_integer() {
+    let record = json(ORDERS);
+    let (mut player, mut b) = (Replay::open(ORDERS).unwrap(), live(&record));
+    for minute in 0..=player.duration() {
+        for view in VIEWS {
+            assert_integers(&json(&player.frame(minute, view).unwrap()), view);
+        }
+        for x in record["inputs"].as_array().unwrap().iter().filter(|x| x["at"] == minute) {
+            let id = |x: &Value| x.as_str().unwrap().to_string();
+            match x["kind"].as_str().unwrap() {
+                "order" => {
+                    let mut order = x["command"].clone();
+                    order["toward"] = x["toward"].clone();
+                    b.apply(&id(&x["side"]), &id(&x["unitId"]), &order.to_string()).unwrap();
+                    if order["type"] == "attack" {
+                        // Aimed anew when the contact has moved, or at nothing when it is gone.
+                        b.refresh(&id(&x["side"]), &links(&[(&id(&x["unitId"]), "c1")])).unwrap();
+                    }
+                }
+                "manual" => b.set_manual(&id(&x["unitIds"][0]), x["manual"] == true).unwrap(),
+                "commander" => b.set_commander(&id(&x["side"]), &id(&x["mode"])).unwrap(),
+                _ => {}
+            }
+        }
+        b.step();
+    }
+    let inputs = json(&b.inputs());
+    assert_integers(&inputs, "inputs");
+    let kinds: std::collections::BTreeSet<_> = inputs.as_array().unwrap().iter().map(|x| x["kind"].as_str().unwrap()).collect();
+    assert_eq!(kinds, ["aim", "commander", "manual", "order"].into());
 }
 
 /// Around a saved state, at the end and back: the same frame whatever was asked before.

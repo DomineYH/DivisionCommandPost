@@ -9,7 +9,7 @@ import { EngineSim, setupOf } from "@/api/fake/engineSim";
 import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import type { AttackLinks, BattleSim } from "@/api/fake/sim";
+import type { AttackLinks, BattleSim, SideView } from "@/api/fake/sim";
 import { ATTACKER, DEFENDER } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 
@@ -170,13 +170,26 @@ test("F-2: accepting and applying an attack go by the side's ledger, not by wher
 });
 
 // 같은 사례의 죽은 대상. 놓이지 못한 부대는 시작부터 와해된 부대다.
-test("F-2: an attack on a target that is dead is judged like one on a target that lives", () => {
-  const sim = new WasmSim(small({ "defender-2": h(24, 10), "defender-3": h(40, 28) }));
-  expect(sim.all().units.filter((u) => u.side === "defender").map((u) => [u.id, u.status])).toContainEqual(["defender-4", "destroyed"]);
-  for (const target of ["defender-3", "defender-4"].map(id)) {
-    expect(sim.check("attacker", A1, { type: "attack", target, toward: h(24, 10) }), target).toBeNull();
-    expect(sim.apply("attacker", A1, { type: "attack", target, toward: h(24, 10) }), target).toBeNull();
-  }
+test("F-2: an attack on a target that is dead goes on, minute by minute, like one on a target that lives", () => {
+  const run = (target: UnitId) => {
+    const sim = new WasmSim(small({ "defender-2": h(24, 10), "defender-3": h(40, 28) }));
+    expect(sim.all().units.filter((u) => u.side === "defender").map((u) => [u.id, u.status])).toEqual(expect.arrayContaining([["defender-3", "ok"], ["defender-4", "destroyed"]]));
+    sim.refresh("attacker", none);
+    const links: AttackLinks = new Map([[A1, sim.view("attacker", none).contacts[0].contactId]]);
+    const order = { type: "attack", target, toward: h(24, 10) } as const;
+    const out: unknown[] = [sim.check("attacker", A1, order), sim.apply("attacker", A1, order)];
+    for (let minute = 0; minute < 30; minute++) {
+      out.push(sim.view("attacker", links));
+      sim.step();
+      out.push(sim.takeEvents("attacker"));
+      if (minute % 2) out.push(sim.refresh("attacker", links));
+    }
+    return out;
+  };
+  const lives = run(id("defender-3")), dead = run(id("defender-4"));
+  expect(lives.slice(0, 2)).toEqual([null, null]);
+  expect((lives[2] as SideView).myUnits.find((u) => u.id === A1)!.order).toEqual({ type: "attack", target: "c1" });
+  expect(dead).toEqual(lives);
 });
 
 test("a setup that the core does not take is refused as unavailable, like the TypeScript engine's", () => {

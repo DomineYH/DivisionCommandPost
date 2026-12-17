@@ -240,7 +240,7 @@ impl Live {
     }
 
     /// `AllView` of `src/api/fake/sim.ts`: everything, as it is. For the server alone.
-    pub fn all(&self) -> String {
+    pub fn all(&self) -> Result<String, Fail> {
         let cols = self.cols;
         let units = SIDES.into_iter().flat_map(|side| {
             let shown = self.b.view(side).units;
@@ -254,19 +254,19 @@ impl Live {
                 let mut unit = own_unit(cols, self.b.nation(side), &u, order);
                 unit["side"] = side_name(side).into();
                 unit["moving"] = moving(now).into();
-                unit["lost"] = (now.lost.round() as i32).into();
-                unit
+                unit["lost"] = narrow(now.lost.round())?.into();
+                Ok(unit)
             })
         });
-        let units: Value = units.collect();
+        let units = units.collect::<Result<Vec<Value>, Fail>>()?;
         let [attacker, defender] = self.b.tally();
         let losses = |x: &Tally| json!({ "strengthLost": x.strength_lost, "unitsDestroyed": x.units_destroyed });
-        json!({
+        let all = json!({
             "units": units,
             "score": { "attacker": tally_score(&attacker), "defender": tally_score(&defender) },
             "losses": { "attacker": losses(&attacker), "defender": losses(&defender) },
-        })
-        .to_string()
+        });
+        Ok(all.to_string())
     }
 
     /// Everything given to the battle from outside: the `inputs` of a replay.

@@ -16,7 +16,7 @@ const SHORT: i32 = 180;
 
 /// Both sides buy as the built-in AI does and deploy automatically.
 fn setup(map: &str, nations: [&str; 2], credits: [i32; 2], commanders: [&str; 2], seed: u32) -> Value {
-    let data = json(&data_json());
+    let data = json(&data_json().unwrap());
     let width = data["maps"].as_array().unwrap().iter().find(|m| m["id"] == map).unwrap()["width"].as_i64().unwrap() as i32;
     let side = |k: usize| {
         let (name, faction) = (SIDES[k], nations[k]);

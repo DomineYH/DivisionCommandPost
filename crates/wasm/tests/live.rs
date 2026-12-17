@@ -222,7 +222,7 @@ fn a_unit_never_seen_changes_nothing_that_the_side_is_told() {
             assert_eq!(x, y, "every {minutes}");
         }
         assert!(contacts > 0 && a.iter().any(|x| x[1].contains("engagement")), "every {minutes}");
-        let all = json(&battle.all());
+        let all = json(&battle.all().unwrap());
         assert!(all["losses"]["attacker"]["strengthLost"].as_i64() > Some(0));
     }
 }
@@ -233,7 +233,7 @@ fn an_unidentified_contact_has_three_keys_and_all_numbers_are_integers() {
     let mut b = live(&setup);
     let (mut unidentified, mut identified, mut events, mut orders) = (0, 0, 0, 0);
     for _ in 0..=360 {
-        let all = json(&b.all());
+        let all = json(&b.all().unwrap());
         assert_integers(&all, "all");
         let ai = maybe(&b.take_ai_orders());
         assert_integers(&ai, "ai");

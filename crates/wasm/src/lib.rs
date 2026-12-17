@@ -34,7 +34,7 @@ pub fn replay_hash(bytes: &[u8]) -> String {
 }
 
 #[wasm_bindgen(js_name = dataJson)]
-pub fn data_json() -> String {
+pub fn data_json() -> Result<String, Fail> {
     data::data_json()
 }
 
@@ -122,7 +122,7 @@ impl Live {
     pub fn resolve(&self, side: &str, contact: &str) -> Result<String, Fail> {
         self.0.resolve(side, contact)
     }
-    pub fn all(&self) -> String {
+    pub fn all(&self) -> Result<String, Fail> {
         self.0.all()
     }
     pub fn inputs(&self) -> String {

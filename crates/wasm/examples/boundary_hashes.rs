@@ -57,7 +57,7 @@ fn main() {
                 line(format!("events.{minute}.{side}"), &live.take_events(side).unwrap());
             }
             line(format!("ai.{minute}"), &live.take_ai_orders());
-            line(format!("all.{minute}"), &live.all());
+            line(format!("all.{minute}"), &live.all().unwrap());
         }
         if minute == minutes[2] {
             break;
