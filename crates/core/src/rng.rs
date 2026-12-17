@@ -2,7 +2,7 @@
 
 use crate::fx::Fx;
 
-#[derive(Clone, PartialEq, Eq, Debug)]
+#[derive(PartialEq, Eq, Debug)]
 pub struct Rng(u32);
 
 impl Rng {

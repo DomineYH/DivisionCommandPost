@@ -126,7 +126,6 @@ canon_struct! {
     }
 
     /// Weather of one three-hour turn starting at hour `h`.
-    #[derive(Clone, PartialEq, Eq, Debug)]
     pub struct Wx {
         pub k: WxKind,
         pub temp: i32,
