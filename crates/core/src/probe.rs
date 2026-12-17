@@ -7,10 +7,8 @@ use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
 use crate::rng::Rng;
-use crate::types::{Mobility, Side, UnitItem};
+use crate::types::{Mobility, SIDES, UnitItem};
 use crate::weather::gen_weather;
-
-const SIDES: [Side; 2] = [Side::Attacker, Side::Defender];
 
 /// One `name hash` line per module.
 pub fn core_hashes() -> String {

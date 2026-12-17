@@ -6,11 +6,13 @@ pub mod canon;
 pub mod coef;
 pub mod data;
 mod data_demo;
+pub mod decode;
 pub mod deploy;
 pub mod fx;
 pub mod hex;
 pub mod probe;
 pub mod rng;
+pub mod state;
 pub mod types;
 pub mod weather;
 
@@ -19,3 +21,6 @@ pub mod weather;
 pub fn core_hashes_wasm() -> String {
     probe::core_hashes()
 }
+
+#[cfg(test)]
+mod tests;
