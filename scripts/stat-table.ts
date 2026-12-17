@@ -11,17 +11,19 @@ type Rec = {
 type Ref = { record: string; read?: "value"; number?: number; text?: string; quote?: string; as?: string; also?: string[]; note?: string; estimated?: boolean };
 type Input = Ref | { undecided: [Ref, Ref] };
 type Item = { id: string; n: string; t: string; cnt: number } & Record<string, number | string>;
-type Nation = { name: string; items: Item[] };
+// level 없이 note만 있으면 "미정"이다. number는 등급 대신 기록의 수를 쓰는 매개변수용.
+type Grade = { level?: number; number?: number; note?: string; evidence: { record: string; quote: string }[] };
+type Nation = { name: string; items: Item[] } & Record<string, unknown>;
 export type Data = {
   records: Record<string, Rec>;
-  inputs: { units: Record<string, Record<string, Input>> };
+  inputs: { units: Record<string, Record<string, Input>>; factions: Record<string, Record<string, Grade>> };
   nations: Record<string, Nation>;
 };
 
 type Value = number | string | null;
 export type Cell = {
   key: string; stat: string; demo: Value; value: Value; status: "calc" | "rule";
-  formula?: string; used: string[]; records: string[]; flags: string[]; why?: "입력 기록 없음" | "구조 값" | "식 없음"; alt?: Cell;
+  formula?: string; used: string[]; records: string[]; flags: string[]; why?: "입력 기록 없음" | "구조 값" | "식 없음" | "미정"; alt?: Cell;
 };
 
 const DRAFT = "초안(사용자 승인 대기)", RULE = "게임 규칙";
@@ -117,6 +119,23 @@ const FORMULAS: Formula[] = [
   },
 ];
 
+const LOW_HIGH = ["낮음", "중간", "높음"];
+// 진영 값의 등급 척도. 배율은 모두 초안(사용자 승인 대기)이다. from: 다른 매개변수의 등급을 함께 쓴다.
+const PARAMS: { id: string; label: string; scope: "성향값" | "행동 매개변수"; accept: string; levels?: string[]; scale?: number[]; from?: string }[] = [
+  { id: "night", label: "야간 전투 배율", scope: "성향값", accept: "야간 전투의 훈련·숙련 서술. 야간 공격을 선호했다는 서술은 아래 야간 공격 선호도로 보낸다", levels: LOW_HIGH, scale: [0.8, 1, 1.25] },
+  { id: "supply", label: "탄약 보충 속도", scope: "성향값", accept: "포병 탄약의 보급 상태 서술. 식량·소화기 보급은 쓰지 않는다", levels: ["부족", "보통", "양호"], scale: [0.18, 0.25, 0.4] },
+  { id: "stealth", label: "은폐", scope: "성향값", accept: "위장·은폐 규율이나 접촉 전 미발견의 서술", levels: ["없음", "있음"], scale: [0, 1] },
+  { id: "mtnf", label: "산악 도보 속도 배율", scope: "성향값", accept: "산악 행군·산악전 훈련 서술", levels: ["기본", "산악 숙련"], scale: [0.6, 0.75] },
+  { id: "nmove", label: "야간 이동 감속 완화", scope: "성향값", accept: "야간 행군이 평소 방식이었다는 서술", levels: ["없음", "있음"], scale: [0, 1] },
+  { id: "hold", label: "후퇴를 시작하는 조직력", scope: "성향값", accept: "사기 붕괴 경향과 같은 기록", levels: LOW_HIGH, scale: [15, 28, 40], from: "collapse" },
+  { id: "night_attack", label: "야간 공격 선호도", scope: "행동 매개변수", accept: "야간 공격을 선호하거나 지시한 서술", levels: LOW_HIGH, scale: [0, 1, 2] },
+  { id: "infiltration", label: "침투 선호도", scope: "행동 매개변수", accept: "침투·우회를 통상 공격 방식으로 적은 서술", levels: LOW_HIGH, scale: [0, 1, 2] },
+  { id: "artillery_delay_min", label: "포병 반응 지연(분)", scope: "행동 매개변수", accept: "요청에서 탄착까지의 시간(수)" },
+  { id: "offensive_days", label: "공세 지속 한계(일)", scope: "행동 매개변수", accept: "공세가 이어진 일수(수)" },
+  { id: "discretion", label: "하급 부대 재량", scope: "행동 매개변수", accept: "하급 지휘관의 재량을 적은 교범·명령·평가", levels: LOW_HIGH, scale: [0, 1, 2] },
+  { id: "collapse", label: "사기 붕괴 경향", scope: "행동 매개변수", accept: "손실·고립 때 버티거나 무너진 서술", levels: LOW_HIGH, scale: [0, 1, 2] },
+];
+
 // 입력은 기록에 적힌 단위 그대로 두고 여기서 환산한다.
 const CONVERT: Record<string, [to: string, by: number]> = {
   range_yd: ["range_m", 0.9144],
@@ -206,25 +225,43 @@ export function compute(d: Data): Cell[] {
   return cells;
 }
 
+// 진영 성향값과 행동 매개변수. 등급을 주는 규칙은 문서의 "등급 척도" 절에 있다.
+export function grade(d: Data): Cell[] {
+  return Object.entries(d.nations).flatMap(([key, n]) => PARAMS.map((p): Cell => {
+    const g = d.inputs.factions[key]?.[p.from ?? p.id], demo = (n[p.id] ?? null) as Value, cell = { key, stat: p.id, demo };
+    if (!g) return { ...cell, value: demo, status: "rule", used: [], records: [], flags: [], why: "입력 기록 없음" };
+    const recs = g.evidence.map((e) => cite(d.records, e.record, e.quote)), src = { records: recs.map((r) => r.id), flags: g.note ? [g.note] : [] };
+    if (g.level === undefined && g.number === undefined) return { ...cell, value: demo, status: "rule", used: [], ...src, why: "미정" };
+    const where = `${key} ${p.id}`, value = g.level === undefined ? g.number : p.scale?.[g.level];
+    if (value === undefined) throw new Error(`${where}: 척도에 없는 등급이다`);
+    if (recs.some((r) => r.grade === "C" || r.period === "change")) throw new Error(`${where}: C등급이나 변화 시점 기록으로 등급을 줄 수 없다`);
+    if (!recs.some((r) => r.period === "baseline") && recs.length < 2) throw new Error(`${where}: 사례 한 건으로 등급을 줄 수 없다`);
+    return { ...cell, value, status: "calc", formula: `grade.${p.id}`, used: g.level === undefined ? [] : [p.levels![g.level]], ...src };
+  }));
+}
+
 const row = (cols: (string | number)[]) => `| ${cols.join(" | ")} |`;
 const table = (head: string[], rows: (string | number)[][]) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
 const RULE_VALUE = "게임 규칙 값(고증 근거 없음)";
-const label = (stat: string) => STATS.find((s) => s.id === stat)!.label;
+const label = (stat: string) => [...STATS, ...PARAMS].find((s) => s.id === stat)!.label;
 
 function renderCounts(cells: Cell[]) {
   const line = (name: string, cs: Cell[]) => {
     const calc = cs.filter((c) => c.status === "calc"), why = (w: Cell["why"]) => cs.filter((c) => c.why === w).length, flag = (f: string) => calc.filter((c) => c.flags.includes(f)).length;
-    return [name, cs.length, calc.length, cs.length - calc.length, why("구조 값"), why("식 없음"), why("입력 기록 없음"), flag("추정"), flag("C등급만"), flag("다른 시점"), flag(ALL_RULE)];
+    return [name, cs.length, calc.length, cs.length - calc.length, why("구조 값"), why("식 없음"), why("입력 기록 없음"), why("미정"), flag("추정"), flag("C등급만"), flag("다른 시점"), flag(ALL_RULE)];
   };
-  const groups = [{ name: "표시 능력치", ids: STATS.filter((s) => s.scope === "표시") }, { name: "내부 값", ids: STATS.filter((s) => s.scope === "내부") }];
+  const groups = [
+    { name: "표시 능력치", ids: STATS.filter((s) => s.scope === "표시") }, { name: "내부 값", ids: STATS.filter((s) => s.scope === "내부") },
+    { name: "진영 성향값", ids: PARAMS.filter((p) => p.scope === "성향값") }, { name: "행동 매개변수", ids: PARAMS.filter((p) => p.scope === "행동 매개변수") },
+  ];
   return table(
-    ["능력치", "칸", "계산", RULE_VALUE, "그중 구조 값", "그중 식 없음", "그중 입력 기록 없음", "계산 중 추정", "계산 중 C등급만", "계산 중 다른 시점", "계산 중 입력이 모두 게임 규칙 값"],
+    ["능력치", "칸", "계산", RULE_VALUE, "그중 구조 값", "그중 식 없음", "그중 입력 기록 없음", "그중 미정", "계산 중 추정", "계산 중 C등급만", "계산 중 다른 시점", "계산 중 입력이 모두 게임 규칙 값"],
     groups.flatMap((g) => [...g.ids.map((s) => line(s.label, cells.filter((c) => c.stat === s.id))), line(`**${g.name} 합계**`, cells.filter((c) => g.ids.some((s) => s.id === c.stat)))]),
   );
 }
 
 function renderOverview(d: Data, cells: Cell[]) {
-  const show = (c: Cell) => c.status === "rule" ? `${c.demo}` : `**${c.value}${c.alt ? `/${c.alt.value}` : ""}**${c.value === c.demo && !c.alt ? "" : ` (${c.demo})`}`;
+  const show = (c: Cell) => c.status === "rule" ? `${c.demo}` : `**${c.value}${c.alt ? `/${c.alt.value}` : ""}**${c.flags.includes(ALL_RULE) ? "†" : ""}${c.value === c.demo && !c.alt ? "" : ` (${c.demo})`}`;
   return Object.entries(d.nations).map(([k, n]) => `#### ${n.name} (\`${k}\`)\n\n${table(
     ["부대", ...STATS.map((s) => s.label)],
     n.items.map((it) => [`\`${it.id}\``, ...cells.filter((c) => c.key === `${k}/${it.id}`).map(show)]),
@@ -240,13 +277,26 @@ function renderUnit(d: Data, title: string, cells: Cell[]) {
     ]))}`;
 }
 
-export function render(d: Data, cells: Cell[]) {
+function renderGrades(d: Data, cells: Cell[], scope: string) {
+  const show = (v: Value) => (v === null ? "비움" : `${v}`);
+  return table(["값", "진영", "데모", "새 값", "등급", "근거 기록과 인용", "표시"], PARAMS.filter((p) => p.scope === scope).flatMap((p) => cells.filter((c) => c.stat === p.id).map((c) => [
+    p.scope === "성향값" ? `${p.label} \`${p.id}\`` : p.label, d.nations[c.key].name, c.demo === null ? "없음" : `${c.demo}`, show(c.value), c.used[0] ?? "—",
+    d.inputs.factions[c.key]?.[p.from ?? p.id]?.evidence.map((e) => `${e.record}(${d.records[e.record].grade}) "${e.quote}"`).join("<br>") ?? "—",
+    [...(c.status === "rule" ? [RULE_VALUE, c.why!] : []), ...c.flags].join(" · "),
+  ])));
+}
+
+export function render(d: Data) {
+  const cells = compute(d), grades = grade(d);
   const used = (id: string) => cells.filter((c) => c.formula === id).length;
   return [
-    "### 세기 표", renderCounts(cells),
+    "### 세기 표", renderCounts([...cells, ...grades]),
     "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, [...[...f.inputs, ...(f.stats ?? [])].map((i) => `\`${i}\``), ...(f.optional ?? []).map((i) => `(\`${i}\`)`)].join(", "), used(f.id)])),
     "### 계수 표", table(["계수", "값", "상태", "이유"], Object.entries(K).map(([k, c]) => [`\`${k}\``, c.v, c.status, c.why])),
-    "### 한눈에 보기", "굵은 값은 계산값이고 괄호는 다른 데모 값이다. 굵지 않은 값은 게임 규칙 값(고증 근거 없음)이다. `a/b`는 미정 입력의 두 값이다.", renderOverview(d, cells),
+    "### 등급 척도 표", table(["값", "갈래", "근거로 인정하는 서술", "등급 → 값", "상태"], PARAMS.map((p) => [p.scope === "성향값" ? `${p.label} \`${p.id}\`` : p.label, p.scope, p.accept, p.scale ? p.scale.map((v, i) => `${p.levels![i]} ${v}`).join(" · ") : "기록의 수 그대로", DRAFT])),
+    "### 진영 성향값", renderGrades(d, grades, "성향값"),
+    "### 행동 매개변수", "내장 AI의 가중치와 외부 AI 지침문에만 쓴다. **플레이어에게 강제하지 않는다.**", renderGrades(d, grades, "행동 매개변수"),
+    "### 한눈에 보기", "굵은 값은 계산값이고 괄호는 다른 데모 값이다. 굵지 않은 값은 게임 규칙 값(고증 근거 없음)이다. `a/b`는 미정 입력의 두 값이다. `†`는 식으로 계산했지만 입력이 모두 게임 규칙 값이라 고증 근거가 없는 비용이다.", renderOverview(d, cells),
     "### 부대별 결과표", ...Object.entries(d.nations).flatMap(([k, n]) => n.items.map((it) => renderUnit(d, `\`${k}/${it.id}\` ${it.n}`, cells.filter((c) => c.key === `${k}/${it.id}`)))),
   ].join("\n\n");
 }
@@ -269,7 +319,7 @@ export function load(): Data {
 }
 
 if (import.meta.main) {
-  const d = load(), body = render(d, compute(d));
+  const body = render(load());
   if (process.argv.includes("--write")) writeFileSync(DOC, splice(readFileSync(DOC, "utf8"), body));
   else console.log(body);
 }

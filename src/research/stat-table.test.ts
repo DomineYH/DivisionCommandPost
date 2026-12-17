@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { ALL_RULE, compute, DOC, load, render, splice, type Cell, type Data } from "../../scripts/stat-table";
+import { ALL_RULE, compute, DOC, grade, load, render, splice, type Cell, type Data } from "../../scripts/stat-table";
 
 const data = load(), cells = compute(data);
 const find = (cs: Cell[], key: string, stat: string) => cs.find((c) => c.key === key && c.stat === stat)!;
@@ -14,7 +14,7 @@ const withInput = (unit: string, name: string, input: unknown): Data => {
 
 test("문서의 생성 구간은 스크립트 출력과 글자 그대로 같다", () => {
   const doc = readFileSync(DOC, "utf8");
-  expect(splice(doc, render(data, cells))).toBe(doc);
+  expect(splice(doc, render(data))).toBe(doc);
 });
 
 test("생성 구간 표지가 없거나 둘 이상이면 거절한다", () => {
@@ -134,4 +134,38 @@ test("비용은 본부를 뺀 34칸을 계산하고, 기록이 하나도 없는 
   expect(cost.filter((c) => c.status === "calc")).toHaveLength(34);
   expect(cost.filter((c) => c.status === "rule").map((c) => [c.key, c.value])).toEqual([["rok/hq", 0], ["kpa/hq", 0], ["pva/hq", 0], ["ija/hq", 0]]);
   expect(cost.filter((c) => c.flags.includes(ALL_RULE)).every((c) => c.records.length === 0)).toBe(true);
+});
+
+describe("진영 성향값과 행동 매개변수", () => {
+  const grades = grade(data);
+  test("진영마다 성향값 6칸과 행동 매개변수 6칸이 등급이거나 게임 규칙 값이다", () => {
+    expect(grades).toHaveLength(48);
+    for (const c of grades) {
+      if (c.status === "calc") expect(c.records.length, `${c.key} ${c.stat}`).toBeGreaterThan(0);
+      else expect([c.value, !!c.why], `${c.key} ${c.stat}`).toEqual([c.demo, true]);
+    }
+  });
+  test("기준 시점 기록으로 등급을 준 칸", () => {
+    expect(Object.fromEntries(grades.filter((c) => c.status === "calc").map((c) => [`${c.key} ${c.stat}`, c.value]))).toEqual({
+      "rok supply": 0.18,
+      "kpa night": 1.25, "kpa mtnf": 0.75, "kpa night_attack": 2, "kpa infiltration": 2,
+      "pva supply": 0.18, "pva stealth": 1, "pva nmove": 1, "pva night_attack": 2, "pva infiltration": 2,
+      "ija hold": 15, "ija night_attack": 2, "ija infiltration": 2, "ija collapse": 0,
+    });
+  });
+  const withGrade = (g: Data["inputs"]["factions"][string][string], name = "collapse") => {
+    const d = structuredClone(data);
+    d.inputs.factions.rok[name] = g;
+    return d;
+  };
+  test("변화 시점 기록, C등급 기록, 사례 한 건으로는 등급을 줄 수 없다", () => {
+    expect(() => grade(withGrade({ level: 2, evidence: [{ record: "rok-106", quote: "did not stop" }] }))).toThrow("변화 시점");
+    expect(() => grade(withGrade({ level: 2, evidence: [{ record: "pva-009", quote: "850" }] }))).toThrow("C등급");
+    expect(() => grade(withGrade({ level: 2, evidence: [{ record: "rok-102", quote: "panicked" }] }))).toThrow("사례 한 건");
+    expect(() => grade(withGrade({ level: 2, evidence: [{ record: "rok-094", quote: "없는 글" }] }))).toThrow("인용");
+  });
+  test("등급 대신 수를 쓰는 매개변수는 기록의 수가 그대로 나온다", () => {
+    const d = withGrade({ number: 4, evidence: [{ record: "rok-041", quote: "a few days of combat" }] }, "offensive_days");
+    expect(find(grade(d), "rok", "offensive_days")).toMatchObject({ status: "calc", value: 4, records: ["rok-041"] });
+  });
 });
