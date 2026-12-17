@@ -1,5 +1,6 @@
 //! A battle: setup, the order of a minute, end and score. Orders from outside come in through `intake`.
 
+use crate::ai;
 use crate::canon::{Canon, canon_enum, sha256, sha256_hex};
 use crate::coef::*;
 use crate::combat;
@@ -185,6 +186,11 @@ impl Battle {
         let mut b = Battle { env, s, out: Out::default() };
         set_env(&b.env, &mut b.s);
         vision::update(&b.env, &mut b.s);
+        for side in SIDES {
+            if setup.sides[side as usize].commander == Commander::Builtin {
+                ai::assign(&b.env, &mut b.s, side);
+            }
+        }
         Ok(b)
     }
 
@@ -209,6 +215,7 @@ impl Battle {
         let (env, s, out) = (&self.env, &mut self.s, &mut self.out);
         set_env(env, s);
         vision::update(env, s);
+        ai::tick(env, s, out);
         combat::tick(env, s, out);
         support::artillery_tick(env, s, out);
         support::patrol_tick(env, s);

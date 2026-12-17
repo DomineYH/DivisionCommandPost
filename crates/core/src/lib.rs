@@ -2,6 +2,7 @@
 //! Integer and fixed-point arithmetic only: no floating point, so every target
 //! produces the same bytes. The contract is docs/adr/0001-determinism-contract.md.
 
+mod ai;
 pub mod battle;
 pub mod canon;
 pub mod coef;

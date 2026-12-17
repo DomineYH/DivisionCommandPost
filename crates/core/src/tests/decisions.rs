@@ -1,12 +1,14 @@
 //! The decisions on what a side may know, from `src/engine/decisions.test.ts`.
 
 use super::kit::*;
-use crate::battle::{Battle, Reject};
+use crate::battle::{AiAct, AiOrder, Battle, Reject};
+use crate::data::DEMO;
 use crate::fx::Fx;
 use crate::hex::dist;
+use crate::probe::auto_setup;
 use crate::replay::Command;
 use crate::state::*;
-use crate::types::SIDES;
+use crate::types::{MapId, NationId, SIDES, UnitKind};
 use crate::types::Side::{Attacker, Defender};
 
 /// Level at which the attacker observes unit number `n`.
@@ -256,4 +258,95 @@ fn c3_hidden_position_and_death_do_not_change_decisions() {
         compared += 1;
     }
     assert!(compared > 3);
+}
+
+// The built-in AI.
+
+const ATTACKER_BUILTIN: [Commander; 2] = [Commander::Builtin, Commander::Manual];
+
+#[test]
+fn d1_builtin_recon_patrols_to_a_ghost() {
+    // u2 sees the enemy that is 7 hexes from the reconnaissance u1, then goes away.
+    let units = [(Attacker, "rec", 24, 13), (Attacker, "reg", 24, 8), (Defender, "reg", 24, 6)];
+    let mut b = mini(&units, ATTACKER_BUILTIN);
+    b.step();
+    assert_ne!(seen(&b, 3), 0);
+    assert!(b.s.vis[0][hex(24, 6) as usize]);
+    edit(&mut b, |s| {
+        put(s, 2, 2, 4);
+        s.units[2].alive = false;
+    });
+    steps(&mut b, 8); // u1 decides in minute 9.
+    let patrol = b.take_ai_orders().into_iter().find(|o| o.unit == 0 && matches!(o.act, AiAct::Patrol(_)));
+    assert_eq!(patrol.unwrap().act, AiAct::Patrol(hex(24, 6)));
+}
+
+#[test]
+fn d2_builtin_attack_follows_the_ledger_and_falls_back_to_a_move() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 12)], ATTACKER_BUILTIN);
+    edit(&mut b, |s| s.units[1].str = Fx::from_int(40));
+    steps(&mut b, 9); // u1 decides in minute 9: a weak enemy in the next hex.
+    let order = b.s.units[0].order.clone();
+    assert!(matches!(order, Some(Order::Attack { tid: 1, toward, ai: true, .. }) if toward == hex(24, 12)), "{order:?}");
+    edit(&mut b, |s| {
+        put(s, 2, 40, 5);
+        s.units[1].id_until = -4; // Contact is over, and so are the three minutes of tracking after it.
+    });
+    b.step();
+    assert_eq!(b.s.units[0].order, Some(Order::Move { dest: hex(24, 12) }));
+}
+
+#[test]
+fn c2_unidentified_contacts_differ_only_by_branch() {
+    // u1 and u2 observe u4 and u5 three hexes away without identifying them. The battery u3 chooses between them.
+    let world = |hidden| {
+        let units = [(Attacker, "reg", 24, 13), (Attacker, "reg", 27, 13), (Attacker, "m2", 24, 16), (Defender, "reg", 24, 10), (Defender, hidden, 27, 10)];
+        let mut b = mini(&units, ATTACKER_BUILTIN);
+        let log = [(); 8].map(|_| {
+            b.step();
+            (attacker_view(&b), b.take_ai_orders())
+        });
+        (b, log)
+    };
+    let ((inf, inf_log), (art, art_log)) = (world("reg"), world("a76"));
+    assert_eq!([inf.item(4).t, art.item(4).t], [UnitKind::Inf, UnitKind::Art]); // The battles do differ.
+    for b in [&inf, &art] {
+        assert_eq!(b.s.seen[0], [0, 0, 0, 1, 1, 0, 0]);
+    }
+    assert_eq!(art_log, inf_log);
+    assert_eq!(inf.s.units[2].mission.as_ref().unwrap().idx, hex(24, 10)); // Equally worth it: the lower number.
+}
+
+#[test]
+fn d5_each_side_picks_its_commander() {
+    // Half an hour. Returns the orders of the AI.
+    let run = |commanders, manual: &[&str]| {
+        let mut b = Battle::new(&DEMO, &auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders)).unwrap();
+        manual.iter().for_each(|id| b.set_manual(id, true));
+        steps(&mut b, 30);
+        let orders = b.take_ai_orders();
+        (b, orders)
+    };
+    let of = |b: &Battle, orders: &[AiOrder], side| orders.iter().filter(|o| b.s.units[o.unit as usize].side == side).count();
+    let auto = |b: &Battle, side| -> Vec<bool> {
+        let guns = b.s.units.iter().zip(0..).filter(|(x, u)| x.side == side && b.item(*u).rng > 0);
+        guns.map(|(x, _)| x.auto).collect()
+    };
+
+    let (b, orders) = run([Commander::Manual, Commander::Builtin], &[]);
+    assert_eq!(of(&b, &orders, Attacker), 0);
+    assert!(of(&b, &orders, Defender) > 0);
+    assert!(auto(&b, Attacker).iter().all(|on| !on));
+    assert!(auto(&b, Defender).iter().all(|on| *on));
+
+    let (b, orders) = run([Commander::Builtin, Commander::External], &[]);
+    assert!(of(&b, &orders, Attacker) > 0);
+    assert_eq!(of(&b, &orders, Defender), 0);
+    assert!(auto(&b, Defender).iter().all(|on| *on));
+
+    let first = orders[0].unit;
+    let id = b.s.units[first as usize].id.clone();
+    let (b, orders) = run([Commander::Builtin, Commander::External], &[&id, "u11"]);
+    assert!(orders.iter().all(|o| o.unit != first));
+    assert!(b.item(10).rng > 0 && !b.s.units[10].auto);
 }

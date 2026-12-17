@@ -54,3 +54,25 @@ fn o1_entrenchment_below_level_two_does_not_change_auto_fire() {
     assert_eq!(dug_log, plain_log);
     assert_eq!(plain_log[5].1, Some(hex(24, 11))); // Equally worth it: the contact with the lower number.
 }
+
+#[test]
+fn o1_hidden_morale_and_low_entrenchment_do_not_change_the_attack_decision() {
+    // u9 decides in the first minute, before the fighting, whether to attack the identified u10 in the next hex.
+    let world = |org, ent| {
+        let far = [6, 9, 12, 15, 18, 21].map(|r| (Attacker, "reg", 2, r));
+        let units = [&KEEP[..], &far, &[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 12)]].concat();
+        let mut b = mini(&units, [Commander::Builtin, Commander::Manual]);
+        edit(&mut b, |s| (s.units[9].org, s.units[9].ent) = (Fx::from_int(org), ent));
+        b.step();
+        let mut orders = b.take_ai_orders();
+        orders.retain(|o| o.unit == 8);
+        (b, orders)
+    };
+    let ((strong, strong_orders), (weak, weak_orders)) = (world(100, 270), world(30, 0));
+    let (x, y) = (&strong.s.units[9], &weak.s.units[9]); // The battles do differ, also after a minute of recovery.
+    assert!(x.org - y.org > Fx::from_int(60));
+    assert_eq!([x.ent / 180, y.ent / 180], [1, 0]);
+    assert_eq!(strong.s.seen[0][9], 2);
+    assert_eq!(weak_orders, strong_orders);
+    assert_eq!(weak.s.units[8].order, strong.s.units[8].order);
+}

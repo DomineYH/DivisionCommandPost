@@ -269,7 +269,7 @@ pub const GHOST_FIRE_P: Fx = pct(12);
 /// Reconnaissance: the defender's wait, the distance of an objective worth moving to, and where it stops short (:65).
 pub const REC_WAIT_MIN: i32 = 120;
 pub const REC_OBJ_FAR: i32 = 5;
-pub const REC_STANDOFF: i32 = 4;
+pub const REC_STANDOFF: usize = 4;
 /// Patrols of the built-in AI: range (:67, :68), random columns and their offset, rows ahead (:69).
 pub const REC_PATROL: i32 = 8;
 pub const REC_SCATTER: u32 = 7;

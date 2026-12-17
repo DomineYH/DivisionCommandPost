@@ -1,11 +1,12 @@
 //! Orders from outside, from `src/engine/battle.test.ts`: why they are refused, and that refusals change nothing.
 
 use super::kit::{MANUAL, hex as at, mini, steps};
-use crate::battle::{Battle, Event, OffMap, Reject};
+use crate::battle::{AiReason, Battle, Event, OffMap, Reject};
 use crate::data::DEMO;
 use crate::orders::order_fire;
 use crate::probe::auto_setup;
 use crate::replay::{Command, Input};
+use crate::state::Commander;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId};
 
@@ -115,4 +116,20 @@ fn a_unit_that_found_no_room_takes_no_part() {
     assert_eq!(b.apply(Attacker, "u11", &Command::Fire { to }), Ok(Some(Reject::Dead)));
     b.step();
     assert!(Battle::restore(&DEMO, MapId::Baek, &b.save()).is_ok());
+}
+
+#[test]
+fn ai_orders_are_taken_once_and_taking_keeps_the_hash() {
+    let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 1, 100, [Commander::Builtin; 2]);
+    let [mut a, mut b] = [(); 2].map(|_| Battle::new(&DEMO, &setup).unwrap());
+    let mut taken = Vec::new();
+    for _ in 0..30 {
+        a.step();
+        b.step();
+        taken.extend(a.take_ai_orders());
+        assert_eq!(a.take_ai_orders(), []);
+    }
+    assert!(taken.iter().any(|o| o.reason == AiReason::GoToObjective));
+    assert_eq!(b.take_ai_orders(), taken);
+    assert_eq!(a.hash(), b.hash());
 }

@@ -1,6 +1,7 @@
 //! The rules at their thresholds: one raw unit (2^-32) below, at, and one above.
 
 use super::kit::*;
+use crate::ai::think;
 use crate::battle::{Battle, Event};
 use crate::fx::Fx;
 use crate::state::*;
@@ -82,4 +83,21 @@ fn supply_fills_a_round_in_151_minutes() {
     assert_eq!(b.s.units[0].ammo, Fx::ONE - Fx::from_raw(46));
     b.step();
     assert!(b.s.units[0].ammo >= Fx::ONE);
+}
+
+/// ai.ts:59: a battery fires on ghosts only with at most half a round missing. The draw itself shows the threshold, since
+/// the numbers drawn are part of the rules.
+#[test]
+fn ghosts_are_fired_at_with_a_full_load_only() {
+    let mut b = mini(&[(Defender, "a76", 24, 20)], MANUAL);
+    assert!(b.s.units[0].emplaced);
+    let least = Fx::from_int(b.item(0).ammo) - Fx::HALF;
+    for (ammo, draws) in [(least - RAW, 0), (least, 1), (least + RAW, 1)] {
+        edit(&mut b, |s| s.units[0].ammo = ammo);
+        let mut rng = b.s.rng.clone();
+        (0..draws).for_each(|_| _ = rng.next_u32());
+        think(&b.env, &mut b.s, &mut b.out, 0);
+        assert_eq!(b.s.rng, rng);
+        assert_eq!(b.take_ai_orders(), []); // There are no ghosts.
+    }
 }

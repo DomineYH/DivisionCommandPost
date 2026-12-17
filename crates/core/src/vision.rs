@@ -75,7 +75,7 @@ fn visible(env: &Env, s: &State, side: Side) -> Vec<bool> {
     let mut vis = vec![false; m.n()];
     for (_, o) in own(s, side) {
         let here = at(o);
-        let (q, r) = (here as i32 % m.raw.cols, m.row(here));
+        let (q, r) = (m.col(here), m.row(here));
         let range = base_range(env, s, o);
         let reach = range + HEIGHT_MAX;
         for r in (r - reach).max(0)..=(r + reach).min(m.raw.rows - 1) {
