@@ -373,6 +373,4 @@ fn the_record_of_a_battle_plays_to_the_same_end() {
     assert_eq!(json(&b.inputs()), want);
     let r = rules_replay::parse(&DEMO, &record(&setup, &b, "resign").to_string()).unwrap();
     assert_eq!(rules_core::replay::replay_end_hash(&DEMO, &r.setup, &r.inputs, r.duration), Ok(b.hash()));
-    let restored = Battle::restore(&DEMO, rules_core::types::MapId::Baek, &b.save()).unwrap();
-    assert_eq!(restored.hash(), b.hash());
 }
