@@ -12,9 +12,9 @@ async function restrictedImports(filePath: string, source: string) {
 }
 
 const outside = ["app/battle/page.tsx", "src/components/X.tsx"];
-const fakeImports = ["@/api/fake/server", "../../src/api/fake/server", "@/api/fake"];
+const hiddenImports = ["@/api/fake/server", "../../src/api/fake/server", "@/api/fake", "@/api/core", "../../src/api/core", "@/api/core/pkg/rules_wasm"];
 
-test.each(outside.flatMap((file) => fakeImports.map((source) => [file, source])))(
+test.each(outside.flatMap((file) => hiddenImports.map((source) => [file, source])))(
   "%s may not import %s",
   async (file, source) => {
     expect(await restrictedImports(file, source)).toHaveLength(1);

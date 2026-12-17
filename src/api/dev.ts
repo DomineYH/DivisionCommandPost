@@ -1,5 +1,5 @@
 // 개발용 설정: 지연(0·1·3초)과 자동 로그인. 실제 API를 붙이는 M3·M4에서 지운다.
-import { devServer } from "@/api/fake/seed";
+import { liveServer } from "@/api/fake/seed";
 import type { Delay } from "@/api/fake/server";
 
 const KEY = "dcp.dev.delaySec";
@@ -14,7 +14,7 @@ export function getDelay(): Delay {
 export function setDelay(sec: Delay) {
   if (!DELAYS.includes(sec)) throw new Error(`지연은 ${DELAYS.join("·")}초 중 하나다`);
   localStorage.setItem(KEY, String(sec));
-  devServer(sec).setDelay(sec);
+  liveServer()?.setDelay(sec); // 서버가 아직 없으면 만들 때 읽는다
 }
 
 const SIGN_IN = "dcp.dev.signIn";

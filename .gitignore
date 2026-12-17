@@ -9,5 +9,6 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 target/
+src/api/core/pkg/
 test-results/
 playwright-report/

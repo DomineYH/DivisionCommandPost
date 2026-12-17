@@ -11,8 +11,8 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // 화면은 GameApi(@/api)만 본다. 가짜 서버와 엔진을 직접 import하는 곳은 src/api 안뿐이다 (#23, #24).
-    ignores: ["src/api/**"],
+    // 화면은 GameApi(@/api)만 본다. 가짜 서버·엔진·WASM 코어를 직접 import하는 곳은 src/api 안뿐이다 (#23, #24, #49). 해시 스크립트는 engines 검사의 것이다.
+    ignores: ["src/api/**", "scripts/wasm-hashes.mjs"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -21,6 +21,10 @@ export default defineConfig([
             {
               group: ["@/api/fake", "@/api/fake/**", "**/api/fake", "**/api/fake/**"],
               message: "가짜 서버는 @/api(GameApi)로만 쓴다.",
+            },
+            {
+              group: ["@/api/core", "@/api/core/**", "**/api/core", "**/api/core/**"],
+              message: "규칙 코어는 @/api(GameApi)로만 쓴다.",
             },
             {
               group: ["@/engine", "@/engine/**", "**/engine", "**/engine/**"],
@@ -86,5 +90,5 @@ export default defineConfig([
       "no-restricted-properties": "off",
     },
   },
-  globalIgnores([".next/**", "next-env.d.ts", "target/**", "test-results/**", "playwright-report/**"]),
+  globalIgnores([".next/**", "next-env.d.ts", "target/**", "src/api/core/pkg/**", "test-results/**", "playwright-report/**"]),
 ]);
