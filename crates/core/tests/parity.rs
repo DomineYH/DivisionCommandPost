@@ -44,6 +44,10 @@ fn side(v: &Value) -> Side {
     [Side::Attacker, Side::Defender].into_iter().find(|s| key(s) == *v).unwrap()
 }
 
+fn counts(v: &Value) -> Vec<u8> {
+    rows(v).iter().map(|x| int(x) as u8).collect()
+}
+
 #[test]
 fn rng_stream() {
     for f in rows(&fixture("rng")) {
@@ -223,8 +227,7 @@ fn rosters() {
     assert_eq!(rows(&f["buildRoster"]).len(), 12);
     for f in rows(&f["buildRoster"]) {
         let n = nation(&f["nation"]);
-        let picks: Vec<u8> = rows(&f["picks"]).iter().map(|x| int(x) as u8).collect();
-        let got: Vec<_> = build_roster(n, &picks).iter().map(|e| json!([n.items[e.item as usize].id, e.name, e.grp])).collect();
+        let got: Vec<_> = build_roster(n, &counts(&f["picks"])).iter().map(|e| json!([n.items[e.item as usize].id, e.name, e.grp])).collect();
         assert_eq!(json!(got), f["roster"], "{} {}", f["nation"], f["picks"]);
     }
 }
@@ -232,12 +235,12 @@ fn rosters() {
 #[test]
 fn automatic_deployment() {
     let f = fixture("deploy");
-    assert_eq!(rows(&f["autoDeploy"]).len(), 96);
+    assert_eq!(rows(&f["autoDeploy"]).len(), 144);
     for f in rows(&f["autoDeploy"]) {
         let (m, n) = (prep_map(&DEMO.maps[map_id(&f["map"])]), nation(&f["nation"]));
-        let roster = build_roster(n, &ai_pick(n, int(&f["credits"]) as i32));
+        let roster = build_roster(n, &counts(&f["picks"]));
         let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
-        let label = format!("{} {} {} {}", f["map"], f["nation"], f["side"], f["credits"]);
+        let label = format!("{} {} {} {}", f["map"], f["nation"], f["side"], f["picks"]);
         assert_eq!(json!(auto_deploy(&m, side(&f["side"]), &items)), f["idx"], "{label}");
     }
 }

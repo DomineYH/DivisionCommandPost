@@ -74,14 +74,16 @@ const fixtures: Record<string, () => unknown> = {
   deploy: () => {
     const dense = (n: NationId, p: Picks) => NATIONS[n].items.map((it) => p[it.id] || 0);
     const all = (n: NationId): Picks => Object.fromEntries(NATIONS[n].items.map((it) => [it.id, it.max]));
+    const crowd = (n: NationId): Picks => Object.fromEntries(NATIONS[n].items.map((it) => [it.id, it.id === "hq" || it.id === "reg" ? 1 : 6]));
     const items = NATION_IDS.flatMap((n) => NATIONS[n].items);
     return {
       aiPick: NATION_IDS.map((nation) => ({ nation, byCredits: range(261).map((c) => dense(nation, aiPick(nation, c))) })),
       buildRoster: NATION_IDS.flatMap((nation) => [aiPick(nation, 100), aiPick(nation, 130), all(nation)].map((p) => ({
         nation, picks: dense(nation, p), roster: buildRoster(nation, p).map((x) => [x.item.id, x.name, x.grp]),
       }))),
-      autoDeploy: MAP_IDS.flatMap((map) => NATION_IDS.flatMap((nation) => SIDES.flatMap((side) => [40, 100, 130, 250].map((credits) => ({
-        map, nation, side, credits, idx: autoDeploy(MAPS[map], side, buildRoster(nation, aiPick(nation, credits)).map((x) => x.item)),
+      // 크레딧 편성 넷, 전부 상한, 그리고 같은 자리를 다투어 밀려나는 일이 잦은 편성 하나
+      autoDeploy: MAP_IDS.flatMap((map) => NATION_IDS.flatMap((nation) => SIDES.flatMap((side) => [...[40, 100, 130, 250].map((c) => aiPick(nation, c)), all(nation), crowd(nation)].map((p) => ({
+        map, nation, side, picks: dense(nation, p), idx: autoDeploy(MAPS[map], side, buildRoster(nation, p).map((x) => x.item)),
       }))))),
       canPlace: MAP_IDS.flatMap((map) => SIDES.flatMap((side) => MOBILITIES.map((mv) => {
         const m = MAPS[map], t = items.find((x) => x.mv === mv)!, occ = new Uint8Array(m.n);
