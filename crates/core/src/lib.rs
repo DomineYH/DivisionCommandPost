@@ -34,5 +34,12 @@ pub fn core_hashes_wasm() -> String {
     probe::core_hashes()
 }
 
+/// The end hash of the replay in `bytes` (`replay::replay_bytes`), or `error: ...`.
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(js_name = replayHash)]
+pub fn replay_hash_wasm(bytes: &[u8]) -> String {
+    replay::replay_end_hash_from_bytes(&data::DEMO, bytes).unwrap_or_else(|e| format!("error: {e:?}"))
+}
+
 #[cfg(test)]
 mod tests;
