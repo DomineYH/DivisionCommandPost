@@ -102,7 +102,6 @@ version = "0.0.0"
 dependencies = [
  "serde_json",
  "sha2",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -111,6 +110,16 @@ version = "0.0.0"
 dependencies = [
  "rules-core",
  "serde_json",
+]
+
+[[package]]
+name = "rules-wasm"
+version = "0.0.0"
+dependencies = [
+ "rules-core",
+ "rules-replay",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]
