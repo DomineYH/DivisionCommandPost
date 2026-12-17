@@ -2,11 +2,15 @@
 // 1) 엔진 step() 평균: 전장 3곳, 국군 공격 대 북한군 방어, 크레딧 100(공격 130), 내장 AI 대 내장 AI, aiPick·autoDeploy, 시드 12345, 2,160분.
 // 2) 가짜 서버 따라잡기: 방 경로 내장 AI 대 내장 AI 전투에서 탭이 잠들었다 깬 것처럼 2,160분을 sync 한 번에 따라잡는 시간.
 import { appendFileSync } from "node:fs";
+import { loadavg } from "node:os";
 import { expect, test } from "vitest";
 import type { Side } from "@/api/types";
+import { refreshAll } from "@/api/fake/battle";
 import { EngineSim, setupOf } from "@/api/fake/engineSim";
 import { aiLoadout } from "@/api/fake/data";
+import { FromTruth } from "@/api/fake/fromTruth";
 import { roomMatch } from "@/api/fake/testkit";
+import { WasmSim } from "@/api/fake/wasmSim";
 import { autoDeploy, MAPS, NATIONS, type MapId } from "@/engine";
 
 const out = process.env.PERF_OUT;
@@ -38,18 +42,36 @@ test.skipIf(!out)("engine step() per game minute, 2,160 minutes on each map", ()
   }
 }, 600_000);
 
+// M1과 같은 방법(docs/checks/m1.md)으로 두 엔진을 번갈아 잰다. 서버가 하는 일은 같고 m.sim만 다르다.
 test.skipIf(!out)("fake server: one sync that catches up a whole battle", async () => {
-  const r = await roomMatch("friendly", 1);
-  await r.def.submitLoadout(r.matchId, { faction: "kpa", units: aiLoadout("kpa", 100), command: { mode: "builtin" } });
-  await r.atk.submitLoadout(r.matchId, { faction: "rok", units: aiLoadout("rok", 130), command: { mode: "builtin" } });
-  r.srv.matches.get(r.matchId)!.seed = 12345; // 엔진 측정과 같은 시드
-  r.clock.advance(600_000);
-  expect(await r.atk.sync(r.matchId)).toMatchObject({ phase: "battle", gameTime: 0 });
-  r.clock.advance(2160 * 1000);
-  const t0 = performance.now();
-  const res = await r.atk.sync(r.matchId);
-  const ms = performance.now() - t0;
-  const m = r.srv.matches.get(r.matchId)!;
-  log(`# 가짜 서버 따라잡기 — 다부동 국군:북한군 내장:내장, 시드 12345, 지연 1, 배속 1, 부대 ${m.sim!.all().units.length}`);
-  log(`sync 한 번 ${ms.toFixed(0)} ms | 게임 분 ${m.sim!.time} | 단계 ${res.phase} (${m.end?.reason ?? "-"}) | 분당 ${(ms / Math.max(1, m.sim!.time)).toFixed(2)} ms`);
+  log(`# 가짜 서버 따라잡기 — 다부동 국군:북한군 내장:내장, 지연 1, 배속 1, node ${process.version}, 부하 평균 ${loadavg()[0].toFixed(1)}`);
+  const run = async (name: "TS" | "WASM", seed: number) => {
+    const r = await roomMatch("friendly", 1);
+    await r.def.submitLoadout(r.matchId, { faction: "kpa", units: aiLoadout("kpa", 100), command: { mode: "builtin" } });
+    await r.atk.submitLoadout(r.matchId, { faction: "rok", units: aiLoadout("rok", 130), command: { mode: "builtin" } });
+    const m = r.srv.matches.get(r.matchId)!;
+    m.seed = seed;
+    r.clock.advance(600_000);
+    expect(await r.atk.sync(r.matchId)).toMatchObject({ phase: "battle", gameTime: 0 });
+    const side = (s: Side) => ({ displayName: "", faction: m.sides[s].faction!, loadout: m.sides[s].loadout!, deployment: m.deployment[s] });
+    const setup = { mapId: m.mapId, seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders: m.commanders! };
+    m.sim = name === "TS" ? new FromTruth(new EngineSim(setupOf(setup)), m.points) : new WasmSim(setup);
+    refreshAll(m, m.fogAt);
+    r.clock.advance(2160 * 1000);
+    const t0 = performance.now();
+    const res = await r.atk.sync(r.matchId);
+    const ms = performance.now() - t0;
+    expect(res.phase).toBe("ended");
+    return { ms, text: `게임 분 ${m.sim.time} (${m.end?.reason ?? "-"}), 부대 ${m.sim.all().units.length}` };
+  };
+  for (const seed of [12345, 2026]) {
+    const times = { TS: [] as number[], WASM: [] as number[] }, text = { TS: "", WASM: "" };
+    for (let i = 0; i < 3; i++)
+      for (const name of ["TS", "WASM"] as const) {
+        const r = await run(name, seed);
+        times[name].push(r.ms);
+        text[name] = r.text;
+      }
+    for (const name of ["TS", "WASM"] as const) log(`시드 ${seed} ${name}: sync 한 번 ${times[name].map((x) => x.toFixed(0)).join(", ")} ms | ${text[name]}`);
+  }
 }, 600_000);
