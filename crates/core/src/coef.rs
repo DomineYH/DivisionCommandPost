@@ -105,7 +105,7 @@ pub const ATK_UPHILL: Fx = pct(80);
 pub const ATK_FROM_RIVER: Fx = pct(60);
 /// Attack gained per friendly maneuver unit beside the target, and how many count (:21).
 pub const SUPPORT_EACH: Fx = pct(10);
-pub const SUPPORT_MAX: i32 = 3;
+pub const SUPPORT_MAX: i64 = 3;
 /// Defense by terrain (plain, hill, mountain, river) and what a town adds (:22), per entrenchment level (:23).
 pub const DEF_TER: [Fx; 4] = [Fx::ONE, pct(130), pct(160), pct(80)];
 pub const DEF_TOWN: Fx = pct(25);
@@ -137,11 +137,11 @@ pub const ATK_LOSS_MIN: Fx = Fx::ONE;
 pub const ATK_LOSS_MAX: Fx = Fx::from_int(30);
 pub const ASSAULT_LOSS_SCALE: Fx = pct(60);
 /// Organization lost, the part that grows with the ratio, and the ratio's ceiling (:47, :48).
-pub const DEF_ORG: i64 = 10;
+pub const DEF_ORG: Fx = Fx::from_int(10);
 pub const DEF_ORG_R: i64 = 12;
-pub const ATK_ORG: i64 = 6;
+pub const ATK_ORG: Fx = Fx::from_int(6);
 pub const ATK_ORG_R: i64 = 8;
-pub const R_CAP: i32 = 3;
+pub const R_CAP: Fx = Fx::from_int(3);
 /// Chance to retreat in spite of holding: ratio where it starts, and its slope (:52).
 pub const ROUT_R: Fx = pct(180);
 pub const ROUT_P: Fx = pct(3);

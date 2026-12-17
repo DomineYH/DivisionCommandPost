@@ -31,11 +31,20 @@ pub fn mini(units: &[Put], commanders: [Commander; 2]) -> Battle {
     let units = units.iter().chain(&KEEP).enumerate().map(unit).collect();
     let mut b = Battle::new(&DEMO, &Setup { map: MapId::Baek, seed: 1, sides: [side(0), side(1)], units }).unwrap();
     edit(&mut b, |s| {
-        s.weather.iter_mut().for_each(|w| w.k = WxKind::Clear);
-        s.wx = s.weather[0].clone();
+        sky(s, WxKind::Clear);
         s.units.iter_mut().for_each(|u| u.ent = 0);
     });
     b
+}
+
+fn sky(s: &mut State, k: WxKind) {
+    s.weather.iter_mut().for_each(|w| w.k = k);
+    s.wx = s.weather[0].clone();
+}
+
+/// Fog for the whole battle: units see one hex.
+pub fn fog(s: &mut State) {
+    sky(s, WxKind::Fog);
 }
 
 /// Changes the state and forgets what has been reported so far.

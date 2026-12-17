@@ -2,6 +2,7 @@
 
 use crate::canon::{Canon, canon_enum, sha256, sha256_hex};
 use crate::coef::*;
+use crate::combat;
 use crate::data::DataSet;
 use crate::decode::state_struct;
 use crate::fx::Fx;
@@ -204,9 +205,10 @@ impl Battle {
     }
 
     fn minute_tick(&mut self) {
-        let (env, s) = (&self.env, &mut self.s);
+        let (env, s, out) = (&self.env, &mut self.s, &mut self.out);
         set_env(env, s);
         vision::update(env, s);
+        combat::tick(env, s, out);
         let holds = |side| own(s, side).any(|(_, u)| maneuver(item(env, s, u).t));
         if s.minute >= DUR_MIN || !SIDES.into_iter().all(holds) {
             s.phase = Phase::End;

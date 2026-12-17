@@ -5,6 +5,7 @@
 pub mod battle;
 pub mod canon;
 pub mod coef;
+pub mod combat;
 pub mod data;
 mod data_demo;
 pub mod decode;

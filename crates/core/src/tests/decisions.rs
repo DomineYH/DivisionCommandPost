@@ -2,8 +2,11 @@
 
 use super::kit::*;
 use crate::battle::{Battle, Reject};
+use crate::fx::Fx;
+use crate::hex::dist;
 use crate::replay::Command;
 use crate::state::*;
+use crate::types::SIDES;
 use crate::types::Side::{Attacker, Defender};
 
 /// Level at which the attacker observes unit number `n`.
@@ -19,6 +22,35 @@ fn scouted() -> Battle {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 11)], MANUAL);
     b.step();
     b
+}
+
+#[test]
+fn d3_unit_losses_follow_strength_and_rout_bonus() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 12)], MANUAL); // Adjacent: they skirmish every minute.
+    edit(&mut b, |s| s.units[1].str = Fx::from_int(13));
+    let mut losses = 0;
+    while b.s.units[1].alive {
+        assert!(b.minute() < 120);
+        let before = b.s.units[1].lost;
+        b.step();
+        let e = &b.s.units[1];
+        if e.lost > before {
+            assert!(e.hit_at == b.s.t || !e.alive);
+            losses += 1;
+        }
+    }
+    assert!(losses > 0);
+    let (o, e) = (&b.s.units[0], &b.s.units[1]);
+    // Counted in halves of a percent of the men: a whole share for strength lost, half of it for what the rout left.
+    let gone = Fx::from_int(13) - e.str;
+    let men = |u: UnitIx| b.item(u).men as i64;
+    let near = |lost: Fx, halves: Fx, men: i64| (lost.raw() * 200 - halves.raw() * men).abs() <= 200 * 2 * losses;
+    assert!(near(e.lost, gone.mul_int(2) + e.str, men(1)));
+    assert!(near(o.lost, (Fx::from_int(100) - o.str).mul_int(2), men(0)));
+    for side in SIDES {
+        let sum = b.s.units.iter().filter(|u| u.side == side).fold(Fx::ZERO, |sum, u| sum + u.lost);
+        assert_eq!(sum, b.s.sides[side as usize].lost);
+    }
 }
 
 #[test]
@@ -81,6 +113,17 @@ fn u1_identification_lasts_only_while_tracked() {
 }
 
 #[test]
+fn d2_attack_goes_toward_not_to_the_real_position() {
+    let mut b = scouted();
+    edit(&mut b, |s| put(s, 2, 40, 5)); // The ledger still has it at (24, 11).
+    assert_eq!(b.apply(Attacker, "u1", &attack("u2", hex(24, 11))), Ok(None));
+    steps(&mut b, 20); // A hex takes some 13 minutes.
+    let u = &b.s.units[0];
+    assert!(matches!(u.order, Some(Order::Attack { tid: 1, toward, .. }) if toward == hex(24, 11)), "{:?}", u.order);
+    assert!(dist(b.map(), u.idx.unwrap() as usize, hex(24, 11) as usize) <= 1);
+}
+
+#[test]
 fn d2_attack_is_accepted_by_own_unit_branch_and_path_only() {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 11), (Attacker, "m2", 22, 16)], MANUAL);
     b.step();
@@ -104,4 +147,23 @@ fn d2_aim_moves_toward_and_null_turns_it_into_a_move() {
     assert_eq!(b.aim("u1", None), Ok(true));
     assert_eq!(b.s.units[0].order, Some(Order::Move { dest: hex(24, 9) }));
     assert_eq!(b.aim("u1", Some(hex(24, 8))), Ok(false)); // Not attacking any more.
+}
+
+#[test]
+fn d2b_retreat_direction_uses_known_enemies_only() {
+    let retreat_to = |q, r| {
+        // In fog units see one hex: u2 sees the adjacent u1, but not u3 two hexes behind.
+        let mut b = mini(&[(Attacker, "reg", 24, 10), (Defender, "reg", 24, 11), (Attacker, "reg", q, r)], MANUAL);
+        edit(&mut b, |s| {
+            fog(s);
+            s.units[1].org = Fx::from_int(10);
+        });
+        b.step();
+        assert_eq!(b.s.seen[1][2], 0);
+        assert_eq!(b.apply(Attacker, "u1", &attack("u2", hex(24, 11))), Ok(None));
+        b.step();
+        assert_eq!(b.s.units[1].retreat_at, 8);
+        b.s.units[1].idx
+    };
+    assert_eq!(retreat_to(24, 13), retreat_to(2, 4));
 }

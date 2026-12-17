@@ -33,6 +33,14 @@ pub fn moving(u: &Unit) -> bool {
     u.next.is_some() || !u.path.is_empty()
 }
 
+/// Ends the step under way, if any, where the unit stands.
+pub fn clear_step(u: &mut Unit) {
+    u.next = None;
+    u.step_el = 0;
+    u.step_ticks = 0;
+    u.step_min = Fx::ONE;
+}
+
 pub fn men(item: &UnitItem, str: Fx) -> i32 {
     round_div(str.raw() * item.men as i64, 100 * Fx::ONE.raw()) as i32
 }

@@ -2,10 +2,9 @@
 
 use crate::battle::{Env, Event, Out};
 use crate::coef::*;
-use crate::fx::Fx;
 use crate::path::hex_minutes;
 use crate::state::{Order, State, UnitIx};
-use crate::units::{alive, at, capture, foes_adj, hurt, item, kill, moving};
+use crate::units::{alive, at, capture, clear_step, foes_adj, hurt, item, kill, moving};
 use crate::vision::spot_now;
 
 pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
@@ -71,10 +70,8 @@ fn begin_step(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
 
 fn arrive(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) {
     let unit = &mut s.units[u as usize];
-    unit.idx = unit.next.take();
-    unit.step_el = 0;
-    unit.step_ticks = 0;
-    unit.step_min = Fx::ONE;
+    unit.idx = unit.next;
+    clear_step(unit);
     let side = unit.side;
     capture(env, s, out, u);
     let mut fresh = false;
