@@ -8,8 +8,8 @@ use crate::hex::dist;
 use crate::probe::auto_setup;
 use crate::replay::Command;
 use crate::state::*;
-use crate::types::{MapId, NationId, SIDES, UnitKind};
 use crate::types::Side::{Attacker, Defender};
+use crate::types::{MapId, NationId, SIDES, UnitKind};
 
 /// Level at which the attacker observes unit number `n`.
 fn seen(b: &Battle, n: usize) -> u8 {
@@ -300,7 +300,13 @@ fn d2_builtin_attack_follows_the_ledger_and_falls_back_to_a_move() {
 fn c2_unidentified_contacts_differ_only_by_branch() {
     // u1 and u2 observe u4 and u5 three hexes away without identifying them. The battery u3 chooses between them.
     let world = |hidden| {
-        let units = [(Attacker, "reg", 24, 13), (Attacker, "reg", 27, 13), (Attacker, "m2", 24, 16), (Defender, "reg", 24, 10), (Defender, hidden, 27, 10)];
+        let units = [
+            (Attacker, "reg", 24, 13),
+            (Attacker, "reg", 27, 13),
+            (Attacker, "m2", 24, 16),
+            (Defender, "reg", 24, 10),
+            (Defender, hidden, 27, 10),
+        ];
         let mut b = mini(&units, ATTACKER_BUILTIN);
         let log = [(); 8].map(|_| {
             b.step();
@@ -321,7 +327,8 @@ fn c2_unidentified_contacts_differ_only_by_branch() {
 fn d5_each_side_picks_its_commander() {
     // Half an hour. Returns the orders of the AI.
     let run = |commanders, manual: &[&str]| {
-        let mut b = Battle::new(&DEMO, &auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders)).unwrap();
+        let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders);
+        let mut b = Battle::new(&DEMO, &setup).unwrap();
         manual.iter().for_each(|id| b.set_manual(id, true));
         steps(&mut b, 30);
         let orders = b.take_ai_orders();

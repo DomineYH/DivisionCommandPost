@@ -34,7 +34,13 @@ type Minute = (Vec<u8>, Option<Hex>);
 
 /// u1 and u2 identify u4 and u5 two hexes away. The battery u3 fires on its own at one of them.
 fn auto_fire(ent: i32) -> (Battle, [Minute; 6]) {
-    let units = [(Attacker, "reg", 24, 13), (Attacker, "reg", 27, 13), (Attacker, "m2", 24, 16), (Defender, "reg", 24, 11), (Defender, "reg", 27, 11)];
+    let units = [
+        (Attacker, "reg", 24, 13),
+        (Attacker, "reg", 27, 13),
+        (Attacker, "m2", 24, 16),
+        (Defender, "reg", 24, 11),
+        (Defender, "reg", 27, 11),
+    ];
     let mut b = mini(&units, [Commander::External, Commander::Manual]);
     edit(&mut b, |s| s.units[3].ent = ent);
     let log = [(); 6].map(|_| {

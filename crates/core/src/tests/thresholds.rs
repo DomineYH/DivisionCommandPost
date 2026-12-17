@@ -66,7 +66,8 @@ fn the_reserve_is_kept_for_urgent_targets() {
 #[test]
 fn every_800_losses_are_worth_a_point() {
     let mut b = mini(&[], MANUAL);
-    for (lost, points) in [(Fx::from_int(800) - RAW, 0), (Fx::from_int(800), 1), (Fx::from_int(1600) - RAW, 1), (Fx::from_int(1600), 2)] {
+    let (one, two) = (Fx::from_int(800), Fx::from_int(1600));
+    for (lost, points) in [(one - RAW, 0), (one, 1), (one + RAW, 1), (two - RAW, 1), (two, 2)] {
         edit(&mut b, |s| s.sides[1].lost = lost);
         assert_eq!(b.score()[0], points); // The defender holds every objective.
     }

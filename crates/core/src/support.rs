@@ -146,7 +146,8 @@ pub fn patrol_tick(env: &Env, s: &mut State) {
         let near: Vec<(UnitIx, i32)> = own(s, foe).filter_map(searched).collect();
         let mut found = false;
         for (e, d) in near {
-            let mut chance = base - PATROL_P_DIST.mul_int(d as i64) - PATROL_P_STEALTH.mul_int(nation(env, s, foe).stealth as i64);
+            let stealth = nation(env, s, foe).stealth as i64;
+            let mut chance = base - PATROL_P_DIST.mul_int(d as i64) - PATROL_P_STEALTH.mul_int(stealth);
             if s.night {
                 chance -= PATROL_P_NIGHT;
             }
