@@ -27,7 +27,7 @@ fn frames_show_the_battle_as_walked_from_the_start() {
     let parsed = rules_replay::parse(&DEMO, DABU).unwrap();
     let mut core = Battle::new(&DEMO, &parsed.setup).unwrap();
     let mut player = Replay::open(DABU).unwrap();
-    assert_eq!((player.duration(), player.hash()), (90, record["endHash"].as_str().unwrap()));
+    assert_eq!(player.duration(), 90);
     let hex = |i: u16| at(i as i32 % COLS, i as i32 / COLS);
     for minute in 0..=90 {
         for x in parsed.inputs.iter().filter(|x| x.at == minute) {
@@ -57,6 +57,7 @@ fn frames_show_the_battle_as_walked_from_the_start() {
         assert_eq!(all["ended"], if minute == 90 { json!("resign") } else { Value::Null });
         core.step();
     }
+    assert_eq!(player.hash().unwrap(), record["endHash"].as_str().unwrap());
 }
 
 /// The same of a battle with every kind of input, what it records of them included.
@@ -107,11 +108,17 @@ fn a_frame_does_not_depend_on_the_one_before() {
             walked.push(frames(&mut walker, minute));
         }
     }
-    let mut player = Replay::open(BAEK).unwrap();
-    for i in [4, 1, 3, 0, 2, 3, 2, 1, 4, 0] {
-        assert!(frames(&mut player, minutes[i]) == walked[i], "minute {}", minutes[i]);
+    // One that walks to the end at once, and one that has walked only a part when it goes back.
+    for order in [[4, 1, 3, 0, 2, 3, 2, 1, 4, 0], [1, 0, 3, 1, 2, 0, 3, 4, 2, 1]] {
+        let mut player = Replay::open(BAEK).unwrap();
+        for i in order {
+            assert!(frames(&mut player, minutes[i]) == walked[i], "minute {}", minutes[i]);
+        }
+        assert_eq!(player.hash().unwrap(), json(BAEK)["endHash"].as_str().unwrap());
+        // Asking for the end moves no frame.
+        assert!(frames(&mut player, 61) == walked[3]);
     }
-    assert_eq!(player.hash(), json(BAEK)["endHash"].as_str().unwrap());
+    let mut player = walker;
     // Outside the battle there is only its first and its last minute.
     assert!(frames(&mut player, -5) == walked[0] && frames(&mut player, 9999) == walked[4]);
     assert_eq!(player.frame(0, "north"), Err("view"));
@@ -155,7 +162,13 @@ fn records_that_cannot_be_played_are_refused_when_opened() {
     let mut b = live(&setup);
     b.step();
     let mut r = record(&setup, &b, "annihilation");
-    assert_eq!(Replay::open(&r.to_string()).unwrap().hash(), b.hash());
+    assert_eq!(Replay::open(&r.to_string()).unwrap().hash(), Ok(b.hash()));
+    // Whether it ends too early shows only when it is walked that far. What comes before still plays.
     r["duration"] = json!(2);
-    assert_eq!(Replay::open(&r.to_string()).err(), Some("ended"));
+    let mut early = Replay::open(&r.to_string()).unwrap();
+    for _ in 0..2 {
+        assert!(early.frame(1, "all").is_ok());
+        assert_eq!(early.frame(2, "all"), Err("ended"));
+        assert_eq!(early.hash(), Err("ended"));
+    }
 }

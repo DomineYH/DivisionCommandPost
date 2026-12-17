@@ -130,3 +130,12 @@ test("a deployment that does not match the loadout's roster is refused, not patc
   stranger.sides.defender.deployment.push({ unitId: "defender-99" as never, typeId: "kpa-reg" as never, hex: { q: 20, r: 20 } });
   expect(await reject(openReplay(stranger))).toEqual(["unavailable", "deployment"]);
 });
+
+test("a record that goes on after its battle has ended plays up to the end and is refused beyond it", async () => {
+  const { replay } = await liveBattle(0, 5);
+  // 양측이 부대를 놓지 않은 판은 첫 분에 끝난다
+  for (const side of [replay.sides.attacker, replay.sides.defender]) side.deployment = [];
+  const player = await openReplay({ ...replay, inputs: [] });
+  expect(player.frame(1, "all").at).toBe(1);
+  for (const call of [() => player.frame(2, "all"), () => player.hash()]) expect(call).toThrow(expect.objectContaining({ code: "unavailable", detail: "ended" }));
+});

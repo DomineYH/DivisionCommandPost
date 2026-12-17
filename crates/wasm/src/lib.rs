@@ -147,8 +147,8 @@ impl Replay {
     pub fn duration(&self) -> i32 {
         self.0.duration()
     }
-    pub fn hash(&self) -> String {
-        self.0.hash().into()
+    pub fn hash(&mut self) -> Result<String, Fail> {
+        self.0.hash()
     }
     pub fn frame(&mut self, at: i32, view: &str) -> Result<String, Fail> {
         self.0.frame(at, view)

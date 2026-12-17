@@ -8,22 +8,23 @@ import { ApiError } from "@/api/errors";
 type CoreFrame = ReplayFrame extends infer F ? (F extends ReplayFrame ? Omit<F, "units"> & { units: Wire<ReplayUnit>[] } : never) : never;
 
 // 판(ruleVersion·dataVersion)이 다르거나 기록이 맞지 않으면 코어가 까닭의 코드를 던진다(C7).
-function open(r: Replay): CoreReplay {
+// 열 때는 걷지 않는다: 전투가 기록보다 먼저 끝나는지는 그 분에 닿아야 안다.
+function orUnavailable<T>(call: () => T): T {
   try {
-    return CoreReplay.open(JSON.stringify(r));
+    return call();
   } catch (e) {
     throw new ApiError("unavailable", String(e));
   }
 }
 
 export function replayPlayer(r: Replay): ReplayPlayer {
-  const core = open(r);
+  const core = orUnavailable(() => CoreReplay.open(JSON.stringify(r)));
   return {
     duration: core.duration(),
     frame(at, view) {
-      const f: CoreFrame = JSON.parse(core.frame(at, view));
+      const f: CoreFrame = JSON.parse(orUnavailable(() => core.frame(at, view)));
       return { ...f, units: f.units.map(toBattleUnit) };
     },
-    hash: () => core.hash(),
+    hash: () => orUnavailable(() => core.hash()),
   };
 }

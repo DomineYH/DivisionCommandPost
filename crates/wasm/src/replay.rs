@@ -17,13 +17,12 @@ pub struct Replay {
     b: Battle,
     /// Inputs taken so far.
     fed: usize,
-    /// The state of every `SAVE_EVERY` minutes, inputs included, and how many had been taken.
+    /// The state of every `SAVE_EVERY` minutes walked so far, inputs included, and how many had been taken.
     saved: Vec<(Vec<u8>, usize)>,
-    hash: String,
 }
 
 impl Replay {
-    /// Plays it once to the end: a battle that ends before its record does is refused, and any frame is near a saved state.
+    /// Walks nowhere yet: the first call that asks for a minute plays the battle up to it.
     pub fn open(json: &str) -> Result<Replay, Fail> {
         let r = rules_replay::parse(&DEMO, json).map_err(|e| code(&e))?;
         if !(0..=DUR_MIN).contains(&r.duration) {
@@ -33,19 +32,9 @@ impl Replay {
             return Err("inputs");
         }
         let b = Battle::new(&DEMO, &r.setup).map_err(|_| "setup")?;
-        let mut p = Replay { r, b, fed: 0, saved: Vec::new(), hash: String::new() };
+        let mut p = Replay { r, b, fed: 0, saved: Vec::new() };
         p.feed()?;
         p.saved.push((p.b.save(), p.fed));
-        while p.b.minute() < p.r.duration {
-            if p.b.ended().is_some() {
-                return Err("ended");
-            }
-            p.step()?;
-            if p.b.minute() % SAVE_EVERY == 0 {
-                p.saved.push((p.b.save(), p.fed));
-            }
-        }
-        p.hash = p.b.hash();
         Ok(p)
     }
 
@@ -54,8 +43,9 @@ impl Replay {
     }
 
     /// The state hash at the end, to be compared with the one in the record.
-    pub fn hash(&self) -> &str {
-        &self.hash
+    pub fn hash(&mut self) -> Result<String, Fail> {
+        self.seek(self.r.duration)?;
+        Ok(self.b.hash())
     }
 
     /// `ReplayFrame` of the API, its units as `own_unit` makes them. `view` is a side or `all`.
@@ -102,15 +92,22 @@ impl Replay {
         v.units.iter().map(unit).collect()
     }
 
+    /// From the nearest saved state. A battle that ends before its record does is refused in the minute after its end.
     fn seek(&mut self, at: i32) -> Result<(), Fail> {
-        let near = at / SAVE_EVERY;
+        let near = (at / SAVE_EVERY).min(self.saved.len() as i32 - 1);
         if at < self.b.minute() || self.b.minute() < near * SAVE_EVERY {
             let (state, fed) = &self.saved[near as usize];
             self.b = Battle::restore(&DEMO, self.r.setup.map, state).map_err(|_| "state")?;
             self.fed = *fed;
         }
         while self.b.minute() < at {
+            if self.b.ended().is_some() {
+                return Err("ended");
+            }
             self.step()?;
+            if self.b.minute() == self.saved.len() as i32 * SAVE_EVERY {
+                self.saved.push((self.b.save(), self.fed));
+            }
         }
         Ok(())
     }
