@@ -3,6 +3,7 @@
 //! produces the same bytes. The contract is docs/adr/0001-determinism-contract.md.
 
 pub mod canon;
+pub mod coef;
 pub mod data;
 mod data_demo;
 pub mod deploy;

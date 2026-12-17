@@ -2,6 +2,7 @@
 //! Reads no enemy, no vision and no random numbers.
 
 use crate::canon::canon_struct;
+use crate::coef::*;
 use crate::fx::round_div;
 use crate::hex::{Map, dist, ix, ix2};
 use crate::types::{Mobility, Nation, Objective, Side, UnitItem, UnitKind};
@@ -58,8 +59,8 @@ pub fn build_roster(n: &Nation, picks: &[u8]) -> Vec<RosterEntry> {
 /// First and last row a side may deploy in.
 pub fn zone(m: &Map, side: Side) -> (i32, i32) {
     match side {
-        Side::Attacker => (0, 3),
-        Side::Defender => (7, m.raw.rows - 1),
+        Side::Attacker => (0, ZONE_ATK_LAST),
+        Side::Defender => (ZONE_DEF_FIRST, m.raw.rows - 1),
     }
 }
 
@@ -156,12 +157,12 @@ impl Deployment<'_> {
             }
         }
         // The highest hex two or three away, in front of each major objective.
-        for &(o, idx) in objs.iter().filter(|(o, _)| o.vp >= 3) {
+        for &(o, idx) in objs.iter().filter(|(o, _)| o.vp >= HEIGHT_VP) {
             if line.peek().is_none() {
                 break;
             }
             let heights = (0..m.n()).filter(|&j| {
-                (2..=3).contains(&dist(m, idx, j)) && m.row(j) < o.r && m.row(j) >= first && open(&self.occ, j)
+                (HEIGHT_NEAR..=HEIGHT_FAR).contains(&dist(m, idx, j)) && m.row(j) < o.r && m.row(j) >= first && open(&self.occ, j)
             });
             if let Some(j) = best_by(heights, |&j| m.raw.el[j])
                 && let Some((_, u)) = line.next()
@@ -171,18 +172,19 @@ impl Deployment<'_> {
         }
         // The rest spread over the front in bands.
         let rest = line.len() as i32;
-        let bands = (rest - (rest > 3) as i32).max(1);
+        let bands = (rest - (rest > BAND_SPARE) as i32).max(1);
         for band in 0..bands {
             if line.peek().is_none() {
                 break;
             }
             let c = round_div(((2 * band + 1) * cols) as i64, (2 * bands) as i64) as i32;
-            let front = (first..=first + 5).flat_map(|r| (0.max(c - 4)..=(cols - 1).min(c + 4)).map(move |q| (r * cols + q) as usize));
+            let front = (first..=first + BAND_ROWS)
+                .flat_map(|r| (0.max(c - BAND_COLS)..=(cols - 1).min(c + BAND_COLS)).map(move |q| (r * cols + q) as usize));
             let spot = best_by(front.filter(|&j| open(&self.occ, j)), |&j| {
-                let cover = if m.ter[j] != 0 { 30 } else { 0 };
-                let road = if m.nb[j].iter().any(|&nb| m.rd[nb as usize] != 0) { 90 } else { 0 };
-                let crowd = self.at.iter().flatten().filter(|&&p| dist(m, p, j) < 3).count() as i32;
-                m.raw.el[j] as i32 + cover + road - 200 * crowd
+                let cover = if m.ter[j] != 0 { FRONT_COVER } else { 0 };
+                let road = if m.nb[j].iter().any(|&nb| m.rd[nb as usize] != 0) { FRONT_ROAD } else { 0 };
+                let crowd = self.at.iter().flatten().filter(|&&p| dist(m, p, j) < CROWD_DIST).count() as i32;
+                m.raw.el[j] as i32 + cover + road - FRONT_CROWD * crowd
             });
             if let Some(j) = spot
                 && let Some((_, u)) = line.next()
@@ -191,32 +193,33 @@ impl Deployment<'_> {
             }
         }
         for (k, u) in line {
-            self.put(u, ix(m, top.q + if k % 2 == 0 { 2 } else { -2 }, top.r + 3));
+            self.put(u, ix(m, top.q + if k % 2 == 0 { DEF_SPARE_Q } else { -DEF_SPARE_Q }, top.r + DEF_SPARE_R));
         }
 
         let guns = self.by(UnitKind::Art);
         for (i, &u) in guns.iter().enumerate() {
-            let q2 = 2 * self.cq + (2 * i as i32 - (guns.len() as i32 - 1)) * 5;
-            self.put(u, self.road_near(ix2(m, q2, (last - 1).min(top.r + 8)), 4));
+            let q2 = 2 * self.cq + (2 * i as i32 - (guns.len() as i32 - 1)) * DEF_ART_GAP;
+            self.put(u, self.road_near(ix2(m, q2, (last - 1).min(top.r + DEF_ART_R)), DEF_ART_ROAD));
         }
         for (i, u) in self.by(UnitKind::Mor).into_iter().enumerate() {
-            self.put(u, ix(m, self.obj(i).q + 1, self.obj(i).r + 2));
+            self.put(u, ix(m, self.obj(i).q + DEF_MOR_Q, self.obj(i).r + DEF_MOR_R));
         }
         for u in self.by(UnitKind::Hq) {
-            self.put(u, self.road_near(ix(m, self.cq, last.min(top.r + 11)), 5));
+            self.put(u, self.road_near(ix(m, self.cq, last.min(top.r + DEF_HQ_R)), DEF_HQ_ROAD));
         }
         let scouts = self.by(UnitKind::Rec);
         for (i, &u) in scouts.iter().enumerate() {
             let c = round_div((2 * i as i64 + 1) * cols as i64, 2 * scouts.len() as i64) as i32;
-            let edge = (0.max(c - 6)..=(cols - 1).min(c + 6)).flat_map(|q| (first..=first + 1).map(move |r| (r * cols + q) as usize));
+            let edge = (0.max(c - DEF_REC_COLS)..=(cols - 1).min(c + DEF_REC_COLS))
+                .flat_map(|q| (first..=first + DEF_REC_ROWS).map(move |r| (r * cols + q) as usize));
             let high = best_by(edge.filter(|&j| open(&self.occ, j)), |&j| m.raw.el[j]);
             self.put(u, high.unwrap_or(ix(m, c, first)));
         }
         for (i, u) in self.by(UnitKind::Arm).into_iter().enumerate() {
-            self.put(u, self.road_near(ix(m, top.q, top.r + 2 + i as i32), 6));
+            self.put(u, self.road_near(ix(m, top.q, top.r + DEF_ARM_R + i as i32), DEF_ARM_ROAD));
         }
         for (i, u) in self.by(UnitKind::At).into_iter().enumerate() {
-            self.put(u, self.road_near(ix(m, self.obj(i).q, self.obj(i).r - 1), 5));
+            self.put(u, self.road_near(ix(m, self.obj(i).q, self.obj(i).r + DEF_AT_R), DEF_AT_ROAD));
         }
     }
 
@@ -229,32 +232,32 @@ impl Deployment<'_> {
         let mut cnt = vec![0; objs.len()];
 
         for (i, u) in self.line().into_iter().enumerate() {
-            let score = |&j: &usize| objs[j].0.vp * 30 - cnt[j] * 26 - if i % objs.len() == j { 0 } else { 3 };
+            let score = |&j: &usize| objs[j].0.vp * ATK_VP - cnt[j] * ATK_CNT - if i % objs.len() == j { 0 } else { ATK_TURN };
             let Some(j) = best_by(0..objs.len(), score) else { continue };
             let k = cnt[j];
             cnt[j] += 1;
-            let aside = (k + 1) / 2 * 2 * if k % 2 == 1 { 1 } else { -1 };
-            self.put(u, ix(m, objs[j].0.q + aside, last - (k > 3) as i32));
+            let aside = (k + 1) / 2 * ATK_GAP * if k % 2 == 1 { 1 } else { -1 };
+            self.put(u, ix(m, objs[j].0.q + aside, last - (k >= ATK_FIRST_ROW) as i32));
         }
         for (i, u) in self.by(UnitKind::Rec).into_iter().enumerate() {
-            self.put(u, ix(m, self.obj(i).q + 1, last));
+            self.put(u, ix(m, self.obj(i).q + ATK_REC_Q, last));
         }
         for (i, u) in self.by(UnitKind::Arm).into_iter().enumerate() {
-            self.put(u, self.road_near(ix(m, top.q, last - i as i32), 30));
+            self.put(u, self.road_near(ix(m, top.q, last - i as i32), ATK_ARM_ROAD));
         }
         for (i, u) in self.by(UnitKind::At).into_iter().enumerate() {
-            self.put(u, ix(m, self.cq + i as i32 * 3 - 2, last - 1));
+            self.put(u, ix(m, self.cq + i as i32 * ATK_AT_GAP + ATK_AT_Q, last - 1));
         }
         for (i, u) in self.by(UnitKind::Mor).into_iter().enumerate() {
-            self.put(u, ix(m, self.obj(i).q - 1, last - 1));
+            self.put(u, ix(m, self.obj(i).q + ATK_MOR_Q, last - 1));
         }
         let guns = self.by(UnitKind::Art);
         for (i, &u) in guns.iter().enumerate() {
-            let q = self.cq + (2 * i as i32 - (guns.len() as i32 - 1)) * 3;
-            self.put(u, self.road_near(ix(m, q, first + 1), 5));
+            let q = self.cq + (2 * i as i32 - (guns.len() as i32 - 1)) * ATK_ART_GAP / 2;
+            self.put(u, self.road_near(ix(m, q, first + 1), ATK_ART_ROAD));
         }
         for u in self.by(UnitKind::Hq) {
-            self.put(u, self.road_near(ix(m, self.cq, first), 8));
+            self.put(u, self.road_near(ix(m, self.cq, first), ATK_HQ_ROAD));
         }
     }
 }
