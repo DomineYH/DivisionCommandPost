@@ -50,6 +50,6 @@ test.skipIf(!out)("fake server: one sync that catches up a whole battle", async 
   const res = await r.atk.sync(r.matchId);
   const ms = performance.now() - t0;
   const m = r.srv.matches.get(r.matchId)!;
-  log(`# 가짜 서버 따라잡기 — 다부동 국군:북한군 내장:내장, 시드 12345, 지연 1, 배속 1, 부대 ${m.sim!.truth().units.length}`);
+  log(`# 가짜 서버 따라잡기 — 다부동 국군:북한군 내장:내장, 시드 12345, 지연 1, 배속 1, 부대 ${m.sim!.all().units.length}`);
   log(`sync 한 번 ${ms.toFixed(0)} ms | 게임 분 ${m.sim!.time} | 단계 ${res.phase} (${m.end?.reason ?? "-"}) | 분당 ${(ms / Math.max(1, m.sim!.time)).toFixed(2)} ms`);
 }, 600_000);

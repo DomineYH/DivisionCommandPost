@@ -2,10 +2,11 @@
 import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, EnemyContact, GameApi, MatchId, Side, SyncResponse, UnitId, UserId } from "@/api/types";
 import { EngineSim } from "@/api/fake/engineSim";
+import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
 import { ManualClock } from "@/api/fake/clock";
-import { line, RecordingSim, roomMatch, START } from "@/api/fake/testkit";
+import { line, POINTS, RecordingSim, roomMatch, START } from "@/api/fake/testkit";
 import type { BattleSetup } from "@/engine";
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -19,7 +20,7 @@ test.each([0, 1] as const)("invariants: a 300-minute engine battle (built-in vs 
   clock.advance(600_000);
   expect(await atk.sync(matchId)).toMatchObject({ phase: "battle", gameTime: 0 });
   const m = srv.matches.get(matchId)!;
-  const sim = new RecordingSim(m.sim!);
+  const sim = new RecordingSim(m.sim as FromTruth);
   m.sim = sim;
   const api: Record<Side, GameApi> = { attacker: atk, defender: def };
   const units = sim.truth().units;
@@ -93,7 +94,7 @@ function smallBattle(hidden: Put, target = "reg") {
   };
   const clock = new ManualClock(START);
   const srv = new FakeServer({ clock, delaySec: 1 });
-  const sim = new RecordingSim(new EngineSim(setup));
+  const sim = new RecordingSim(new FromTruth(new EngineSim(setup), POINTS));
   const matchId = seedDemoMatch(srv, { id: "w" as MatchId, kind: "friendly", attacker: "a" as UserId, defender: "d" as UserId, sim });
   return { clock, sim, matchId, atk: srv.clientFor("a" as UserId), def: srv.clientFor("d" as UserId) };
 }

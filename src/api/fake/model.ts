@@ -1,5 +1,6 @@
 // 가짜 서버 안쪽 상태. index.ts에서 내보내지 않는다.
 import type {
+  BattleEvent,
   Command,
   CommandAck,
   ContactId,
@@ -26,7 +27,6 @@ import type {
   UserId,
 } from "@/api/types";
 import type { Clock } from "@/api/fake/clock";
-import type { FogState } from "@/api/fake/fog";
 import type { AiState } from "@/api/fake/commander";
 import type { Notifier } from "@/api/fake/notifier";
 import type { BattleSim, SimUnit } from "@/api/fake/sim";
@@ -54,8 +54,8 @@ export type SideState = {
   faction: FactionId | null;
   loadout: LoadoutLine[] | null;
   setup: SideCommandSetup;
-  attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시용)
-  fog: FogState;
+  attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시와 다시 겨누기). 주인은 여기 하나다
+  events: BattleEvent[]; // 이 진영의 사건열. 번호(seq)는 1부터
   ai: AiState; // 내장·외부 AI 기록과 사용량(commander.ts)
   rev: number;
 };

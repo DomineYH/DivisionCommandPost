@@ -1,13 +1,17 @@
 import type {
+  BattleEvent,
+  BattleSync,
   Branch,
   Command,
   CommandRejectReason,
+  ContactId,
   EndReason,
   GameMinute,
   Hex,
   ObjectiveState,
   ReplayInput,
   ReplayOrder,
+  ScoreParts,
   Side,
   SideCommandSetup,
   UnitId,
@@ -15,9 +19,10 @@ import type {
   Weather,
 } from "@/api/types";
 
-// 가짜 서버 안쪽의 전투 엔진 자리. 운영 경로는 EngineSim(engineSim.ts, 규칙 엔진), 테스트 대역은 ScriptedSim(scripted.ts).
+// 가짜 서버 안쪽의 전투 엔진 자리(BattleSim). 진영에 줄 것은 엔진 쪽에서 걸러져 나온다.
+// 전체 상태(Truth)를 내는 엔진은 EngineSim(engineSim.ts, 규칙 엔진)과 테스트 대역 ScriptedSim(scripted.ts)이고, FromTruth(fromTruth.ts)가 감싸 이 인터페이스로 만든다.
 // M2에서는 WASM 코어가 이 인터페이스의 구현을 바꾼다.
-// 공격 명령의 목표 칸(toward)은 엔진이 아니라 명령한 진영의 접촉 장부가 정한다(aim).
+// 공격 명령의 목표 칸(toward)은 엔진이 아니라 명령한 진영의 접촉 장부가 정한다(resolve, refresh).
 export type SimCommand = Exclude<ReplayOrder, { type: "attack" }> | { type: "attack"; target: UnitId; toward: Hex };
 export type SimOrder = SimCommand | { type: "hold" };
 export type SimUnit = {
@@ -70,18 +75,44 @@ export type CommanderMode = SideCommandSetup["mode"];
 // 내장 AI가 낸 명령. reason은 사유 코드(문장은 commander.ts가 붙인다). hex: 이동·사격·정찰의 칸, 공격은 그때 아는 대상의 칸.
 export type SimAiOrder = { at: GameMinute; side: Side; unitId: UnitId; command: Command["type"]; hex: Hex | null; target?: UnitId; reason: string };
 
+// 사람·외부 AI가 낸 공격의 연결: 내 부대 → 명령할 때 쓴 접촉 번호. 주인은 서버의 진영 상태이고 엔진은 받아 읽기만 한다.
+export type AttackLinks = ReadonlyMap<UnitId, ContactId>;
+export type Refreshed = {
+  cut: UnitId[]; // 새 표에 접촉이 없어 끊긴 연결. 서버가 지운다
+  aimed: { unitId: UnitId; toward: Hex | null }[]; // 실제로 바뀐 겨눔, 넣은 순서대로. null이면 마지막 목표 칸으로 가는 이동이 됐다
+};
+// 한 진영의 화면에서 서버 몫(현실 시각, 사건 번호, 명령 대기열)을 뺀 것.
+// 접촉·잔상·asOf·내 몫의 적 손실은 마지막 refresh에서 굳은 값, 나머지는 지금 값이다.
+export type SideView = Pick<
+  BattleSync,
+  "gameTime" | "myUnits" | "mapWidth" | "visibleHexes" | "contacts" | "ghosts" | "score" | "objectives" | "weather" | "night" | "sunsetAt"
+> & { asOf: GameMinute };
+type Unnumbered<E> = E extends unknown ? Omit<E, "seq"> : never;
+export type NewEvent = Unnumbered<BattleEvent>; // 번호는 서버가 진영마다 붙인다
+export type SideEvent = Exclude<NewEvent, { kind: "command_failed" }>;
+// 양측 전체. 가짜 서버 내부용: 화면과 외부 AI에 넘기지 않는다.
+export type AllView = {
+  units: readonly SimUnit[];
+  score: Record<Side, ScoreParts>;
+  losses: Record<Side, { strengthLost: number; unitsDestroyed: number }>;
+};
+
 export interface BattleSim {
   readonly time: GameMinute;
-  step(): RawEvent[];
+  readonly versions: { rule: string; data: string }; // 리플레이의 판
+  step(): void;
   check(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null;
   apply(side: Side, unitId: UnitId, order: SimCommand): CommandRejectReason | null;
-  aim(unitId: UnitId, toward: Hex | null): void; // 공격 목표 칸을 새 장부로. null이면 마지막 목표 칸으로 가는 이동이 된다
   setCommander(side: Side, mode: CommanderMode): void;
   setManual(unitId: UnitId, manual: boolean): void;
   takeAiOrders(): SimAiOrder[]; // 지난번 뒤로 내장 AI가 낸 명령
   inputs(): ReplayInput[]; // 바깥에서 엔진에 넣은 것 전부(리플레이)
   hash(): string; // 상태 해시
-
-  truth(): Truth;
   ended(): EndReason | null;
+
+  refresh(side: Side, links: AttackLinks): Refreshed; // 갱신 경계: 그 진영의 표를 지금으로 굳히고, 연결된 공격을 새 표의 칸으로 다시 겨눈다(links 순서)
+  view(side: Side, links: AttackLinks): SideView; // 공격은 links에 있는 부대만 접촉 번호로, 나머지(내장 AI의 공격)는 hold로 보인다
+  takeEvents(side: Side): SideEvent[]; // 지난번 뒤로 그 진영이 본 사건
+  resolve(side: Side, contactId: ContactId): { unitId: UnitId; hex: Hex } | null; // 굳은 표로만 푼다
+  all(): AllView;
 }

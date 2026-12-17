@@ -23,7 +23,7 @@ import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } fro
 import { aiLoadout, catalog, DEFAULT_MAP, deployZone, engineMap, itemKey, mapOf, typeOf } from "@/api/fake/data";
 import { newAi } from "@/api/fake/commander";
 import { EngineSim, rosterOf, setupOf } from "@/api/fake/engineSim";
-import { createFog } from "@/api/fake/fog";
+import { FromTruth } from "@/api/fake/fromTruth";
 import type { Match, RoomState } from "@/api/fake/model";
 import type { FakeServer } from "@/api/fake/server";
 import type { SimUnit } from "@/api/fake/sim";
@@ -45,7 +45,7 @@ export function createMatch(
     loadout: null,
     setup: userId ? { mode: "manual" as const } : { mode: "builtin" as const },
     attackContacts: new Map(),
-    fog: createFog(),
+    events: [],
     ai: newAi(),
     rev: 0,
   });
@@ -298,7 +298,8 @@ function passTurn(srv: FakeServer, m: Match, at: number) {
     deployment: d.roster.filter((u) => u.side === s && d.placed.has(u.id)).map((u) => ({ unitId: u.id, typeId: u.typeId, hex: d.placed.get(u.id)! })),
   });
   const commanders = { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode };
-  startBattle(srv, m, new EngineSim(setupOf({ mapId: m.mapId, seed: m.seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders })), at);
+  const engine = new EngineSim(setupOf({ mapId: m.mapId, seed: m.seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders }));
+  startBattle(srv, m, new FromTruth(engine, m.points), at);
 }
 
 export function deployTimeouts(srv: FakeServer, m: Match, now: number) {
