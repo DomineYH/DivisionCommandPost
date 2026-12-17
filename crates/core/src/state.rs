@@ -95,8 +95,8 @@ state_struct! {
         pub contacts: Vec<Contact>,
         /// Numbers given out so far.
         pub issued: u32,
-        /// Contacts no longer shown, where and when they last were. Not `State::ghosts`, which the built-in AI reads: that
-        /// one also has units that were routed, or lost and found again, within one minute.
+        /// Contacts no longer shown, where and when they last were. Not `State::ghosts`, which the built-in AI reads: those
+        /// are made in the middle of a minute, also of a contact that is found again before its end.
         pub ghosts: Vec<Ghost>,
         /// Men lost by enemy units while this side observed them.
         pub seen_loss: Fx,
