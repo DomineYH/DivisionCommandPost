@@ -127,7 +127,8 @@ fn a_refresh_aims_attacks_at_the_new_hex_of_the_contact() {
     attack(&mut b, "attacker", &a[0], "c1");
     let link = links(&[(&a[0], "c1")]);
     assert_eq!(b.refresh("attacker", &link), Ok(String::new()));
-    (b.step(), b.step());
+    b.step();
+    b.step();
     let moved = json(&b.refresh("attacker", &link).unwrap());
     assert_eq!(moved, json!({ "cut": [], "aimed": [{ "unitId": a[0], "toward": at(24, 11) }] }));
     assert_eq!(b.refresh("attacker", &link), Ok(String::new()));
@@ -162,7 +163,8 @@ fn a_point_for_losses_shows_at_the_next_refresh() {
     let mut b = live(&setup);
     let mut points = Vec::new();
     for minute in 1..=490 {
-        (core.step(), b.step());
+        core.step();
+        b.step();
         every(10)(&mut b);
         match minute {
             483 => assert_eq!(core.state().sight[0].seen_loss.floor(), 799),
