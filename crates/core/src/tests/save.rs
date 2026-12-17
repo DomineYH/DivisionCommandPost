@@ -114,7 +114,6 @@ fn every_changed_byte_is_noticed() {
             }
         }
     }
-    println!("{} bytes: {refused} refused, {other} other states", bytes.len());
     assert!(refused > 0 && other > 0);
 }
 
