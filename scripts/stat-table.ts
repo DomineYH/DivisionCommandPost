@@ -146,6 +146,7 @@ const CONVERT: Record<string, [to: string, by: number]> = {
   field_mph: ["field_kmh", 1.609344],
   vehicles: ["guns", 1], // 한 대에 주포 하나
 };
+const INPUT_NAMES = new Set([...FORMULAS.flatMap((f) => [...f.inputs, ...(f.optional ?? [])]), ...Object.keys(CONVERT)]);
 
 const INDIRECT = ["art", "mor"];
 // 기록으로 따질 값이 아니라 게임 구조가 정하는 값
@@ -162,7 +163,7 @@ function read(records: Data["records"], ref: Ref): number | string {
   for (const id of ref.also ?? []) cite(records, id);
   const r = cite(records, ref.record, ref.quote);
   if (ref.read === "value") {
-    if (!r.value) throw new Error(`${ref.record}에 value가 없다`);
+    if (typeof r.value?.number !== "number") throw new Error(`${ref.record}에 value가 없다`);
     return r.value.number;
   }
   if (!ref.quote) throw new Error(`${ref.record} 입력에 quote가 없다`);
@@ -184,6 +185,7 @@ function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[]
   const baselineUnit = !item.n.includes("~"); // 이름에 "1951~"처럼 시기가 붙은 부대는 변화 시점 부대다
   for (const [name, input] of Object.entries(d.inputs.units[key] ?? {})) {
     const ref = "undecided" in input ? input.undecided[second === `${key}.${name}` ? 1 : 0] : input, as = ref.as ?? name, v = read(d.records, ref), r = d.records[ref.record];
+    if (!INPUT_NAMES.has(as)) throw new Error(`${key}: 식이 쓰지 않는 입력 이름 ${as}`);
     const flags = [
       "undecided" in input && "미정", (r.estimated || ref.estimated) && "추정", r.only_c_grade && "C등급만", baselineUnit && r.period === "change" && "다른 시점",
       !ref.record.startsWith(nation) && "다른 진영 기록", ref.note,
@@ -216,6 +218,7 @@ function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[]
 
 // 결과 칸 전부. 미정 입력은 하나씩만 둘째 값으로 바꿔 달라진 칸에 alt를 단다(여럿의 조합은 만들지 않는다).
 export function compute(d: Data): Cell[] {
+  for (const key of Object.keys(d.inputs.units)) if (!d.nations[key.split("/")[0]]?.items.some((it) => key.endsWith(`/${it.id}`))) throw new Error(`편제에 없는 부대 ${key}`);
   const run = (second?: string) => Object.entries(d.nations).flatMap(([k, n]) => n.items.flatMap((it) => unitCells(d, k, it, second)));
   const cells = run();
   for (const [unit, inputs] of Object.entries(d.inputs.units)) for (const [name, input] of Object.entries(inputs)) {
@@ -227,6 +230,7 @@ export function compute(d: Data): Cell[] {
 
 // 진영 성향값과 행동 매개변수. 등급을 주는 규칙은 문서의 "등급 척도" 절에 있다.
 export function grade(d: Data): Cell[] {
+  for (const [key, gs] of Object.entries(d.inputs.factions)) for (const id of Object.keys(gs)) if (!d.nations[key] || !PARAMS.some((p) => p.id === id && !p.from)) throw new Error(`없는 진영이나 매개변수 ${key} ${id}`);
   return Object.entries(d.nations).flatMap(([key, n]) => PARAMS.map((p): Cell => {
     const g = d.inputs.factions[key]?.[p.from ?? p.id], demo = (n[p.id] ?? null) as Value, cell = { key, stat: p.id, demo };
     if (!g) return { ...cell, value: demo, status: "rule", used: [], records: [], flags: [], why: "입력 기록 없음" };

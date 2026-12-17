@@ -49,6 +49,14 @@ describe("입력 대조", () => {
     expect(() => compute(withInput("kpa/hq", "men", { record: "kpa-054", number: 25, quote: "사병 172(255명)" }))).toThrow("수 25");
     expect(() => compute(withInput("rok/hq", "men", { record: "rok-018", read: "value" }))).toThrow("value");
   });
+  test("오타 난 입력 이름·부대·매개변수는 조용히 넘어가지 않는다", () => {
+    const value = { record: "kpa-054", read: "value" };
+    expect(() => compute(withInput("kpa/hq", "mens", value))).toThrow("mens");
+    expect(() => compute(withInput("kpa/hqq", "men", value))).toThrow("kpa/hqq");
+    const d = structuredClone(data);
+    d.inputs.factions.kpa.nigth = { level: 2, evidence: [] };
+    expect(() => grade(d)).toThrow("nigth");
+  });
 });
 
 describe("조사자가 손으로 적은 값(unit-data.md)과 같다", () => {
