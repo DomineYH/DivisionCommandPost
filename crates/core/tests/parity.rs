@@ -1,12 +1,16 @@
 //! The core against values taken from the TypeScript engine. `src/engine/core-fixtures.test.ts` writes the fixtures
 //! and keeps them equal to that engine; nothing here generates an expected value.
 
+use rules_core::battle::{Battle, Env, Setup, SideSetup, UnitSetup};
 use rules_core::data::DEMO;
 use rules_core::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
+use rules_core::path::hex_minutes;
 use rules_core::rng::Rng;
+use rules_core::state::{Commander, State};
 use rules_core::types::*;
+use rules_core::vision::base_range;
 use rules_core::weather::gen_weather;
 use serde_json::{Value, json};
 
@@ -257,5 +261,73 @@ fn placeable_hexes() {
         assert_eq!(cells, f["cells"], "{} {} {}", f["map"], f["side"], f["mv"]);
         let taken = vec![1; m.n()];
         assert!((0..m.n()).all(|i| !can_place(&m, side(&f["side"]), t, i, &taken)));
+    }
+}
+
+fn wx_kind(v: &Value) -> WxKind {
+    use WxKind::*;
+    [Clear, Cloud, Rain, Storm, Snow, Fog].into_iter().find(|k| key(k) == *v).unwrap()
+}
+
+/// A state whose unit `i` is item `i` of the nation.
+fn one_of_each(map: MapId, nation: NationId) -> State {
+    let items = DEMO.nations[nation as usize].items;
+    let unit = |i: usize| UnitSetup { id: i.to_string(), side: Side::Attacker, item: i as u8, name: "".into(), grp: "".into(), idx: Some(0) };
+    let side = || SideSetup { nation, commander: Commander::Manual };
+    let setup = Setup { map, seed: 1, sides: [side(), side()], units: (0..items.len()).map(unit).collect() };
+    Battle::new(&DEMO, &setup).unwrap().state().clone()
+}
+
+#[test]
+fn step_costs() {
+    let envs: Vec<Env> = DEMO.maps.iter().map(|m| Env::new(&DEMO, m.id)).collect();
+    let mut states: Vec<Vec<State>> = DEMO.maps.iter().map(|m| DEMO.nations.iter().map(|n| one_of_each(m.id, n.key)).collect()).collect();
+    let f = fixture("move");
+    assert_eq!(rows(&f).len(), 3000);
+    let (mut worst, mut closed, mut on_road, mut stream, mut up) = (0, 0, 0, 0, 0);
+    for row in rows(&f) {
+        let env = &envs[map_id(&row[0])];
+        let s = &mut states[map_id(&row[0])][nation(&row[1]).key as usize];
+        (s.wx.k, s.night) = (wx_kind(&row[3]), int(&row[4]) == 1);
+        let (from, to) = (int(&row[5]) as usize, int(&row[6]) as usize);
+        let cost = hex_minutes(env, s, &s.units[int(&row[2]) as usize], from, to);
+        assert_eq!(cost.is_none(), row[7].is_null(), "{row}");
+        let road = env.map.rd[from] != 0 && env.map.rd[to] != 0;
+        on_road += road as i32;
+        let Some(cost) = cost else {
+            closed += 1;
+            continue;
+        };
+        stream += (env.map.st[to] != 0 && !road) as i32;
+        up += (env.map.raw.el[to] > env.map.raw.el[from]) as i32;
+        let off = (cost.minutes(1).raw() - int(&row[7])).abs();
+        assert!(off <= 2, "{row}: {}", cost.minutes(1).raw());
+        worst = worst.max(off);
+        assert_eq!(cost.ticks(1) as i64, int(&row[8]), "{row}");
+    }
+    println!("steps: 3000 rows, max difference {worst} raw; {closed} closed, {on_road} on roads, {stream} over streams, {up} uphill");
+}
+
+/// The example of ADR 0001, decision 1: rounding the coefficients first would give 77 ticks.
+#[test]
+fn a_step_that_takes_a_whole_number_of_minutes() {
+    let env = Env::new(&DEMO, MapId::Dabu);
+    let mut s = one_of_each(MapId::Dabu, NationId::Rok);
+    (s.wx.k, s.night) = (WxKind::Clear, false);
+    let infantry = s.units.iter().find(|u| DEMO.nations[0].items[u.item as usize].id == "reg").unwrap();
+    let cost = hex_minutes(&env, &s, infantry, 554, 553).unwrap();
+    assert_eq!((cost.minutes(2), cost.ticks(2)), (Fx::from_int(19), 76));
+}
+
+#[test]
+fn spotting_ranges() {
+    let env = Env::new(&DEMO, MapId::Baek);
+    let f = fixture("vision");
+    assert_eq!(rows(&f).len(), 36);
+    let mut s = one_of_each(MapId::Baek, NationId::Rok);
+    for row in rows(&f) {
+        (s.wx.k, s.night) = (wx_kind(&row[2]), int(&row[1]) == 1);
+        let o = s.units.iter().find(|u| DEMO.nations[0].items[u.item as usize].spot as i64 == int(&row[0])).unwrap();
+        assert_eq!(base_range(&env, &s, o) as i64, int(&row[3]), "{row}");
     }
 }

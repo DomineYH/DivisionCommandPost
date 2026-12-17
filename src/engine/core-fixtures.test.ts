@@ -7,14 +7,17 @@ import { NATIONS } from "./data/nations";
 import { SCENARIOS, WX } from "./data/scenarios";
 import { aiPick, autoDeploy, buildRoster, canPlace, type Picks } from "./deploy";
 import { dist, los } from "./hex";
+import { hexMinutes } from "./move";
 import { pow } from "./num";
 import { rand } from "./rng";
-import { SIDES, type MapId, type Mobility, type NationId } from "./types";
+import { SIDES, type Game, type MapId, type Mobility, type NationId, type Unit, type WxKind } from "./types";
+import { baseRange } from "./vision";
 import { genWeather } from "./weather";
 
 const MAP_IDS: MapId[] = ["dabu", "baek", "hoeng"];
 const NATION_IDS: NationId[] = ["rok", "kpa", "pva", "ija"];
 const MOBILITIES: Mobility[] = ["foot", "truck", "horse", "track"];
+const WX_KINDS: WxKind[] = ["clear", "cloud", "rain", "storm", "snow", "fog"];
 const TWO32 = 2 ** 32;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const stateOf = (seed: number) => ({ rng: (seed || 12345) | 0 }); // battle.ts newGame
@@ -51,7 +54,7 @@ const fixtures: Record<string, () => unknown> = {
       };
     }),
     scenarios: MAP_IDS.map((id) => { const s = SCENARIOS[id], c = s.clim; return { ...s, clim: { ...c, wet: raw(c.wet), keep: raw(c.keep), heavy: raw(c.heavy), fog: raw(c.fog) } }; }),
-    wx: (["clear", "cloud", "rain", "storm", "snow", "fog"] as const).map((k) => ({ n: WX[k].n, spot: raw(WX[k].spot), art: raw(WX[k].art) })),
+    wx: WX_KINDS.map((k) => ({ n: WX[k].n, spot: raw(WX[k].spot), art: raw(WX[k].art) })),
     maps: RAW_MAPS.map(({ id, name, sub, date, cols, rows, el, ter, st, rd, objs, towns }) => ({ id, name, sub, date, cols, rows, el, ter, st, rd, objs, towns })),
   }),
 
@@ -69,6 +72,22 @@ const fixtures: Record<string, () => unknown> = {
     const s = stateOf(seed), wx = genWeather(SCENARIOS[id], s, 13);
     return { map: id, seed, wx: wx.map((w) => [w.k, w.temp + 0, w.h]), state: s.rng >>> 0 };
   })),
+
+  // 걸음 하나의 분(hexMinutes)과 도착 틱. 세 건 가운데 하나는 도로 칸, 하나는 하천·강 칸에서 이웃으로 간다(무작위 칸만으로는 드물다).
+  move: () => {
+    const s = { rng: 47 }, pick = <T>(xs: readonly T[]) => xs[(rand(s) * xs.length) | 0];
+    const starts = MAP_IDS.map((id) => { const m = MAPS[id], all = range(m.n); return [all, all.filter((i) => m.rdA[i]), all.filter((i) => m.stA[i] || m.terA[i] === 3)]; });
+    return range(3000).map((i) => {
+      const map = i % 3, m = MAPS[MAP_IDS[map]], nation = pick(NATION_IDS), item = (rand(s) * NATIONS[nation].items.length) | 0;
+      const k = pick(WX_KINDS), night = rand(s) < 0.5, from = pick(starts[map][((i / 3) | 0) % 3]), to = pick(m.nb[from]);
+      const g = { map: m, scn: SCENARIOS[MAP_IDS[map]], wx: { k }, night, sides: { attacker: { nation } } } as unknown as Game;
+      const min = hexMinutes(g, { t: NATIONS[nation].items[item], side: "attacker" } as Unit, from, to);
+      // 4분의 1분 단위의 도착. 배정밀도의 오차(10^-9분보다 훨씬 작다)로 한 틱 올라가지 않게 한다.
+      return [MAP_IDS[map], nation, item, k, +night, from, to, ...(min === Infinity ? [null, null] : [Math.round(min * TWO32), Math.ceil(min * 4 - 1e-9)])];
+    });
+  },
+
+  vision: () => [2, 3, 6].flatMap((spot) => [false, true].flatMap((night) => WX_KINDS.map((k) => [spot, +night, k, baseRange({ night, wx: { k } } as Game, { t: { spot } } as Unit)]))),
 
   deploy: () => {
     const dense = (n: NationId, p: Picks) => NATIONS[n].items.map((it) => p[it.id] || 0);
