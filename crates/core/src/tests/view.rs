@@ -2,7 +2,7 @@
 //! `leaks.rs` looks for what it must not be told in whole battles.
 
 use super::kit::*;
-use crate::battle::{AiAct, AiOrder, AiReason, Battle, Event, Setup, SideSetup, UnitSetup};
+use crate::battle::{AiAct, AiOrder, AiReason, Battle, Event, Out, Setup, SideSetup, UnitSetup};
 use crate::data::DEMO;
 use crate::fx::Fx;
 use crate::replay::Command;
@@ -10,6 +10,7 @@ use crate::rng::Rng;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, Nation, SIDES};
+use crate::units::kill;
 use crate::view::*;
 use serde_json::Value;
 
@@ -131,6 +132,36 @@ fn events_are_picked_by_what_the_side_saw() {
     assert_eq!(b.take_side(Attacker).events, seen);
     assert_eq!(b.take_side(Defender).events, all);
     assert_eq!(b.take_side(Defender), SideOut::default());
+}
+
+/// A routed unit keeps its last hex, but nobody looks out from there any more.
+#[test]
+fn what_happens_where_an_own_unit_was_routed_is_not_told() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 30, 20)], MANUAL);
+    let idx = hex(24, 13);
+    let told = |b: &mut Battle| {
+        b.step();
+        b.out = Out::default();
+        b.out.events = vec![Event::Fire { unit: 1, idx }, Event::Retreat { unit: 1, idx }];
+        report(&b.env, &b.s, &mut b.out, 0, 0);
+        b.take_side(Attacker).events
+    };
+    let seen = [SideEvent::Shelling { at: 1, idx, mine: false }, SideEvent::RetreatEnemy { at: 1, idx }];
+    assert_eq!(told(&mut b), seen);
+
+    kill(&b.env, &mut b.s, 0);
+    let events = told(&mut b);
+    let u = &b.s.units[0];
+    assert!(!u.alive && u.idx == Some(idx) && !b.s.vis[0][idx as usize]);
+    assert_eq!(events, []);
+
+    // Its own last fight and orders are still told.
+    b.out.events = vec![Event::Assault { unit: 1, target: 0, idx }];
+    b.out.ai = vec![AiOrder { minute: 2, unit: 0, reason: AiReason::Withdraw, act: AiAct::Stop }];
+    report(&b.env, &b.s, &mut b.out, 0, 0);
+    let SideOut { events, ai } = b.take_side(Attacker);
+    assert_eq!(events, [SideEvent::Engagement { at: 2, idx, unit: 0 }]);
+    assert_eq!(ai.iter().map(|n| n.unit).collect::<Vec<_>>(), [0]);
 }
 
 /// Own units go by their place among the units of their side, whatever the size of the other.
