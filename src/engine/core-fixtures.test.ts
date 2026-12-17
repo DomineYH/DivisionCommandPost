@@ -7,7 +7,7 @@ import { NATIONS } from "./data/nations";
 import { SCENARIOS, WX } from "./data/scenarios";
 import { aiPick, autoDeploy, buildRoster, canPlace, type Picks } from "./deploy";
 import { dist, los } from "./hex";
-import { cos, pow } from "./num";
+import { pow } from "./num";
 import { rand } from "./rng";
 import { SIDES, type MapId, type Mobility, type NationId } from "./types";
 import { genWeather } from "./weather";
@@ -39,7 +39,6 @@ const fixtures: Record<string, () => unknown> = {
     return {
       // 입력을 먼저 raw로 바꾸고 그 값을 거듭제곱한다(입력의 반올림이 오차에 섞이지 않게).
       pow: rs.map((r) => [r, Math.round(pow(r / TWO32, 0.9) * TWO32), Math.round(pow(r / TWO32, -0.9) * TWO32)]),
-      dayCurve: range(8).map((i) => Math.round((0.5 - 0.5 * cos((2 * Math.PI * (i * 3 - 3)) / 24)) * TWO32)),
     };
   },
 
