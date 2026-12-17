@@ -6,6 +6,7 @@ use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
 use rules_core::rng::Rng;
 use rules_core::types::*;
+use rules_core::weather::gen_weather;
 use serde_json::{Value, json};
 
 fn fixture(name: &str) -> Value {
@@ -28,6 +29,10 @@ fn bits(cells: impl IntoIterator<Item = bool>) -> String {
 /// The TypeScript spelling of a fieldless enum value.
 fn key(x: impl std::fmt::Debug) -> String {
     format!("{x:?}").to_lowercase()
+}
+
+fn map_id(v: &Value) -> usize {
+    DEMO.maps.iter().position(|m| key(m.id) == *v).unwrap()
 }
 
 #[test]
@@ -179,4 +184,16 @@ fn line_of_sight_regressions() {
     assert!(los(&m, 1, 120));
     assert!(!los(&m, 3, 367));
     assert!(los(&m, 120, 1), "symmetric");
+}
+
+#[test]
+fn weather_exactly() {
+    let f = fixture("weather");
+    assert_eq!(rows(&f).len(), 300);
+    for w in rows(&f) {
+        let mut rng = Rng::from_seed(int(&w["seed"]) as u32);
+        let got: Vec<_> = gen_weather(&DEMO.scenarios[map_id(&w["map"])], &mut rng, 13).iter().map(|x| json!([key(x.k), x.temp, x.h])).collect();
+        assert_eq!(json!(got), w["wx"], "{} seed {}", w["map"], w["seed"]);
+        assert_eq!(rng.state() as i64, int(&w["state"]), "{} seed {}", w["map"], w["seed"]);
+    }
 }

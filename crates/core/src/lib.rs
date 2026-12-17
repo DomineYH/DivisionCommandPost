@@ -9,6 +9,7 @@ pub mod fx;
 pub mod hex;
 pub mod rng;
 pub mod types;
+pub mod weather;
 
 use sha2::{Digest, Sha256};
 
