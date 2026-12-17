@@ -2,6 +2,7 @@
 //! and keeps them equal to that engine; nothing here generates an expected value.
 
 use rules_core::data::DEMO;
+use rules_core::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
 use rules_core::rng::Rng;
@@ -31,8 +32,16 @@ fn key(x: impl std::fmt::Debug) -> String {
     format!("{x:?}").to_lowercase()
 }
 
+fn nation(v: &Value) -> &'static Nation {
+    DEMO.nations.iter().find(|n| key(n.key) == *v).unwrap()
+}
+
 fn map_id(v: &Value) -> usize {
     DEMO.maps.iter().position(|m| key(m.id) == *v).unwrap()
+}
+
+fn side(v: &Value) -> Side {
+    [Side::Attacker, Side::Defender].into_iter().find(|s| key(s) == *v).unwrap()
 }
 
 #[test]
@@ -195,5 +204,55 @@ fn weather_exactly() {
         let got: Vec<_> = gen_weather(&DEMO.scenarios[map_id(&w["map"])], &mut rng, 13).iter().map(|x| json!([key(x.k), x.temp, x.h])).collect();
         assert_eq!(json!(got), w["wx"], "{} seed {}", w["map"], w["seed"]);
         assert_eq!(rng.state() as i64, int(&w["state"]), "{} seed {}", w["map"], w["seed"]);
+    }
+}
+
+#[test]
+fn ai_picks() {
+    for f in rows(&fixture("deploy")["aiPick"]) {
+        assert_eq!(rows(&f["byCredits"]).len(), 261);
+        for (credits, want) in rows(&f["byCredits"]).iter().enumerate() {
+            assert_eq!(json!(ai_pick(nation(&f["nation"]), credits as i32)), *want, "{} {credits}", f["nation"]);
+        }
+    }
+}
+
+#[test]
+fn rosters() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["buildRoster"]).len(), 12);
+    for f in rows(&f["buildRoster"]) {
+        let n = nation(&f["nation"]);
+        let picks: Vec<u8> = rows(&f["picks"]).iter().map(|x| int(x) as u8).collect();
+        let got: Vec<_> = build_roster(n, &picks).iter().map(|e| json!([n.items[e.item as usize].id, e.name, e.grp])).collect();
+        assert_eq!(json!(got), f["roster"], "{} {}", f["nation"], f["picks"]);
+    }
+}
+
+#[test]
+fn automatic_deployment() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["autoDeploy"]).len(), 96);
+    for f in rows(&f["autoDeploy"]) {
+        let (m, n) = (prep_map(&DEMO.maps[map_id(&f["map"])]), nation(&f["nation"]));
+        let roster = build_roster(n, &ai_pick(n, int(&f["credits"]) as i32));
+        let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
+        let label = format!("{} {} {} {}", f["map"], f["nation"], f["side"], f["credits"]);
+        assert_eq!(json!(auto_deploy(&m, side(&f["side"]), &items)), f["idx"], "{label}");
+    }
+}
+
+#[test]
+fn placeable_hexes() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["canPlace"]).len(), 24);
+    for f in rows(&f["canPlace"]) {
+        let m = prep_map(&DEMO.maps[map_id(&f["map"])]);
+        let t = DEMO.nations.iter().flat_map(|n| n.items).find(|t| key(t.mv) == f["mv"]).unwrap();
+        let free = vec![0; m.n()];
+        let cells = bits((0..m.n()).map(|i| can_place(&m, side(&f["side"]), t, i, &free)));
+        assert_eq!(cells, f["cells"], "{} {} {}", f["map"], f["side"], f["mv"]);
+        let taken = vec![1; m.n()];
+        assert!((0..m.n()).all(|i| !can_place(&m, side(&f["side"]), t, i, &taken)));
     }
 }
