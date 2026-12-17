@@ -3,6 +3,7 @@ import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
 import { autoBattle } from "@/api/fake/engineSim";
+import { FromTruth } from "@/api/fake/fromTruth";
 import { createMatch, createRoom, enterQueue, joinRoom, setReady, submitLoadout } from "@/api/fake/rooms";
 import { systemClock } from "@/api/fake/clock";
 import { FakeServer, type Delay } from "@/api/fake/server";
@@ -50,13 +51,14 @@ export function seedDemoMatch(
   if (sim) {
     for (const side of SIDES) {
       const counts = new Map<string, number>();
-      for (const u of sim.truth().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
+      for (const u of sim.all().units.filter((x) => x.side === side)) counts.set(u.typeId, (counts.get(u.typeId) ?? 0) + 1);
       m.sides[side].loadout = [...counts].map(([typeId, count]) => ({ typeId: typeId as UnitTypeId, count }));
     }
   } else {
     for (const side of SIDES) m.sides[side].loadout = aiLoadout(factions[side], creditsFor(m, side));
     const sides = Object.fromEntries(SIDES.map((s) => [s, { faction: factions[s], loadout: m.sides[s].loadout! }])) as Record<Side, { faction: FactionId; loadout: NonNullable<typeof m.sides.attacker.loadout> }>;
-    sim = autoBattle({ mapId: m.mapId, seed: m.seed, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode }, sides });
+    const engine = autoBattle({ mapId: m.mapId, seed: m.seed, commanders: { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode }, sides });
+    sim = new FromTruth(engine, m.points);
   }
   startBattle(srv, m, sim, o.startedAt ?? srv.clock.now());
   return m.id;

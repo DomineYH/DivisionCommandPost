@@ -3,10 +3,11 @@
 import { expect, test } from "vitest";
 import type { BattleSync, CommandId, MatchId, Side, UnitId, UserId } from "@/api/types";
 import { EngineSim } from "@/api/fake/engineSim";
+import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
 import { ManualClock } from "@/api/fake/clock";
-import { RecordingSim, START } from "@/api/fake/testkit";
+import { POINTS, RecordingSim, START } from "@/api/fake/testkit";
 import type { State } from "@/engine";
 
 const COLS = 44;
@@ -26,7 +27,7 @@ function world(units: Put[], edit: (s: State) => void) {
     s.wx = s.weather[0];
     edit(s);
   });
-  const sim = new RecordingSim(sim0);
+  const filter = new FromTruth(sim0, POINTS), sim = new RecordingSim(filter);
   const clock = new ManualClock(START);
   const srv = new FakeServer({ clock, delaySec: 0 });
   const matchId = seedDemoMatch(srv, { id: "w" as MatchId, kind: "friendly", attacker: "a" as UserId, defender: "d" as UserId, sim });
@@ -35,7 +36,7 @@ function world(units: Put[], edit: (s: State) => void) {
     clock.advance(1000);
     return (await atk.sync(matchId)) as BattleSync;
   };
-  return { sim0, sim, srv, matchId, atk, next };
+  return { sim0, filter, sim, matchId, atk, next };
 }
 function change(sim: EngineSim, f: (s: State) => void) {
   const p = sim.save();
@@ -71,7 +72,7 @@ test("F-1: an enemy that retreats out of sight in the minute of the assault is s
 
 // C4 799+1 짝: 적 손실 799명을 이미 본 상태에서 1명이 점수 1점을 가른다.
 const preset = (w: ReturnType<typeof world>) => {
-  const fog = w.srv.matches.get(w.matchId)!.sides.attacker.fog;
+  const fog = w.filter.fogs.attacker;
   fog.seenLoss = fog.enemyLoss = 799;
 };
 

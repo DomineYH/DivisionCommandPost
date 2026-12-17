@@ -3,7 +3,6 @@ import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { openReplay } from "@/api";
-import type { EngineSim } from "@/api/fake/engineSim";
 import { demoBattle, line, roomMatch } from "@/api/fake/testkit";
 import fixed from "@/api/fixtures/replay-dabu-v1.json";
 
@@ -47,7 +46,7 @@ async function liveBattle(delaySec: 0 | 1, minute: number) {
     b = await sync();
   }
   await r.def.resign(r.matchId);
-  const sim = r.srv.matches.get(r.matchId)!.sim as EngineSim;
+  const sim = r.srv.matches.get(r.matchId)!.sim!;
   const replay: Replay = JSON.parse(JSON.stringify(await r.atk.replay(r.matchId)));
   return { ...r, sim, replay, attacked };
 }
@@ -66,7 +65,7 @@ for (const delaySec of [0, 1] as const)
     // 실전의 끝 상태와 재생의 끝 프레임이 같다
     const last = player.frame(replay.duration, "all");
     expect(last.ended).toBe("resign");
-    const live = sim.truth().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
+    const live = sim.all().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
 

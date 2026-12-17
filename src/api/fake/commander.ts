@@ -1,7 +1,7 @@
 import type { AiLog, AiUsage, Command, CommandId, Hex, ReplayOrder, Side, UnitId } from "@/api/types";
 import { engineMap, mapOf, typeOf } from "@/api/fake/data";
-import { battleView, type BattleView } from "@/api/fake/fog";
-import type { Ctx, Match, Queued } from "@/api/fake/model";
+import type { Match, Queued } from "@/api/fake/model";
+import type { SideView } from "@/api/fake/sim";
 import { dist } from "@/engine";
 
 // 지휘 방식(계획 6장): 내장 AI는 엔진 안에서 돈다. 외부 AI 진영은 구간 경계마다 가짜 외부 AI를 부르고,
@@ -61,12 +61,12 @@ export function collectAi(m: Match) {
   }
 }
 
-// 가짜 외부 AI: 망도 키도 쓰지 않는 결정적 함수. 입력은 그 진영의 BattleView와 공개 지도뿐이다(Truth를 받지 않는다, AI-6).
+// 가짜 외부 AI: 망도 키도 쓰지 않는 결정적 함수. 입력은 그 진영의 SideView와 공개 지도뿐이다(AllView를 받지 않는다, AI-6).
 // 네 번째 호출마다 실패한다(H9): 대체 구간이 화면과 테스트에 드러나게.
 export type ExternalReply =
   | { ok: false; ms: number }
   | { ok: true; ms: number; tokens: number; orders: { unitId: UnitId; command: Command; reason: string }[] };
-export function fakeExternalAi(view: BattleView, side: Side, mapId: Match["mapId"], call: number): ExternalReply {
+export function fakeExternalAi(view: SideView, side: Side, mapId: Match["mapId"], call: number): ExternalReply {
   if (call % 4 === 0) return { ok: false, ms: 30_000 };
   const map = mapOf(mapId)!, em = engineMap(mapId), at = (h: Hex) => h.r * em.cols + h.q;
   const targets = map.objectives.filter((o) => view.objectives.find((x) => x.id === o.id)?.owner !== side);
@@ -90,7 +90,7 @@ export function fakeExternalAi(view: BattleView, side: Side, mapId: Match["mapId
 
 // 게임 분 m.sim.time의 걸음 앞(현실 시각 now). 외부 AI 진영의 구간 경계면 대체를 풀고 가짜 외부 AI를 부른다.
 // 응답의 명령은 send로 넘긴다: applyAt이 now면 battle.ts가 이 걸음 앞에 바로 넣고, 아니면 큐에 싣는다.
-export function commandTick(ctx: Ctx, m: Match, now: number, send: (q: Queued) => void) {
+export function commandTick(m: Match, now: number, send: (q: Queued) => void) {
   const sim = m.sim!;
   for (const side of ["attacker", "defender"] as const) {
     const s = m.sides[side], setup = s.setup;
@@ -100,7 +100,7 @@ export function commandTick(ctx: Ctx, m: Match, now: number, send: (q: Queued) =
       sim.setCommander(side, "external");
     }
     const capped = s.ai.calls >= setup.callCap || s.ai.tokens >= setup.tokenCap; // AA-4
-    const view = battleView(s.fog, sim.truth(), side, { now, delaySec: ctx.delaySec, points: m.points, attackContacts: s.attackContacts });
+    const view = sim.view(side, s.attackContacts);
     const reply = capped ? null : fakeExternalAi(view, side, m.mapId, s.ai.calls + 1);
     if (reply) {
       s.ai.calls += 1;

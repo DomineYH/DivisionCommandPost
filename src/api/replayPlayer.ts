@@ -2,7 +2,7 @@ import type { ContactId, Replay, ReplayFrame, ReplayPlayer, ReplayView, Side, Un
 import { ApiError } from "@/api/errors";
 import { mapOf } from "@/api/fake/data";
 import { DATA_VERSION, EngineSim, RULE_VERSION, setupOf } from "@/api/fake/engineSim";
-import { battleView, createFog, ownUnit, recordLosses, refresh, score, type FogState } from "@/api/fake/fog";
+import { createFog, ownUnit, recordLosses, refresh, score, sideView, type FogState } from "@/api/fake/fog";
 
 // 리플레이 재생기(계획 5장): 기록의 편성·배치·시드로 엔진을 다시 만들고 inputs를 같은 순서로 먹인다. 내장 AI는 재생 때 다시 돈다.
 // 게임 분 k의 상태 = k분까지 걸은 뒤, 진영 시야를 지연 0 규칙으로 갱신하고, at = k인 입력을 order 순으로 넣은 상태.
@@ -26,7 +26,7 @@ export function replayPlayer(r: Replay): ReplayPlayer {
   const saved = new Map<number, Point>();
 
   const arrive = () => {
-    for (const side of SIDES) refresh(fogs[side], sim.truth(), side, 0);
+    for (const side of SIDES) refresh(fogs[side], sim.truth(), side);
     while (cursor < inputs.length && inputs[cursor].at === sim.time) sim.feed(inputs[cursor++]);
     if (sim.time % SAVE_EVERY === 0 && !saved.has(sim.time)) saved.set(sim.time, { state: sim.save(), fogs: structuredClone(fogs), cursor });
   };
@@ -76,7 +76,7 @@ export function replayPlayer(r: Replay): ReplayPlayer {
         const real = { attacker: score(t, "attacker", points), defender: score(t, "defender", points) };
         return structuredClone({ ...base, score: real, view, units: t.units.map((u) => ({ ...ownUnit(u, own[u.side].get(u.id)), side: u.side })) });
       }
-      const v = battleView(fogs[view], t, view, { now: 0, delaySec: 0, points, attackContacts: contactsOf(view) });
+      const v = sideView(fogs[view], t, view, contactsOf(view), points);
       const seen = view === "attacker" ? { attacker: v.score.mine, defender: v.score.enemy } : { attacker: v.score.enemy, defender: v.score.mine };
       return structuredClone({
         ...base,

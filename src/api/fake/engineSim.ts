@@ -17,9 +17,10 @@ import {
   type State,
   type UnitItem,
 } from "@/engine";
-import type { BattleSim, CommanderMode, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
+import type { TruthSim } from "@/api/fake/fromTruth";
+import type { CommanderMode, Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimOrder, SimUnit, Truth } from "@/api/fake/sim";
 
-// 규칙 엔진(src/engine)을 BattleSim으로 감싼다: 칸 번호 ↔ 좌표, 엔진 상태 → Truth, 엔진 사건 → 전투 사건, 입력 기록.
+// 규칙 엔진(src/engine)을 TruthSim으로 감싼다: 칸 번호 ↔ 좌표, 엔진 상태 → Truth, 엔진 사건 → 전투 사건, 입력 기록.
 // 기록(inputs)은 바깥에서 엔진에 넣은 것 전부다: 엔진의 apply·aim·setCommander·setManual을 부른 순서 그대로(리플레이 C5).
 export const RULE_VERSION = "demo-engine-1";
 export const DATA_VERSION = "demo-data-1";
@@ -73,7 +74,8 @@ export function autoBattle(r: Pick<Replay, "mapId" | "seed" | "commanders"> & { 
   return new EngineSim(setupOf({ ...r, sides: { attacker: side("attacker"), defender: side("defender") } }));
 }
 
-export class EngineSim implements BattleSim {
+export class EngineSim implements TruthSim {
+  readonly versions = { rule: RULE_VERSION, data: DATA_VERSION };
   private b: Battle;
   private m: EngineMap;
   private memo: { s: State; t: Truth } | null = null;
@@ -189,8 +191,9 @@ export class EngineSim implements BattleSim {
 
   aim(unitId: UnitId, toward: Hex | null) {
     const u = this.state().units.find((x) => x.id === unitId);
-    if (!u || !u.alive || u.order?.k !== "attack" || (toward && u.order.toward === this.idx(toward))) return;
+    if (!u || !u.alive || u.order?.k !== "attack" || (toward && u.order.toward === this.idx(toward))) return false;
     this.feed({ kind: "aim", unitId, toward });
+    return true;
   }
 
   setCommander(side: Side, mode: CommanderMode) {

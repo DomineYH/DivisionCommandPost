@@ -36,7 +36,7 @@ function play(side: Side, steps: Step[]) {
     for (const [n, quarters] of s.losses ?? []) lost[n] += quarters / 4;
     const after = truth(s);
     recordLosses(fog, before, after, side);
-    refresh(fog, after, side, 0);
+    refresh(fog, after, side);
     const contacts = [...fog.ledger].map(([id, c]) => [
       nOf(id), Number(c.contactId.slice(1)), at(c.hex.q, c.hex.r),
       c.level === "identified" ? [c.branch, c.strengthApprox, +c.entrenched, +c.moving] : null,

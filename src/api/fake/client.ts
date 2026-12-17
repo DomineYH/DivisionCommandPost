@@ -1,7 +1,6 @@
 import type { Board, GameApi, LoadoutId, MatchId, Provider, Replay, Session, Side, Unsubscribe, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { aiLog } from "@/api/fake/commander";
-import { DATA_VERSION, EngineSim, RULE_VERSION } from "@/api/fake/engineSim";
 import { SIDES, acceptCommands, control, finish, syncResponse } from "@/api/fake/battle";
 import { aiModels, catalog, leaderboard, mapOf, maps, myRecord, typeOf } from "@/api/fake/data";
 import * as rooms from "@/api/fake/rooms";
@@ -155,11 +154,11 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         deployment: m.deployment[s],
       });
       // 엔진 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
-      const engine = m.sim instanceof EngineSim;
+      const { rule, data } = m.sim!.versions;
       return {
         matchId: m.id,
-        ruleVersion: engine ? RULE_VERSION : "fake-script-1",
-        dataVersion: engine ? DATA_VERSION : "fake-data-1",
+        ruleVersion: rule,
+        dataVersion: data,
         seed: m.seed,
         mapId: m.mapId,
         season: m.season,
