@@ -131,7 +131,7 @@ pub fn order_fire(env: &Env, s: &mut State, u: UnitIx, i: Hex, fpf: bool) -> boo
 }
 
 /// 0 for a unit that sends no patrols.
-fn patrol_range(it: &UnitItem) -> i32 {
+pub fn patrol_range(it: &UnitItem) -> i32 {
     match it.t {
         UnitKind::Rec => PATROL_RANGE_REC,
         UnitKind::Inf => PATROL_RANGE_INF,

@@ -147,7 +147,12 @@ state_struct! {
 impl Battle {
     /// What `side` may see now.
     pub fn view(&self, side: Side) -> SideView {
-        Known::of(&self.env, &self.s, side).view()
+        self.view_with(side, &self.s.sight[side as usize])
+    }
+
+    /// The same with another `sight` of the enemy: a server that delays what it shows keeps its own (ADR 0001, #49).
+    pub fn view_with(&self, side: Side, sight: &Sight) -> SideView {
+        Known { sight, ..Known::of(&self.env, &self.s, side) }.view()
     }
 
     /// The unit behind a contact number of `side` and the hex where the side knows it to be, whatever became of it since.

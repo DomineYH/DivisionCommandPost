@@ -30,5 +30,7 @@ pub mod view;
 pub mod vision;
 pub mod weather;
 
+pub use orders::patrol_range;
+
 #[cfg(test)]
 mod tests;
