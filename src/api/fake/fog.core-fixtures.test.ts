@@ -1,10 +1,12 @@
-// Rust 코어의 진영 장부(crates/core/src/sight.rs)의 대조 자료. 기대값은 전부 fog.ts가 낸다. 코어의 tests/parity.rs가 읽는다.
-// 평소에는 파일이 지금 fog.ts와 같은지 보고, UPDATE_CORE_FIXTURES=1이면 파일을 다시 쓴다.
+// Rust 코어의 진영 장부(crates/core/src/sight.rs)와 내 부대 표시값(view.rs)의 대조 자료. 기대값은 전부 fog.ts와 engineSim.ts가 낸다.
+// fog.json은 코어의 tests/parity.rs가, view.json은 src/tests/view.rs가 읽는다. 평소에는 파일이 지금 TS와 같은지 보고, UPDATE_CORE_FIXTURES=1이면 파일을 다시 쓴다.
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import type { Branch, Side, UnitId } from "@/api/types";
+import { EngineSim } from "@/api/fake/engineSim";
 import { createFog, recordLosses, refresh } from "@/api/fake/fog";
 import type { Sighting, Truth } from "@/api/fake/sim";
+import { NATIONS, type NationId } from "@/engine";
 
 const W = 44;
 const at = (q: number, r: number) => r * W + q;
@@ -46,11 +48,15 @@ function play(side: Side, steps: Step[]) {
   });
 }
 
-// 지어낸 전투: 칸 아홉에 적 열둘이라 같은 칸이 잦다. 시각은 대개 1분씩 가고 가끔 뛴다(잔상의 90분 경계).
-function invented(seed: number): Step[] {
+function random(seed: number) {
   let x = seed;
   const rand = () => (x = (x * 48271) % 2147483647) / 2147483647;
-  const pick = <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
+  return { rand, pick: <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)] };
+}
+
+// 지어낸 전투: 칸 아홉에 적 열둘이라 같은 칸이 잦다. 시각은 대개 1분씩 가고 가끔 뛴다(잔상의 90분 경계).
+function invented(seed: number): Step[] {
+  const { rand, pick } = random(seed);
   const zone = range(9).map((i) => at(10 + (i % 3), 5 + Math.floor(i / 3)));
   const ident = (): Ident => (rand() < 0.5 ? null : [pick(["inf", "art", "rec"]), 100 * (1 + Math.floor(rand() * 9)), rand() < 0.5 ? 1 : 0, rand() < 0.5 ? 1 : 0]);
   const mem = new Map<number, Entry>();
@@ -86,9 +92,42 @@ const cases: [name: string, steps: Step[]][] = [
   ...range(12).map((i): [string, Step[]] => [`invented ${i + 1}`, invented(i + 1)]),
 ];
 
-test("코어 대조 자료 fog.json은 지금 fog.ts가 낸 값이다", () => {
-  const file = new URL("../../../crates/core/tests/fixtures/fog.json", import.meta.url);
-  const now = cases.map(([name, steps], i) => { const side = i % 2 ? "defender" : "attacker"; return { name, side, steps: play(side, steps) }; });
+// 내 부대의 표시값: 두 나라의 모든 편제 항목을 여러 번, 상태를 1/4 단위로 지어내 넣고 EngineSim이 낸 값을 적는다.
+// 넣은 값 [부대마다 병력·조직력·탄약·진지 단계·물러난 지 지난 분·정찰대 귀환 시각(모두 × 4, 정찰대 없으면 null), 방열, 생존].
+function shownUnits(nations: [NationId, NationId], seed: number) {
+  const { rand, pick } = random(seed), upTo = (n: number) => Math.floor(rand() * (n + 1));
+  const sides = ["attacker", "defender"] as const;
+  const units = sides.flatMap((side, k) => range(6).flatMap(() => NATIONS[nations[k]].items.map((it, item) => ({ side, it, item }))));
+  const sim = new EngineSim({
+    map: "baek", seed: 1,
+    sides: { attacker: { nation: nations[0], commander: "manual" }, defender: { nation: nations[1], commander: "manual" } },
+    units: units.map(({ side, it }, i) => ({ id: `u${i + 1}`, side, item: it.id, name: "", grp: "", idx: i })),
+  });
+  const set = units.map(({ it }) => [
+    upTo(400), upTo(400), upTo(it.ammo * 4), upTo(12), pick([0, 39, 40, 41, 396]), rand() < 0.5 ? null : upTo(400), +(rand() < 0.5), +(rand() < 0.9),
+  ] as const);
+  const p = sim.save();
+  p.state.units.forEach((u, i) => {
+    const [str, org, ammo, ent, since, eta, emplaced, alive] = set[i];
+    Object.assign(u, {
+      str: str / 4, org: org / 4, ammo: ammo / 4, ent: ent / 4, retreatAt: p.state.t - since / 4, emplaced: !!emplaced, alive: !!alive,
+      patrol: eta === null ? null : { idx: 0, from: 0, t0: 0, eta: eta / 4 },
+    });
+  });
+  sim.restore(p);
+  const want = sim.truth().units.map((u) => [
+    u.strength, u.strengthMax, u.morale, u.ammo === null ? null : Math.round(u.ammo * 10), u.ammoMax, u.entrench, u.status, u.emplaced, u.patrol && u.patrol.returnsAt,
+  ]);
+  return { nations, units: units.map(({ side, item }, i) => [side, item, set[i], want[i]]) };
+}
+
+const fixtures: Record<string, () => unknown> = {
+  fog: () => cases.map(([name, steps], i) => { const side = i % 2 ? "defender" : "attacker"; return { name, side, steps: play(side, steps) }; }),
+  view: () => [shownUnits(["rok", "kpa"], 1), shownUnits(["pva", "ija"], 2)],
+};
+
+test.each(Object.keys(fixtures))("코어 대조 자료 %s.json은 지금 TS가 낸 값이다", (name) => {
+  const file = new URL(`../../../crates/core/tests/fixtures/${name}.json`, import.meta.url), now = fixtures[name]();
   if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(now) + "\n");
   expect(now).toEqual(JSON.parse(readFileSync(file, "utf8")));
 });

@@ -32,13 +32,20 @@ pub fn core_hashes() -> String {
 }
 
 /// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker with
-/// 1.3 times the credits. Units are `u1`, `u2`, ... For tests and probes: the product does not make its `Setup` here.
+/// 1.3 times the credits. For tests and probes, like `deployed`: the product does not make its `Setup` here.
 pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
+    let picks = |side: Side, credits| ai_pick(&DEMO.nations[nations[side as usize] as usize], credits);
+    let more = round_div(credits as i64 * 13, 10) as i32;
+    deployed(map, nations, seed, [picks(Side::Attacker, more), picks(Side::Defender, credits)], commanders)
+}
+
+/// Both sides deploy their picks automatically. Units are `u1`, `u2`, ...
+pub fn deployed(map: MapId, nations: [NationId; 2], seed: u32, picks: [Vec<u8>; 2], commanders: [Commander; 2]) -> Setup {
     let m = prep_map(&DEMO.maps[map as usize]);
     let mut units = Vec::new();
-    for (side, credits) in SIDES.into_iter().zip([round_div(credits as i64 * 13, 10) as i32, credits]) {
+    for (side, picks) in SIDES.into_iter().zip(&picks) {
         let n = &DEMO.nations[nations[side as usize] as usize];
-        let roster = build_roster(n, &ai_pick(n, credits));
+        let roster = build_roster(n, picks);
         let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
         for (e, at) in roster.into_iter().zip(auto_deploy(&m, side, &items)) {
             let id = format!("u{}", units.len() + 1);

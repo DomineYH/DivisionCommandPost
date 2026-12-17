@@ -9,7 +9,7 @@ use rules_core::fx::Fx;
 use rules_core::probe::auto_setup;
 use rules_core::replay::{Command, Input, TimedInput};
 use rules_core::state::{Commander, Hex, Order, Unit};
-use rules_core::types::{MapId, NationId, Side};
+use rules_core::types::{MapId, NationId, SIDES, Side};
 use Commander::{Builtin, External, Manual};
 use Side::{Attacker, Defender};
 
@@ -134,7 +134,7 @@ fn d3_reading_every_minute_does_not_change_the_battle() {
         Command::Patrol { to: at(20, 6) },
         Command::Stop,
     ];
-    let mut ai_orders = 0;
+    let (mut ai_orders, mut contacts) = (0, 0);
     for minute in 1..=END {
         for cmd in &probes {
             for (side, unit) in [(Attacker, "u2"), (Attacker, "u11"), (Attacker, "u16"), (Defender, "u23"), (Defender, "u33")] {
@@ -147,11 +147,20 @@ fn d3_reading_every_minute_does_not_change_the_battle() {
         read.hash();
         ai_orders += read.take_ai_orders().len();
         read.take_events();
+        for side in SIDES {
+            let shown = read.view(side);
+            assert_eq!(read.view(side), shown);
+            contacts += shown.contacts.len();
+            shown.contacts.iter().for_each(|c| assert!(read.resolve(side, c.no).is_some()));
+            assert_eq!(read.resolve(side, 0), None);
+            read.take_side(side);
+        }
+        read.tally();
         play(&mut b, &inputs, minute);
         play(&mut read, &inputs, minute);
         assert_eq!(read.hash(), b.hash(), "minute {minute}");
     }
-    assert!(ai_orders > 0);
+    assert!(ai_orders > 0 && contacts > 0);
 }
 
 #[test]
@@ -173,8 +182,15 @@ fn d7_a_restored_battle_goes_on_like_the_one_that_was_saved() {
     let issued = s.sight.each_ref().map(|x| x.issued);
     let saved = b.save();
     let mut back = Battle::restore(&DEMO, MapId::Baek, &saved).unwrap();
-    play(&mut b, &inputs, SAVED + 60);
-    play(&mut back, &inputs, SAVED + 60);
+    b.take_side(Attacker);
+    b.take_side(Defender);
+    for minute in SAVED..=SAVED + 60 {
+        play(&mut b, &inputs, minute);
+        play(&mut back, &inputs, minute);
+        for side in SIDES {
+            assert_eq!((back.view(side), back.take_side(side)), (b.view(side), b.take_side(side)), "{side:?} minute {minute}");
+        }
+    }
     assert_ne!(b.save(), saved);
     assert_eq!(back.hash(), b.hash());
     // New contacts got the numbers after the saved ones, the same in both.

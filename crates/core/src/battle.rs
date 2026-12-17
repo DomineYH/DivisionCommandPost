@@ -16,6 +16,7 @@ use crate::state::*;
 use crate::support;
 use crate::types::{MapId, Nation, NationId, SIDES, Scenario, Side, UnitItem};
 use crate::units::{item, maneuver, nation, own};
+use crate::view::{self, SideOut};
 use crate::vision;
 use crate::weather::{gen_weather, set_env};
 use std::collections::BTreeSet;
@@ -102,6 +103,8 @@ pub enum Event {
 pub struct Out {
     pub ai: Vec<AiOrder>,
     pub events: Vec<Event>,
+    /// The part of it that each side is told.
+    pub sides: [SideOut; 2],
 }
 
 state_struct! {
@@ -207,6 +210,7 @@ impl Battle {
             return;
         }
         let lost: Vec<Fx> = self.s.units.iter().map(|u| u.lost).collect();
+        let (events, ai) = (self.out.events.len(), self.out.ai.len());
         for _ in 0..TICKS_PER_MIN {
             move_units(&self.env, &mut self.s, &mut self.out);
             self.s.t += 1;
@@ -214,6 +218,7 @@ impl Battle {
         self.s.minute += 1;
         self.minute_tick();
         sight::update(&mut self.s, &lost);
+        view::report(&self.env, &self.s, &mut self.out, events, ai);
     }
 
     fn minute_tick(&mut self) {
@@ -241,11 +246,7 @@ impl Battle {
 
     /// The value of the objectives held, and a point for every 800 enemy losses.
     pub fn score(&self) -> [i32; 2] {
-        SIDES.map(|side| {
-            let objs = self.env.map.raw.objs.iter().zip(&self.s.obj_owner);
-            let held: i32 = objs.filter(|(_, owner)| **owner == side).map(|(o, _)| o.vp).sum();
-            held + (self.s.sides[side.foe() as usize].lost.raw() / (SCORE_MEN * Fx::ONE.raw())) as i32
-        })
+        self.tally().map(|x| x.objectives + x.enemy_losses)
     }
 
     pub fn take_ai_orders(&mut self) -> Vec<AiOrder> {
