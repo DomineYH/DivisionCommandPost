@@ -6,5 +6,6 @@ mod kit;
 mod knowledge;
 mod layout;
 mod save;
+mod sight;
 mod support;
 mod thresholds;

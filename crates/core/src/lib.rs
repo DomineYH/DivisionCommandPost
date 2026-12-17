@@ -21,6 +21,7 @@ pub mod probe;
 pub mod replay;
 pub mod rng;
 pub mod save;
+pub mod sight;
 pub mod state;
 mod support;
 pub mod types;

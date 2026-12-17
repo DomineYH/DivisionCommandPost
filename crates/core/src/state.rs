@@ -14,6 +14,8 @@ use std::collections::BTreeMap;
 pub type UnitIx = u16;
 /// `r * cols + q`.
 pub type Hex = u16;
+/// The number under which a side knows a contact, from 1.
+pub type ContactNo = u32;
 
 canon_enum! {
     pub enum Phase {
@@ -76,6 +78,28 @@ state_struct! {
     pub struct Ghost {
         pub idx: Hex,
         pub t: i32,
+    }
+
+    /// A contact as its side is shown it: the ledger entry of that time under a number. `unit` is not for the side.
+    pub struct Contact {
+        pub unit: UnitIx,
+        pub no: ContactNo,
+        pub idx: Hex,
+        pub ident: Option<Ident>,
+    }
+
+    /// What a side has been shown of the enemy.
+    #[derive(Default)]
+    pub struct Sight {
+        /// By hex. Contacts of one hex keep the order of `mem`.
+        pub contacts: Vec<Contact>,
+        /// Numbers given out so far.
+        pub issued: u32,
+        /// Contacts no longer shown, where and when they last were. Not `State::ghosts`, which the built-in AI reads: that
+        /// one also has units that were routed, or lost and found again, within one minute.
+        pub ghosts: Vec<Ghost>,
+        /// Men lost by enemy units while this side observed them.
+        pub seen_loss: Fx,
     }
 
     pub struct SideState {
