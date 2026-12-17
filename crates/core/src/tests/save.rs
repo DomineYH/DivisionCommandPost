@@ -165,6 +165,13 @@ fn states_no_battle_can_hold_are_refused() {
     assert_eq!(refusal(|s| s.units[0].order = attack(1, off)), invalid("unit.order"));
     assert_eq!(refusal(|s| s.units[0].order = Some(Order::Move { dest: off })), invalid("unit.order"));
     assert_eq!(refusal(|s| s.units[0].patrol.as_mut().unwrap().idx = off), invalid("unit.patrol"));
+    // An attack was ordered and a patrol sent at a tick of this battle, the present one included.
+    let ordered = |since| refusal(|s| s.units[0].order = Some(Order::Attack { tid: 1, since, on: false, toward: 0, ai: false }));
+    let sent = |t0| refusal(|s| s.units[0].patrol.as_mut().unwrap().t0 = t0);
+    let now = battle().s.t;
+    assert_eq!([ordered(0), ordered(now), sent(0), sent(now)], [None; 4]);
+    assert_eq!([ordered(-1), ordered(now + 1)], [invalid("unit.order"); 2]);
+    assert_eq!([sent(-1), sent(now + 1)], [invalid("unit.patrol"); 2]);
     let mission = |f: fn(&mut Mission)| refusal(|s| f(s.units[3].mission.as_mut().unwrap()));
     assert_eq!(mission(|m| m.idx = 44 * 30), invalid("unit.mission"));
     assert_eq!(mission(|m| m.left = 0), invalid("unit.mission"));

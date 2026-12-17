@@ -287,10 +287,6 @@ impl Live {
         self.b.hash()
     }
 
-    pub fn save(&self) -> Vec<u8> {
-        self.b.save()
-    }
-
     fn unit(&self, u: u16) -> &Unit {
         &self.b.state().units[u as usize]
     }

@@ -5,6 +5,7 @@ use super::kit::*;
 use crate::battle::{Battle, Event};
 use crate::fx::Fx;
 use crate::movement::move_units;
+use crate::path::hex_minutes;
 use crate::rng::Rng;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
@@ -95,4 +96,13 @@ fn an_observed_enemy_in_the_way_is_no_ambush() {
     want.units[0].order = None;
     assert_eq!(tick(&mut b), []);
     assert_eq!(b.s, want);
+}
+
+/// A number of ticks beyond 32 bits is a bug and panics; it never becomes another number (ADR 0001, decision 1).
+#[test]
+#[should_panic(expected = "step ticks exceed i32")]
+fn a_step_of_too_many_ticks_panics() {
+    let b = blocked(march());
+    let cost = hex_minutes(&b.env, &b.s, &b.s.units[0], hex(HERE.0, HERE.1) as usize, hex(THERE.0, THERE.1) as usize);
+    cost.unwrap().ticks(1 << 40);
 }

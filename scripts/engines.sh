@@ -6,7 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # float_arithmetic catches operators only, so grep catches the types and the literal suffixes (1.5_f64, 1f32).
+# The wasm target lints the code as the browser gets it.
 cargo clippy -q --workspace --all-targets
+cargo clippy -q --workspace --target wasm32-unknown-unknown
 if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
   echo "engines: forbidden construct in crates/core/src" >&2
   exit 1

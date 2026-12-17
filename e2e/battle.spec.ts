@@ -176,6 +176,7 @@ test("BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an ene
   // 공격(A) 다음 적 표지 좌클릭
   await pick(page, "제15연대", /대대만 고르기$/);
   await page.keyboard.press("a");
+  await expect(panel(page).getByText(t.aim.attack)).toBeVisible();
   await clickHex(page, enemy);
   await page.clock.fastForward(1_500);
   await expect(selection(page).getByText(attacking)).toBeVisible();

@@ -131,9 +131,6 @@ impl Live {
     pub fn hash(&self) -> String {
         self.0.hash()
     }
-    pub fn save(&self) -> Vec<u8> {
-        self.0.save()
-    }
 }
 
 #[wasm_bindgen]

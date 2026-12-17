@@ -3,7 +3,7 @@ import { ApiError } from "@/api/errors";
 import init, * as wasm from "@/api/core/pkg/rules_wasm";
 import type { Hex } from "@/api/types";
 
-// 문자열로 받는 이름(전장·진영·국가)과 칸 번호는 코어가 검사하고, 받을 수 없으면 그 인자의 이름을 던진다.
+// 문자열로 받는 이름(전장·공격측/방어측·진영)과 칸 번호는 코어가 검사하고, 받을 수 없으면 그 인자의 이름을 던진다.
 export { aiPick, autoDeploy, buildRoster, canPlace, dist, Live, Replay, zone } from "@/api/core/pkg/rules_wasm";
 
 // 브라우저에서 코어를 싣는다. 글루가 한 번만 싣고, 실패는 기억하지 않아 다음 호출이 다시 시도한다.

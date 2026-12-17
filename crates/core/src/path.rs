@@ -20,7 +20,7 @@ impl Cost {
     /// The tick on which the step arrives, counting the one on which it starts.
     pub fn ticks(&self, mult: i64) -> i32 {
         let n = self.num * mult as i128 * TICKS_PER_MIN as i128;
-        -(-n).div_euclid(self.den) as i32
+        i32::try_from(-(-n).div_euclid(self.den)).expect("step ticks exceed i32")
     }
 }
 
