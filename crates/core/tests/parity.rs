@@ -1,5 +1,6 @@
 //! The core against values taken from the TypeScript engine. `src/engine/core-fixtures.test.ts` writes the fixtures
-//! and keeps them equal to that engine; nothing here generates an expected value.
+//! and keeps them equal to that engine, `src/api/fake/fog.core-fixtures.test.ts` does so for `fog.json`; nothing here
+//! generates an expected value.
 
 use rules_core::battle::{Battle, Env, Setup, SideSetup, UnitSetup};
 use rules_core::combat::{Defender, estimate};
@@ -9,7 +10,8 @@ use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
 use rules_core::path::hex_minutes;
 use rules_core::rng::Rng;
-use rules_core::state::{Commander, State, Unit};
+use rules_core::sight::{count_losses, refresh};
+use rules_core::state::{Commander, Contact, Ghost, Hex, Ident, Mem, Sight, State, Unit, UnitIx};
 use rules_core::types::*;
 use rules_core::vision::base_range;
 use rules_core::weather::gen_weather;
@@ -368,4 +370,72 @@ fn force_ratios() {
         crowded += (friends.len() > 3) as i32;
     }
     println!("ratios: 2000 rows x 3, max error {worst}e-11; {armor} by armor, {town} on towns, {river} out of rivers, {crowded} with over 3 friends");
+}
+
+/// What a side is shown, refresh by refresh: numbers, the order within one hex, ghosts and the losses it saw.
+#[test]
+fn the_sight_of_a_side() {
+    let f = fixture("fog");
+    let (mut times, mut jumps, mut shared, mut kept, mut oldest) = (0, 0, 0, 0, 0);
+    for case in rows(&f) {
+        let viewer = side(&case["side"]);
+        let unit = |i: usize| {
+            let side = if i == 0 { viewer } else { viewer.foe() };
+            UnitSetup { id: i.to_string(), side, item: 1, name: "".into(), grp: "".into(), idx: Some(0) }
+        };
+        let sides = [(); 2].map(|_| SideSetup { nation: NationId::Rok, commander: Commander::Manual });
+        let setup = Setup { map: MapId::Baek, seed: 1, sides, units: (0..13).map(unit).collect() };
+        let mut s = Battle::new(&DEMO, &setup).unwrap().state().clone();
+        let (mut sight, mut last) = (Sight::default(), 0);
+        for step in rows(&case["steps"]) {
+            let label = format!("{} minute {}", case["name"], step["minute"]);
+            let now = int(&step["minute"]) as i32 * 4;
+
+            let before: Vec<Fx> = s.units.iter().map(|u| u.lost).collect();
+            let seen = &mut s.seen[viewer as usize];
+            seen.fill(0);
+            for x in rows(&step["losses"]) {
+                let n = int(&x[0]) as usize;
+                s.units[n].lost += Fx::ratio(int(&x[1]), 4);
+                seen[n] = int(&x[2]) as u8;
+            }
+            count_losses(&mut sight, &s, viewer, &before);
+
+            let entry = |x: &Value| (int(&x[0]) as UnitIx, Mem { idx: int(&x[1]) as Hex, t: now, ident: ident(&x[2]) });
+            let mem: Vec<(UnitIx, Mem)> = rows(&step["mem"]).iter().map(entry).collect();
+            let mut vis = vec![false; s.vis[0].len()];
+            rows(&step["vis"]).iter().for_each(|i| vis[int(i) as usize] = true);
+            let numbers = |sight: &Sight| sight.contacts.iter().map(|c| (c.unit, c.no)).collect::<Vec<_>>();
+            let old = numbers(&sight);
+            refresh(&mut sight, mem.iter().map(|(unit, c)| (*unit, c)), &vis, last, now);
+
+            let want = &step["want"];
+            let contact = |x: &Value| Contact {
+                unit: int(&x[0]) as UnitIx,
+                no: int(&x[1]) as u32,
+                idx: int(&x[2]) as Hex,
+                ident: ident(&x[3]),
+            };
+            let ghost = |x: &Value| Ghost { idx: int(&x[0]) as Hex, t: int(&x[1]) as i32 * 4 };
+            assert_eq!(sight.contacts, rows(&want["contacts"]).iter().map(contact).collect::<Vec<_>>(), "{label}");
+            assert_eq!(sight.ghosts, rows(&want["ghosts"]).iter().map(ghost).collect::<Vec<_>>(), "{label}");
+            assert_eq!(sight.issued as i64, int(&want["issued"]), "{label}");
+            assert_eq!(sight.seen_loss, Fx::ratio(int(&want["seenLoss"]), 4), "{label}");
+
+            times += 1;
+            jumps += (now - last > 4) as i32;
+            shared += sight.contacts.windows(2).filter(|c| c[0].idx == c[1].idx).count();
+            kept += numbers(&sight).iter().filter(|c| old.contains(c)).count();
+            oldest = oldest.max(sight.ghosts.iter().map(|x| (now - x.t) / 4).max().unwrap_or(0));
+            last = now;
+        }
+    }
+    println!("sight: {times} refreshes, {jumps} after a jump; {shared} pairs on one hex, {kept} numbers kept, oldest ghost {oldest} minutes");
+    assert!(jumps > 0 && shared > 0 && kept > 0);
+    assert_eq!(oldest, 90);
+}
+
+fn ident(v: &Value) -> Option<Ident> {
+    let br = [UnitKind::Inf, UnitKind::Art, UnitKind::Rec].into_iter().find(|k| key(k) == v[0])?;
+    Some(Ident { br, ap: int(&v[1]) as i32, en: int(&v[2]) == 1, mv: int(&v[3]) == 1 })
 }

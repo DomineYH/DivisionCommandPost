@@ -25,7 +25,7 @@ fn restore(bytes: &[u8]) -> Result<Battle, RestoreError> {
     Battle::restore(&DEMO, MapId::Baek, bytes)
 }
 
-/// Contacts at both levels, a ghost, a step, an attack, a mission with losses and a patrol.
+/// Contacts at both levels under numbers, a ghost, a step, an attack, a mission with losses and a patrol.
 fn battle() -> Battle {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 11), (Defender, "reg", 24, 10), (Attacker, "m2", 22, 16)], MANUAL);
     b.step();
@@ -39,6 +39,8 @@ fn battle() -> Battle {
         let mission = Mission { idx: hex(24, 11), delay: 0, left: 4, started: true, fpf: false, men: Fx::from_int(4), obs: true, hit };
         s.units[3].mission = Some(mission);
         s.ghosts[0].push(Ghost { idx: hex(30, 20), t: 4 });
+        s.sight[0].ghosts.push(Ghost { idx: hex(30, 20), t: 4 });
+        s.sight[0].issued = 3;
     });
     b
 }
@@ -55,9 +57,26 @@ fn a_battle_comes_back_as_it_was() {
     let b = battle();
     assert!(b.s.units[4].step_el > 0 && b.s.units[0].patrol.is_some() && b.s.units[0].order.is_some());
     assert_eq!(b.s.seen[0][..3], [0, 2, 1]);
+    assert_eq!(b.s.sight[0].contacts.iter().map(|c| (c.unit, c.no)).collect::<Vec<_>>(), [(2, 1), (1, 2)]);
     let back = restore(&b.save()).unwrap();
     assert_eq!(back.s, b.s);
     assert_eq!(back.save(), b.save());
+}
+
+/// A save of format 1 is refused for its format, then for its rules, and with the head of today because it ends before the
+/// sight of the sides. It is never taken for a battle in which nothing has been shown.
+#[test]
+fn a_save_of_format_1_is_refused() {
+    let mut bytes = hex_file(include_str!("../../tests/fixtures/save-v1.hex"));
+    assert_eq!((bytes[FORMAT_AT], &bytes[RULES_AT..DATA_AT]), (1, &b"core-1"[..]));
+    assert_eq!(restore(&bytes).err(), Some(RestoreError::Format));
+    bytes[FORMAT_AT] = 2;
+    assert_eq!(restore(&bytes).err(), Some(RestoreError::Rules));
+    bytes[DATA_AT - 1] = b'2';
+    assert_eq!(restore(&bytes).err(), Some(RestoreError::Decode(DecodeError::Short)));
+    let mut sight = Vec::new();
+    [Sight::default(), Sight::default()].put(&mut sight);
+    assert_eq!(restore(&[bytes, sight].concat()).err(), Some(RestoreError::Invalid("sight.contacts")));
 }
 
 #[test]
@@ -70,9 +89,9 @@ fn another_head_is_refused() {
         restore(&copy).err()
     };
     assert_eq!(with(0, b'X'), Some(RestoreError::Magic));
-    assert_eq!(with(FORMAT_AT, 2), Some(RestoreError::Format));
-    assert_eq!(&bytes[RULES_AT..DATA_AT], b"core-1");
-    assert_eq!(with(DATA_AT - 1, b'2'), Some(RestoreError::Rules));
+    assert_eq!(with(FORMAT_AT, 1), Some(RestoreError::Format));
+    assert_eq!(&bytes[RULES_AT..DATA_AT], b"core-2");
+    assert_eq!(with(DATA_AT - 1, b'1'), Some(RestoreError::Rules));
     assert_eq!(with(DATA_AT, bytes[DATA_AT] ^ 1), Some(RestoreError::Data));
     assert_eq!(with(MAP_AT, 99), Some(RestoreError::Decode(DecodeError::Number)));
     // Dabudong has as many hexes and objectives as White Horse Hill: only the head tells them apart.
@@ -162,6 +181,29 @@ fn states_no_battle_can_hold_are_refused() {
     assert_eq!(refusal(|s| s.seen[0][1] = 0), invalid("seen"));
     assert_eq!(refusal(|s| s.seen[0].truncate(5)), invalid("seen"));
     assert_eq!(refusal(|s| s.ghosts[0][0].idx = off), invalid("ghosts"));
+    // What the side has been shown: the living contacts of the ledger, each under a number given out to it alone.
+    let shown = |f: fn(&mut Sight)| refusal(|s| f(&mut s.sight[0]));
+    assert_eq!(shown(|x| x.contacts[0].unit = 3), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts[0].unit = 6), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts[0].idx += 1), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts[1].ident = None), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts[1] = Contact { no: 3, ..x.contacts[0].clone() }), invalid("sight.contacts"));
+    assert_eq!(shown(|x| _ = x.contacts.pop()), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts.swap(0, 1)), invalid("sight.contacts"));
+    assert_eq!(refusal(|s| s.units[1].alive = false), invalid("sight.contacts"));
+    assert_eq!(shown(|x| x.contacts[0].no = 0), invalid("sight.no"));
+    assert_eq!(shown(|x| x.contacts[0].no = 4), invalid("sight.no"));
+    assert_eq!(shown(|x| x.contacts[0].no = x.contacts[1].no), invalid("sight.no"));
+    // Three enemy units in the minutes 0, 1 and 2.
+    assert_eq!(shown(|x| x.issued = 9), None);
+    assert_eq!(shown(|x| x.issued = 10), invalid("sight.issued"));
+    assert_eq!(shown(|x| x.issued = u32::MAX), invalid("sight.issued"));
+    assert_eq!(shown(|x| x.ghosts[0].idx = 44 * 30), invalid("sight.ghosts"));
+    assert_eq!(shown(|x| x.ghosts[0].t = 12), invalid("sight.ghosts"));
+    assert_eq!(shown(|x| x.ghosts[0].t = -4), invalid("sight.ghosts"));
+    assert_eq!(shown(|x| x.ghosts[0].t = 1), invalid("sight.ghosts"));
+    assert_eq!(shown(|x| x.seen_loss = Fx::from_raw(1)), invalid("sight.seen_loss"));
+    assert_eq!(shown(|x| x.seen_loss = Fx::from_raw(-1)), invalid("sight.seen_loss"));
     // The battle.
     assert_eq!(refusal(|s| s.minute = 3), invalid("t"));
     assert_eq!(refusal(|s| s.minute = -1), invalid("minute"));
@@ -182,9 +224,20 @@ fn states_no_battle_can_hold_are_refused() {
 fn odd_states_of_real_battles_are_kept() {
     // The contact has moved on since it was entered.
     assert_eq!(refusal(|s| put(s, 2, 30, 20)), None);
-    // Routed while observed, and with a step under way.
-    assert_eq!(refusal(|s| s.units[1].alive = false), None);
+    // Routed while observed, when it is no contact any more, and with a step under way.
+    let routed = |s: &mut State| {
+        s.units[1].alive = false;
+        s.sight[0].contacts.retain(|c| c.unit != 1);
+    };
+    assert_eq!(refusal(routed), None);
     assert_eq!(refusal(|s| s.units[4].alive = false), None);
+    // Numbers are used up by contacts that are gone.
+    let alone = |s: &mut State| {
+        s.mem[0] = OrdMap::default();
+        s.seen[0].fill(0);
+        s.sight[0].contacts.clear();
+    };
+    assert_eq!(refusal(alone), None);
 }
 
 #[test]

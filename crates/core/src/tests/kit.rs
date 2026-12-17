@@ -96,3 +96,9 @@ pub fn attacker_view(b: &Battle) -> View {
     let units = s.units.iter().enumerate().filter(|(_, u)| u.side == Attacker).map(decision).collect();
     View { seen: s.seen[0].clone(), mem: s.mem[0].clone(), ghosts: s.ghosts[0].clone(), vis: s.vis[0].clone(), units }
 }
+
+/// Hex digits, with `#` comments.
+pub fn hex_file(text: &str) -> Vec<u8> {
+    let digits = text.lines().flat_map(|l| l.split('#').next().unwrap_or("").split_whitespace());
+    digits.map(|b| u8::from_str_radix(b, 16).unwrap()).collect()
+}

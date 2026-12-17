@@ -1,5 +1,6 @@
-//! The saved bytes of format 1. The expected bytes are written out in `tests/fixtures/state-v1.hex`.
+//! The saved bytes of format 2. The expected bytes are written out in `tests/fixtures/state-v2.hex`.
 
+use super::kit::hex_file;
 use crate::canon::Canon;
 use crate::decode::{DecodeError, decode};
 use crate::fx::Fx;
@@ -12,12 +13,6 @@ fn put(x: &impl Canon) -> Vec<u8> {
     let mut out = Vec::new();
     x.put(&mut out);
     out
-}
-
-/// Hex digits, with `#` comments.
-fn hex_file(text: &str) -> Vec<u8> {
-    let digits = text.lines().flat_map(|l| l.split('#').next().unwrap_or("").split_whitespace());
-    digits.map(|b| u8::from_str_radix(b, 16).unwrap()).collect()
 }
 
 /// Every field differs from its starting value in the first unit; the second shows the absent ones.
@@ -109,6 +104,13 @@ fn state() -> State {
     let mut mem = OrdMap::default();
     mem.set(9, Mem { idx: 12, t: 148, ident: None });
     mem.set(1, Mem { idx: 603, t: 144, ident: Some(Ident { br: UnitKind::Art, ap: 400, en: true, mv: true }) });
+    let ident = Some(Ident { br: UnitKind::Arm, ap: 900, en: true, mv: false });
+    let shown = Sight {
+        contacts: vec![Contact { unit: 9, no: 7, idx: 12, ident: None }, Contact { unit: 1, no: 258, idx: 603, ident }],
+        issued: 66051,
+        ghosts: vec![Ghost { idx: 90, t: 144 }],
+        seen_loss: Fx::ratio(9, 4),
+    };
     State {
         t: 148,
         minute: 37,
@@ -129,14 +131,22 @@ fn state() -> State {
         ghosts: [vec![], vec![Ghost { idx: 77, t: 88 }]],
         vis: [vec![true, false, true], vec![true]],
         ai_tgt: [vec![Some(1319), None], vec![]],
+        sight: [shown, Sight::default()],
     }
 }
 
 #[test]
-fn state_bytes_of_format_1() {
-    let want = hex_file(include_str!("../../tests/fixtures/state-v1.hex"));
+fn state_bytes_of_format_2() {
+    let want = hex_file(include_str!("../../tests/fixtures/state-v2.hex"));
     assert_eq!(put(&state()), want);
     assert_eq!(decode(&want), Ok(state()));
+}
+
+#[test]
+fn format_2_only_adds_to_the_end_of_format_1() {
+    let [old, new] = [include_str!("../../tests/fixtures/state-v1.hex"), include_str!("../../tests/fixtures/state-v2.hex")].map(hex_file);
+    assert_eq!(new[..old.len()], old);
+    assert_eq!(new[old.len()..], put(&state().sight));
 }
 
 #[test]

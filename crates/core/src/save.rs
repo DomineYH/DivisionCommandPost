@@ -9,6 +9,7 @@ use crate::canon::Canon;
 use crate::coef::*;
 use crate::decode::{Decode, DecodeError, Reader};
 use crate::fx::Fx;
+use crate::sight::observed;
 use crate::state::*;
 use crate::types::{MapId, SIDES, Side};
 use crate::units::{item, nation};
@@ -16,8 +17,8 @@ use crate::weather::env_at;
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
 
-pub const RULE_VERSION: &str = "core-1";
-pub const STATE_FORMAT: u16 = 1;
+pub const RULE_VERSION: &str = "core-2";
+pub const STATE_FORMAT: u16 = 2;
 const MAGIC: &[u8; 4] = b"DCPS";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -95,6 +96,7 @@ fn validate(env: &Env, s: &State) -> Result<(), &'static str> {
         ensure(s.ai_tgt[k].len() == units && s.ai_tgt[k].iter().flatten().all(|&i| on_map(env, i)), "ai_tgt")?;
         ensure(s.ghosts[k].iter().all(|x| on_map(env, x.idx) && (0..=s.t).contains(&x.t)), "ghosts")?;
         ledger(env, s, side)?;
+        sight(env, s, side)?;
     }
     Ok(())
 }
@@ -154,4 +156,22 @@ fn ledger(env: &Env, s: &State, side: Side) -> Result<(), &'static str> {
     }
     let level = |e: UnitIx| mem.get(&e).map_or(0, |c| if c.ident.is_some() { 2 } else { 1 });
     ensure(seen.len() == s.units.len() && seen.iter().enumerate().all(|(e, &lv)| lv == level(e as UnitIx)), "seen")
+}
+
+/// The contacts shown are the living entries of `mem`, each under a number of its own that has been given out.
+fn sight(env: &Env, s: &State, side: Side) -> Result<(), &'static str> {
+    let x = &s.sight[side as usize];
+    let (mut units, mut numbers) = (BTreeSet::new(), BTreeSet::new());
+    for c in &x.contacts {
+        let entry = observed(s, side).find(|(e, _)| *e == c.unit);
+        ensure(entry.is_some_and(|(_, m)| m.idx == c.idx && m.ident == c.ident) && units.insert(c.unit), "sight.contacts")?;
+        ensure((1..=x.issued).contains(&c.no) && numbers.insert(c.no), "sight.no")?;
+    }
+    ensure(x.contacts.len() == observed(s, side).count() && x.contacts.is_sorted_by_key(|c| c.idx), "sight.contacts")?;
+    // Every enemy unit gets at most one number in a minute, the one before the first included.
+    let foes = s.units.iter().filter(|u| u.side != side).count() as u32;
+    ensure(x.issued <= (s.minute as u32 + 1) * foes, "sight.issued")?;
+    let ghosts = x.ghosts.iter().all(|g| on_map(env, g.idx) && (0..=s.t).contains(&g.t) && g.t % TICKS_PER_MIN == 0);
+    ensure(ghosts, "sight.ghosts")?;
+    ensure((Fx::ZERO..=s.sides[side.foe() as usize].lost).contains(&x.seen_loss), "sight.seen_loss")
 }
