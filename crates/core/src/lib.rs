@@ -11,6 +11,7 @@ pub mod decode;
 pub mod deploy;
 pub mod fx;
 pub mod hex;
+mod intake;
 mod movement;
 mod orders;
 pub mod path;
@@ -20,7 +21,7 @@ pub mod rng;
 pub mod save;
 pub mod state;
 pub mod types;
-mod units;
+pub mod units;
 pub mod vision;
 pub mod weather;
 
