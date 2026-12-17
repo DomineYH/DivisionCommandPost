@@ -1,5 +1,5 @@
 // 리플레이 재생(A7, 계획 5장, C5~C9): 실제 전투의 기록으로 같은 전투를 다시 만들고 라이브의 끝 해시와 맞춘다.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
 import { ApiError } from "@/api/errors";
@@ -68,6 +68,16 @@ for (const delaySec of [0, 1] as const)
     const live = sim.all().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
+
+// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 UPDATE_CORE_FIXTURES=1로 다시 쓴다
+test("the fixed record of a served battle is what the fake server gives out, human orders and an aim included", async () => {
+  const file = "crates/replay/fixtures/replay-served-core-2.json", { replay } = await liveBattle(1, 150);
+  if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(replay, null, 2) + "\n");
+  expect(replay).toEqual(JSON.parse(readFileSync(file, "utf8")));
+  const human = replay.commands.filter((c) => c.issuer === "human").map((c) => c.command.type);
+  expect(human).toEqual(["move", "move", "stop", "attack"]);
+  expect(replay.inputs.some((x) => x.kind === "aim")).toBe(true);
+});
 
 test("C6: seeking 59 → 61 → 59 → 61 gives the same frames in every view, ledger numbers and ghosts included", async () => {
   const { replay } = await liveBattle(1, 130);
