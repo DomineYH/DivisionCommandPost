@@ -2,6 +2,7 @@
 //! Integer and fixed-point arithmetic only: no floating point, so every target
 //! produces the same bytes.
 
+pub mod canon;
 pub mod fx;
 pub mod rng;
 
