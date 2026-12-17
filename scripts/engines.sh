@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rules core: ban floats and unordered containers, run the native tests, then compare the same smoke hash
-# from a native build and a wasm-bindgen build run in Node.
+# Rules core: ban floats and unordered containers, run the native tests, then compare the per-module result hashes
+# of a native build and a wasm-bindgen build run in Node.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,16 +12,17 @@ if grep -rnE '\b(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' 
   exit 1
 fi
 
+node scripts/gen-core-data.mjs --check
 cargo test -p rules-core
-native=$(cargo run -q -p rules-core --example smoke_hash)
 
+native=$(cargo run -q --release -p rules-core --example core_hashes)
 cargo build -q -p rules-core --release --target wasm32-unknown-unknown
 wasm-bindgen --target nodejs --out-dir target/wasm-pkg target/wasm32-unknown-unknown/release/rules_core.wasm
-wasm=$(node -e 'console.log(require("./target/wasm-pkg/rules_core.js").smokeHash())')
+wasm=$(node -e 'console.log(require("./target/wasm-pkg/rules_core.js").coreHashes().trimEnd())')
 
-echo "native hash: $native"
-echo "wasm hash:   $wasm"
-if [ "$native" != "$wasm" ]; then
-  echo "engines: native and WASM hashes differ" >&2
+echo "$native"
+if ! diff <(echo "$native") <(echo "$wasm"); then
+  echo "engines: native (<) and WASM (>) hashes differ" >&2
   exit 1
 fi
+echo "engines: native and WASM hashes match"
