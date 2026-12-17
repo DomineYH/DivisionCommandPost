@@ -1,7 +1,10 @@
 //! Weather of a battle, drawn from the scenario's climate.
 
+use crate::battle::Env;
+use crate::coef::*;
 use crate::fx::Fx;
 use crate::rng::Rng;
+use crate::state::State;
 use crate::types::{Scenario, Wx, WxKind};
 
 /// Warmth over the day for hours 0, 3, .., 21: `0.5 - 0.5 cos(2 pi (h - 3) / 24)` (ADR 0001, decision 2).
@@ -22,22 +25,22 @@ pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: usize) -> Vec<Wx> {
     let mut wet = false;
     (0..turns)
         .map(|i| {
-            let slot = (2 + i) % 8;
+            let slot = (START_HOUR as usize / 3 + i) % 8;
             let h = slot as u8 * 3;
-            let mut temp = Fx::from_int(c.lo) + DAY_CURVE[slot].mul_int((c.hi - c.lo) as i64) + (rng.unit() - Fx::HALF).mul_int(2);
+            let mut temp = Fx::from_int(c.lo) + DAY_CURVE[slot].mul_int((c.hi - c.lo) as i64) + (rng.unit() - Fx::HALF).mul_int(TEMP_SPREAD);
             wet = rng.chance(if wet { c.keep } else { c.wet });
             let k = if wet {
-                temp -= Fx::from_int(3);
-                if temp <= Fx::ONE {
+                temp -= WET_COOLING;
+                if temp <= SNOW_TEMP {
                     WxKind::Snow
                 } else if rng.chance(c.heavy) {
                     WxKind::Storm
                 } else {
                     WxKind::Rain
                 }
-            } else if (h == 3 || h == 6) && rng.chance(c.fog) {
+            } else if FOG_HOURS.contains(&h) && rng.chance(c.fog) {
                 WxKind::Fog
-            } else if rng.chance(Fx::ratio(35, 100)) {
+            } else if rng.chance(CLOUD_P) {
                 WxKind::Cloud
             } else {
                 WxKind::Clear
@@ -45,4 +48,16 @@ pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: usize) -> Vec<Wx> {
             Wx { k, temp: temp.round() as i32, h }
         })
         .collect()
+}
+
+/// Weather, hour and night at tick `t`.
+pub fn env_at(scn: &Scenario, weather: &[Wx], t: i32) -> (Wx, u8, bool) {
+    let minute = t / TICKS_PER_MIN;
+    let turn = (minute / WEATHER_TURN_MIN) as usize;
+    let hour = ((START_HOUR + minute / 60) % 24) as u8;
+    (weather[turn.min(weather.len() - 1)].clone(), hour, hour >= scn.nf || hour < scn.nt)
+}
+
+pub fn set_env(env: &Env, s: &mut State) {
+    (s.wx, s.hour, s.night) = env_at(env.scn(), &s.weather, s.t);
 }

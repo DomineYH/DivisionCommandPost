@@ -42,7 +42,11 @@ impl Fx {
     }
     /// The way to write a decimal constant: 0.85 is `Fx::ratio(85, 100)`.
     pub const fn ratio(n: i64, d: i64) -> Fx {
-        Fx(narrow(half_up((n as i128) << FRAC, d as i128)))
+        Fx::ratio_wide(n as i128, d as i128)
+    }
+    /// `ratio` of numbers below 2^94, for a fraction brought to a common denominator.
+    pub const fn ratio_wide(n: i128, d: i128) -> Fx {
+        Fx(narrow(half_up(n << FRAC, d)))
     }
     pub const fn mul_int(self, k: i64) -> Fx {
         Fx(narrow(self.0 as i128 * k as i128))

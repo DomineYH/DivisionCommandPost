@@ -3,14 +3,19 @@
 use crate::fx::Fx;
 use crate::rng::Rng;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 
 /// Appends the canonical bytes of a value. There is no impl for `usize`: its width differs between targets.
 pub trait Canon {
     fn put(&self, out: &mut Vec<u8>);
 }
 
+pub fn sha256(bytes: &[u8]) -> [u8; 32] {
+    Sha256::digest(bytes).into()
+}
+
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    sha256(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 macro_rules! canon_int {
@@ -95,6 +100,14 @@ impl<A: Canon, B: Canon> Canon for (A, B) {
     }
 }
 
+/// Ascending keys.
+impl<K: Canon, V: Canon> Canon for BTreeMap<K, V> {
+    fn put(&self, out: &mut Vec<u8>) {
+        put_len(self.len(), out);
+        self.iter().for_each(|x| (x.0, x.1).put(out));
+    }
+}
+
 impl<T: Canon + ?Sized> Canon for &T {
     fn put(&self, out: &mut Vec<u8>) {
         (**self).put(out);
@@ -124,6 +137,14 @@ macro_rules! canon_enum {
         impl $crate::canon::Canon for $name {
             fn put(&self, out: &mut Vec<u8>) {
                 out.push(*self as u8);
+            }
+        }
+        impl $crate::decode::Decode for $name {
+            fn read(r: &mut $crate::decode::Reader) -> Result<Self, $crate::decode::DecodeError> {
+                match u8::read(r)? {
+                    $($n => Ok($name::$v),)*
+                    _ => Err($crate::decode::DecodeError::Number),
+                }
             }
         }
     )*};

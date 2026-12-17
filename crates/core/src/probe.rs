@@ -1,16 +1,16 @@
 //! Result hashes for the `engines` check, which runs them natively and in WASM and compares. Maps, weather and deployment
 //! get the inputs of the TypeScript fixtures, so "TS = native" (tests/parity.rs) and "native = WASM" meet on the same calls.
 
+use crate::battle::{Setup, SideSetup, UnitSetup};
 use crate::canon::{Canon, sha256_hex};
 use crate::data::DEMO;
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
 use crate::rng::Rng;
-use crate::types::{Mobility, Side, UnitItem};
+use crate::state::Commander;
+use crate::types::{MapId, Mobility, NationId, SIDES, Side, UnitItem};
 use crate::weather::gen_weather;
-
-const SIDES: [Side; 2] = [Side::Attacker, Side::Defender];
 
 /// One `name hash` line per module.
 pub fn core_hashes() -> String {
@@ -26,6 +26,24 @@ pub fn core_hashes() -> String {
         ("deploy", deploy(&maps)),
     ];
     lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
+}
+
+/// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker with
+/// 1.3 times the credits. Units are `u1`, `u2`, ...
+pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
+    let m = prep_map(&DEMO.maps[map as usize]);
+    let mut units = Vec::new();
+    for (side, credits) in SIDES.into_iter().zip([round_div(credits as i64 * 13, 10) as i32, credits]) {
+        let n = &DEMO.nations[nations[side as usize] as usize];
+        let roster = build_roster(n, &ai_pick(n, credits));
+        let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
+        for (e, at) in roster.into_iter().zip(auto_deploy(&m, side, &items)) {
+            let id = format!("u{}", units.len() + 1);
+            units.push(UnitSetup { id, side, item: e.item, name: e.name, grp: e.grp, idx: at.try_into().ok() });
+        }
+    }
+    let side = |side: Side| SideSetup { nation: nations[side as usize], commander: commanders[side as usize] };
+    Setup { map, seed, sides: SIDES.map(side), units }
 }
 
 fn bytes(x: &impl Canon) -> Vec<u8> {

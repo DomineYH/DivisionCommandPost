@@ -1,6 +1,7 @@
 //! Rule data types: units, nations, scenarios, weather and battle maps. Enum numbers are pinned; new values go last.
 
 use crate::canon::{canon_enum, canon_struct};
+use crate::decode::state_struct;
 use crate::fx::Fx;
 
 canon_enum! {
@@ -42,6 +43,18 @@ canon_enum! {
         Storm = 3,
         Snow = 4,
         Fog = 5,
+    }
+}
+
+/// The order in which sides are visited and stored.
+pub const SIDES: [Side; 2] = [Side::Attacker, Side::Defender];
+
+impl Side {
+    pub fn foe(self) -> Side {
+        match self {
+            Side::Attacker => Side::Defender,
+            Side::Defender => Side::Attacker,
+        }
     }
 }
 
@@ -125,13 +138,6 @@ canon_struct! {
         pub art: Fx,
     }
 
-    /// Weather of one three-hour turn starting at hour `h`.
-    pub struct Wx {
-        pub k: WxKind,
-        pub temp: i32,
-        pub h: u8,
-    }
-
     pub struct Objective {
         pub n: &'static str,
         pub q: i32,
@@ -153,5 +159,14 @@ canon_struct! {
         pub rd: &'static str,
         pub objs: &'static [Objective],
         pub towns: &'static [(i32, i32)],
+    }
+}
+
+state_struct! {
+    /// Weather of one three-hour turn starting at hour `h`.
+    pub struct Wx {
+        pub k: WxKind,
+        pub temp: i32,
+        pub h: u8,
     }
 }
