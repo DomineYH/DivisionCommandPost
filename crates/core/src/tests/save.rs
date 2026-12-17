@@ -60,6 +60,16 @@ fn a_battle_comes_back_as_it_was() {
     assert_eq!(back.save(), b.save());
 }
 
+/// A save that the core of format 1 wrote.
+#[test]
+fn the_fixed_save_of_format_1_is_restored() {
+    let bytes = hex_file(include_str!("../../tests/fixtures/save-v1.hex"));
+    let back = restore(&bytes).unwrap();
+    assert_eq!(back.save(), bytes);
+    assert_eq!(back.minute(), 120);
+    assert!(back.s.mem.iter().all(|m| m.iter().count() > 0));
+}
+
 #[test]
 fn another_head_is_refused() {
     let bytes = battle().save();

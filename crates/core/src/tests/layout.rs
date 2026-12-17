@@ -1,5 +1,6 @@
 //! The saved bytes of format 1. The expected bytes are written out in `tests/fixtures/state-v1.hex`.
 
+use super::kit::hex_file;
 use crate::canon::Canon;
 use crate::decode::{DecodeError, decode};
 use crate::fx::Fx;
@@ -12,12 +13,6 @@ fn put(x: &impl Canon) -> Vec<u8> {
     let mut out = Vec::new();
     x.put(&mut out);
     out
-}
-
-/// Hex digits, with `#` comments.
-fn hex_file(text: &str) -> Vec<u8> {
-    let digits = text.lines().flat_map(|l| l.split('#').next().unwrap_or("").split_whitespace());
-    digits.map(|b| u8::from_str_radix(b, 16).unwrap()).collect()
 }
 
 /// Every field differs from its starting value in the first unit; the second shows the absent ones.
