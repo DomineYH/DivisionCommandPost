@@ -1,6 +1,5 @@
 import type {
   ContactId,
-  DeployUnit,
   EndReason,
   EnemyContact,
   GameMinute,
@@ -17,7 +16,7 @@ import type {
 import type { AllView, AttackLinks, RawEvent, SideEvent, SideView, SimUnit, Truth } from "@/api/fake/sim";
 
 // 진영별 걸러내기. 전체 상태에서 그 진영이 볼 수 있는 것만 허용 목록으로 골라 새 객체를 조립한다.
-// FromTruth(fromTruth.ts)와 리플레이 재생기가 쓴다.
+// 테스트 대역 FromTruth(fromTruth.ts)가 쓴다. 실행 경로의 전투는 규칙 코어가 거르고, 서버는 여기서 결과(matchResult)만 쓴다.
 export type FogState = {
   ledger: Map<UnitId, EnemyContact>; // 마지막 갱신 경계에서 포착한 적
   issued: number; // 진영별 접촉 번호 계수기
@@ -94,7 +93,7 @@ export function recordLosses(fog: FogState, before: Truth, after: Truth, side: S
   }
 }
 
-export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
+function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUnit {
   const o = u.order;
   const order: OwnUnit["order"] =
     o.type === "attack"
@@ -129,17 +128,11 @@ export function ownUnit(u: SimUnit, attackContact: ContactId | undefined): OwnUn
   };
 }
 
-export function deployUnits(roster: SimUnit[], side: Side, placed: Map<UnitId, Hex>): DeployUnit[] {
-  return roster
-    .filter((u) => u.side === side)
-    .map((u) => ({ ...ownUnit(u, undefined), hex: placed.get(u.id) ?? null }));
-}
-
 const LOSS_UNIT = 800;
 const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =>
   t.objectives.filter((o) => o.owner === side).reduce((n, o) => n + (points[o.id] ?? 0), 0);
-// 끝난 전투의 정확한 점수(결과·리플레이).
-export const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
+// 끝난 전투의 정확한 점수(결과).
+const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
   objectives: objectivePoints(t, side, points),
   enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
 });

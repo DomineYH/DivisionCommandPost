@@ -1,5 +1,6 @@
 // 테스트 전용 도구. 가짜 서버에 들여다보는 구멍을 내지 않고, 테스트가 넣은 엔진을 쥐고 전체 상태를 읽는다.
-import type { ContactId, MapId, MatchId, MatchKind, Side, UnitId, UnitTypeId, UserId } from "@/api/types";
+import type { ContactId, FactionId, Hex, LoadoutLine, MapId, MatchId, MatchKind, Side, UnitId, UnitTypeId, UserId } from "@/api/types";
+import { deployUnits } from "@/api/core/data";
 import { ManualClock } from "@/api/fake/clock";
 import { DEFAULT_MAP, mapOf } from "@/api/fake/data";
 import { FromTruth } from "@/api/fake/fromTruth";
@@ -119,6 +120,12 @@ export async function roomMatch(kind: MatchKind = "friendly", delaySec = 1) {
   await atk.setReady(room.id, true);
   const ready = await def.setReady(room.id, true);
   return { clock, srv, atk, def, room, matchId: ready.matchId! };
+}
+
+// 편성과 놓을 칸(부대 id → 칸)으로 한 진영을 적는다. 배치하지 않은 부대는 시작과 함께 빠진다.
+export function placedSide(mapId: MapId, side: Side, faction: FactionId, loadout: LoadoutLine[], at: Record<string, Hex>) {
+  const own = { displayName: "", faction, loadout, deployment: [] }, units = deployUnits(mapId, side, own);
+  return { ...own, deployment: Object.entries(at).map(([unitId, hex]) => ({ unitId: unitId as UnitId, typeId: units.find((u) => u.id === unitId)!.typeId, hex })) };
 }
 
 export const line = (typeId: string, count: number) => ({ typeId: typeId as UnitTypeId, count });

@@ -56,7 +56,7 @@ function afterCore(signedIn: boolean): GameApi {
   });
 }
 
-// 예외 접근자: 리플레이 재생은 서버 끝점이 아니라 브라우저의 결정론 코어가 한다(M1 TS 엔진, M2 WASM). 자료는 GameApi.replay()로 받는다.
+// 예외 접근자: 리플레이 재생은 서버 끝점이 아니라 브라우저의 결정론 코어가 한다(규칙 코어의 WASM 빌드). 자료는 GameApi.replay()로 받는다.
 // 판이 다르거나 기록이 맞지 않으면, 또는 코어를 싣지 못하면 ApiError("unavailable")로 거부된다.
 export async function openReplay(replay: Replay): Promise<ReplayPlayer> {
   const asked = structuredClone(replay);

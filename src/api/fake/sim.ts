@@ -20,8 +20,8 @@ import type {
 } from "@/api/types";
 
 // 가짜 서버 안쪽의 전투 엔진 자리(BattleSim). 진영에 줄 것은 엔진 쪽에서 걸러져 나온다.
-// 전체 상태(Truth)를 내는 엔진은 EngineSim(engineSim.ts, 규칙 엔진)과 테스트 대역 ScriptedSim(scripted.ts)이고, FromTruth(fromTruth.ts)가 감싸 이 인터페이스로 만든다.
-// M2에서는 WASM 코어가 이 인터페이스의 구현을 바꾼다.
+// 실행 경로의 구현은 규칙 코어를 쓰는 WasmSim(wasmSim.ts)이다.
+// 테스트 대역 EngineSim(engineSim.ts, 옛 TS 엔진)과 ScriptedSim(scripted.ts)은 전체 상태(Truth)를 내고, FromTruth(fromTruth.ts)가 감싸 이 인터페이스로 만든다.
 // 공격 명령의 목표 칸(toward)은 엔진이 아니라 명령한 진영의 접촉 장부가 정한다(resolve, refresh).
 export type SimCommand = Exclude<ReplayOrder, { type: "attack" }> | { type: "attack"; target: UnitId; toward: Hex };
 export type SimOrder = SimCommand | { type: "hold" };

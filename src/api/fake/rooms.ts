@@ -1,5 +1,6 @@
 import type {
   DeployRequest,
+  DeployUnit,
   FactionId,
   Hex,
   LoadoutRequest,
@@ -18,16 +19,15 @@ import type {
   UnitTypeId,
   UserId,
 } from "@/api/types";
+import { autoDeploy, canPlace, dist } from "@/api/core";
+import { deployUnits } from "@/api/core/data";
 import { ApiError } from "@/api/errors";
 import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } from "@/api/fake/battle";
-import { aiLoadout, catalog, DEFAULT_MAP, deployZone, engineMap, itemKey, mapOf, typeOf } from "@/api/fake/data";
+import { aiLoadout, catalog, DEFAULT_MAP, deployZone, itemIndex, mapOf, typeOf } from "@/api/fake/data";
 import { newAi } from "@/api/fake/commander";
-import { EngineSim, rosterOf, setupOf } from "@/api/fake/engineSim";
-import { FromTruth } from "@/api/fake/fromTruth";
 import type { Match, RoomState } from "@/api/fake/model";
 import type { FakeServer } from "@/api/fake/server";
-import type { SimUnit } from "@/api/fake/sim";
-import { autoDeploy, canPlace, dist, NATIONS, type UnitItem } from "@/engine";
+import { WasmSim } from "@/api/fake/wasmSim";
 
 // 전투 전 경로: 방, 자동 매칭, 편성, 배치.
 const KINDS: MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
@@ -70,7 +70,6 @@ export function createMatch(
     end: null,
     replay: [],
     deployment: { attacker: [], defender: [] },
-    points: Object.fromEntries(mapOf(spec.mapId)!.objectives.map((o) => [o.id, o.points])),
   };
   // 내장 AI 상대의 편성은 데모 내장 AI의 편성 규칙(aiPick)으로 그 진영 크레딧만큼 [Demo:1080]
   for (const side of SIDES) if (!m.sides[side].userId) m.sides[side].loadout = aiLoadout(AI_FACTION, creditsFor(m, side));
@@ -216,7 +215,7 @@ export function leaveQueue(srv: FakeServer, userId: UserId) {
 export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: UserId, req: LoadoutRequest) {
   if (m.phase === "ended") throw new ApiError("match_ended");
   if (m.phase !== "loadout") throw new ApiError("wrong_phase");
-  if (!catalog.factions.some((f) => f.id === req?.faction) || !Array.isArray(req.units)) throw new ApiError("invalid_request");
+  if (!catalog().factions.some((f) => f.id === req?.faction) || !Array.isArray(req.units)) throw new ApiError("invalid_request");
   const counts = new Map<string, number>();
   for (const line of req.units) {
     if (!Number.isInteger(line?.count) || line.count < 1) throw new ApiError("invalid_request");
@@ -225,7 +224,7 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
     counts.set(t.id, (counts.get(t.id) ?? 0) + line.count);
   }
   if (!counts.get(`${req.faction}-reg`)) throw new ApiError("invalid_loadout", "no_infantry"); // 보병연대 하나 이상
-  const standard = catalog.standardLoadouts.find((l) => l.faction === req.faction)!.units;
+  const standard = catalog().standardLoadouts.find((l) => l.faction === req.faction)!.units;
   if (m.kind === "league" && (standard.length !== counts.size || standard.some((l) => counts.get(l.typeId) !== l.count)))
     throw new ApiError("invalid_loadout", "league_fixed");
   let cost = 0;
@@ -241,46 +240,63 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
   notifyBoth(srv, m);
 }
 
-// ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 엔진의 자동 배치로 놓는다 ──
-// 편성 → 부대: 엔진 buildRoster(연대 = 대대 셋, 본부 자동, 이름·소속은 데모 규칙). 순서가 엔진의 부대 번호다(공격측 먼저).
-function rosterUnit(id: UnitId, side: Side, faction: FactionId, item: UnitItem, name: string, group: string): SimUnit {
-  return {
-    id, side, typeId: `${faction}-${item.id}` as UnitTypeId, name, branch: item.t, group, hex: { q: 0, r: 0 },
-    strength: item.men, strengthMax: item.men, morale: 100, ammo: item.ammo > 0 ? item.ammo : null, ammoMax: item.ammo > 0 ? item.ammo : null,
-    entrench: 0, status: "ok", order: { type: "hold" }, path: [], nextHexAt: null, emplaced: item.rng > 0 ? true : null, patrol: null,
-    moving: false, manual: false, lost: 0,
-  };
+// ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 코어의 자동 배치로 놓는다 ──
+// 편성 → 부대(코어 buildRoster: 연대 = 대대 셋, 본부 자동, 이름·소속은 데모 규칙).
+const rosterOf = (m: Match, side: Side) => deployUnits(m.mapId, side, { faction: m.sides[side].faction!, loadout: m.sides[side].loadout!, deployment: [] });
+// 코어가 진영 전체에 고른 칸. -1이면 자리가 없다.
+function autoHexes(m: Match, side: Side, roster: DeployUnit[]) {
+  const faction = m.sides[side].faction!;
+  return autoDeploy(m.mapId, side, faction, Uint8Array.from(roster, (u) => itemIndex(faction, u.typeId)));
 }
-const itemOfUnit = (m: Match, u: SimUnit) => NATIONS[m.sides[u.side].faction!].items.find((it) => it.id === itemKey(m.sides[u.side].faction!, u.typeId))!;
 // 외부 AI 진영은 배치도 서버가 한다(H8)
 const autoSide = (m: Match, side: Side) => !m.sides[side].userId || m.sides[side].setup.mode === "external";
 
 function toDeploy(srv: FakeServer, m: Match, now: number) {
-  const roster = SIDES.flatMap((side) =>
-    rosterOf(side, m.sides[side].faction!, m.sides[side].loadout!).map((e) => rosterUnit(e.id, side, m.sides[side].faction!, e.item, e.name, e.grp)),
-  );
   m.phase = "deploy";
-  m.deploy = { turn: "defender", turnStart: now, roster, placed: new Map() };
+  m.deploy = { turn: "defender", turnStart: now, roster: { attacker: rosterOf(m, "attacker"), defender: rosterOf(m, "defender") }, placed: new Map() };
   if (autoSide(m, "defender")) passTurn(srv, m, now);
 }
 
-// 빠진 부대: 엔진 autoDeploy가 진영 전체에 고른 칸을 쓰고, 이미 찬 칸이면 가장 가까운 빈 배치 가능 칸.
+// 빠진 부대: 코어 autoDeploy가 진영 전체에 고른 칸을 쓰고, 이미 찬 칸이면 가장 가까운 빈 배치 가능 칸.
 function autoPlace(m: Match, side: Side) {
-  const d = m.deploy!, em = engineMap(m.mapId), occ = new Uint8Array(em.n);
-  for (const h of d.placed.values()) occ[h.r * em.cols + h.q] = 1;
-  const mine = d.roster.filter((x) => x.side === side), items = mine.map((u) => itemOfUnit(m, u)), plan = autoDeploy(em, side, items);
-  mine.forEach((u, k) => {
+  const { mapId } = m, { width, terrain } = mapOf(mapId)!, d = m.deploy!, faction = m.sides[side].faction!;
+  const occ = new Uint8Array(terrain.length), plan = autoHexes(m, side, d.roster[side]);
+  for (const h of d.placed.values()) occ[h.r * width + h.q] = 1;
+  d.roster[side].forEach((u, k) => {
     if (d.placed.has(u.id)) return;
-    const it = items[k], want = plan[k] >= 0 ? plan[k] : (deployZone(m.mapId, side)[0] ?? 0);
-    let best = canPlace(em, side, it, want, occ) ? want : -1;
+    const item = itemIndex(faction, u.typeId), want = plan[k] >= 0 ? plan[k] : (deployZone(mapId, side)[0] ?? 0);
+    let best = canPlace(mapId, side, faction, item, want, occ) ? want : -1;
     if (best < 0) {
       let bd = Infinity;
-      for (let j = 0; j < em.n; j++) if (canPlace(em, side, it, j, occ) && dist(em, want, j) < bd) { bd = dist(em, want, j); best = j; }
+      for (let j = 0; j < terrain.length; j++) if (canPlace(mapId, side, faction, item, j, occ) && dist(mapId, want, j) < bd) { bd = dist(mapId, want, j); best = j; }
     }
     if (best < 0) return; // 자리가 없으면 배치되지 못한 채 시작과 함께 빠진다(데모 규칙)
     occ[best] = 1;
-    d.placed.set(u.id, { q: best % em.cols, r: Math.floor(best / em.cols) });
+    d.placed.set(u.id, { q: best % width, r: Math.floor(best / width) });
   });
+}
+
+// 편성과 놓은 칸으로 코어의 전투를 만들어 시작한다.
+function openBattle(srv: FakeServer, m: Match, roster: Record<Side, DeployUnit[]>, placed: Map<UnitId, Hex>, at: number) {
+  const side = (s: Side) => ({
+    displayName: "",
+    faction: m.sides[s].faction!,
+    loadout: m.sides[s].loadout!,
+    deployment: roster[s].flatMap((u) => (placed.has(u.id) ? [{ unitId: u.id, typeId: u.typeId, hex: placed.get(u.id)! }] : [])),
+  });
+  const commanders = { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode };
+  startBattle(srv, m, new WasmSim({ mapId: m.mapId, seed: m.seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders }), at);
+}
+
+// 편성만으로 양측을 자동 배치해 시작한다. 개발용 시드 전투가 쓴다.
+export function autoBattle(srv: FakeServer, m: Match, at: number) {
+  const roster = { attacker: rosterOf(m, "attacker"), defender: rosterOf(m, "defender") }, { width } = mapOf(m.mapId)!;
+  const placed = new Map<UnitId, Hex>();
+  for (const side of SIDES)
+    autoHexes(m, side, roster[side]).forEach((i, k) => {
+      if (i >= 0) placed.set(roster[side][k].id, { q: i % width, r: Math.floor(i / width) });
+    });
+  openBattle(srv, m, roster, placed, at);
 }
 
 function passTurn(srv: FakeServer, m: Match, at: number) {
@@ -291,15 +307,7 @@ function passTurn(srv: FakeServer, m: Match, at: number) {
     if (autoSide(m, "attacker")) passTurn(srv, m, at);
     return;
   }
-  const side = (s: Side) => ({
-    displayName: "",
-    faction: m.sides[s].faction!,
-    loadout: m.sides[s].loadout!,
-    deployment: d.roster.filter((u) => u.side === s && d.placed.has(u.id)).map((u) => ({ unitId: u.id, typeId: u.typeId, hex: d.placed.get(u.id)! })),
-  });
-  const commanders = { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode };
-  const engine = new EngineSim(setupOf({ mapId: m.mapId, seed: m.seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders }));
-  startBattle(srv, m, new FromTruth(engine, m.points), at);
+  openBattle(srv, m, d.roster, d.placed, at);
 }
 
 export function deployTimeouts(srv: FakeServer, m: Match, now: number) {
@@ -312,20 +320,20 @@ export function submitDeploy(srv: FakeServer, m: Match, side: Side, req: DeployR
   const d = m.deploy!;
   if (d.turn !== side) throw new ApiError("not_your_turn");
   if (!Array.isArray(req?.placements)) throw new ApiError("invalid_request");
-  const em = engineMap(m.mapId), occ = new Uint8Array(em.n);
+  const { width, height } = mapOf(m.mapId)!, occ = new Uint8Array(width * height), faction = m.sides[side].faction!;
   const placed = new Map<UnitId, Hex>();
   for (const p of req.placements) {
     if (!Number.isInteger(p?.hex?.q) || !Number.isInteger(p.hex.r)) throw new ApiError("invalid_request");
-    const u = d.roster.find((x) => x.id === p.unitId && x.side === side);
+    const u = d.roster[side].find((x) => x.id === p.unitId);
     if (!u || placed.has(p.unitId)) throw new ApiError("invalid_deploy", "unknown_unit");
-    const i = p.hex.r * em.cols + p.hex.q;
-    if (p.hex.q < 0 || p.hex.q >= em.cols || p.hex.r < 0 || p.hex.r >= em.rows) throw new ApiError("invalid_deploy", "out_of_zone");
+    const i = p.hex.r * width + p.hex.q;
+    if (p.hex.q < 0 || p.hex.q >= width || p.hex.r < 0 || p.hex.r >= height) throw new ApiError("invalid_deploy", "out_of_zone");
     if (occ[i]) throw new ApiError("invalid_deploy", "occupied");
-    if (!canPlace(em, side, itemOfUnit(m, u), i, occ)) throw new ApiError("invalid_deploy", "out_of_zone");
+    if (!canPlace(m.mapId, side, faction, itemIndex(faction, u.typeId), i, occ)) throw new ApiError("invalid_deploy", "out_of_zone");
     occ[i] = 1;
     placed.set(p.unitId, { q: p.hex.q, r: p.hex.r });
   }
-  for (const u of d.roster) if (u.side === side) d.placed.delete(u.id);
+  for (const u of d.roster[side]) d.placed.delete(u.id);
   for (const [id, h] of placed) d.placed.set(id, h);
   if (req.draft) return; // 놓는 중이라는 것은 아무에게도 알리지 않는다
   passTurn(srv, m, now);

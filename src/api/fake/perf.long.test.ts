@@ -9,7 +9,7 @@ import { refreshAll } from "@/api/fake/battle";
 import { EngineSim, setupOf } from "@/api/fake/engineSim";
 import { aiLoadout } from "@/api/fake/data";
 import { FromTruth } from "@/api/fake/fromTruth";
-import { roomMatch } from "@/api/fake/testkit";
+import { POINTS, roomMatch } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 import { autoDeploy, MAPS, NATIONS, type MapId } from "@/engine";
 
@@ -55,7 +55,7 @@ test.skipIf(!out)("fake server: one sync that catches up a whole battle", async 
     expect(await r.atk.sync(r.matchId)).toMatchObject({ phase: "battle", gameTime: 0 });
     const side = (s: Side) => ({ displayName: "", faction: m.sides[s].faction!, loadout: m.sides[s].loadout!, deployment: m.deployment[s] });
     const setup = { mapId: m.mapId, seed, sides: { attacker: side("attacker"), defender: side("defender") }, commanders: m.commanders! };
-    m.sim = name === "TS" ? new FromTruth(new EngineSim(setupOf(setup)), m.points) : new WasmSim(setup);
+    m.sim = name === "TS" ? new FromTruth(new EngineSim(setupOf(setup)), POINTS) : new WasmSim(setup);
     refreshAll(m, m.fogAt);
     r.clock.advance(2160 * 1000);
     const t0 = performance.now();

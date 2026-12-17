@@ -1,12 +1,12 @@
 // 리플레이 재생(A7, 계획 5장, C5~C9): 실제 전투의 기록으로 같은 전투를 다시 만들고 라이브의 끝 해시와 맞춘다.
+import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { openReplay } from "@/api";
 import { demoBattle, line, roomMatch } from "@/api/fake/testkit";
-import fixed from "@/api/fixtures/replay-dabu-v1.json";
 
-// 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
+// 실제 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
 vi.setConfig({ testTimeout: 60_000 });
 
 const external: SideCommandSetup = {
@@ -14,7 +14,7 @@ const external: SideCommandSetup = {
 };
 const reject = (p: Promise<unknown>) => p.then(() => null, (e: ApiError) => [e.code, e.detail]);
 
-// 방 경로의 실제 엔진 전투: 공격측은 외부 AI(지휘 방식 입력·AI 명령), 방어측은 사람(이동·공격·수동 지정). minute에서 기권.
+// 방 경로의 실제 전투: 공격측은 외부 AI(지휘 방식 입력·AI 명령), 방어측은 사람(이동·공격·수동 지정). minute에서 기권.
 async function liveBattle(delaySec: 0 | 1, minute: number) {
   const r = await roomMatch("friendly", delaySec);
   await r.atk.putKey("anthropic", "sk-test-0123456789");
@@ -57,7 +57,7 @@ for (const delaySec of [0, 1] as const)
     expect(attacked).toBe(true); // 방어측 사람이 접촉 번호로 공격 명령을 냈다
     const kinds = new Set(replay.inputs.map((x) => x.kind));
     expect([...kinds].sort()).toEqual(expect.arrayContaining(["commander", "manual", "order"]));
-    expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
+    expect(replay).toMatchObject({ ruleVersion: "core-2", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
     expect(replay.duration).toBe(sim.time);
     expect(replay.endHash).toBe(sim.hash());
     const player = await openReplay(replay);
@@ -101,9 +101,9 @@ test("frames: a side's view carries its own units and only contacts and ghosts o
   expect(sawContact).toBe(true);
 });
 
-test("C7: a record from another rule or data version is refused; a scripted M1 record never opens", async () => {
+test("C7: a record from another rule or data version is refused: the TypeScript engine's, and a scripted one", async () => {
   const { replay } = await liveBattle(0, 20);
-  expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-0" }))).toEqual(["unavailable", "version"]);
+  expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-1" }))).toEqual(["unavailable", "version"]);
   expect(await reject(openReplay({ ...replay, dataVersion: "demo-data-0" }))).toEqual(["unavailable", "version"]);
   const old = demoBattle(1);
   await old.atk.resign(old.matchId);
@@ -113,11 +113,11 @@ test("C7: a record from another rule or data version is refused; a scripted M1 r
 });
 
 test("C7: one fixed record of this version opens and replays to its expected end hash", async () => {
-  // 고정 기록(다부동, 시드 3, 90분 공격측 기권). 규칙·자료가 바뀌면 ruleVersion·dataVersion을 올리고 이 기록을 새로 만든다
-  const replay = fixed as unknown as Replay;
-  expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", dataVersion: "demo-data-1", duration: 90 });
+  // 고정 기록(다부동, 시드 3, 90분 공격측 기권)은 engines 검사의 것 하나다. 규칙·자료가 바뀌면 그 기록을 새로 만든다
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  expect(replay).toMatchObject({ ruleVersion: "core-2", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("3814a6d11947efa7");
+  expect(player.hash()).toBe("3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8");
   expect(player.hash()).toBe(replay.endHash);
 });
 

@@ -1,15 +1,12 @@
 import type { CommandRejectReason, ContactId, EndReason, Hex, Replay, ReplayInput, Side, UnitId } from "@/api/types";
 import { ApiError } from "@/api/errors";
-import { Live, toUnit, versions, type CoreUnit } from "@/api/core";
+import { Live, toBattleUnit, versions, type Wire } from "@/api/core";
 import type { AllView, AttackLinks, BattleSim, CommanderMode, Refreshed, SideEvent, SideView, SimAiOrder, SimCommand, SimUnit } from "@/api/fake/sim";
 
 // 규칙 코어(WASM)의 전투를 BattleSim으로 쓴다. 안개·표시 사본·입력 기록은 코어가 하고, 여기는 JSON을 형으로 옮기기만 한다.
 // 빈 문자열은 "없음"이다(낸 것이 없는 분, 거부 사유 없음, 풀리지 않는 번호).
-type Wire<U> = Omit<U, "ammo" | "hex"> & CoreUnit;
 type OwnUnit = SideView["myUnits"][number];
 
-// 놓이지 못해 시작과 함께 빠진 부대는 칸이 없다. API의 전투 부대에는 칸이 있어야 한다.
-const placed = <U extends { hex: Hex | null }>(u: U) => ({ ...u, hex: u.hex ?? { q: 0, r: 0 } });
 const list = <T>(json: string): T[] => (json ? JSON.parse(json) : []);
 const reason = (code: string) => (code || null) as CommandRejectReason | null;
 const pairs = (links: AttackLinks) => JSON.stringify([...links]);
@@ -65,7 +62,7 @@ export class WasmSim implements BattleSim {
   }
   view(side: Side, links: AttackLinks): SideView {
     const v: Omit<SideView, "myUnits"> & { myUnits: Wire<OwnUnit>[] } = JSON.parse(this.b.view(side, pairs(links)));
-    return { ...v, myUnits: v.myUnits.map((u) => placed(toUnit(u))) };
+    return { ...v, myUnits: v.myUnits.map(toBattleUnit) };
   }
   takeEvents(side: Side): SideEvent[] {
     return list(this.b.takeEvents(side));
@@ -76,6 +73,6 @@ export class WasmSim implements BattleSim {
   }
   all(): AllView {
     const a: Omit<AllView, "units"> & { units: Wire<SimUnit>[] } = JSON.parse(this.b.all());
-    return { ...a, units: a.units.map((u) => placed(toUnit(u))) };
+    return { ...a, units: a.units.map(toBattleUnit) };
   }
 }

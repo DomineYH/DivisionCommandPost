@@ -1,8 +1,8 @@
-// WASM 코어의 전투(WasmSim)가 BattleSim의 자리를 그대로 채우는지 본다(#49). 실행 경로는 아직 TS 엔진이다.
+// WASM 코어의 전투(WasmSim)가 BattleSim의 자리를 그대로 채우는지 본다(#49).
 // TS 엔진과 코어는 수 형식이 달라 전투가 갈린다: 0분은 값까지, 그 뒤는 모양만 견준다.
 import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
-import type { BattleSync, Command, CommandId, ContactId, Hex, MatchId, Replay, Side, UnitId, UnitTypeId } from "@/api/types";
+import type { BattleSync, Command, CommandId, ContactId, Hex, MatchId, Replay, Side, UnitId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
 import { mapOf } from "@/api/fake/data";
 import { EngineSim, setupOf } from "@/api/fake/engineSim";
@@ -10,7 +10,7 @@ import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
 import type { AttackLinks, BattleSim, SideView } from "@/api/fake/sim";
-import { ATTACKER, DEFENDER } from "@/api/fake/testkit";
+import { ATTACKER, DEFENDER, line, placedSide } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -99,15 +99,12 @@ test("after that: the same keys and types as the TypeScript engine's, in every v
 
 // 백마고지의 작은 판. 국군 1연대(2~4)와 곡사포(5), 북한군 1연대(2~4)와 전차(5). 배치하지 않은 부대는 시작과 함께 빠진다.
 function small(defenders: Record<string, Hex>): Setup {
-  const put = (faction: string, other: string, at: Record<string, Hex>) => Object.entries(at).map(([unitId, hex]) => ({ unitId: id(unitId), typeId: `${faction}-${unitId.endsWith("-5") ? other : "reg"}` as UnitTypeId, hex }));
-  const side = (faction: "rok" | "kpa", other: string, at: Record<string, Hex>) => ({
-    displayName: "", faction, loadout: ["reg", other].map((x) => ({ typeId: `${faction}-${x}` as UnitTypeId, count: 1 })), deployment: put(faction, other, at),
-  });
+  const mapId = "baek" as Setup["mapId"];
   return {
-    mapId: "baek" as Setup["mapId"], seed: 11, commanders: { attacker: "manual", defender: "manual" },
+    mapId, seed: 11, commanders: { attacker: "manual", defender: "manual" },
     sides: {
-      attacker: side("rok", "m3", { "attacker-2": h(24, 8), "attacker-3": h(23, 8), "attacker-4": h(14, 8), "attacker-5": h(24, 3) }),
-      defender: side("kpa", "t34", defenders),
+      attacker: placedSide(mapId, "attacker", "rok", [line("rok-reg", 1), line("rok-m3", 1)], { "attacker-2": h(24, 8), "attacker-3": h(23, 8), "attacker-4": h(14, 8), "attacker-5": h(24, 3) }),
+      defender: placedSide(mapId, "defender", "kpa", [line("kpa-reg", 1), line("kpa-t34", 1)], defenders),
     },
   };
 }
