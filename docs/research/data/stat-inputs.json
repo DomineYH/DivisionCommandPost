@@ -1,0 +1,100 @@
+{
+  "units": {
+    "rok/reg": {
+      "regiment_men": {"record": "rok-003", "read": "value"},
+      "per_division": {"record": "rok-001", "number": 3, "quote": "had 3 regiments"}
+    },
+    "rok/m3": {
+      "range_yd": {"record": "rok-016", "read": "value"},
+      "per_division": {"record": "rok-014", "read": "value"}
+    },
+    "rok/m2": {
+      "range_yd": {"record": "rok-086", "read": "value"},
+      "per_division": {"record": "rok-055", "number": 3, "quote": "105mm 3개 대대"}
+    },
+    "rok/h155": {
+      "range_yd": {"record": "rok-087", "read": "value"},
+      "per_division": {"record": "rok-055", "number": 1, "quote": "155mm 1개 대대"}
+    },
+    "rok/mor": {
+      "range_yd": {"record": "rok-123", "read": "value"}
+    },
+    "rok/eng": {
+      "per_division": {"record": "rok-024", "read": "value"}
+    },
+    "rok/tank": {
+      "per_division": {"record": "rok-052", "number": 1, "quote": "전차는 사단 중형전차 중대 1개"}
+    },
+    "kpa/hq": {
+      "men": {"record": "kpa-054", "read": "value"}
+    },
+    "kpa/reg": {
+      "men": {"record": "kpa-048", "read": "value"},
+      "per_division": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"}
+    },
+    "kpa/a76": {
+      "men": {"record": "kpa-049", "read": "value"},
+      "range_yd": {"record": "kpa-059", "read": "value"},
+      "per_division": {"record": "kpa-049", "number": 2, "quote": "76mm 대대 2(각 12문)"}
+    },
+    "kpa/a122": {
+      "men": {"record": "kpa-049", "read": "value"},
+      "range_yd": {"record": "kpa-060", "read": "value"},
+      "per_division": {"record": "kpa-049", "number": 1, "quote": "122mm 대대 1(12문)"}
+    },
+    "kpa/mor": {
+      "men": {"record": "kpa-050", "read": "value"},
+      "range_yd": {"record": "kpa-062", "read": "value"},
+      "regiments": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"},
+      "regiment_tubes": {"record": "kpa-006", "read": "value"},
+      "company_tubes": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"}
+    },
+    "kpa/su76": {
+      "men": {"record": "kpa-100", "number": 110, "quote": "Approx 110 men"},
+      "per_division": {"record": "kpa-003", "number": 1, "quote": "자주포대대 1개"}
+    },
+    "kpa/at": {
+      "men": {"record": "kpa-051", "read": "value"}
+    },
+    "kpa/eng": {
+      "men": {"record": "kpa-053", "read": "value"}
+    },
+    "pva/reg": {
+      "men": {"undecided": [{"record": "pva-009", "read": "value"}, {"record": "pva-003", "read": "value", "as": "regiment_men"}]}
+    },
+    "pva/pack": {
+      "range_m": {"record": "pva-031", "read": "value"}
+    },
+    "pva/mor": {
+      "range_m": {"record": "pva-036", "read": "value"}
+    },
+    "pva/a76": {
+      "range_yd": {"record": "kpa-059", "read": "value", "also": ["pva-039"]}
+    },
+    "pva/a122": {
+      "range_yd": {"record": "kpa-060", "read": "value", "also": ["pva-040"]}
+    },
+    "ija/hq": {
+      "men": {"record": "ija-003", "read": "value"}
+    },
+    "ija/reg": {
+      "men": {"record": "ija-006", "read": "value"},
+      "per_division": {"record": "ija-005", "number": 3, "quote": "사단에 3개"}
+    },
+    "ija/fa75": {
+      "company_men": {"record": "ija-029", "number": 180, "quote": "about 180 officers and enlisted men"},
+      "companies": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"},
+      "range_m": {"record": "ija-076", "read": "value"},
+      "per_division": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"}
+    },
+    "ija/h105": {
+      "range_m": {"record": "ija-079", "read": "value"}
+    },
+    "ija/rec": {
+      "men": {"record": "ija-009", "read": "value"}
+    },
+    "ija/eng": {
+      "men": {"record": "ija-011", "read": "value", "note": "900~1,000명의 하한"}
+    }
+  }
+}

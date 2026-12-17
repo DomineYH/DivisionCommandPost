@@ -1,0 +1,206 @@
+// 능력치 산정식과 결과표 (#50). 설명은 docs/research/stat-formulas.md.
+// node scripts/stat-table.ts          결과표를 표준 출력에 찍는다
+// node scripts/stat-table.ts --write  문서의 생성 구간을 다시 쓴다
+import { readFileSync, writeFileSync } from "node:fs";
+
+type Rec = {
+  id: string; grade: "A" | "B" | "C"; period: "baseline" | "change" | "case"; question: string; fact: string; section_or_quote: string;
+  value?: { number: number; unit: string }; estimated: boolean; only_c_grade: boolean;
+};
+// read: 기록의 value.number를 읽는다. 아니면 quote 안의 number나 text를 쓴다.
+type Ref = { record: string; read?: "value"; number?: number; text?: string; quote?: string; as?: string; also?: string[]; note?: string; estimated?: boolean };
+type Input = Ref | { undecided: [Ref, Ref] };
+type Item = { id: string; n: string; t: string; cnt: number } & Record<string, number | string>;
+type Nation = { name: string; items: Item[] };
+export type Data = {
+  records: Record<string, Rec>;
+  inputs: { units: Record<string, Record<string, Input>> };
+  nations: Record<string, Nation>;
+};
+
+type Value = number | string | null;
+export type Cell = {
+  key: string; stat: string; demo: Value; value: Value; status: "calc" | "rule";
+  formula?: string; used: string[]; records: string[]; flags: string[]; why?: "입력 기록 없음" | "구조 값" | "식 없음"; alt?: Cell;
+};
+
+const RULE = "게임 규칙";
+const K = {
+  hex_m: { v: 500, status: RULE, why: "한 칸은 500 m" },
+  battalions: { v: 3, status: RULE, why: "보병연대 항목 하나는 대대 셋으로 풀린다(src/engine/deploy.ts)" },
+} as const;
+
+const STATS = [
+  { id: "men", label: "병력", scope: "표시" },
+  { id: "sa", label: "대인 화력", scope: "표시" },
+  { id: "ha", label: "대장갑 화력", scope: "표시" },
+  { id: "df", label: "방호", scope: "표시" },
+  { id: "mv", label: "기동 수단", scope: "표시" },
+  { id: "spot", label: "탐지 거리", scope: "표시" },
+  { id: "rng", label: "사거리(헥스)", scope: "표시" },
+  { id: "ammo", label: "탄약", scope: "표시" },
+  { id: "max", label: "보유 상한", scope: "표시" },
+  { id: "arm", label: "장갑 등급 `arm`", scope: "내부" },
+  { id: "vr", label: "도로 속도 `vr`", scope: "내부" },
+  { id: "vo", label: "야지 속도 `vo`", scope: "내부" },
+  { id: "emp", label: "방열 시간 `emp`", scope: "내부" },
+  { id: "fp", label: "임무 화력 `fp`", scope: "내부" },
+  { id: "cost", label: "비용", scope: "표시" }, // 다른 능력치에서 계산하므로 맨 끝
+] as const;
+
+type Formula = {
+  id: string; stat: string; name: string; expr: string;
+  inputs: string[]; // 하나라도 없으면 이 식은 그 부대에 적용되지 않는다
+  types?: string[]; // 적용하는 병과(없으면 모두)
+  estimated?: boolean;
+  calc: (x: Record<string, number>, text: Record<string, string>) => number | string;
+};
+// 한 능력치에 식이 여럿이면 입력이 모두 있는 첫 식을 쓴다.
+const FORMULAS: Formula[] = [
+  { id: "men.direct", stat: "men", name: "편제 인원", expr: "편제 인원 그대로", inputs: ["men"], calc: (x) => x.men },
+  { id: "men.companies", stat: "men", name: "중대 인원의 합", expr: "중대 인원 × 중대 수(대대 본부는 빠진다)", inputs: ["company_men", "companies"], estimated: true, calc: (x) => x.company_men * x.companies },
+  { id: "men.regiment", stat: "men", name: "연대 인원에서", expr: `반올림(연대 인원 ÷ ${K.battalions.v})`, inputs: ["regiment_men"], estimated: true, calc: (x) => Math.round(x.regiment_men / K.battalions.v) },
+  { id: "rng.max_range", stat: "rng", name: "최대 사거리", expr: `버림(최대 사거리 m ÷ ${K.hex_m.v})`, inputs: ["range_m"], calc: (x) => Math.floor(x.range_m / K.hex_m.v) },
+  { id: "max.organic", stat: "max", name: "사단 편제 수", expr: "사단 편제의 그 부대 수 그대로", inputs: ["per_division"], calc: (x) => x.per_division },
+  { id: "max.tubes", stat: "max", name: "연대 문수에서", expr: "사단의 연대 수 × 연대당 문수 ÷ 중대당 문수", inputs: ["regiments", "regiment_tubes", "company_tubes"], estimated: true, calc: (x) => (x.regiments * x.regiment_tubes) / x.company_tubes },
+];
+
+// 입력은 기록에 적힌 단위 그대로 두고 여기서 환산한다.
+const CONVERT: Record<string, [to: string, by: number]> = {
+  range_yd: ["range_m", 0.9144],
+};
+
+const INDIRECT = ["art", "mor"];
+// 기록으로 따질 값이 아니라 게임 구조가 정하는 값
+const structural = (stat: string, t: string) =>
+  (["rng", "ammo", "emp", "fp"].includes(stat) && !INDIRECT.includes(t)) || (stat === "arm" && t !== "arm") || (["cost", "max"].includes(stat) && t === "hq");
+
+function cite(records: Data["records"], id: string, quote?: string) {
+  const r = records[id];
+  if (!r) throw new Error(`기록 ${id}가 없다`);
+  if (quote !== undefined && ![r.question, r.fact, r.section_or_quote, r.value?.unit ?? ""].some((s) => s.includes(quote))) throw new Error(`${id}에 인용 "${quote}"가 없다`);
+  return r;
+}
+function read(records: Data["records"], ref: Ref): number | string {
+  for (const id of ref.also ?? []) cite(records, id);
+  const r = cite(records, ref.record, ref.quote);
+  if (ref.read === "value") {
+    if (!r.value) throw new Error(`${ref.record}에 value가 없다`);
+    return r.value.number;
+  }
+  if (!ref.quote) throw new Error(`${ref.record} 입력에 quote가 없다`);
+  if (ref.text !== undefined) return ref.text;
+  if (ref.number === undefined || !(ref.quote.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(\.\d+)?/g) ?? []).map(Number).includes(ref.number)) throw new Error(`${ref.record} 인용에 수 ${ref.number}가 없다`);
+  return ref.number;
+}
+
+type Source = { used: string[]; records: string[]; flags: string[] };
+const merge = (parts: Source[]): Source => {
+  const all = (k: keyof Source) => [...new Set(parts.flatMap((p) => p[k]))];
+  return { used: all("used"), records: all("records"), flags: all("flags") };
+};
+
+// second: 이 자리(`부대.입력`)의 미정 입력만 둘째 값으로 바꾼다
+function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[] {
+  const key = `${nation}/${item.id}`, x: Record<string, number> = {}, text: Record<string, string> = {}, from: Record<string, Source> = {};
+  const baselineUnit = !item.n.includes("~"); // 이름에 "1951~"처럼 시기가 붙은 부대는 변화 시점 부대다
+  for (const [name, input] of Object.entries(d.inputs.units[key] ?? {})) {
+    const ref = "undecided" in input ? input.undecided[second === `${key}.${name}` ? 1 : 0] : input, as = ref.as ?? name, v = read(d.records, ref), r = d.records[ref.record];
+    const flags = [
+      "undecided" in input && "미정", (r.estimated || ref.estimated) && "추정", r.only_c_grade && "C등급만", baselineUnit && r.period === "change" && "다른 시점",
+      !ref.record.startsWith(nation) && "다른 진영 기록", ref.note,
+    ].filter((f) => typeof f === "string");
+    from[as] = { used: [`${as} ${v}`], records: [ref.record, ...(ref.also ?? [])], flags };
+    if (typeof v === "string") text[as] = v; else x[as] = v;
+    if (CONVERT[as]) { const [to, by] = CONVERT[as]; x[to] = x[as] * by; from[to] = from[as]; }
+  }
+  return STATS.map(({ id: stat }) => {
+    const demo = item[stat], rule = (why: Cell["why"]) => ({ key, stat, demo, value: demo, status: "rule" as const, used: [], records: [], flags: [], why });
+    if (structural(stat, item.t)) return rule("구조 값");
+    const own = FORMULAS.filter((f) => f.stat === stat), f = own.find((o) => (!o.types || o.types.includes(item.t)) && o.inputs.every((n) => n in from));
+    if (!f) return rule(own.length ? "입력 기록 없음" : "식 없음");
+    const value = f.calc(x, text), src = merge([...f.inputs.map((n) => from[n]), { used: [], records: [], flags: f.estimated ? ["추정"] : [] }]);
+    from[stat] = { ...src, used: [`${stat} ${value}`] };
+    x[stat] = Number(value);
+    return { key, stat, demo, value, status: "calc" as const, formula: f.id, ...src };
+  });
+}
+
+// 결과 칸 전부. 미정 입력은 하나씩만 둘째 값으로 바꿔 달라진 칸에 alt를 단다(여럿의 조합은 만들지 않는다).
+export function compute(d: Data): Cell[] {
+  const run = (second?: string) => Object.entries(d.nations).flatMap(([k, n]) => n.items.flatMap((it) => unitCells(d, k, it, second)));
+  const cells = run();
+  for (const [unit, inputs] of Object.entries(d.inputs.units)) for (const [name, input] of Object.entries(inputs)) {
+    if (!("undecided" in input)) continue;
+    run(`${unit}.${name}`).forEach((c, i) => { if (c.value !== cells[i].value) cells[i].alt = c; });
+  }
+  return cells;
+}
+
+const row = (cols: (string | number)[]) => `| ${cols.join(" | ")} |`;
+const table = (head: string[], rows: (string | number)[][]) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
+const RULE_VALUE = "게임 규칙 값(고증 근거 없음)";
+const label = (stat: string) => STATS.find((s) => s.id === stat)!.label;
+
+function renderCounts(cells: Cell[]) {
+  const line = (name: string, cs: Cell[]) => {
+    const calc = cs.filter((c) => c.status === "calc"), why = (w: Cell["why"]) => cs.filter((c) => c.why === w).length, flag = (f: string) => calc.filter((c) => c.flags.includes(f)).length;
+    return [name, cs.length, calc.length, cs.length - calc.length, why("구조 값"), why("식 없음"), why("입력 기록 없음"), flag("추정"), flag("C등급만"), flag("다른 시점")];
+  };
+  const groups = [{ name: "표시 능력치", ids: STATS.filter((s) => s.scope === "표시") }, { name: "내부 값", ids: STATS.filter((s) => s.scope === "내부") }];
+  return table(
+    ["능력치", "칸", "계산", RULE_VALUE, "그중 구조 값", "그중 식 없음", "그중 입력 기록 없음", "계산 중 추정", "계산 중 C등급만", "계산 중 다른 시점"],
+    groups.flatMap((g) => [...g.ids.map((s) => line(s.label, cells.filter((c) => c.stat === s.id))), line(`**${g.name} 합계**`, cells.filter((c) => g.ids.some((s) => s.id === c.stat)))]),
+  );
+}
+
+function renderOverview(d: Data, cells: Cell[]) {
+  const show = (c: Cell) => c.status === "rule" ? `${c.demo}` : `**${c.value}${c.alt ? `/${c.alt.value}` : ""}**${c.value === c.demo && !c.alt ? "" : ` (${c.demo})`}`;
+  return Object.entries(d.nations).map(([k, n]) => `#### ${n.name} (\`${k}\`)\n\n${table(
+    ["부대", ...STATS.map((s) => s.label)],
+    n.items.map((it) => [`\`${it.id}\``, ...cells.filter((c) => c.key === `${k}/${it.id}`).map(show)]),
+  )}`).join("\n\n");
+}
+
+function renderUnit(d: Data, title: string, cells: Cell[]) {
+  const both = (c: Cell, f: (c: Cell) => string) => (c.alt && f(c.alt) !== f(c) ? `${f(c)} / ${f(c.alt)}` : f(c));
+  return `#### ${title}\n\n${table(["칸", "데모", "새 값", "식", "입력", "입력 기록", "표시"], cells.map((c) =>
+    c.status === "rule" ? [label(c.stat), `${c.demo}`, `${c.value}`, "—", "—", "—", `${RULE_VALUE} · ${c.why}`] : [
+      label(c.stat), `${c.demo}`, both(c, (v) => `${v.value}`), both(c, (v) => v.formula!), both(c, (v) => v.used.join(", ")),
+      both(c, (v) => v.records.map((id) => `${id}(${d.records[id].grade})`).join(", ")), both(c, (v) => v.flags.join(" · ")),
+    ]))}`;
+}
+
+export function render(d: Data, cells: Cell[]) {
+  const used = (id: string) => cells.filter((c) => c.formula === id).length;
+  return [
+    "### 세기 표", renderCounts(cells),
+    "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, f.inputs.map((i) => `\`${i}\``).join(", "), used(f.id)])),
+    "### 계수 표", table(["계수", "값", "상태", "이유"], Object.entries(K).map(([k, c]) => [`\`${k}\``, c.v, c.status, c.why])),
+    "### 한눈에 보기", "굵은 값은 계산값이고 괄호는 다른 데모 값이다. 굵지 않은 값은 게임 규칙 값(고증 근거 없음)이다. `a/b`는 미정 입력의 두 값이다.", renderOverview(d, cells),
+    "### 부대별 결과표", ...Object.entries(d.nations).flatMap(([k, n]) => n.items.map((it) => renderUnit(d, `\`${k}/${it.id}\` ${it.n}`, cells.filter((c) => c.key === `${k}/${it.id}`)))),
+  ].join("\n\n");
+}
+
+const BEGIN = "<!-- stat-table:begin -->", END = "<!-- stat-table:end -->";
+// 문서의 생성 구간을 body로 바꾼 글
+export function splice(doc: string, body: string) {
+  const [head, rest, ...moreBegin] = doc.split(BEGIN), [, tail, ...moreEnd] = (rest ?? "").split(END);
+  if (tail === undefined || moreBegin.length || moreEnd.length) throw new Error("문서에 생성 구간 표지가 정확히 한 쌍 있어야 한다");
+  return `${head}${BEGIN}\n\n${body}\n\n${END}${tail}`;
+}
+
+const at = (path: string) => new URL(`../${path}`, import.meta.url);
+export const DOC = at("docs/research/stat-formulas.md");
+export function load(): Data {
+  const json = (path: string) => JSON.parse(readFileSync(at(path), "utf8"));
+  const nations: Data["nations"] = json("src/engine/data/nations.json");
+  const records = Object.keys(nations).flatMap((k) => json(`docs/research/data/${k}.records.json`).records as Rec[]);
+  return { records: Object.fromEntries(records.map((r) => [r.id, r])), inputs: json("docs/research/data/stat-inputs.json"), nations };
+}
+
+if (import.meta.main) {
+  const d = load(), body = render(d, compute(d));
+  if (process.argv.includes("--write")) writeFileSync(DOC, splice(readFileSync(DOC, "utf8"), body));
+  else console.log(body);
+}
