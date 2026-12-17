@@ -5,6 +5,7 @@ mod intake;
 mod kit;
 mod knowledge;
 mod layout;
+mod movement;
 mod save;
 mod sight;
 mod support;
