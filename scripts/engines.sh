@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
-# Rules core: native tests, then the same smoke hash from a native build and a wasm-bindgen build run in Node.
+# Rules core: ban floats and unordered containers, run the native tests, then compare the same smoke hash
+# from a native build and a wasm-bindgen build run in Node.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# float_arithmetic catches operators only, so grep catches the types. The wasm target lints the cfg(wasm32) code.
+cargo clippy -q -p rules-core --all-targets
+cargo clippy -q -p rules-core --target wasm32-unknown-unknown
+if grep -rnE '\b(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
+  echo "engines: forbidden construct in crates/core/src" >&2
+  exit 1
+fi
 
 cargo test -p rules-core
 native=$(cargo run -q -p rules-core --example smoke_hash)
