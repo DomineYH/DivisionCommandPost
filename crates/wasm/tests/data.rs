@@ -1,0 +1,78 @@
+//! Rule data, rosters and deployment. `src/api/core/data.test.ts` compares the values with the TypeScript engine's.
+
+mod kit;
+
+use kit::*;
+use rules_core::data::DEMO;
+use rules_core::fx::{Fx, round_div};
+use rules_wasm::data::*;
+use serde_json::{Value, json};
+
+#[test]
+fn every_number_of_the_data_is_an_integer() {
+    assert_integers(&json(&data_json()), "");
+}
+
+/// Decimals leave in hundredths. Data with a third digit needs another scale, here and in `src/api/core/data.ts`.
+#[test]
+fn hundredths_lose_nothing_of_the_data() {
+    for it in DEMO.nations.iter().flat_map(|n| n.items) {
+        for x in [it.sa, it.ha, it.df] {
+            assert_eq!(round_div(hundredths(x) as i64 * Fx::ONE.raw(), 100), x.raw(), "{}", it.n);
+        }
+    }
+    // A value that the scale cannot carry does not come back.
+    let finer = Fx::from_raw(Fx::ONE.raw() / 8);
+    assert_ne!(round_div(hundredths(finer) as i64 * Fx::ONE.raw(), 100), finer.raw());
+}
+
+#[test]
+fn units_that_are_not_placed_yet_have_no_hex() {
+    let own = |deployment: Value| {
+        let loadout = json!([{ "typeId": "rok-reg", "count": 1 }, { "typeId": "rok-m3", "count": 1 }]);
+        let own = json!({ "faction": "rok", "loadout": loadout, "deployment": deployment }).to_string();
+        deploy_units_json("dabu", "attacker", &own).map(|units| json(&units))
+    };
+    let units = own(json!([])).unwrap();
+    assert_integers(&units, "");
+    let ids: Vec<_> = units.as_array().unwrap().iter().map(|u| u["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["attacker-1", "attacker-2", "attacker-3", "attacker-4", "attacker-5"]);
+    assert!(units.as_array().unwrap().iter().all(|u| u["hex"] == Value::Null && u.get("hex").is_some()));
+
+    let place = |type_id: &str| json!([{ "unitId": "attacker-5", "typeId": type_id, "hex": at(22, 1) }]);
+    assert_eq!(own(place("rok-m3")).unwrap()[4]["hex"], at(22, 1));
+    assert_eq!(own(place("rok-reg")), Err("deployment"));
+}
+
+#[test]
+fn arguments_that_name_nothing_are_refused() {
+    let n = DEMO.maps[0].el.len();
+    let (free, items) = (vec![0; n], DEMO.nations[0].items.len());
+    assert_eq!(can_place("dabu", "attacker", "rok", 1, 26 + 3 * COLS, &free), Ok(true));
+    assert_eq!(can_place("moon", "attacker", "rok", 1, 0, &free), Err("map"));
+    assert_eq!(can_place("dabu", "north", "rok", 1, 0, &free), Err("side"));
+    assert_eq!(can_place("dabu", "attacker", "usa", 1, 0, &free), Err("nation"));
+    for item in [-1, items as i32, i32::MAX] {
+        assert_eq!(can_place("dabu", "attacker", "rok", item, 0, &free), Err("item"), "{item}");
+    }
+    for hex in [-1, n as i32, i32::MIN] {
+        assert_eq!(can_place("dabu", "attacker", "rok", 1, hex, &free), Err("hex"), "{hex}");
+        assert_eq!(dist("dabu", 0, hex), Err("hex"), "{hex}");
+        assert_eq!(dist("dabu", hex, 0), Err("hex"), "{hex}");
+    }
+    for len in [0, n - 1, n + 1] {
+        assert_eq!(can_place("dabu", "attacker", "rok", 1, 0, &vec![0; len]), Err("occ"), "{len}");
+    }
+    assert_eq!(auto_deploy("dabu", "attacker", "rok", &[0, items as u8]), Err("item"));
+    assert_eq!(zone("dabu", "Attacker"), Err("side"));
+    assert_eq!(ai_pick("", 100), Err("nation"));
+    assert_eq!(ai_pick("rok", -5), Ok(vec![0; items]));
+
+    let mut picks = vec![0; items];
+    assert_eq!(build_roster_json("rok", &picks[1..]), Err("picks"));
+    picks[1] = DEMO.nations[0].items[1].max + 1;
+    assert_eq!(build_roster_json("rok", &picks), Err("picks"));
+    for own in ["", "[]", "{}", r#"{"faction":"rok"}"#, r#"{"faction":7}"#] {
+        assert!(deploy_units_json("dabu", "attacker", own).is_err(), "{own}");
+    }
+}
