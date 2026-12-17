@@ -1,0 +1,102 @@
+// Rust 코어(crates/core)의 대조 자료. 기대값은 전부 이 TS 엔진이 낸다. 코어의 tests/parity.rs가 읽는다.
+// 평소에는 파일이 지금 엔진과 같은지 보고, UPDATE_CORE_FIXTURES=1이면 파일을 다시 쓴다.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { MAPS, RAW_MAPS } from "./data/maps";
+import { NATIONS } from "./data/nations";
+import { SCENARIOS, WX } from "./data/scenarios";
+import { aiPick, autoDeploy, buildRoster, canPlace, type Picks } from "./deploy";
+import { dist, los } from "./hex";
+import { cos, pow } from "./num";
+import { rand } from "./rng";
+import { SIDES, type MapId, type Mobility, type NationId } from "./types";
+import { genWeather } from "./weather";
+
+const MAP_IDS: MapId[] = ["dabu", "baek", "hoeng"];
+const NATION_IDS: NationId[] = ["rok", "kpa", "pva", "ija"];
+const MOBILITIES: Mobility[] = ["foot", "truck", "horse", "track"];
+const TWO32 = 2 ** 32;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const stateOf = (seed: number) => ({ rng: (seed || 12345) | 0 }); // battle.ts newGame
+const bits = (a: ArrayLike<unknown>) => Array.from(a, (x) => (x ? "1" : "0")).join("");
+
+// 십진수 → 코어의 고정소수점 raw(2^-32 단위, 반올림은 +∞ 쪽). 데모 값은 소수 셋째 자리 안이라 1000배가 정수다.
+function raw(x: number) {
+  const milli = Math.round(x * 1000);
+  if (milli / 1000 !== x) throw new Error(`소수 셋째 자리를 넘는다: ${x}`);
+  return Number((BigInt(milli) * 2n ** 33n + 1000n) / 2000n);
+}
+
+const fixtures: Record<string, () => unknown> = {
+  rng: () => [0, 1, 99, 12345, 987654321, 4294967295].map((seed) => {
+    const s = stateOf(seed), u32 = range(64).map(() => rand(s) * TWO32), below = range(64).map((i) => { const n = [3, 7, 1000, 1320][i % 4]; return [n, (rand(s) * n) | 0]; });
+    return { seed, u32, below, state: s.rng >>> 0 };
+  }),
+
+  num: () => {
+    const s = { rng: 46 }, edges = [0.115, 0.214, 1, 5.98, 9.38].map((r) => Math.round(r * TWO32));
+    const rs = [...edges, 9277642512, 9277642513, ...range(1993).map(() => Math.round(pow(2, rand(s) * 12 - 6) * TWO32))];
+    return {
+      // 입력을 먼저 raw로 바꾸고 그 값을 거듭제곱한다(입력의 반올림이 오차에 섞이지 않게).
+      pow: rs.map((r) => [r, Math.round(pow(r / TWO32, 0.9) * TWO32), Math.round(pow(r / TWO32, -0.9) * TWO32)]),
+      dayCurve: range(8).map((i) => Math.round((0.5 - 0.5 * cos((2 * Math.PI * (i * 3 - 3)) / 24)) * TWO32)),
+    };
+  },
+
+  data: () => ({
+    nations: NATION_IDS.map((id) => {
+      const n = NATIONS[id];
+      return {
+        ...n, night: raw(n.night), supply: raw(n.supply), mtnf: raw(n.mtnf), nmove: !!n.nmove,
+        items: n.items.map((t) => ({ ...t, sa: raw(t.sa), ha: raw(t.ha), df: raw(t.df), vr: raw(t.vr), vo: raw(t.vo), fp: raw(t.fp) })),
+      };
+    }),
+    scenarios: MAP_IDS.map((id) => { const s = SCENARIOS[id], c = s.clim; return { ...s, clim: { ...c, wet: raw(c.wet), keep: raw(c.keep), heavy: raw(c.heavy), fog: raw(c.fog) } }; }),
+    wx: (["clear", "cloud", "rain", "storm", "snow", "fog"] as const).map((k) => ({ n: WX[k].n, spot: raw(WX[k].spot), art: raw(WX[k].art) })),
+    maps: RAW_MAPS.map(({ id, name, sub, date, cols, rows, el, ter, st, rd, objs, towns }) => ({ id, name, sub, date, cols, rows, el, ter, st, rd, objs, towns })),
+  }),
+
+  hex: () => MAP_IDS.map((id) => {
+    const m = MAPS[id], s = { rng: 99 }, row = (a: number, b: number) => [a, b, dist(m, a, b), +los(m, a, b)];
+    return {
+      id, townA: bits(m.townA), cx: Array.from(m.cx), cz: Array.from(m.cz), nb: m.nb, objIdx: m.objIdx,
+      pairs: range(3000).map(() => { const a = (rand(s) * m.n) | 0, b = (rand(s) * m.n) | 0; return row(a, b); }),
+      // ADR 0001 결정 6의 회귀 기준 쌍
+      notable: id === "dabu" ? [row(1, 120), row(3, 367), row(87, 175)] : [],
+    };
+  }),
+
+  weather: () => MAP_IDS.flatMap((id) => [...range(98), 12345, 987654321].map((seed) => {
+    const s = stateOf(seed), wx = genWeather(SCENARIOS[id], s, 13);
+    return { map: id, seed, wx: wx.map((w) => [w.k, w.temp + 0, w.h]), state: s.rng >>> 0 };
+  })),
+
+  deploy: () => {
+    const dense = (n: NationId, p: Picks) => NATIONS[n].items.map((it) => p[it.id] || 0);
+    const all = (n: NationId): Picks => Object.fromEntries(NATIONS[n].items.map((it) => [it.id, it.max]));
+    const crowd = (n: NationId): Picks => Object.fromEntries(NATIONS[n].items.map((it) => [it.id, it.id === "hq" || it.id === "reg" ? 1 : 6]));
+    const items = NATION_IDS.flatMap((n) => NATIONS[n].items);
+    return {
+      aiPick: NATION_IDS.map((nation) => ({ nation, byCredits: range(261).map((c) => dense(nation, aiPick(nation, c))) })),
+      buildRoster: NATION_IDS.flatMap((nation) => [aiPick(nation, 100), aiPick(nation, 130), all(nation)].map((p) => ({
+        nation, picks: dense(nation, p), roster: buildRoster(nation, p).map((x) => [x.item.id, x.name, x.grp]),
+      }))),
+      // 크레딧 편성 넷, 전부 상한, 그리고 같은 자리를 다투어 밀려나는 일이 잦은 편성 하나
+      autoDeploy: MAP_IDS.flatMap((map) => NATION_IDS.flatMap((nation) => SIDES.flatMap((side) => [...[40, 100, 130, 250].map((c) => aiPick(nation, c)), all(nation), crowd(nation)].map((p) => ({
+        map, nation, side, picks: dense(nation, p), idx: autoDeploy(MAPS[map], side, buildRoster(nation, p).map((x) => x.item)),
+      }))))),
+      canPlace: MAP_IDS.flatMap((map) => SIDES.flatMap((side) => MOBILITIES.map((mv) => {
+        const m = MAPS[map], t = items.find((x) => x.mv === mv)!, occ = new Uint8Array(m.n);
+        return { map, side, mv, cells: bits(range(m.n).map((i) => canPlace(m, side, t, i, occ))) };
+      }))),
+    };
+  },
+};
+
+const DIR = new URL("../../crates/core/tests/fixtures/", import.meta.url);
+
+test.each(Object.keys(fixtures))("코어 대조 자료 %s.json은 지금 TS 엔진이 낸 값이다", (name) => {
+  const file = new URL(`${name}.json`, DIR), now = fixtures[name]();
+  if (process.env.UPDATE_CORE_FIXTURES) { mkdirSync(DIR, { recursive: true }); writeFileSync(file, JSON.stringify(now) + "\n"); }
+  expect(now).toEqual(JSON.parse(readFileSync(file, "utf8")));
+});

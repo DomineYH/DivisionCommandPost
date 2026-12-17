@@ -1,0 +1,261 @@
+//! The core against values taken from the TypeScript engine. `src/engine/core-fixtures.test.ts` writes the fixtures
+//! and keeps them equal to that engine; nothing here generates an expected value.
+
+use rules_core::data::DEMO;
+use rules_core::deploy::{ai_pick, auto_deploy, build_roster, can_place};
+use rules_core::fx::{Fx, pow_neg09, pow09};
+use rules_core::hex::{Map, dist, los, prep_map};
+use rules_core::rng::Rng;
+use rules_core::types::*;
+use rules_core::weather::gen_weather;
+use serde_json::{Value, json};
+
+fn fixture(name: &str) -> Value {
+    let path = format!("{}/tests/fixtures/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn rows(v: &Value) -> &[Value] {
+    v.as_array().unwrap()
+}
+
+fn int(v: &Value) -> i64 {
+    v.as_i64().unwrap()
+}
+
+fn bits(cells: impl IntoIterator<Item = bool>) -> String {
+    cells.into_iter().map(|x| if x { '1' } else { '0' }).collect()
+}
+
+/// The TypeScript spelling of a fieldless enum value.
+fn key(x: impl std::fmt::Debug) -> String {
+    format!("{x:?}").to_lowercase()
+}
+
+fn nation(v: &Value) -> &'static Nation {
+    DEMO.nations.iter().find(|n| key(n.key) == *v).unwrap()
+}
+
+fn map_id(v: &Value) -> usize {
+    DEMO.maps.iter().position(|m| key(m.id) == *v).unwrap()
+}
+
+fn side(v: &Value) -> Side {
+    [Side::Attacker, Side::Defender].into_iter().find(|s| key(s) == *v).unwrap()
+}
+
+fn counts(v: &Value) -> Vec<u8> {
+    rows(v).iter().map(|x| int(x) as u8).collect()
+}
+
+#[test]
+fn rng_stream() {
+    for f in rows(&fixture("rng")) {
+        let seed = int(&f["seed"]) as u32;
+        let mut r = Rng::from_seed(seed);
+        for x in rows(&f["u32"]) {
+            assert_eq!(r.unit().raw(), int(x), "seed {seed}");
+        }
+        for x in rows(&f["below"]) {
+            assert_eq!(r.below(int(&x[0]) as u32) as i64, int(&x[1]), "seed {seed}");
+        }
+        assert_eq!(r.state() as i64, int(&f["state"]), "seed {seed}");
+    }
+}
+
+#[test]
+fn pow_within_tolerance() {
+    let f = fixture("num");
+    let (mut worst, mut worst_usual) = (0, 0);
+    for row in rows(&f["pow"]) {
+        let r = int(&row[0]);
+        for (got, want) in [(pow09(Fx::from_raw(r)), int(&row[1])), (pow_neg09(Fx::from_raw(r)), int(&row[2]))] {
+            let off = (got.raw() - want).abs();
+            assert!(off <= 2 + (want >> 38), "r raw {r}: {} vs {want}", got.raw());
+            worst = worst.max(off);
+            if (Fx::ratio(1, 10)..=Fx::from_int(10)).contains(&Fx::from_raw(r)) {
+                worst_usual = worst_usual.max(off);
+            }
+        }
+    }
+    println!("pow: {} rows x 2, max difference {worst} raw, {worst_usual} raw for r in [0.1, 10]", rows(&f["pow"]).len());
+}
+
+#[test]
+fn demo_data() {
+    let unit = |t: &UnitItem| {
+        json!({
+            "id": t.id, "n": t.n, "un": t.un, "t": key(t.t), "sz": t.sz, "cnt": t.cnt, "men": t.men,
+            "sa": t.sa.raw(), "ha": t.ha.raw(), "df": t.df.raw(), "arm": t.arm, "mv": key(t.mv),
+            "vr": t.vr.raw(), "vo": t.vo.raw(), "emp": t.emp, "spot": t.spot, "rng": t.rng, "fp": t.fp.raw(),
+            "ammo": t.ammo, "cost": t.cost, "max": t.max, "d": t.d,
+        })
+    };
+    let nation = |n: &Nation| {
+        json!({
+            "key": key(n.key), "name": n.name, "force": n.force, "era": n.era, "div": n.div, "regs": n.regs,
+            "night": n.night.raw(), "supply": n.supply.raw(), "stealth": n.stealth, "mtnf": n.mtnf.raw(), "nmove": n.nmove,
+            "hold": n.hold, "blurb": n.blurb, "traits": n.traits, "items": n.items.iter().map(unit).collect::<Vec<_>>(),
+            "ai": n.ai.iter().map(|&i| n.items[i as usize].id).collect::<Vec<_>>(),
+        })
+    };
+    let scenario = |s: &Scenario| {
+        let c = &s.clim;
+        json!({
+            "date": s.date, "nf": s.nf, "nt": s.nt, "snow": s.snow, "pair": s.pair.map(key), "hist": s.hist,
+            "clim": {
+                "hi": c.hi, "lo": c.lo, "wet": c.wet.raw(), "keep": c.keep.raw(), "heavy": c.heavy.raw(), "fog": c.fog.raw(), "txt": c.txt,
+            },
+        })
+    };
+    let map = |m: &RawMap| {
+        let objs: Vec<_> = m.objs.iter().map(|o| json!({ "n": o.n, "q": o.q, "r": o.r, "vp": o.vp })).collect();
+        json!({
+            "id": key(m.id), "name": m.name, "sub": m.sub, "date": m.date, "cols": m.cols, "rows": m.rows,
+            "el": m.el, "ter": m.ter, "st": m.st, "rd": m.rd, "objs": objs, "towns": m.towns,
+        })
+    };
+    let f = fixture("data");
+    assert_eq!(json!(DEMO.nations.iter().map(nation).collect::<Vec<_>>()), f["nations"]);
+    assert_eq!(json!(DEMO.scenarios.iter().map(scenario).collect::<Vec<_>>()), f["scenarios"]);
+    let wx = |w: &WxDef| json!({ "n": w.n, "spot": w.spot.raw(), "art": w.art.raw() });
+    assert_eq!(json!(DEMO.wx.iter().map(wx).collect::<Vec<_>>()), f["wx"]);
+    assert_eq!(json!(DEMO.maps.iter().map(map).collect::<Vec<_>>()), f["maps"]);
+    // Tables are indexed by the enum number.
+    for (i, n) in DEMO.nations.iter().enumerate() {
+        assert_eq!(n.key as usize, i);
+    }
+    for (i, m) in DEMO.maps.iter().enumerate() {
+        assert_eq!(m.id as usize, i);
+    }
+}
+
+#[test]
+fn prepared_maps() {
+    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+        let m = prep_map(raw);
+        assert_eq!(bits(m.town.iter().map(|&x| x == 1)), f["townA"], "{}", f["id"]);
+        assert_eq!((json!(m.cx), json!(m.cz)), (f["cx"].clone(), f["cz"].clone()), "{}", f["id"]);
+        assert_eq!((json!(m.nb), json!(m.obj_idx)), (f["nb"].clone(), f["objIdx"].clone()), "{}", f["id"]);
+    }
+}
+
+#[test]
+fn distances() {
+    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+        let m = prep_map(raw);
+        assert_eq!(rows(&f["pairs"]).len(), 3000);
+        for p in rows(&f["pairs"]) {
+            assert_eq!(dist(&m, int(&p[0]) as usize, int(&p[1]) as usize) as i64, int(&p[2]), "{} {p}", f["id"]);
+        }
+    }
+}
+
+/// Does the line pass exactly through the middle of a hex side: cube rounding errors `dx = dz > dy` at some step?
+fn has_tie(m: &Map, a: usize, b: usize) -> bool {
+    let (a, b) = (a.min(b), a.max(b));
+    let n = dist(m, a, b) as i64;
+    let den = 1_000_000 * n;
+    (1..n).any(|i| {
+        let at = |c: &[i16]| (c[a] as i64 * 1_000_000 + 1) * (n - i) + c[b] as i64 * 1_000_000 * i;
+        let error = |v: i64| {
+            let r = v.rem_euclid(den);
+            r.min(den - r)
+        };
+        let (x, z) = (at(&m.cx), at(&m.cz));
+        error(x) == error(z) && error(x) > error(-x - z)
+    })
+}
+
+/// Line of sight differs from the TypeScript engine only where that engine's float error breaks a tie.
+#[test]
+fn line_of_sight_differs_only_on_ties() {
+    for ((raw, f), differ) in DEMO.maps.iter().zip(rows(&fixture("hex"))).zip([6, 2, 3]) {
+        let m = prep_map(raw);
+        let (mut off, mut ties) = (0, 0);
+        for p in rows(&f["pairs"]) {
+            let (a, b) = (int(&p[0]) as usize, int(&p[1]) as usize);
+            let tie = has_tie(&m, a, b);
+            ties += tie as usize;
+            if los(&m, a, b) != (int(&p[3]) == 1) {
+                assert!(tie, "{}: {a}-{b} differs without a tie", f["id"]);
+                off += 1;
+            }
+        }
+        println!("los {}: {off}/3000 differ, all on a dx = dz tie ({ties} pairs have one)", f["id"]);
+        assert_eq!(off, differ, "{}", f["id"]);
+    }
+}
+
+/// The pairs named in ADR 0001, decision 6.
+#[test]
+fn line_of_sight_regressions() {
+    let f = fixture("hex");
+    let m = prep_map(&DEMO.maps[MapId::Dabu as usize]);
+    let ts: Vec<i64> = rows(&f[0]["notable"]).iter().map(|p| int(&p[3])).collect();
+    assert_eq!(ts, [0, 1, los(&m, 87, 175) as i64]);
+    assert!(los(&m, 1, 120));
+    assert!(!los(&m, 3, 367));
+    assert!(los(&m, 120, 1), "symmetric");
+}
+
+#[test]
+fn weather_exactly() {
+    let f = fixture("weather");
+    assert_eq!(rows(&f).len(), 300);
+    for w in rows(&f) {
+        let mut rng = Rng::from_seed(int(&w["seed"]) as u32);
+        let got: Vec<_> = gen_weather(&DEMO.scenarios[map_id(&w["map"])], &mut rng, 13).iter().map(|x| json!([key(x.k), x.temp, x.h])).collect();
+        assert_eq!(json!(got), w["wx"], "{} seed {}", w["map"], w["seed"]);
+        assert_eq!(rng.state() as i64, int(&w["state"]), "{} seed {}", w["map"], w["seed"]);
+    }
+}
+
+#[test]
+fn ai_picks() {
+    for f in rows(&fixture("deploy")["aiPick"]) {
+        assert_eq!(rows(&f["byCredits"]).len(), 261);
+        for (credits, want) in rows(&f["byCredits"]).iter().enumerate() {
+            assert_eq!(json!(ai_pick(nation(&f["nation"]), credits as i32)), *want, "{} {credits}", f["nation"]);
+        }
+    }
+}
+
+#[test]
+fn rosters() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["buildRoster"]).len(), 12);
+    for f in rows(&f["buildRoster"]) {
+        let n = nation(&f["nation"]);
+        let got: Vec<_> = build_roster(n, &counts(&f["picks"])).iter().map(|e| json!([n.items[e.item as usize].id, e.name, e.grp])).collect();
+        assert_eq!(json!(got), f["roster"], "{} {}", f["nation"], f["picks"]);
+    }
+}
+
+#[test]
+fn automatic_deployment() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["autoDeploy"]).len(), 144);
+    for f in rows(&f["autoDeploy"]) {
+        let (m, n) = (prep_map(&DEMO.maps[map_id(&f["map"])]), nation(&f["nation"]));
+        let roster = build_roster(n, &counts(&f["picks"]));
+        let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
+        let label = format!("{} {} {} {}", f["map"], f["nation"], f["side"], f["picks"]);
+        assert_eq!(json!(auto_deploy(&m, side(&f["side"]), &items)), f["idx"], "{label}");
+    }
+}
+
+#[test]
+fn placeable_hexes() {
+    let f = fixture("deploy");
+    assert_eq!(rows(&f["canPlace"]).len(), 24);
+    for f in rows(&f["canPlace"]) {
+        let m = prep_map(&DEMO.maps[map_id(&f["map"])]);
+        let t = DEMO.nations.iter().flat_map(|n| n.items).find(|t| key(t.mv) == f["mv"]).unwrap();
+        let free = vec![0; m.n()];
+        let cells = bits((0..m.n()).map(|i| can_place(&m, side(&f["side"]), t, i, &free)));
+        assert_eq!(cells, f["cells"], "{} {} {}", f["map"], f["side"], f["mv"]);
+        let taken = vec![1; m.n()];
+        assert!((0..m.n()).all(|i| !can_place(&m, side(&f["side"]), t, i, &taken)));
+    }
+}

@@ -1,0 +1,116 @@
+//! Result hashes for the `engines` check, which runs them natively and in WASM and compares. Maps, weather and deployment
+//! get the inputs of the TypeScript fixtures, so "TS = native" (tests/parity.rs) and "native = WASM" meet on the same calls.
+
+use crate::canon::{Canon, sha256_hex};
+use crate::data::DEMO;
+use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
+use crate::fx::{Fx, pow_neg09, pow09, round_div};
+use crate::hex::{Map, dist, los, prep_map};
+use crate::rng::Rng;
+use crate::types::{Mobility, Side, UnitItem};
+use crate::weather::gen_weather;
+
+const SIDES: [Side; 2] = [Side::Attacker, Side::Defender];
+
+/// One `name hash` line per module.
+pub fn core_hashes() -> String {
+    let maps: Vec<Map> = DEMO.maps.iter().map(prep_map).collect();
+    let lines = [
+        ("fx", fx()),
+        ("rng", rng()),
+        ("data", bytes(&DEMO)),
+        ("hex.dabu", hex(&maps[0])),
+        ("hex.baek", hex(&maps[1])),
+        ("hex.hoeng", hex(&maps[2])),
+        ("weather", weather()),
+        ("deploy", deploy(&maps)),
+    ];
+    lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
+}
+
+fn bytes(x: &impl Canon) -> Vec<u8> {
+    let mut out = Vec::new();
+    x.put(&mut out);
+    out
+}
+
+fn fx() -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut rng = Rng::from_seed(46);
+    for _ in 0..10_000 {
+        // Operands in about [-2^15, 2^15), so no product or quotient leaves the range.
+        let mut operand = || (rng.unit() - Fx::HALF).mul_int(1 << 16);
+        let (a, b) = (operand(), operand());
+        (a * b).put(&mut out);
+        (a / if b.floor() == 0 { Fx::ONE } else { b }).put(&mut out);
+        a.div_int(60).put(&mut out);
+        [a.floor(), a.ceil(), a.round(), round_div(a.raw(), 1000)].put(&mut out);
+    }
+    let edges = [0, 1 << 16, 1 << 48, i64::MAX, 9_277_642_512, 9_277_642_513].map(Fx::from_raw);
+    // 2^-6 to 2^6, evenly over the octaves.
+    let spread = (0..10_000).map(|i| Fx::from_raw((rng.next_u32() as i64 | 1 << 32) << (i % 12) >> 6));
+    for r in edges.into_iter().chain(spread) {
+        (pow09(r), pow_neg09(r)).put(&mut out);
+    }
+    out
+}
+
+fn rng() -> Vec<u8> {
+    let mut out = Vec::new();
+    for seed in [0, 1, 99, 12345, 987_654_321, u32::MAX] {
+        let mut rng = Rng::from_seed(seed);
+        for n in 1..=10_000 {
+            (rng.unit(), rng.below(n)).put(&mut out);
+        }
+        rng.put(&mut out);
+    }
+    out
+}
+
+fn hex(m: &Map) -> Vec<u8> {
+    let mut out = bytes(m);
+    let mut rng = Rng::from_seed(99);
+    for _ in 0..3000 {
+        let (a, b) = (rng.below(m.n() as u32) as usize, rng.below(m.n() as u32) as usize);
+        (dist(m, a, b), los(m, a, b)).put(&mut out);
+    }
+    out
+}
+
+fn weather() -> Vec<u8> {
+    let mut out = Vec::new();
+    for scn in DEMO.scenarios {
+        for seed in (0..98).chain([12345, 987_654_321]) {
+            let mut rng = Rng::from_seed(seed);
+            (gen_weather(scn, &mut rng, 13), rng).put(&mut out);
+        }
+    }
+    out
+}
+
+fn deploy(maps: &[Map]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for n in DEMO.nations {
+        for credits in 0..=260 {
+            ai_pick(n, credits).put(&mut out);
+        }
+        let all = n.items.iter().map(|it| it.max).collect();
+        let crowd = n.items.iter().map(|it| if it.id == "hq" || it.id == "reg" { 1 } else { 6 }).collect();
+        for picks in [ai_pick(n, 40), ai_pick(n, 100), ai_pick(n, 130), ai_pick(n, 250), all, crowd] {
+            let roster = build_roster(n, &picks);
+            roster.put(&mut out);
+            let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
+            for m in maps {
+                SIDES.map(|side| auto_deploy(m, side, &items)).put(&mut out);
+            }
+        }
+    }
+    for mv in [Mobility::Foot, Mobility::Truck, Mobility::Horse, Mobility::Track] {
+        let t = DEMO.nations.iter().flat_map(|n| n.items).find(|t| t.mv == mv).expect("every mobility is in use");
+        for m in maps {
+            let free = vec![0; m.n()];
+            SIDES.map(|side| (0..m.n()).map(|i| can_place(m, side, t, i, &free)).collect::<Vec<_>>()).put(&mut out);
+        }
+    }
+    out
+}
