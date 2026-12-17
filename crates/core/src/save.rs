@@ -113,6 +113,8 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
     let it = item(env, s, u);
     let on_map = |i: Hex| on_map(env, i);
     let past = NEVER..=s.t;
+    // Orders and patrols are given in the battle, so never before its first tick.
+    let given = 0..=s.t;
     let percent = Fx::ZERO..=Fx::from_int(100);
     ensure(u.idx.is_none_or(on_map), "unit.idx")?;
     ensure(!u.alive || u.idx.is_some(), "unit.alive")?;
@@ -129,7 +131,7 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
     let order = match &u.order {
         None => true,
         Some(Order::Move { dest }) => on_map(*dest),
-        Some(Order::Attack { tid, toward, .. }) => on_map(*toward) && is_foe(s, u.side, *tid),
+        Some(Order::Attack { tid, since, toward, .. }) => on_map(*toward) && is_foe(s, u.side, *tid) && given.contains(since),
     };
     ensure(order, "unit.order")?;
     let mission = u.mission.as_ref().is_none_or(|m| {
@@ -137,7 +139,8 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
         on_map(m.idx) && (1..=FIRE_ROUNDS).contains(&m.left) && toll.contains(&m.men) && hit
     });
     ensure(mission, "unit.mission")?;
-    ensure(u.patrol.as_ref().is_none_or(|p| on_map(p.idx) && on_map(p.from)), "unit.patrol")?;
+    let patrol = u.patrol.as_ref().is_none_or(|p| on_map(p.idx) && on_map(p.from) && given.contains(&p.t0));
+    ensure(patrol, "unit.patrol")?;
     ensure((0..=s.minute).contains(&u.wait), "unit.wait")?;
     ensure(u.post.is_none_or(on_map), "unit.post")?;
     ensure([u.fired_at, u.hit_at, u.fight_at, u.retreat_at, u.fpf_at].iter().all(|t| past.contains(t)), "unit times")?;
