@@ -2,6 +2,8 @@
 //! Integer and fixed-point arithmetic only: no floating point, so every target
 //! produces the same bytes.
 
+pub mod fx;
+
 use sha2::{Digest, Sha256};
 
 /// SplitMix64: wrapping integer ops only.
