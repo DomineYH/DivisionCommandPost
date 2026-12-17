@@ -241,12 +241,11 @@ pub fn next_u32(&mut self) -> u32 {
 | 형 | 바이트 |
 | --- | --- |
 | `u8`·`i8`·`bool` | 1바이트. `bool`은 0 또는 1 |
-| `u16`·`i16`·`u32`·`i32`·`i64`·`u64` | 고정 폭 리틀엔디언 |
+| `u16`·`i16`·`u32`·`i32`·`i64`·`u64` | 고정 폭 리틀엔디언. 부호 있는 정수는 2의 보수 |
 | `Fx` | raw `i64` 리틀엔디언 |
 | 값 없는 열거형 | `u8` 번호. 번호는 `#[repr(u8)]`로 코드에 못 박고, 새 값은 끝에만 더한다 |
 | 값 있는 열거형 (`Order`) | `u8` 번호 + 필드 |
 | `Option<T>` | 0, 또는 1 + `T` |
-| 부호 있는 정수 | 2의 보수 |
 | 고정 길이 배열 `[T; N]` | 개수 없이 원소 N개 |
 | `Vec<T>`·슬라이스 | `u32` 개수(범위를 검사한다) + 원소 순서대로 |
 | 진영 쌍 | 공격 → 방어 |
@@ -268,7 +267,7 @@ pub fn next_u32(&mut self) -> u32 {
 | 1 | `b"DCPS"` | 4바이트 |
 | 2 | 형식 번호 | `u16`. 처음은 1. 필드를 더하거나 순서를 바꾸면 규칙 판과 함께 올린다 |
 | 3 | 규칙 판 | 문자열(길이 접두 UTF-8) |
-| 4 | 데이터 판 | 불변 데이터(`DataSet`) 정규 바이트의 SHA-256 원본 32바이트(개수 없음) |
+| 4 | 데이터 판 | 불변 데이터(`DataSet`) 정규 바이트의 SHA-256 원본 32바이트(개수 없음). `core_hashes`의 `data` 줄과 같은 해시다 |
 | 5 | 지도 ID | `u8` |
 | 6 | 상태 본문 | 구조체 선언 순서 |
 
@@ -336,7 +335,9 @@ TS로 만든 시야선 표를 데이터로 싣기(#55에서 TS 엔진이 없어�
 | --- | --- |
 | 부동소수 연산 | `crates/core/Cargo.toml`의 `[lints.clippy] float_arithmetic = "deny"`, `engines` 검사의 `cargo clippy` |
 | `f32`·`f64`, `HashMap`·`HashSet`, `sort_unstable`, `std::time`, `BinaryHeap` | `engines` 검사의 `grep` (`crates/core/src`에서 한 건도 없어야 한다) |
-| 조용한 넘침 | `overflow-checks = true` |
+| 조용한 넘침·잘림 | `Fx`의 범위 검사 축소(`fx.rs`의 `narrow`), `[profile.release] overflow-checks = true` |
+| 손으로 고친 데이터 | `engines` 검사의 `gen-core-data.mjs --check` |
+| 뜻하지 않은 결과 변화 | `crates/core/tests/golden_hashes.txt`(모듈별 해시)와 `tests/parity.rs`(TS 대조 자료) |
 | 네이티브와 WASM의 차이 | `engines` 검사의 해시 대조 |
 
 ## 적용 표: TS의 자리 → 규칙
