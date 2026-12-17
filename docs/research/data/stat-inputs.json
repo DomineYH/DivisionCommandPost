@@ -6,7 +6,9 @@
     },
     "rok/m3": {
       "range_yd": {"record": "rok-016", "read": "value"},
-      "per_division": {"record": "rok-014", "read": "value"}
+      "per_division": {"record": "rok-014", "read": "value"},
+      "guns": {"record": "rok-013", "read": "value"},
+      "caliber_mm": {"record": "rok-012", "number": 105, "quote": "M3 105mm 곡사포"}
     },
     "rok/m2": {
       "range_yd": {"record": "rok-086", "read": "value"},
@@ -17,81 +19,151 @@
       "per_division": {"record": "rok-055", "number": 1, "quote": "155mm 1개 대대"}
     },
     "rok/mor": {
-      "range_yd": {"record": "rok-123", "read": "value"}
+      "range_yd": {"record": "rok-123", "read": "value"},
+      "guns": {"record": "rok-114", "read": "value", "note": "한 중대의 실제 사례"},
+      "caliber_in": {"record": "rok-114", "number": 4.2, "quote": "국군 제9중박격포중대(4.2인치)"}
     },
     "rok/eng": {
       "per_division": {"record": "rok-024", "read": "value"}
     },
     "rok/tank": {
-      "per_division": {"record": "rok-052", "number": 1, "quote": "전차는 사단 중형전차 중대 1개"}
+      "per_division": {"record": "rok-052", "number": 1, "quote": "전차는 사단 중형전차 중대 1개"},
+      "vehicles": {"record": "rok-117", "read": "value"},
+      "vehicle": {"record": "rok-117", "text": "전차", "quote": "M36 medium tanks"},
+      "caliber_mm": {"record": "rok-117", "number": 90, "quote": "mounting 90-mm. guns"},
+      "penetration_in": {"record": "rok-092", "read": "value", "note": "관통 측정 거리 1,700야드"}
     },
     "kpa/hq": {
       "men": {"record": "kpa-054", "read": "value"}
     },
     "kpa/reg": {
       "men": {"record": "kpa-048", "read": "value"},
-      "per_division": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"}
+      "per_division": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"},
+      "regiment_rifles": {"record": "kpa-047", "read": "value"},
+      "regiment_smgs": {"record": "kpa-047", "number": 414, "quote": "기관단총 414"},
+      "regiment_lmgs": {"record": "kpa-047", "number": 81, "quote": "경기관총 81"},
+      "regiment_hmgs": {"record": "kpa-047", "number": 45, "quote": "중기관총 45"},
+      "regiment_mortars": {"record": "kpa-047", "number": 27, "quote": "82mm 27"},
+      "regiment_infantry_guns": {"record": "kpa-047", "number": 4, "quote": "76mm 곡사포 4"},
+      "guns": {"record": "kpa-007", "number": 2, "quote": "45mm 대전차포 2"},
+      "penetration_in": {"record": "kpa-064", "read": "value", "note": "관통 측정 거리 550야드"}
     },
     "kpa/a76": {
       "men": {"record": "kpa-049", "read": "value"},
       "range_yd": {"record": "kpa-059", "read": "value"},
-      "per_division": {"record": "kpa-049", "number": 2, "quote": "76mm 대대 2(각 12문)"}
+      "per_division": {"record": "kpa-049", "number": 2, "quote": "76mm 대대 2(각 12문)"},
+      "guns": {"record": "kpa-049", "number": 12, "quote": "76mm 대대 2(각 12문)"},
+      "caliber_mm": {"record": "kpa-049", "number": 76, "quote": "76mm 대대 2(각 12문)"}
     },
     "kpa/a122": {
       "men": {"record": "kpa-049", "read": "value"},
       "range_yd": {"record": "kpa-060", "read": "value"},
-      "per_division": {"record": "kpa-049", "number": 1, "quote": "122mm 대대 1(12문)"}
+      "per_division": {"record": "kpa-049", "number": 1, "quote": "122mm 대대 1(12문)"},
+      "guns": {"record": "kpa-049", "number": 12, "quote": "122mm 대대 1(12문)"},
+      "caliber_mm": {"record": "kpa-049", "number": 122, "quote": "122mm 대대 1(12문)"}
     },
     "kpa/mor": {
       "men": {"record": "kpa-050", "read": "value"},
       "range_yd": {"record": "kpa-062", "read": "value"},
       "regiments": {"record": "kpa-003", "number": 3, "quote": "보병연대 3개"},
       "regiment_tubes": {"record": "kpa-006", "read": "value"},
-      "company_tubes": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"}
+      "company_tubes": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"},
+      "guns": {"record": "kpa-050", "number": 6, "quote": "소대 3개×2문 = 6문"},
+      "caliber_mm": {"record": "kpa-006", "number": 120, "quote": "120mm 박격포 6"}
     },
     "kpa/su76": {
       "men": {"record": "kpa-100", "number": 110, "quote": "Approx 110 men"},
-      "per_division": {"record": "kpa-003", "number": 1, "quote": "자주포대대 1개"}
+      "per_division": {"record": "kpa-003", "number": 1, "quote": "자주포대대 1개"},
+      "vehicles": {"record": "kpa-100", "read": "value"},
+      "vehicle": {"record": "kpa-100", "text": "자주포", "quote": "16 SP Guns"},
+      "caliber_mm": {"record": "kpa-067", "number": 76, "quote": "76mm M1942 포"},
+      "armor_mm": {"record": "kpa-067", "number": 36, "quote": "최대 장갑 1.4인치(36mm)"},
+      "road_mph": {"record": "kpa-067", "number": 25, "quote": "도로 25mph"},
+      "field_mph": {"record": "kpa-067", "number": 15, "quote": "야지 15mph"}
+    },
+    "kpa/t34": {
+      "vehicles": {"record": "kpa-014", "read": "value"},
+      "vehicle": {"record": "kpa-014", "text": "전차", "quote": "each having 13 tanks"},
+      "caliber_mm": {"record": "kpa-016", "read": "value"},
+      "penetration_in": {"record": "kpa-068", "number": 4.2, "quote": "500야드 관통 4.2인치", "note": "관통 측정 거리 500야드"},
+      "armor_in": {"record": "kpa-068", "number": 3, "quote": "최대 장갑 3인치"},
+      "road_mph": {"record": "kpa-068", "number": 30, "quote": "최고 30mph"},
+      "field_mph": {"record": "kpa-068", "number": 15, "quote": "야지 15mph"}
     },
     "kpa/at": {
-      "men": {"record": "kpa-051", "read": "value"}
+      "men": {"record": "kpa-051", "read": "value"},
+      "guns": {"record": "kpa-005", "number": 12, "quote": "45mm 대전차포 12", "also": ["kpa-051"]},
+      "penetration_in": {"record": "kpa-064", "read": "value", "note": "관통 측정 거리 550야드"}
     },
     "kpa/eng": {
       "men": {"record": "kpa-053", "read": "value"}
     },
     "pva/reg": {
-      "men": {"undecided": [{"record": "pva-009", "read": "value"}, {"record": "pva-003", "read": "value", "as": "regiment_men"}]}
+      "men": {"undecided": [{"record": "pva-009", "read": "value"}, {"record": "pva-003", "read": "value", "as": "regiment_men"}]},
+      "regiment_rifles": {"record": "pva-011", "read": "value"},
+      "regiment_smgs": {"record": "pva-012", "read": "value"},
+      "regiment_lmgs": {"record": "pva-013", "read": "value"},
+      "regiment_hmgs": {"record": "pva-014", "read": "value"},
+      "regiment_light_mortars": {"record": "pva-016", "read": "value"},
+      "regiment_mortars": {"record": "pva-015", "read": "value"},
+      "regiment_infantry_guns": {"record": "pva-019", "read": "value"}
     },
     "pva/pack": {
-      "range_m": {"record": "pva-031", "read": "value"}
+      "range_m": {"record": "pva-031", "read": "value"},
+      "guns": {"record": "pva-027", "read": "value"},
+      "caliber_mm": {"record": "pva-031", "number": 75, "quote": "94식 75mm 산포"}
     },
     "pva/mor": {
       "range_m": {"record": "pva-036", "read": "value"}
     },
     "pva/a76": {
-      "range_yd": {"record": "kpa-059", "read": "value", "also": ["pva-039"]}
+      "range_yd": {"record": "kpa-059", "read": "value", "also": ["pva-039"]},
+      "guns": {"record": "pva-026", "read": "value", "estimated": true, "note": "포종을 가리지 않은 대대 문수"},
+      "caliber_mm": {"record": "pva-029", "read": "value"}
     },
     "pva/a122": {
-      "range_yd": {"record": "kpa-060", "read": "value", "also": ["pva-040"]}
+      "range_yd": {"record": "kpa-060", "read": "value", "also": ["pva-040"]},
+      "guns": {"record": "pva-028", "read": "value", "estimated": true, "note": "포종을 가리지 않은 대대 문수"},
+      "caliber_mm": {"record": "kpa-005", "number": 122, "quote": "122mm 곡사포 12"}
+    },
+    "pva/kat": {
+      "traction": {"record": "pva-042", "text": "truck", "quote": "장전트럭 2"}
     },
     "ija/hq": {
       "men": {"record": "ija-003", "read": "value"}
     },
     "ija/reg": {
       "men": {"record": "ija-006", "read": "value"},
-      "per_division": {"record": "ija-005", "number": 3, "quote": "사단에 3개"}
+      "per_division": {"record": "ija-005", "number": 3, "quote": "사단에 3개"},
+      "rifles": {"record": "ija-034", "read": "value"},
+      "lmgs": {"record": "ija-034", "number": 37, "quote": "경기 37"},
+      "hmgs": {"record": "ija-034", "number": 12, "quote": "중기 12(8)"},
+      "light_mortars": {"record": "ija-034", "number": 36, "quote": "척탄통 36"},
+      "infantry_guns": {"record": "ija-034", "number": 2, "quote": "70mm 2문"}
     },
     "ija/fa75": {
       "company_men": {"record": "ija-029", "number": 180, "quote": "about 180 officers and enlisted men"},
       "companies": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"},
       "range_m": {"record": "ija-076", "read": "value"},
-      "per_division": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"}
+      "per_division": {"record": "ija-029", "number": 3, "quote": "3개 대대×3개 중대"},
+      "company_guns": {"record": "ija-029", "read": "value"},
+      "caliber_mm": {"record": "ija-029", "number": 75, "quote": "75mm 4문"}
     },
     "ija/h105": {
-      "range_m": {"record": "ija-079", "read": "value"}
+      "range_m": {"record": "ija-079", "read": "value"},
+      "traction": {"record": "ija-053", "text": "horse", "quote": "towed by six horses"}
     },
     "ija/rec": {
-      "men": {"record": "ija-009", "read": "value"}
+      "men": {"record": "ija-009", "read": "value"},
+      "rifles": {"record": "ija-036", "number": 260, "quote": "소총 260"},
+      "lmgs": {"record": "ija-036", "number": 28, "quote": "경기 28"},
+      "hmgs": {"record": "ija-036", "number": 4, "quote": "중기 4"},
+      "light_mortars": {"record": "ija-036", "number": 16, "quote": "척탄통 16"}
+    },
+    "ija/tank": {
+      "armor_mm": {"record": "ija-055", "read": "value"},
+      "road_mph": {"record": "ija-057", "read": "value"},
+      "vehicle": {"record": "ija-014", "text": "전차", "quote": "48 medium tanks"}
     },
     "ija/eng": {
       "men": {"record": "ija-011", "read": "value", "note": "900~1,000명의 하한"}

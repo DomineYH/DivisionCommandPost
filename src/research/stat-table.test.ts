@@ -78,3 +78,46 @@ test("미정 입력은 두 값을 모두 낸다", () => {
   expect(men.flags).toContain("C등급만");
   expect(men.alt?.flags).not.toContain("C등급만");
 });
+
+// 기대값은 식의 글과 기록의 수로 손으로 계산했다
+describe("식마다 손 계산 한 건", () => {
+  test.each([
+    ["ija/reg", "sa", 10], // 소총 677 + 경기 37×5 + 중기 12×10 + 척탄통 36×3 + 보병포 2×10 = 1,110 → ×0.00901
+    ["pva/reg", "sa", 5], // (614 + 168 + 94×5 + 27×10 + 28×3 + 12×8 + 3×10) ÷ 3 = 577.3 → ×0.00901 = 5.2
+    ["kpa/su76", "sa", 12], // 3.92 × 0.76 × √16 = 11.9
+    ["kpa/at", "ha", 9], // 3.2인치 = 81.28mm, 3.12 × 0.8128 × √12 = 8.78
+    ["kpa/eng", "df", 5], // 2.7 × √3.33 = 4.93
+    ["kpa/su76", "df", 7], // 1.15 × √36 = 6.9
+    ["ija/h105", "mv", "horse"],
+    ["kpa/t34", "mv", "track"],
+    ["kpa/t34", "arm", 2],
+    ["kpa/su76", "arm", 1],
+    ["kpa/su76", "vr", 20], // 25mph = 40.2km/h의 절반
+    ["kpa/su76", "vo", 12], // 15mph = 24.1km/h의 절반
+    ["kpa/a122", "fp", 6], // 0.363 × 12 × 1.22² = 6.48
+    ["ija/fa75", "fp", 2], // 0.363 × (4 × 3) × 0.75² = 2.45
+  ])("%s %s = %s", (key, stat, value) => expect(find(cells, key, stat)).toMatchObject({ status: "calc", value }));
+
+  test("척도의 기준 부대는 계산값이 데모 값과 같다", () => {
+    for (const [key, stat] of [["ija/reg", "sa"], ["kpa/t34", "sa"], ["kpa/t34", "ha"], ["ija/reg", "df"], ["kpa/t34", "df"], ["rok/m3", "fp"]]) {
+      const c = find(cells, key, stat);
+      expect(c, `${key} ${stat}`).toMatchObject({ status: "calc", value: c.demo });
+    }
+  });
+});
+
+describe("입력만 바꿔도 다시 계산된다", () => {
+  const changed = (d: Data) => compute(d).filter((c, i) => c.value !== cells[i].value).map((c) => `${c.key} ${c.stat}`);
+  test("입력이 빠지면 그 입력에 기대는 칸이 데모 값으로 돌아간다", () => {
+    const d = structuredClone(data);
+    delete d.inputs.units["kpa/eng"].men;
+    const after = compute(d);
+    for (const stat of ["men", "df"]) expect(find(after, "kpa/eng", stat)).toMatchObject({ status: "rule", value: find(cells, "kpa/eng", stat).demo, why: "입력 기록 없음" });
+  });
+  test("지금 입력이 없는 탄약도 휴대량과 발사 속도를 넣으면 계산된다", () => {
+    const d = withInput("rok/m2", "carried_rounds", { record: "kpa-100", number: 60, quote: "문당 탄약 60발" });
+    d.inputs.units["rok/m2"].sustained_rpm = { record: "rok-086", number: 4, quote: "발사 속도 분당 4발" };
+    expect(find(compute(d), "rok/m2", "ammo")).toMatchObject({ status: "calc", value: 3, records: ["kpa-100", "rok-086"] }); // 60 ÷ (4 × 5분)
+    expect(changed(d)).toEqual(["rok/m2 ammo"]);
+  });
+});

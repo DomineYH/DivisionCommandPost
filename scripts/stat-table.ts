@@ -24,11 +24,36 @@ export type Cell = {
   formula?: string; used: string[]; records: string[]; flags: string[]; why?: "입력 기록 없음" | "구조 값" | "식 없음"; alt?: Cell;
 };
 
-const RULE = "게임 규칙";
+const DRAFT = "초안(사용자 승인 대기)", RULE = "게임 규칙";
 const K = {
   hex_m: { v: 500, status: RULE, why: "한 칸은 500 m" },
   battalions: { v: 3, status: RULE, why: "보병연대 항목 하나는 대대 셋으로 풀린다(src/engine/deploy.ts)" },
+  mission_min: { v: 5, status: RULE, why: "포격 임무 한 번은 5분이다(src/engine/orders.ts)" },
+  w_rifles: { v: 1, status: DRAFT, why: "소총 한 정을 1로 둔다" },
+  w_smgs: { v: 1, status: DRAFT, why: "기관단총. 소총과 같게" },
+  w_lmgs: { v: 5, status: DRAFT, why: "경기관총" },
+  w_hmgs: { v: 10, status: DRAFT, why: "중기관총" },
+  w_light_mortars: { v: 3, status: DRAFT, why: "척탄통과 60mm 이하 박격포" },
+  w_mortars: { v: 8, status: DRAFT, why: "81~82mm 박격포" },
+  w_infantry_guns: { v: 10, status: DRAFT, why: "보병포·연대포(70~76mm)" },
+  sa_foot: { v: 0.00901, status: DRAFT, why: "척도. 기준 부대 ija/reg(대대 단위 기록 ija-034)의 가중합 1,110이 데모 값 10이 되게" },
+  sa_vehicle: { v: 3.92, status: DRAFT, why: "척도. 기준 부대 kpa/t34가 데모 값 12가 되게" },
+  ha: { v: 3.12, status: DRAFT, why: "척도. 기준 부대 kpa/t34가 데모 값 12가 되게" },
+  pen_exp: { v: 1, status: DRAFT, why: "관통력의 지수 p" },
+  guns_exp: { v: 0.5, status: DRAFT, why: "문수(대수)의 지수 q" },
+  df_foot: { v: 2.7, status: DRAFT, why: "척도. 기준 부대 ija/reg가 데모 값 9가 되게" },
+  df_armor: { v: 1.15, status: DRAFT, why: "척도. 기준 부대 kpa/t34가 데모 값 10이 되게" },
+  arm2_mm: { v: 50, status: DRAFT, why: "이 두께부터 장갑 등급 2. SU-76(36mm)과 T-34/85(76mm) 사이" },
+  march: { v: 0.5, status: DRAFT, why: "최고 속도에 대한 행군 속도의 비" },
+  fp: { v: 0.363, status: DRAFT, why: "척도. 기준 부대 rok/m3(개전 시 대대 15문, rok-013)가 데모 값 6이 되게" },
+  fp_exp: { v: 2, status: DRAFT, why: "구경의 지수. 기록에 탄 중량이 있는 포 넷을 견주면 탄 중량은 구경의 약 2.8~3제곱이다. 초안은 그보다 낮은 2다" },
 } as const;
+
+const WEAPONS = ["rifles", "smgs", "lmgs", "hmgs", "light_mortars", "mortars", "infantry_guns"] as const;
+// 기록의 화기 표에 없는 화기는 셈에 들어가지 않는다
+const weigh = (x: Record<string, number>, prefix = "") => WEAPONS.reduce((sum, w) => sum + K[`w_${w}`].v * (x[prefix + w] ?? 0), 0);
+const weighExpr = WEAPONS.map((w) => `${K[`w_${w}`].v}·\`${w}\``).join(" + ");
+const fp = (guns: number, mm: number) => Math.round(K.fp.v * guns * (mm / 100) ** K.fp_exp.v);
 
 const STATS = [
   { id: "men", label: "병력", scope: "표시" },
@@ -50,24 +75,46 @@ const STATS = [
 
 type Formula = {
   id: string; stat: string; name: string; expr: string;
+  optional?: string[]; // 있으면 쓰는 입력
   inputs: string[]; // 하나라도 없으면 이 식은 그 부대에 적용되지 않는다
   types?: string[]; // 적용하는 병과(없으면 모두)
   estimated?: boolean;
   calc: (x: Record<string, number>, text: Record<string, string>) => number | string;
 };
+const FOOT = ["inf", "eng", "rec"];
 // 한 능력치에 식이 여럿이면 입력이 모두 있는 첫 식을 쓴다.
 const FORMULAS: Formula[] = [
   { id: "men.direct", stat: "men", name: "편제 인원", expr: "편제 인원 그대로", inputs: ["men"], calc: (x) => x.men },
   { id: "men.companies", stat: "men", name: "중대 인원의 합", expr: "중대 인원 × 중대 수(대대 본부는 빠진다)", inputs: ["company_men", "companies"], estimated: true, calc: (x) => x.company_men * x.companies },
   { id: "men.regiment", stat: "men", name: "연대 인원에서", expr: `반올림(연대 인원 ÷ ${K.battalions.v})`, inputs: ["regiment_men"], estimated: true, calc: (x) => Math.round(x.regiment_men / K.battalions.v) },
+  { id: "sa.battalion", stat: "sa", name: "대대 화기 수", expr: `반올림(${K.sa_foot.v} × (${weighExpr}))`, inputs: ["rifles", "lmgs", "hmgs"], optional: WEAPONS.filter((w) => !["rifles", "lmgs", "hmgs"].includes(w)), types: FOOT, calc: (x) => Math.round(K.sa_foot.v * weigh(x)) },
+  { id: "sa.regiment", stat: "sa", name: "연대 화기 수에서", expr: `위와 같은 가중합을 연대 화기 수로 구해 ÷ ${K.battalions.v}`, inputs: ["regiment_rifles", "regiment_lmgs", "regiment_hmgs"], optional: WEAPONS.filter((w) => !["rifles", "lmgs", "hmgs"].includes(w)).map((w) => `regiment_${w}`), types: FOOT, estimated: true, calc: (x) => Math.round((K.sa_foot.v * weigh(x, "regiment_")) / K.battalions.v) },
+  { id: "sa.vehicle", stat: "sa", name: "전차·자주포", expr: `반올림(${K.sa_vehicle.v} × (주포 구경 mm ÷ 100) × 대수^${K.guns_exp.v})`, inputs: ["vehicles", "caliber_mm"], calc: (x) => Math.round(K.sa_vehicle.v * (x.caliber_mm / 100) * x.vehicles ** K.guns_exp.v) },
+  { id: "ha.penetration", stat: "ha", name: "주 대전차 화기의 관통력", expr: `반올림(${K.ha.v} × (관통 mm ÷ 100)^${K.pen_exp.v} × 문수^${K.guns_exp.v})`, inputs: ["penetration_mm", "guns"], calc: (x) => Math.round(K.ha.v * (x.penetration_mm / 100) ** K.pen_exp.v * x.guns ** K.guns_exp.v) },
+  { id: "df.foot", stat: "df", name: "도보 부대의 병력", expr: `반올림(${K.df_foot.v} × √(병력 ÷ 100))`, inputs: ["men"], types: FOOT, calc: (x) => Math.round(K.df_foot.v * Math.sqrt(x.men / 100)) },
+  { id: "df.armor", stat: "df", name: "최대 장갑 두께", expr: `반올림(${K.df_armor.v} × √(최대 장갑 mm))`, inputs: ["armor_mm"], calc: (x) => Math.round(K.df_armor.v * Math.sqrt(x.armor_mm)) },
+  { id: "mv.traction", stat: "mv", name: "견인·탑재 방식", expr: "기록이 말하는 견인·탑재 방식 그대로", inputs: ["traction"], calc: (_, text) => text.traction },
+  { id: "mv.vehicle", stat: "mv", name: "장비 종류", expr: "장비가 전차·자주포이면 `track`", inputs: ["vehicle"], calc: () => "track" },
   { id: "rng.max_range", stat: "rng", name: "최대 사거리", expr: `버림(최대 사거리 m ÷ ${K.hex_m.v})`, inputs: ["range_m"], calc: (x) => Math.floor(x.range_m / K.hex_m.v) },
+  { id: "ammo.carried", stat: "ammo", name: "임무 횟수", expr: `버림(문당 휴대 탄약 발수 ÷ (지속 발사 속도 발/분 × ${K.mission_min.v}))`, inputs: ["carried_rounds", "sustained_rpm"], calc: (x) => Math.floor(x.carried_rounds / (x.sustained_rpm * K.mission_min.v)) },
   { id: "max.organic", stat: "max", name: "사단 편제 수", expr: "사단 편제의 그 부대 수 그대로", inputs: ["per_division"], calc: (x) => x.per_division },
   { id: "max.tubes", stat: "max", name: "연대 문수에서", expr: "사단의 연대 수 × 연대당 문수 ÷ 중대당 문수", inputs: ["regiments", "regiment_tubes", "company_tubes"], estimated: true, calc: (x) => (x.regiments * x.regiment_tubes) / x.company_tubes },
+  { id: "arm.thickness", stat: "arm", name: "최대 장갑 두께", expr: `최대 장갑 ${K.arm2_mm.v}mm 이상이면 2, 아니면 1. 장갑 차량이 아니면 0(구조 값)`, inputs: ["armor_mm"], calc: (x) => (x.armor_mm >= K.arm2_mm.v ? 2 : 1) },
+  { id: "vr.march", stat: "vr", name: "도로 최고 속도", expr: `반올림(${K.march.v} × 도로 최고 속도 km/h)`, inputs: ["road_kmh"], calc: (x) => Math.round(K.march.v * x.road_kmh) },
+  { id: "vo.march", stat: "vo", name: "야지 최고 속도", expr: `반올림(${K.march.v} × 야지 최고 속도 km/h)`, inputs: ["field_kmh"], calc: (x) => Math.round(K.march.v * x.field_kmh) },
+  { id: "fp.guns", stat: "fp", name: "문수와 구경", expr: `반올림(${K.fp.v} × 문수 × (구경 mm ÷ 100)^${K.fp_exp.v})`, inputs: ["guns", "caliber_mm"], calc: (x) => fp(x.guns, x.caliber_mm) },
+  { id: "fp.companies", stat: "fp", name: "중대 문수와 구경", expr: "위와 같다. 문수 = 중대당 문수 × 중대 수", inputs: ["company_guns", "companies", "caliber_mm"], estimated: true, calc: (x) => fp(x.company_guns * x.companies, x.caliber_mm) },
 ];
 
 // 입력은 기록에 적힌 단위 그대로 두고 여기서 환산한다.
 const CONVERT: Record<string, [to: string, by: number]> = {
   range_yd: ["range_m", 0.9144],
+  penetration_in: ["penetration_mm", 25.4],
+  armor_in: ["armor_mm", 25.4],
+  caliber_in: ["caliber_mm", 25.4],
+  road_mph: ["road_kmh", 1.609344],
+  field_mph: ["field_kmh", 1.609344],
+  vehicles: ["guns", 1], // 한 대에 주포 하나
 };
 
 const INDIRECT = ["art", "mor"];
@@ -119,7 +166,7 @@ function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[]
     if (structural(stat, item.t)) return rule("구조 값");
     const own = FORMULAS.filter((f) => f.stat === stat), f = own.find((o) => (!o.types || o.types.includes(item.t)) && o.inputs.every((n) => n in from));
     if (!f) return rule(own.length ? "입력 기록 없음" : "식 없음");
-    const value = f.calc(x, text), src = merge([...f.inputs.map((n) => from[n]), { used: [], records: [], flags: f.estimated ? ["추정"] : [] }]);
+    const value = f.calc(x, text), src = merge([...[...f.inputs, ...(f.optional ?? [])].flatMap((n) => from[n] ?? []), { used: [], records: [], flags: f.estimated ? ["추정"] : [] }]);
     from[stat] = { ...src, used: [`${stat} ${value}`] };
     x[stat] = Number(value);
     return { key, stat, demo, value, status: "calc" as const, formula: f.id, ...src };
@@ -175,7 +222,7 @@ export function render(d: Data, cells: Cell[]) {
   const used = (id: string) => cells.filter((c) => c.formula === id).length;
   return [
     "### 세기 표", renderCounts(cells),
-    "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, f.inputs.map((i) => `\`${i}\``).join(", "), used(f.id)])),
+    "### 식 목록", table(["식", "능력치", "이름", "계산", "입력", "적용 칸"], FORMULAS.map((f) => [`\`${f.id}\``, label(f.stat), f.name, f.expr, [...f.inputs.map((i) => `\`${i}\``), ...(f.optional ?? []).map((i) => `(\`${i}\`)`)].join(", "), used(f.id)])),
     "### 계수 표", table(["계수", "값", "상태", "이유"], Object.entries(K).map(([k, c]) => [`\`${k}\``, c.v, c.status, c.why])),
     "### 한눈에 보기", "굵은 값은 계산값이고 괄호는 다른 데모 값이다. 굵지 않은 값은 게임 규칙 값(고증 근거 없음)이다. `a/b`는 미정 입력의 두 값이다.", renderOverview(d, cells),
     "### 부대별 결과표", ...Object.entries(d.nations).flatMap(([k, n]) => n.items.map((it) => renderUnit(d, `\`${k}/${it.id}\` ${it.n}`, cells.filter((c) => c.key === `${k}/${it.id}`)))),
