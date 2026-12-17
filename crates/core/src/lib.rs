@@ -3,6 +3,7 @@
 //! produces the same bytes.
 
 pub mod fx;
+pub mod rng;
 
 use sha2::{Digest, Sha256};
 
