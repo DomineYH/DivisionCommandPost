@@ -6,6 +6,7 @@ pub mod canon;
 pub mod data;
 mod data_demo;
 pub mod fx;
+pub mod hex;
 pub mod rng;
 pub mod types;
 

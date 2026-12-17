@@ -3,6 +3,7 @@
 
 use rules_core::data::DEMO;
 use rules_core::fx::{Fx, pow_neg09, pow09};
+use rules_core::hex::{Map, dist, los, prep_map};
 use rules_core::rng::Rng;
 use rules_core::types::*;
 use serde_json::{Value, json};
@@ -18,6 +19,10 @@ fn rows(v: &Value) -> &[Value] {
 
 fn int(v: &Value) -> i64 {
     v.as_i64().unwrap()
+}
+
+fn bits(cells: impl IntoIterator<Item = bool>) -> String {
+    cells.into_iter().map(|x| if x { '1' } else { '0' }).collect()
 }
 
 /// The TypeScript spelling of a fieldless enum value.
@@ -105,4 +110,73 @@ fn demo_data() {
     for (i, m) in DEMO.maps.iter().enumerate() {
         assert_eq!(m.id as usize, i);
     }
+}
+
+#[test]
+fn prepared_maps() {
+    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+        let m = prep_map(raw);
+        assert_eq!(bits(m.town.iter().map(|&x| x == 1)), f["townA"], "{}", f["id"]);
+        assert_eq!((json!(m.cx), json!(m.cz)), (f["cx"].clone(), f["cz"].clone()), "{}", f["id"]);
+        assert_eq!((json!(m.nb), json!(m.obj_idx)), (f["nb"].clone(), f["objIdx"].clone()), "{}", f["id"]);
+    }
+}
+
+#[test]
+fn distances() {
+    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+        let m = prep_map(raw);
+        assert_eq!(rows(&f["pairs"]).len(), 3000);
+        for p in rows(&f["pairs"]) {
+            assert_eq!(dist(&m, int(&p[0]) as usize, int(&p[1]) as usize) as i64, int(&p[2]), "{} {p}", f["id"]);
+        }
+    }
+}
+
+/// Does the line pass exactly through the middle of a hex side: cube rounding errors `dx = dz > dy` at some step?
+fn has_tie(m: &Map, a: usize, b: usize) -> bool {
+    let (a, b) = (a.min(b), a.max(b));
+    let n = dist(m, a, b) as i64;
+    let den = 1_000_000 * n;
+    (1..n).any(|i| {
+        let at = |c: &[i16]| (c[a] as i64 * 1_000_000 + 1) * (n - i) + c[b] as i64 * 1_000_000 * i;
+        let error = |v: i64| {
+            let r = v.rem_euclid(den);
+            r.min(den - r)
+        };
+        let (x, z) = (at(&m.cx), at(&m.cz));
+        error(x) == error(z) && error(x) > error(-x - z)
+    })
+}
+
+/// Line of sight differs from the TypeScript engine only where that engine's float error breaks a tie.
+#[test]
+fn line_of_sight_differs_only_on_ties() {
+    for ((raw, f), differ) in DEMO.maps.iter().zip(rows(&fixture("hex"))).zip([6, 2, 3]) {
+        let m = prep_map(raw);
+        let (mut off, mut ties) = (0, 0);
+        for p in rows(&f["pairs"]) {
+            let (a, b) = (int(&p[0]) as usize, int(&p[1]) as usize);
+            let tie = has_tie(&m, a, b);
+            ties += tie as usize;
+            if los(&m, a, b) != (int(&p[3]) == 1) {
+                assert!(tie, "{}: {a}-{b} differs without a tie", f["id"]);
+                off += 1;
+            }
+        }
+        println!("los {}: {off}/3000 differ, all on a dx = dz tie ({ties} pairs have one)", f["id"]);
+        assert_eq!(off, differ, "{}", f["id"]);
+    }
+}
+
+/// The pairs named in ADR 0001, decision 6.
+#[test]
+fn line_of_sight_regressions() {
+    let f = fixture("hex");
+    let m = prep_map(&DEMO.maps[MapId::Dabu as usize]);
+    let ts: Vec<i64> = rows(&f[0]["notable"]).iter().map(|p| int(&p[3])).collect();
+    assert_eq!(ts, [0, 1, los(&m, 87, 175) as i64]);
+    assert!(los(&m, 1, 120));
+    assert!(!los(&m, 3, 367));
+    assert!(los(&m, 120, 1), "symmetric");
 }
