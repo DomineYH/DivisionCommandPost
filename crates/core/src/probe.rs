@@ -15,6 +15,9 @@ use crate::weather::gen_weather;
 /// One `name hash` line per module.
 pub fn core_hashes() -> String {
     let maps: Vec<Map> = DEMO.maps.iter().map(prep_map).collect();
+    let (dabu, dabu_views) = battle(MapId::Dabu, [NationId::Rok, NationId::Kpa]);
+    let (baek, baek_views) = battle(MapId::Baek, [NationId::Rok, NationId::Pva]);
+    let (hoeng, hoeng_views) = battle(MapId::Hoeng, [NationId::Pva, NationId::Rok]);
     let lines = [
         ("fx", fx()),
         ("rng", rng()),
@@ -24,9 +27,12 @@ pub fn core_hashes() -> String {
         ("hex.hoeng", hex(&maps[2])),
         ("weather", weather()),
         ("deploy", deploy(&maps)),
-        ("battle.dabu", battle(MapId::Dabu, [NationId::Rok, NationId::Kpa])),
-        ("battle.baek", battle(MapId::Baek, [NationId::Rok, NationId::Pva])),
-        ("battle.hoeng", battle(MapId::Hoeng, [NationId::Pva, NationId::Rok])),
+        ("battle.dabu", dabu),
+        ("battle.baek", baek),
+        ("battle.hoeng", hoeng),
+        ("view.dabu", dabu_views),
+        ("view.baek", baek_views),
+        ("view.hoeng", hoeng_views),
     ];
     lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
 }
@@ -143,14 +149,17 @@ fn deploy(maps: &[Map]) -> Vec<u8> {
     out
 }
 
-/// The hashes of every hour of six, and of the end, between two built-in AIs.
-fn battle(map: MapId, nations: [NationId; 2]) -> Vec<u8> {
+/// Six hours between two built-in AIs: the hashes of every hour and of the end, and what both sides are told every hour.
+fn battle(map: MapId, nations: [NationId; 2]) -> (Vec<u8>, Vec<u8>) {
     let mut b = Battle::new(&DEMO, &auto_setup(map, nations, 12345, 100, [Commander::Builtin; 2])).expect("a legal setup");
-    let mut hashes = String::new();
+    let (mut hashes, mut views) = (String::new(), Vec::new());
     for _ in 0..6 {
         (0..60).for_each(|_| b.step());
         hashes += &b.hash();
+        for side in SIDES {
+            (b.view(side), b.take_side(side)).put(&mut views);
+        }
     }
     hashes += &b.hash();
-    hashes.into_bytes()
+    (hashes.into_bytes(), views)
 }
