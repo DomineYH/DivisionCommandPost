@@ -3,8 +3,11 @@
 //! produces the same bytes.
 
 pub mod canon;
+pub mod data;
+mod data_demo;
 pub mod fx;
 pub mod rng;
+pub mod types;
 
 use sha2::{Digest, Sha256};
 
