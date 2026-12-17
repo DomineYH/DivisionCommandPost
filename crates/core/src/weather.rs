@@ -1,8 +1,10 @@
 //! Weather of a battle, drawn from the scenario's climate.
 
+use crate::battle::Env;
 use crate::coef::*;
 use crate::fx::Fx;
 use crate::rng::Rng;
+use crate::state::State;
 use crate::types::{Scenario, Wx, WxKind};
 
 /// Warmth over the day for hours 0, 3, .., 21: `0.5 - 0.5 cos(2 pi (h - 3) / 24)` (ADR 0001, decision 2).
@@ -46,4 +48,16 @@ pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: usize) -> Vec<Wx> {
             Wx { k, temp: temp.round() as i32, h }
         })
         .collect()
+}
+
+/// Weather, hour and night at tick `t`.
+pub fn env_at(scn: &Scenario, weather: &[Wx], t: i32) -> (Wx, u8, bool) {
+    let minute = t / TICKS_PER_MIN;
+    let turn = (minute / WEATHER_TURN_MIN) as usize;
+    let hour = ((START_HOUR + minute / 60) % 24) as u8;
+    (weather[turn.min(weather.len() - 1)].clone(), hour, hour >= scn.nf || hour < scn.nt)
+}
+
+pub fn set_env(env: &Env, s: &mut State) {
+    (s.wx, s.hour, s.night) = env_at(env.scn(), &s.weather, s.t);
 }

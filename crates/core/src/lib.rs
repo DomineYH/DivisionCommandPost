@@ -2,6 +2,7 @@
 //! Integer and fixed-point arithmetic only: no floating point, so every target
 //! produces the same bytes. The contract is docs/adr/0001-determinism-contract.md.
 
+pub mod battle;
 pub mod canon;
 pub mod coef;
 pub mod data;
@@ -10,10 +11,17 @@ pub mod decode;
 pub mod deploy;
 pub mod fx;
 pub mod hex;
+mod movement;
+mod orders;
+pub mod path;
 pub mod probe;
+pub mod replay;
 pub mod rng;
+pub mod save;
 pub mod state;
 pub mod types;
+mod units;
+pub mod vision;
 pub mod weather;
 
 #[cfg(target_arch = "wasm32")]
