@@ -2,8 +2,9 @@
 
 use super::kit::*;
 use crate::ai::think;
-use crate::battle::{Battle, Event};
+use crate::battle::{Battle, Event, Reject};
 use crate::fx::Fx;
+use crate::replay::Command;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
 
@@ -32,6 +33,19 @@ fn a_round_is_needed_to_take_a_mission() {
     assert_eq!(on_objective(Fx::ONE - RAW), None);
     assert!(on_objective(Fx::ONE).is_some());
     assert!(on_objective(Fx::ONE + RAW).is_some());
+}
+
+/// orders.ts:25, for an order from outside
+#[test]
+fn a_round_is_needed_to_accept_a_fire_order() {
+    let mut b = mini(&[(Attacker, "m2", 24, 8)], MANUAL);
+    for (ammo, why) in [(Fx::ONE - RAW, Some(Reject::NoAmmo)), (Fx::ONE, None), (Fx::ONE + RAW, None)] {
+        edit(&mut b, |s| s.units[0].ammo = ammo);
+        let order = Command::Fire { to: hex(24, 14) };
+        assert_eq!(b.check(Attacker, "u1", &order), Ok(why));
+        assert_eq!(b.apply(Attacker, "u1", &order), Ok(why));
+        assert_eq!(b.s.units[0].mission.take().is_some(), why.is_none());
+    }
 }
 
 /// support.ts:33
