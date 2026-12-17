@@ -15,6 +15,9 @@ use crate::weather::gen_weather;
 /// One `name hash` line per module.
 pub fn core_hashes() -> String {
     let maps: Vec<Map> = DEMO.maps.iter().map(prep_map).collect();
+    let (dabu, dabu_views) = battle(MapId::Dabu, [NationId::Rok, NationId::Kpa]);
+    let (baek, baek_views) = battle(MapId::Baek, [NationId::Rok, NationId::Pva]);
+    let (hoeng, hoeng_views) = battle(MapId::Hoeng, [NationId::Pva, NationId::Rok]);
     let lines = [
         ("fx", fx()),
         ("rng", rng()),
@@ -24,21 +27,31 @@ pub fn core_hashes() -> String {
         ("hex.hoeng", hex(&maps[2])),
         ("weather", weather()),
         ("deploy", deploy(&maps)),
-        ("battle.dabu", battle(MapId::Dabu, [NationId::Rok, NationId::Kpa])),
-        ("battle.baek", battle(MapId::Baek, [NationId::Rok, NationId::Pva])),
-        ("battle.hoeng", battle(MapId::Hoeng, [NationId::Pva, NationId::Rok])),
+        ("battle.dabu", dabu),
+        ("battle.baek", baek),
+        ("battle.hoeng", hoeng),
+        ("view.dabu", dabu_views),
+        ("view.baek", baek_views),
+        ("view.hoeng", hoeng_views),
     ];
     lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
 }
 
 /// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker with
-/// 1.3 times the credits. Units are `u1`, `u2`, ... For tests and probes: the product does not make its `Setup` here.
+/// 1.3 times the credits. For tests and probes, like `deployed`: the product does not make its `Setup` here.
 pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
+    let picks = |side: Side, credits| ai_pick(&DEMO.nations[nations[side as usize] as usize], credits);
+    let more = round_div(credits as i64 * 13, 10) as i32;
+    deployed(map, nations, seed, [picks(Side::Attacker, more), picks(Side::Defender, credits)], commanders)
+}
+
+/// Both sides deploy their picks automatically. Units are `u1`, `u2`, ...
+pub fn deployed(map: MapId, nations: [NationId; 2], seed: u32, picks: [Vec<u8>; 2], commanders: [Commander; 2]) -> Setup {
     let m = prep_map(&DEMO.maps[map as usize]);
     let mut units = Vec::new();
-    for (side, credits) in SIDES.into_iter().zip([round_div(credits as i64 * 13, 10) as i32, credits]) {
+    for (side, picks) in SIDES.into_iter().zip(&picks) {
         let n = &DEMO.nations[nations[side as usize] as usize];
-        let roster = build_roster(n, &ai_pick(n, credits));
+        let roster = build_roster(n, picks);
         let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
         for (e, at) in roster.into_iter().zip(auto_deploy(&m, side, &items)) {
             let id = format!("u{}", units.len() + 1);
@@ -136,14 +149,17 @@ fn deploy(maps: &[Map]) -> Vec<u8> {
     out
 }
 
-/// The hashes of every hour of six, and of the end, between two built-in AIs.
-fn battle(map: MapId, nations: [NationId; 2]) -> Vec<u8> {
+/// Six hours between two built-in AIs: the hashes of every hour and of the end, and what both sides are told every hour.
+fn battle(map: MapId, nations: [NationId; 2]) -> (Vec<u8>, Vec<u8>) {
     let mut b = Battle::new(&DEMO, &auto_setup(map, nations, 12345, 100, [Commander::Builtin; 2])).expect("a legal setup");
-    let mut hashes = String::new();
+    let (mut hashes, mut views) = (String::new(), Vec::new());
     for _ in 0..6 {
         (0..60).for_each(|_| b.step());
         hashes += &b.hash();
+        for side in SIDES {
+            (b.view(side), b.take_side(side)).put(&mut views);
+        }
     }
     hashes += &b.hash();
-    hashes.into_bytes()
+    (hashes.into_bytes(), views)
 }

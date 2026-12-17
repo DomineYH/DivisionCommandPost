@@ -26,6 +26,7 @@ pub mod state;
 mod support;
 pub mod types;
 pub mod units;
+pub mod view;
 pub mod vision;
 pub mod weather;
 

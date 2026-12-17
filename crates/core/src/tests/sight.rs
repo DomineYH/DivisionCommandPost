@@ -135,6 +135,7 @@ fn losses_of_a_unit_out_of_sight_are_not_counted() {
     assert!(b.s.units[1].lost > Fx::from_int(799));
     assert_eq!(b.s.seen[0][1], 0);
     assert_eq!(b.s.sight[0].seen_loss, Fx::from_int(799));
+    assert_eq!(b.view(Attacker).score[0].enemy_losses, 0);
     // It left a hex that the side still sees, so there is no ghost.
     assert_eq!((b.s.sight[0].contacts.len(), b.s.sight[0].ghosts.len()), (0, 0));
     assert_restores(&b);
@@ -156,5 +157,6 @@ fn losses_of_a_unit_spotted_and_routed_in_one_minute_are_counted() {
     assert_eq!((shown.contacts.len(), shown.issued, shown.ghosts.len()), (0, 0, 0));
     assert!(shown.seen_loss >= Fx::from_int(800));
     assert_eq!(shown.seen_loss, b.s.sides[1].lost);
+    assert_eq!(b.view(Attacker).score[0].enemy_losses, 1);
     assert_restores(&b);
 }
