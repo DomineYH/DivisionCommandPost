@@ -75,7 +75,7 @@ fn visible(env: &Env, s: &State, side: Side) -> Vec<bool> {
     let mut vis = vec![false; m.n()];
     for (_, o) in own(s, side) {
         let here = at(o);
-        let (q, r) = (here as i32 % m.raw.cols, m.row(here));
+        let (q, r) = (m.col(here), m.row(here));
         let range = base_range(env, s, o);
         let reach = range + HEIGHT_MAX;
         for r in (r - reach).max(0)..=(r + reach).min(m.raw.rows - 1) {
@@ -142,6 +142,11 @@ pub fn spot_now(env: &Env, s: &mut State, side: Side, e: UnitIx) {
     let until = s.t + CONTACT_ID_MIN * TICKS_PER_MIN;
     let unit = &mut s.units[e as usize];
     unit.id_until = unit.id_until.max(until);
+}
+
+/// The contacts that a side observes now, by unit number.
+pub fn contacts(s: &State, side: Side) -> impl Iterator<Item = (UnitIx, &Mem)> {
+    (0..s.units.len() as UnitIx).filter_map(move |e| s.mem[side as usize].get(&e).map(|c| (e, c)))
 }
 
 pub fn hex_observed(s: &State, side: Side, i: Hex) -> bool {

@@ -31,6 +31,9 @@ impl Map {
     pub fn at(&self, q: i32, r: i32) -> Option<usize> {
         ((0..self.raw.cols).contains(&q) && (0..self.raw.rows).contains(&r)).then(|| (r * self.raw.cols + q) as usize)
     }
+    pub fn col(&self, i: usize) -> i32 {
+        i as i32 % self.raw.cols
+    }
     pub fn row(&self, i: usize) -> i32 {
         i as i32 / self.raw.cols
     }

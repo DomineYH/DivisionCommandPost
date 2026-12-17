@@ -1,7 +1,7 @@
 //! Result hashes for the `engines` check, which runs them natively and in WASM and compares. Maps, weather and deployment
 //! get the inputs of the TypeScript fixtures, so "TS = native" (tests/parity.rs) and "native = WASM" meet on the same calls.
 
-use crate::battle::{Setup, SideSetup, UnitSetup};
+use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::{Canon, sha256_hex};
 use crate::data::DEMO;
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
@@ -24,12 +24,15 @@ pub fn core_hashes() -> String {
         ("hex.hoeng", hex(&maps[2])),
         ("weather", weather()),
         ("deploy", deploy(&maps)),
+        ("battle.dabu", battle(MapId::Dabu, [NationId::Rok, NationId::Kpa])),
+        ("battle.baek", battle(MapId::Baek, [NationId::Rok, NationId::Pva])),
+        ("battle.hoeng", battle(MapId::Hoeng, [NationId::Pva, NationId::Rok])),
     ];
     lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
 }
 
 /// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker with
-/// 1.3 times the credits. Units are `u1`, `u2`, ...
+/// 1.3 times the credits. Units are `u1`, `u2`, ... For tests and probes: the product does not make its `Setup` here.
 pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
     let m = prep_map(&DEMO.maps[map as usize]);
     let mut units = Vec::new();
@@ -131,4 +134,16 @@ fn deploy(maps: &[Map]) -> Vec<u8> {
         }
     }
     out
+}
+
+/// The hashes of every hour of six, and of the end, between two built-in AIs.
+fn battle(map: MapId, nations: [NationId; 2]) -> Vec<u8> {
+    let mut b = Battle::new(&DEMO, &auto_setup(map, nations, 12345, 100, [Commander::Builtin; 2])).expect("a legal setup");
+    let mut hashes = String::new();
+    for _ in 0..6 {
+        (0..60).for_each(|_| b.step());
+        hashes += &b.hash();
+    }
+    hashes += &b.hash();
+    hashes.into_bytes()
 }

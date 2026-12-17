@@ -2,13 +2,14 @@
 //! and keeps them equal to that engine; nothing here generates an expected value.
 
 use rules_core::battle::{Battle, Env, Setup, SideSetup, UnitSetup};
+use rules_core::combat::{Defender, estimate};
 use rules_core::data::DEMO;
 use rules_core::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
 use rules_core::path::hex_minutes;
 use rules_core::rng::Rng;
-use rules_core::state::{Commander, State};
+use rules_core::state::{Commander, State, Unit};
 use rules_core::types::*;
 use rules_core::vision::base_range;
 use rules_core::weather::gen_weather;
@@ -330,4 +331,41 @@ fn spotting_ranges() {
         let o = s.units.iter().find(|u| DEMO.nations[0].items[u.item as usize].spot as i64 == int(&row[0])).unwrap();
         assert_eq!(base_range(&env, &s, o) as i64, int(&row[3]), "{row}");
     }
+}
+
+/// Attack, defense and ratio within a relative error of 10^-8. The fixture counts in 2^-40, strength and organization in
+/// quarters of a percent.
+#[test]
+fn force_ratios() {
+    let envs: Vec<Env> = DEMO.maps.iter().map(|m| Env::new(&DEMO, m.id)).collect();
+    let mut states: Vec<State> = DEMO.maps.iter().map(|m| one_of_each(m.id, NationId::Rok)).collect();
+    let model = states[0].units[0].clone();
+    let f = fixture("combat");
+    assert_eq!(rows(&f).len(), 2000);
+    let quarters = |v: &Value| Fx::ratio(int(v), 4);
+    let (mut worst, mut armor, mut town, mut river, mut crowded) = (0, 0, 0, 0, 0);
+    for row in rows(&f) {
+        let (env, s) = (&envs[map_id(&row[0])], &mut states[map_id(&row[0])]);
+        let (a, d, friends) = (&row[3], &row[4], rows(&row[5]));
+        (s.wx.k, s.night) = (wx_kind(&row[1]), int(&row[2]) == 1);
+        s.sides[0].nation = nation(&a[0]).key;
+        let unit = |item: &Value, idx: &Value| Unit { item: int(item) as u8, idx: Some(int(idx) as u16), ..model.clone() };
+        s.units = vec![Unit { str: quarters(&a[3]), org: quarters(&a[4]), ..unit(&a[1], &a[2]) }];
+        s.units.extend(friends.iter().map(|x| unit(&x[0], &x[1])));
+        let item = &nation(&d[0]).items[int(&d[1]) as usize];
+        let target = Defender { item, idx: int(&d[2]) as usize, str: quarters(&d[3]), org: quarters(&d[4]), ent: int(&d[5]) as i32 };
+        let e = estimate(env, s, 0, &target);
+        for (got, want) in [(e.a, &row[6]), (e.d, &row[7]), (e.r, &row[8])] {
+            let off = ((got.raw() << 8) - int(want)).abs();
+            // In 10^-11 of the expected value.
+            let off = off as i128 * 100_000_000_000 / int(want).max(1) as i128;
+            assert!(off <= 1000, "{row}: {} is off by {off}e-11", got.raw());
+            worst = worst.max(off);
+        }
+        armor += (nation(&a[0]).items[int(&a[1]) as usize].arm > 0) as i32;
+        town += (env.map.town[target.idx] != 0) as i32;
+        river += (env.map.ter[int(&a[2]) as usize] == 3) as i32;
+        crowded += (friends.len() > 3) as i32;
+    }
+    println!("ratios: 2000 rows x 3, max error {worst}e-11; {armor} by armor, {town} on towns, {river} out of rivers, {crowded} with over 3 friends");
 }

@@ -1,7 +1,9 @@
 //! A battle: setup, the order of a minute, end and score. Orders from outside come in through `intake`.
 
+use crate::ai;
 use crate::canon::{Canon, canon_enum, sha256, sha256_hex};
 use crate::coef::*;
+use crate::combat;
 use crate::data::DataSet;
 use crate::decode::state_struct;
 use crate::fx::Fx;
@@ -10,6 +12,7 @@ use crate::movement::move_units;
 use crate::rng::Rng;
 use crate::save::{self, RestoreError};
 use crate::state::*;
+use crate::support;
 use crate::types::{MapId, Nation, NationId, SIDES, Scenario, Side, UnitItem};
 use crate::units::{item, maneuver, nation, own};
 use crate::vision;
@@ -183,6 +186,11 @@ impl Battle {
         let mut b = Battle { env, s, out: Out::default() };
         set_env(&b.env, &mut b.s);
         vision::update(&b.env, &mut b.s);
+        for side in SIDES {
+            if setup.sides[side as usize].commander == Commander::Builtin {
+                ai::assign(&b.env, &mut b.s, side);
+            }
+        }
         Ok(b)
     }
 
@@ -204,9 +212,14 @@ impl Battle {
     }
 
     fn minute_tick(&mut self) {
-        let (env, s) = (&self.env, &mut self.s);
+        let (env, s, out) = (&self.env, &mut self.s, &mut self.out);
         set_env(env, s);
         vision::update(env, s);
+        ai::tick(env, s, out);
+        combat::tick(env, s, out);
+        support::artillery_tick(env, s, out);
+        support::patrol_tick(env, s);
+        support::recover_tick(env, s);
         let holds = |side| own(s, side).any(|(_, u)| maneuver(item(env, s, u).t));
         if s.minute >= DUR_MIN || !SIDES.into_iter().all(holds) {
             s.phase = Phase::End;

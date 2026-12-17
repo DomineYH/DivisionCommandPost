@@ -2,6 +2,7 @@
 // 평소에는 파일이 지금 엔진과 같은지 보고, UPDATE_CORE_FIXTURES=1이면 파일을 다시 쓴다.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { estimate } from "./combat";
 import { MAPS, RAW_MAPS } from "./data/maps";
 import { NATIONS } from "./data/nations";
 import { SCENARIOS, WX } from "./data/scenarios";
@@ -88,6 +89,24 @@ const fixtures: Record<string, () => unknown> = {
   },
 
   vision: () => [2, 3, 6].flatMap((spot) => [false, true].flatMap((night) => WX_KINDS.map((k) => [spot, +night, k, baseRange({ night, wx: { k } } as Game, { t: { spot } } as Unit)]))),
+
+  // 전투력 비(estimate): 공격 A, 방어 D, 비 r을 2^-40 단위로. 세 건 가운데 하나는 마을을 치고, 하나는 강에서(강이 있는 전장이면) 친다.
+  // 병력·조직력은 4분의 1% 단위, 진지는 분이다. friends는 대상 둘레의 아군 [편제 번호, 칸]이다.
+  combat: () => {
+    const s = { rng: 48 }, pick = <T>(xs: readonly T[]) => xs[(rand(s) * xs.length) | 0], upTo = (n: number) => (rand(s) * (n + 1)) | 0;
+    const cells = MAP_IDS.map((id) => { const m = MAPS[id], all = range(m.n), river = all.filter((i) => m.terA[i] === 3); return [all, all.filter((i) => m.townA[i]), river.length ? river : all]; });
+    return range(2000).map((i) => {
+      const map = i % 3, m = MAPS[MAP_IDS[map]], kind = ((i / 3) | 0) % 3, at = pick(cells[map][kind]);
+      const near = (j: number) => pick(m.nb[j]), [from, to] = kind < 2 ? [near(at), at] : [at, near(at)];
+      const unit = () => { const nation = pick(NATION_IDS); return { nation, item: upTo(NATIONS[nation].items.length - 1), str: 49 + upTo(351), org: upTo(400) }; };
+      const a = unit(), d = unit(), ent = upTo(540), k = pick(WX_KINDS), night = rand(s) < 0.5;
+      const friends = range(upTo(5)).map(() => [upTo(NATIONS[a.nation].items.length - 1), near(to)]);
+      const body = (nation: NationId, item: number, idx: number, str: number, org: number) => ({ t: NATIONS[nation].items[item], side: "attacker", alive: true, idx, str: str / 4, org: org / 4, ent: ent / 180 }) as Unit;
+      const me = body(a.nation, a.item, from, a.str, a.org), units = [me, ...friends.map(([item, idx]) => body(a.nation, item, idx, 400, 400))];
+      const e = estimate({ map: m, wx: { k }, night, sides: { attacker: { nation: a.nation } }, units } as unknown as Game, me, body(d.nation, d.item, to, d.str, d.org));
+      return [MAP_IDS[map], k, +night, [a.nation, a.item, from, a.str, a.org], [d.nation, d.item, to, d.str, d.org, ent], friends, ...[e.A, e.D, e.r].map((x) => Math.round(x * 2 ** 40))];
+    });
+  },
 
   deploy: () => {
     const dense = (n: NationId, p: Picks) => NATIONS[n].items.map((it) => p[it.id] || 0);

@@ -1,5 +1,6 @@
 //! What a battle takes from outside: orders, aims, and who commands.
 
+use crate::ai;
 use crate::battle::Battle;
 use crate::hex::dist;
 use crate::orders::*;
@@ -100,6 +101,9 @@ impl Battle {
                 u.auto = true;
             }
             u.post = u.post.or(u.idx);
+        }
+        if mode == Commander::Builtin {
+            ai::assign(env, s, side);
         }
     }
 
