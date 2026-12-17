@@ -5,6 +5,7 @@ import type {
   CommandAck,
   ContactId,
   ControlRequest,
+  DeployUnit,
   EndReason,
   FactionId,
   GameMinute,
@@ -29,7 +30,7 @@ import type {
 import type { Clock } from "@/api/fake/clock";
 import type { AiState } from "@/api/fake/commander";
 import type { Notifier } from "@/api/fake/notifier";
-import type { BattleSim, SimUnit } from "@/api/fake/sim";
+import type { BattleSim } from "@/api/fake/sim";
 
 export type User = {
   id: UserId;
@@ -76,7 +77,7 @@ export type Match = {
   credits: 80 | 100 | 130;
   phase: "loadout" | "deploy" | "battle" | "ended";
   sides: Record<Side, SideState>;
-  deploy: { turn: Side; turnStart: number; roster: SimUnit[]; placed: Map<UnitId, Hex> } | null;
+  deploy: { turn: Side; turnStart: number; roster: Record<Side, DeployUnit[]>; placed: Map<UnitId, Hex> } | null; // roster의 칸은 비어 있다: 놓은 칸은 placed
   sim: BattleSim | null;
   duration: GameMinute;
   seed: number; // 엔진 난수 시드(리플레이)
@@ -89,7 +90,6 @@ export type Match = {
   end: { reason: EndReason; resigned: Side | null } | null;
   replay: ReplayCommand[];
   deployment: Record<Side, { unitId: UnitId; typeId: UnitTypeId; hex: Hex }[]>;
-  points: Record<string, number>;
 };
 
 // 가짜 서버가 모듈들에 건네는 공용 자원.

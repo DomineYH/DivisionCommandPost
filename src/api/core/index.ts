@@ -28,3 +28,10 @@ export type CoreUnit = { hex: Hex | null; ammo10: number | null };
 export function toUnit<T extends CoreUnit>({ ammo10, ...u }: T) {
   return { ...u, ammo: ammo10 === null ? null : ammo10 / 10 };
 }
+
+// 전투 중의 부대. 놓이지 못해 시작과 함께 빠진 부대는 칸이 없지만, API의 전투 부대에는 칸이 있어야 한다.
+export type Wire<U> = Omit<U, "ammo" | "hex"> & CoreUnit;
+export const toBattleUnit = <T extends CoreUnit>(unit: T) => {
+  const u = toUnit(unit);
+  return { ...u, hex: u.hex ?? { q: 0, r: 0 } };
+};

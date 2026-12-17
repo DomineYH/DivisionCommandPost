@@ -20,7 +20,7 @@ fn main() {
             line(format!("frame.{minute}.{view}"), &replay.frame(minute, view).unwrap());
         }
     }
-    println!("replay {}", replay.hash());
+    println!("replay {}", replay.hash().unwrap());
 
     // The recorded orders in a battle that a server runs. It aims no attacks, so it may end otherwise than the record.
     let mut live = Live::new(&text).unwrap();
@@ -57,7 +57,7 @@ fn main() {
                 line(format!("events.{minute}.{side}"), &live.take_events(side).unwrap());
             }
             line(format!("ai.{minute}"), &live.take_ai_orders());
-            line(format!("all.{minute}"), &live.all());
+            line(format!("all.{minute}"), &live.all().unwrap());
         }
         if minute == minutes[2] {
             break;

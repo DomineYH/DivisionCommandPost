@@ -9,7 +9,7 @@ export interface TruthSim extends Omit<BattleSim, "step" | "refresh" | "view" | 
   truth(): Truth;
 }
 
-// TruthSim을 BattleSim으로 만드는 어댑터. 진영마다 굳은 표(FogState)와 아직 가져가지 않은 사건을 들고 fog.ts로 거른다.
+// TruthSim을 BattleSim으로 만드는 테스트 대역의 어댑터. 진영마다 굳은 표(FogState)와 아직 가져가지 않은 사건을 들고 fog.ts로 거른다.
 // raw와 fogs는 테스트가 들여다보는 곳이다. 서버는 BattleSim으로만 쓴다.
 export class FromTruth implements BattleSim {
   readonly fogs = { attacker: createFog(), defender: createFog() };

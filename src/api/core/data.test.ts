@@ -1,6 +1,6 @@
 // 코어의 자료·편성·배치 함수가 TS 엔진과 같은 값을 낸다(#49). 전투 전의 함수들이라 수 형식의 차이가 없다: 하나라도 다르면 이식이 틀린 것이다.
 import { expect, test, vi } from "vitest";
-import type { FactionId, MapId, Side } from "@/api/types";
+import type { FactionId, Hex, MapId, Side, UnitId, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, dist, zone } from "@/api/core";
 import { coreData, deployUnits } from "@/api/core/data";
 import { catalog, maps } from "@/api/fake/data";
@@ -15,15 +15,48 @@ const SIDES: Side[] = ["attacker", "defender"];
 const itemsOf = (f: FactionId) => ts.NATIONS[f].items;
 const counts = (f: FactionId, picks: ts.Picks) => itemsOf(f).map((it) => picks[it.id] ?? 0);
 
+// 도감과 전장을 TS 엔진의 자료에서 만든 것. 이름표는 화면의 것이다.
+const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
+const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
+const TERRAIN = ["plain", "hill", "mountain", "river", "sea"];
+const stat = (value: unknown) => ({ value, estimated: false, sources: [] });
+const unitType = (f: FactionId, it: ts.UnitItem) => ({
+  id: `${f}-${it.id}`, faction: f, name: it.n, branch: it.t, size: it.sz, organization: it.cnt > 1 ? `${it.un} ${it.cnt}개` : it.un, description: it.d,
+  cost: it.cost, cap: it.max, units: it.cnt,
+  stats: {
+    strength: stat(it.men), softAttack: stat(it.sa), hardAttack: stat(it.ha), defense: stat(it.df), mobility: stat(MOBILITY[it.mv]), detection: stat(it.spot),
+    range: stat(it.rng), ammo: it.ammo > 0 ? stat(it.ammo) : null,
+  },
+});
+function battleMap(m: ts.EngineMap) {
+  const hexes = (pred: (i: number) => boolean) => Array.from({ length: m.n }, (_, i) => i).filter(pred);
+  return {
+    id: m.id, name: m.name, subtitle: m.sub, width: m.cols, height: m.rows, terrain: Array.from(m.terA, (c) => TERRAIN[c]), elevation: Array.from(m.elA),
+    roads: hexes((i) => m.rdA[i] > 0), towns: hexes((i) => m.townA[i] > 0), streams: hexes((i) => m.stA[i] > 0),
+    objectives: m.objs.map((o, i) => ({ id: `obj${i + 1}`, name: o.n, hex: { q: o.q, r: o.r }, points: o.vp })), history: ts.SCENARIOS[m.id].hist,
+  };
+}
+
 test("the catalog and the maps are those of the TypeScript engine's data", () => {
-  const want = structuredClone(catalog);
-  // 도감 화면 개발용 가짜 출처는 data.ts만 갖는다. 값은 같다
-  const cited = want.unitTypes.find((t) => t.id === "rok-reg")!.stats;
-  expect(cited.strength.sources).not.toEqual([]);
-  cited.strength = { value: cited.strength.value, estimated: false, sources: [] };
   const core = coreData();
-  expect(core.catalog).toEqual(want);
-  expect(core.maps).toEqual(maps);
+  expect(core.catalog).toEqual({
+    factions: FACTIONS.map((id) => ({ id, name: NAMES[id], era: ts.NATIONS[id].era, description: ts.NATIONS[id].blurb })),
+    unitTypes: FACTIONS.flatMap((f) => itemsOf(f).map((it) => unitType(f, it))),
+    standardLoadouts: FACTIONS.map((f) => {
+      const picks = ts.aiPick(f, 100);
+      return { faction: f, units: itemsOf(f).filter((it) => picks[it.id]).map((it) => ({ typeId: `${f}-${it.id}`, count: picks[it.id] })) };
+    }),
+  });
+  expect(core.maps).toEqual(MAP_IDS.map((id) => battleMap(ts.MAPS[id])));
+});
+
+test("the fake server adds the sample sources of one unit type and changes nothing else", () => {
+  const want = coreData(), shown = structuredClone(catalog());
+  const { strength } = shown.unitTypes.find((t) => t.id === "rok-reg")!.stats;
+  expect([strength.estimated, strength.sources.map((c) => c.grade)]).toEqual([true, ["A", "C"]]);
+  Object.assign(strength, { estimated: false, sources: [] });
+  expect(shown).toEqual(want.catalog);
+  expect(maps()).toEqual(want.maps);
 });
 
 test("aiPick buys the same for every nation and credits from 0 to 200", () => {
@@ -67,7 +100,7 @@ test("dist agrees on every pair of hexes", () => {
 });
 
 // 배치 화면의 부대(H7). 놓기 전의 칸은 null이고, 놓은 부대만 칸을 갖는다.
-test("deployUnits are the units that the server shows while deploying: hex null until placed", async () => {
+test("deployUnits and the deploy screen show the roster at full strength: hex null until placed", async () => {
   const { atk, def, matchId } = await roomMatch();
   const loadout = [line("kpa-reg", 2), line("kpa-a76", 1), line("kpa-rec", 1)];
   await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "manual" } });
@@ -77,14 +110,20 @@ test("deployUnits are the units that the server shows while deploying: hex null 
     return r.phase === "deploy" ? r.myUnits : [];
   };
   const core = (deployment: Parameters<typeof deployUnits>[2]["deployment"]) => deployUnits("dabu" as MapId, "defender", { faction: "kpa", loadout, deployment });
-  const units = core([]);
-  expect(units.map((u) => u.hex)).toEqual(Array(9).fill(null));
-  expect(units).toEqual(await shown());
+  const units = ts.buildRoster("kpa", { reg: 2, a76: 1, rec: 1 }).map(({ item, name, grp }, k) => ({
+    id: `defender-${k + 1}`, typeId: `kpa-${item.id}`, name, branch: item.t, group: grp, hex: null as Hex | null, strength: item.men, strengthMax: item.men, morale: 100,
+    ammo: item.ammo > 0 ? item.ammo : null, ammoMax: item.ammo > 0 ? item.ammo : null, entrench: 0, status: "ok", order: { type: "hold" }, path: [],
+    nextHexAt: null, manual: false, emplaced: item.rng > 0 ? true : null, patrol: null,
+  }));
+  expect(units).toHaveLength(9);
+  expect(core([])).toEqual(units);
+  expect(await shown()).toEqual(units);
 
-  const { id: unitId, typeId } = units[1], hex = { q: 22, r: 12 };
+  const hex = { q: 22, r: 12 }, unitId = "defender-2" as UnitId, typeId = "kpa-reg" as UnitTypeId;
   await def.submitDeploy(matchId, { placements: [{ unitId, hex }], draft: true });
-  expect(core([{ unitId, typeId, hex }])).toEqual(await shown());
-  expect((await shown()).filter((u) => u.hex)).toHaveLength(1);
+  units[1].hex = hex;
+  expect(core([{ unitId, typeId, hex }])).toEqual(units);
+  expect(await shown()).toEqual(units);
 });
 
 test("a name that the core does not know is thrown back by the argument it was given for", () => {

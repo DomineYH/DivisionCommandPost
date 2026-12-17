@@ -49,7 +49,7 @@ test("a solo opponent takes the built-in AI's loadout for its credits (aiPick)",
   const room = await atk.createRoom({ kind: "solo", mapId: "dabu" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_attacker", public: false });
   const ready = await atk.setReady(room.id, true);
   const m = srv.matches.get(ready.matchId!)!;
-  expect(m.sides.defender.loadout).toEqual(catalog.standardLoadouts.find((l) => l.faction === "kpa")!.units);
+  expect(m.sides.defender.loadout).toEqual(catalog().standardLoadouts.find((l) => l.faction === "kpa")!.units);
 });
 
 test("a league room cannot be created with 80 credits; at 100 the defender can submit every standard loadout", async () => {
@@ -61,7 +61,7 @@ test("a league room cannot be created with 80 credits; at 100 the defender can s
   for (const credits of [100, 130] as const) expect((await create("league", credits)).settings.credits).toBe(credits);
 
   const command = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
-  for (const { faction, units } of catalog.standardLoadouts) {
+  for (const { faction, units } of catalog().standardLoadouts) {
     const { def, matchId } = await roomMatch("league");
     await def.putKey("anthropic", "sk-test-0123456789");
     expect(await fail(def.submitLoadout(matchId, { faction, units, command }))).toBeNull();

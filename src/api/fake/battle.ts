@@ -12,7 +12,7 @@ import type {
 import { ApiError } from "@/api/errors";
 import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
 import { deployZone, mapOf } from "@/api/fake/data";
-import { deployUnits, matchResult } from "@/api/fake/fog";
+import { matchResult } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
 import type { BattleSim, NewEvent, SimCommand } from "@/api/fake/sim";
 
@@ -240,7 +240,7 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
       turn: d.turn,
       remainingMs: Math.max(0, d.turnStart + DEPLOY_MS - now),
       zone: deployZone(m.mapId, side).map((i) => ({ q: i % w, r: Math.floor(i / w) })),
-      myUnits: deployUnits(d.roster, side, d.placed),
+      myUnits: d.roster[side].map((u) => ({ ...u, hex: d.placed.get(u.id) ?? null })),
     };
   }
   const sim = m.sim!;

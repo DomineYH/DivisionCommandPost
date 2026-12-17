@@ -50,14 +50,16 @@ test.skipIf(!out)("cost of the calls that catch up one 36-hour battle", () => {
   expect(hashes.size).toBe(1); // 갱신과 사건을 가져가는 일은 전투를 바꾸지 않는다
 }, 60_000);
 
-test.skipIf(!out)("cost of opening a 36-hour replay and of one frame", () => {
+test.skipIf(!out)("cost of walking a 36-hour replay to its end and of one frame", () => {
   const text = readFileSync("crates/replay/fixtures/replay-baek-core-2.json", "utf8");
   const time = (f: () => unknown) => {
     const t0 = performance.now();
     f();
     return performance.now() - t0;
   };
-  const open = Array.from({ length: RUNS }, () => time(() => Player.open(text)));
-  const p = Player.open(text), back = Array.from({ length: 30 }, (_, i) => time(() => p.frame(2159 - i * 71, "all"))); // 저장점 사이의 뒤로 가기
-  log(`Replay.open 2,160분(백마고지): ${open.map((x) => x.toFixed(0)).join(", ")} ms | 뒤로 가는 프레임 30개 중앙값 ${median(back).toFixed(1)} ms, 최대 ${Math.max(...back).toFixed(1)} ms`);
+  const walk = Array.from({ length: RUNS }, () => time(() => Player.open(text).hash()));
+  const p = Player.open(text);
+  p.hash();
+  const back = Array.from({ length: 30 }, (_, i) => time(() => p.frame(2159 - i * 71, "all"))); // 저장점 사이의 뒤로 가기
+  log(`열어서 끝까지 걷기 2,160분(백마고지): ${walk.map((x) => x.toFixed(0)).join(", ")} ms | 뒤로 가는 프레임 30개 중앙값 ${median(back).toFixed(1)} ms, 최대 ${Math.max(...back).toFixed(1)} ms`);
 }, 60_000);

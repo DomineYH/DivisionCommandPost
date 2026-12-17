@@ -26,7 +26,7 @@ pub fn at(q: i32, r: i32) -> Value {
 
 /// The smallest loadout that has the units, and their ids in the order of `units`. The rest of it finds no room.
 fn side(name: &str, faction: &str, units: &[Put]) -> (Value, Vec<String>) {
-    let data = json(&data::data_json());
+    let data = json(&data::data_json().unwrap());
     let nation = data["nations"].as_array().unwrap().iter().find(|n| n["id"] == faction).unwrap();
     let items = nation["items"].as_array().unwrap();
     let count = |it: &Value| {

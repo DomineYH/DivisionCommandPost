@@ -114,6 +114,19 @@ test("a battle still in progress has no replay yet", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: t.notReady })).toBeVisible();
 });
 
+test("C7: a record of the old TypeScript engine does not play; the screen says why (#49)", async ({ page }) => {
+  // 가짜 서버는 응답을 JSON.stringify로 건넨다. 리플레이 기록의 판만 예전 것으로 바꾼다
+  await page.addInitScript(() => {
+    const stringify = JSON.stringify;
+    JSON.stringify = function (this: JSON, v: unknown, ...rest: never[]) {
+      return stringify.call(this, v && typeof v === "object" && "endHash" in v ? { ...v, ruleVersion: "demo-engine-1" } : v, ...rest);
+    } as typeof JSON.stringify;
+  });
+  await page.goto("/replay?match=past-1");
+  await expect(page.getByRole("alert").filter({ hasText: t.unavailable })).toBeVisible();
+  await expect(clock(page)).toHaveCount(0);
+});
+
 test("at 375px wide the replay can be watched without sideways overflow", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/replay?match=past-1");

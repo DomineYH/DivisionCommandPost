@@ -29,13 +29,13 @@ fn hex_of(m: &Map, i: i32) -> Result<usize, Fail> {
 }
 
 /// In hundredths, which `tests/data.rs` holds to be exact.
-pub fn hundredths(x: Fx) -> i32 {
-    x.mul_int(100).round() as i32
+pub fn hundredths(x: Fx) -> Result<i32, Fail> {
+    narrow(Fx::from_raw(x.raw().checked_mul(100).ok_or("number")?).round())
 }
 
-pub fn data_json() -> String {
+pub fn data_json() -> Result<String, Fail> {
     let item = |it: &UnitItem| {
-        json!({
+        Ok(json!({
             "id": it.id,
             "name": it.n,
             "unit": it.un,
@@ -43,9 +43,9 @@ pub fn data_json() -> String {
             "size": it.sz,
             "count": it.cnt,
             "men": it.men,
-            "softAttack100": hundredths(it.sa),
-            "hardAttack100": hundredths(it.ha),
-            "defense100": hundredths(it.df),
+            "softAttack100": hundredths(it.sa)?,
+            "hardAttack100": hundredths(it.ha)?,
+            "defense100": hundredths(it.df)?,
             "mobility": mobility(it.mv),
             "spot": it.spot,
             "range": it.rng,
@@ -53,19 +53,19 @@ pub fn data_json() -> String {
             "cost": it.cost,
             "max": it.max,
             "description": it.d,
-        })
+        }))
     };
     let nation = |n: &Nation| {
-        json!({
+        Ok(json!({
             "id": nation_name(n),
             "era": n.era,
             "description": n.blurb,
-            "items": n.items.iter().map(item).collect::<Value>(),
-        })
+            "items": n.items.iter().map(item).collect::<Result<Vec<Value>, Fail>>()?,
+        }))
     };
-    let nations: Value = DEMO.nations.iter().map(nation).collect();
+    let nations = DEMO.nations.iter().map(nation).collect::<Result<Vec<Value>, Fail>>()?;
     let maps: Value = MAPS.iter().map(|&(id, k)| map_json(id, &PREPARED[k as usize], DEMO.scenarios[k as usize].hist)).collect();
-    json!({ "nations": nations, "maps": maps }).to_string()
+    Ok(json!({ "nations": nations, "maps": maps }).to_string())
 }
 
 /// `BattleMap` of the API.

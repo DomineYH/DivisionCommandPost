@@ -25,6 +25,11 @@ pub fn find<T: Copy>(names: &[(&str, T)], name: &str, what: Fail) -> Result<T, F
     names.iter().find(|(x, _)| *x == name).map(|&(_, x)| x).ok_or(what)
 }
 
+/// Numbers cross in 32 bits. One that does not fit is an error, never another number.
+pub fn narrow(n: i64) -> Result<i32, Fail> {
+    i32::try_from(n).map_err(|_| "number")
+}
+
 pub fn parse_side(name: &str) -> Result<Side, Fail> {
     find(&SIDES, name, "side")
 }
