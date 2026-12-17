@@ -162,6 +162,16 @@ fn numbers_of_own_units_do_not_tell_how_many_the_enemy_has() {
     assert_eq!(few.1.ai.iter().map(|n| n.unit).collect::<Vec<_>>(), [1]);
 }
 
+/// By hex, and those of one hex in the order in which they were lost.
+#[test]
+fn ghosts_are_shown_by_hex_with_their_minute() {
+    let mut b = mini(&[], MANUAL);
+    let ghosts = [(hex(30, 20), 40), (hex(5, 5), 80), (hex(30, 20), 8)].map(|(idx, t)| Ghost { idx, t });
+    edit(&mut b, |s| s.sight[0].ghosts = ghosts.to_vec());
+    let shown: Vec<_> = b.view(Attacker).ghosts.iter().map(|x| (x.idx, x.minute)).collect();
+    assert_eq!(shown, [(hex(5, 5), 20), (hex(30, 20), 10), (hex(30, 20), 2)]);
+}
+
 /// `u1` identifies `u2` and only observes `u3`.
 fn two_levels() -> Battle {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 11), (Defender, "reg", 24, 10)], MANUAL);
