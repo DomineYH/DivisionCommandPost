@@ -6,8 +6,8 @@ const l = ko.lobby;
 const k = ko.account.keys;
 
 // 한 문서 안에서만 가짜 서버가 이어진다: 두 번째 전투부터는 내비게이션으로 로비에 간다.
-// 카탈로그(엔진 편제표, 비용·보유 상한): 국군 보병연대 18·3, 105mm 포병대대 (M3) 7·1. 북한군 보병연대 21·3, 76mm 포병대대 (ZiS-3) 8·2,
-// 전차대대 (T-34/85) 18·1, 정찰중대 4·2. 사단 본부는 0·1. 리그전 표준 편성은 데모 내장 AI의 편성(일본군: 보병연대 3·야포병대대 2·수색연대 1·속사포중대 1).
+// 카탈로그(출하 자료, 비용·보유 상한): 국군 보병연대 18·3, 105mm 포병대대 (M3) 7·1. 북한군 보병연대 27·3, 76mm 포병대대 (ZiS-3) 7·2,
+// SU-76 자주포대대 11·1, 정찰중대 3·2. 사단 본부는 0·1. 리그전 표준 편성은 내장 AI의 편성(일본군: 보병연대 3·야포병대대 2·수색연대 1·전차 1·공병 1).
 const REG = "보병연대 (3개 대대)";
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const alert = (page: Page) => page.getByRole("main").getByRole("alert");
@@ -76,10 +76,10 @@ test("OR-1: pick a faction and buy within credits and caps; the + button locks a
   await expect(page.getByRole("link", { name: REG })).toHaveAttribute("href", "/units?unit=kpa-reg");
   await buy(page, REG, 3);
   await expect(more(page, REG)).toBeDisabled(); // 보유 상한 3
-  await buy(page, "전차대대 (T-34/85)", 1);
-  await buy(page, "76mm 포병대대 (ZiS-3)", 2);
-  await expect(remaining(page)).toHaveText("3"); // 100 − 63 − 18 − 16
-  await expect(more(page, "정찰중대")).toBeDisabled(); // 4 > 3
+  await buy(page, "SU-76 자주포대대", 1);
+  await buy(page, "76mm 포병대대 (ZiS-3)", 1);
+  await expect(remaining(page)).toHaveText("1"); // 100 − 81 − 11 − 7
+  await expect(more(page, "정찰중대")).toBeDisabled(); // 3 > 1
   await expect(more(page, "사단 본부")).toBeEnabled(); // 비용 0
   await less(page, REG).click();
   await expect(more(page, "정찰중대")).toBeEnabled();
@@ -103,8 +103,8 @@ test("OR-2: a saved loadout loads back with its faction; one over this match's c
   await oneSeatMatch(page, { sides: "host_attacker" });
   await radio(page, "북한군").check();
   await buy(page, REG, 3);
-  await buy(page, "76mm 포병대대 (ZiS-3)", 2);
-  await buy(page, "전차대대 (T-34/85)", 1);
+  await buy(page, "76mm 포병대대 (ZiS-3)", 1);
+  await buy(page, "SU-76 자주포대대", 1);
   await buy(page, "정찰중대", 2);
   await expect(remaining(page)).toHaveText("25"); // 130 − 105
   await page.getByLabel(t.saved.name).fill("전면 공세");
