@@ -50,11 +50,14 @@ struct Pair {
 }
 
 /// The same battle under both doctrines. After every minute the states are compared as bytes, without the head, which has
-/// the hash of the data.
-fn play(commander: Commander) -> Pair {
+/// the hash of the data. With `manual`, every unit is taken out of the hands of its commander.
+fn play(commander: Commander, manual: bool) -> Pair {
     let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, [commander; 2]);
     let [mut a, mut b] = [&FIXED, &OTHER].map(|data| Battle::new(data, &setup).unwrap());
     assert_ne!(a.hash(), b.hash());
+    if manual {
+        setup.units.iter().for_each(|u| [&mut a, &mut b].into_iter().for_each(|x| x.set_manual(&u.id, true)));
+    }
     let mut pair = Pair { differ: None, replies: Vec::new(), events: Vec::new() };
     for minute in 0..960 {
         for (side, unit, c) in orders(minute) {
@@ -75,8 +78,8 @@ fn play(commander: Commander) -> Pair {
     pair
 }
 
-fn is_the_same_battle(commander: Commander) {
-    let pair = play(commander);
+fn is_the_same_battle(commander: Commander, manual: bool) {
+    let pair = play(commander, manual);
     assert_eq!(pair.differ, None);
     let refused: Vec<_> = pair.replies.iter().enumerate().filter_map(|(i, why)| why.map(|why| (i, why))).collect();
     assert_eq!((pair.replies.len(), refused), (14, vec![(3, Reject::OutOfRange)]));
@@ -87,16 +90,22 @@ fn is_the_same_battle(commander: Commander) {
 
 #[test]
 fn a_player_meets_the_same_battle_under_any_doctrine() {
-    is_the_same_battle(Commander::Manual);
+    is_the_same_battle(Commander::Manual, false);
 }
 
 #[test]
 fn an_external_commander_meets_the_same_battle_under_any_doctrine() {
-    is_the_same_battle(Commander::External);
+    is_the_same_battle(Commander::External, false);
+}
+
+/// All of them, since the units left to the AI would fight otherwise and change what the others meet.
+#[test]
+fn units_under_manual_command_of_the_built_in_ai_meet_the_same_battle_under_any_doctrine() {
+    is_the_same_battle(Commander::Builtin, true);
 }
 
 /// Without this the tests above would pass for a doctrine that nobody reads.
 #[test]
 fn the_built_in_ai_fights_otherwise_under_another_doctrine() {
-    assert!(play(Commander::Builtin).differ.is_some());
+    assert!(play(Commander::Builtin, false).differ.is_some());
 }
