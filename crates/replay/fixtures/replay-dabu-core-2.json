@@ -1,157 +1,157 @@
 {
- "matchId": "match-2",
- "ruleVersion": "core-2",
- "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
- "seed": 3,
- "mapId": "dabu",
- "season": "summer",
- "sides": {
-  "attacker": {
-   "displayName": "공격 지휘관",
-   "faction": "rok",
-   "loadout": [
-    {
-     "typeId": "rok-reg",
-     "count": 1
-    },
-    {
-     "typeId": "rok-m3",
-     "count": 1
-    }
-   ],
-   "deployment": [
-    {
-     "unitId": "attacker-1",
-     "typeId": "rok-hq",
-     "hex": {
-      "q": 30,
-      "r": 0
-     }
-    },
-    {
-     "unitId": "attacker-2",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 26,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-3",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 23,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-4",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 28,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-5",
-     "typeId": "rok-m3",
-     "hex": {
-      "q": 22,
-      "r": 1
-     }
-    }
-   ]
+  "commanders": {
+    "attacker": "builtin",
+    "defender": "builtin"
   },
-  "defender": {
-   "displayName": "방어 지휘관",
-   "faction": "kpa",
-   "loadout": [
-    {
-     "typeId": "kpa-reg",
-     "count": 1
-    },
-    {
-     "typeId": "kpa-a76",
-     "count": 1
-    }
-   ],
-   "deployment": [
-    {
-     "unitId": "defender-1",
-     "typeId": "kpa-hq",
-     "hex": {
-      "q": 22,
-      "r": 24
-     }
-    },
-    {
-     "unitId": "defender-2",
-     "typeId": "kpa-reg",
-     "hex": {
-      "q": 26,
-      "r": 13
-     }
-    },
-    {
-     "unitId": "defender-3",
-     "typeId": "kpa-reg",
-     "hex": {
-      "q": 23,
-      "r": 8
-     }
-    },
-    {
-     "unitId": "defender-4",
-     "typeId": "kpa-reg",
-     "hex": {
-      "q": 38,
-      "r": 15
-     }
-    },
-    {
-     "unitId": "defender-5",
-     "typeId": "kpa-a76",
-     "hex": {
-      "q": 22,
-      "r": 21
-     }
-    }
-   ]
-  }
- },
- "duration": 90,
- "end": {
-  "reason": "resign",
-  "by": "attacker"
- },
- "commanders": {
-  "attacker": "builtin",
-  "defender": "builtin"
- },
- "inputs": [
-  {
-   "kind": "order",
-   "side": "attacker",
-   "unitId": "attacker-2",
-   "command": {
-    "type": "move",
-    "to": {
-     "q": 26,
-     "r": 5
-    }
-   },
-   "at": 3,
-   "order": 0
+  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
+  "duration": 90,
+  "end": {
+    "by": "attacker",
+    "reason": "resign"
   },
-  {
-   "kind": "manual",
-   "unitIds": [
-    "attacker-2"
-   ],
-   "manual": true,
-   "at": 3,
-   "order": 1
+  "endHash": "3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8",
+  "inputs": [
+    {
+      "at": 3,
+      "command": {
+        "to": {
+          "q": 26,
+          "r": 5
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2"
+    },
+    {
+      "at": 3,
+      "kind": "manual",
+      "manual": true,
+      "order": 1,
+      "unitIds": [
+        "attacker-2"
+      ]
+    }
+  ],
+  "mapId": "dabu",
+  "matchId": "match-2",
+  "ruleVersion": "core-2",
+  "season": "summer",
+  "seed": 3,
+  "sides": {
+    "attacker": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 30,
+            "r": 0
+          },
+          "typeId": "rok-hq",
+          "unitId": "attacker-1"
+        },
+        {
+          "hex": {
+            "q": 26,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-2"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-3"
+        },
+        {
+          "hex": {
+            "q": 28,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-4"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 1
+          },
+          "typeId": "rok-m3",
+          "unitId": "attacker-5"
+        }
+      ],
+      "displayName": "공격 지휘관",
+      "faction": "rok",
+      "loadout": [
+        {
+          "count": 1,
+          "typeId": "rok-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-m3"
+        }
+      ]
+    },
+    "defender": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 22,
+            "r": 24
+          },
+          "typeId": "kpa-hq",
+          "unitId": "defender-1"
+        },
+        {
+          "hex": {
+            "q": 26,
+            "r": 13
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-2"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 8
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-3"
+        },
+        {
+          "hex": {
+            "q": 38,
+            "r": 15
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-4"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 21
+          },
+          "typeId": "kpa-a76",
+          "unitId": "defender-5"
+        }
+      ],
+      "displayName": "방어 지휘관",
+      "faction": "kpa",
+      "loadout": [
+        {
+          "count": 1,
+          "typeId": "kpa-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "kpa-a76"
+        }
+      ]
+    }
   }
- ],
- "endHash": "3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8"
 }

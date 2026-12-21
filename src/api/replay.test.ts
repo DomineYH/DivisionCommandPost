@@ -69,7 +69,7 @@ for (const delaySec of [0, 1] as const)
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
 
-// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 UPDATE_CORE_FIXTURES=1로 다시 쓴다
+// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 `npm run data`가 다시 쓴다(UPDATE_CORE_FIXTURES=1)
 test("the fixed record of a served battle is what the fake server gives out, human orders and an aim included", async () => {
   const file = "crates/replay/fixtures/replay-served-core-2.json", { replay } = await liveBattle(1, 150);
   if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(replay, null, 2) + "\n");

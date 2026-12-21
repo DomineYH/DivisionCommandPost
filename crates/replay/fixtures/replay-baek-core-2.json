@@ -1,425 +1,425 @@
 {
- "matchId": "match-baek-36h",
- "ruleVersion": "core-2",
- "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
- "seed": 12345,
- "mapId": "baek",
- "season": "autumn",
- "sides": {
-  "attacker": {
-   "displayName": "공격 지휘관",
-   "faction": "rok",
-   "loadout": [
-    {
-     "typeId": "rok-reg",
-     "count": 3
-    },
-    {
-     "typeId": "rok-m3",
-     "count": 1
-    },
-    {
-     "typeId": "rok-rec",
-     "count": 2
-    },
-    {
-     "typeId": "rok-m2",
-     "count": 2
-    },
-    {
-     "typeId": "rok-eng",
-     "count": 1
-    },
-    {
-     "typeId": "rok-at",
-     "count": 2
-    },
-    {
-     "typeId": "rok-mor",
-     "count": 1
-    },
-    {
-     "typeId": "rok-tank",
-     "count": 1
-    },
-    {
-     "typeId": "rok-h155",
-     "count": 1
-    }
-   ],
-   "deployment": [
-    {
-     "unitId": "attacker-1",
-     "typeId": "rok-hq",
-     "hex": {
-      "q": 22,
-      "r": 0
-     }
-    },
-    {
-     "unitId": "attacker-2",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 21,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-3",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 23,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-4",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 31,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-5",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 19,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-6",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 33,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-7",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 25,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-8",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 29,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-9",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 12,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-10",
-     "typeId": "rok-reg",
-     "hex": {
-      "q": 6,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-11",
-     "typeId": "rok-m3",
-     "hex": {
-      "q": 14,
-      "r": 0
-     }
-    },
-    {
-     "unitId": "attacker-12",
-     "typeId": "rok-m2",
-     "hex": {
-      "q": 19,
-      "r": 0
-     }
-    },
-    {
-     "unitId": "attacker-13",
-     "typeId": "rok-m2",
-     "hex": {
-      "q": 25,
-      "r": 1
-     }
-    },
-    {
-     "unitId": "attacker-14",
-     "typeId": "rok-h155",
-     "hex": {
-      "q": 33,
-      "r": 0
-     }
-    },
-    {
-     "unitId": "attacker-15",
-     "typeId": "rok-mor",
-     "hex": {
-      "q": 20,
-      "r": 1
-     }
-    },
-    {
-     "unitId": "attacker-16",
-     "typeId": "rok-rec",
-     "hex": {
-      "q": 22,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-17",
-     "typeId": "rok-rec",
-     "hex": {
-      "q": 32,
-      "r": 3
-     }
-    },
-    {
-     "unitId": "attacker-18",
-     "typeId": "rok-eng",
-     "hex": {
-      "q": 21,
-      "r": 2
-     }
-    },
-    {
-     "unitId": "attacker-19",
-     "typeId": "rok-at",
-     "hex": {
-      "q": 19,
-      "r": 1
-     }
-    },
-    {
-     "unitId": "attacker-20",
-     "typeId": "rok-at",
-     "hex": {
-      "q": 23,
-      "r": 2
-     }
-    },
-    {
-     "unitId": "attacker-21",
-     "typeId": "rok-tank",
-     "hex": {
-      "q": 33,
-      "r": 2
-     }
-    }
-   ]
+  "commanders": {
+    "attacker": "builtin",
+    "defender": "builtin"
   },
-  "defender": {
-   "displayName": "방어 지휘관",
-   "faction": "pva",
-   "loadout": [
-    {
-     "typeId": "pva-reg",
-     "count": 3
+  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
+  "duration": 2160,
+  "end": {
+    "by": null,
+    "reason": "time"
+  },
+  "endHash": "b70ffc15bf1148848a646cc6f9bf47dbce19e3658e67d847008058af6ca53328",
+  "inputs": [],
+  "mapId": "baek",
+  "matchId": "match-baek-36h",
+  "ruleVersion": "core-2",
+  "season": "autumn",
+  "seed": 12345,
+  "sides": {
+    "attacker": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 22,
+            "r": 0
+          },
+          "typeId": "rok-hq",
+          "unitId": "attacker-1"
+        },
+        {
+          "hex": {
+            "q": 21,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-2"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-3"
+        },
+        {
+          "hex": {
+            "q": 31,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-4"
+        },
+        {
+          "hex": {
+            "q": 19,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-5"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-6"
+        },
+        {
+          "hex": {
+            "q": 25,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-7"
+        },
+        {
+          "hex": {
+            "q": 29,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-8"
+        },
+        {
+          "hex": {
+            "q": 12,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-9"
+        },
+        {
+          "hex": {
+            "q": 6,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-10"
+        },
+        {
+          "hex": {
+            "q": 14,
+            "r": 0
+          },
+          "typeId": "rok-m3",
+          "unitId": "attacker-11"
+        },
+        {
+          "hex": {
+            "q": 19,
+            "r": 0
+          },
+          "typeId": "rok-m2",
+          "unitId": "attacker-12"
+        },
+        {
+          "hex": {
+            "q": 25,
+            "r": 1
+          },
+          "typeId": "rok-m2",
+          "unitId": "attacker-13"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 0
+          },
+          "typeId": "rok-h155",
+          "unitId": "attacker-14"
+        },
+        {
+          "hex": {
+            "q": 20,
+            "r": 1
+          },
+          "typeId": "rok-mor",
+          "unitId": "attacker-15"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 3
+          },
+          "typeId": "rok-rec",
+          "unitId": "attacker-16"
+        },
+        {
+          "hex": {
+            "q": 32,
+            "r": 3
+          },
+          "typeId": "rok-rec",
+          "unitId": "attacker-17"
+        },
+        {
+          "hex": {
+            "q": 21,
+            "r": 2
+          },
+          "typeId": "rok-eng",
+          "unitId": "attacker-18"
+        },
+        {
+          "hex": {
+            "q": 19,
+            "r": 1
+          },
+          "typeId": "rok-at",
+          "unitId": "attacker-19"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 2
+          },
+          "typeId": "rok-at",
+          "unitId": "attacker-20"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 2
+          },
+          "typeId": "rok-tank",
+          "unitId": "attacker-21"
+        }
+      ],
+      "displayName": "공격 지휘관",
+      "faction": "rok",
+      "loadout": [
+        {
+          "count": 3,
+          "typeId": "rok-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-m3"
+        },
+        {
+          "count": 2,
+          "typeId": "rok-rec"
+        },
+        {
+          "count": 2,
+          "typeId": "rok-m2"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-eng"
+        },
+        {
+          "count": 2,
+          "typeId": "rok-at"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-mor"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-tank"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-h155"
+        }
+      ]
     },
-    {
-     "typeId": "pva-rec",
-     "count": 2
-    },
-    {
-     "typeId": "pva-pack",
-     "count": 1
-    },
-    {
-     "typeId": "pva-mor",
-     "count": 2
-    },
-    {
-     "typeId": "pva-eng",
-     "count": 1
-    },
-    {
-     "typeId": "pva-a76",
-     "count": 1
-    },
-    {
-     "typeId": "pva-kat",
-     "count": 1
-    },
-    {
-     "typeId": "pva-at",
-     "count": 1
+    "defender": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 23,
+            "r": 20
+          },
+          "typeId": "pva-hq",
+          "unitId": "defender-1"
+        },
+        {
+          "hex": {
+            "q": 21,
+            "r": 11
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-2"
+        },
+        {
+          "hex": {
+            "q": 31,
+            "r": 20
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-3"
+        },
+        {
+          "hex": {
+            "q": 12,
+            "r": 20
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-4"
+        },
+        {
+          "hex": {
+            "q": 6,
+            "r": 12
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-5"
+        },
+        {
+          "hex": {
+            "q": 21,
+            "r": 18
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-6"
+        },
+        {
+          "hex": {
+            "q": 20,
+            "r": 9
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-7"
+        },
+        {
+          "hex": {
+            "q": 33,
+            "r": 19
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-8"
+        },
+        {
+          "hex": {
+            "q": 5,
+            "r": 7
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-9"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 7
+          },
+          "typeId": "pva-reg",
+          "unitId": "defender-10"
+        },
+        {
+          "hex": {
+            "q": 18,
+            "r": 18
+          },
+          "typeId": "pva-pack",
+          "unitId": "defender-11"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 13
+          },
+          "typeId": "pva-mor",
+          "unitId": "defender-12"
+        },
+        {
+          "hex": {
+            "q": 32,
+            "r": 22
+          },
+          "typeId": "pva-mor",
+          "unitId": "defender-13"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 19
+          },
+          "typeId": "pva-a76",
+          "unitId": "defender-14"
+        },
+        {
+          "hex": {
+            "q": 27,
+            "r": 20
+          },
+          "typeId": "pva-kat",
+          "unitId": "defender-15"
+        },
+        {
+          "hex": {
+            "q": 11,
+            "r": 8
+          },
+          "typeId": "pva-rec",
+          "unitId": "defender-16"
+        },
+        {
+          "hex": {
+            "q": 39,
+            "r": 7
+          },
+          "typeId": "pva-rec",
+          "unitId": "defender-17"
+        },
+        {
+          "hex": {
+            "q": 34,
+            "r": 7
+          },
+          "typeId": "pva-eng",
+          "unitId": "defender-18"
+        },
+        {
+          "hex": {
+            "q": 21,
+            "r": 10
+          },
+          "typeId": "pva-at",
+          "unitId": "defender-19"
+        }
+      ],
+      "displayName": "방어 지휘관",
+      "faction": "pva",
+      "loadout": [
+        {
+          "count": 3,
+          "typeId": "pva-reg"
+        },
+        {
+          "count": 2,
+          "typeId": "pva-rec"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-pack"
+        },
+        {
+          "count": 2,
+          "typeId": "pva-mor"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-eng"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-a76"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-kat"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-at"
+        }
+      ]
     }
-   ],
-   "deployment": [
-    {
-     "unitId": "defender-1",
-     "typeId": "pva-hq",
-     "hex": {
-      "q": 23,
-      "r": 20
-     }
-    },
-    {
-     "unitId": "defender-2",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 21,
-      "r": 11
-     }
-    },
-    {
-     "unitId": "defender-3",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 31,
-      "r": 20
-     }
-    },
-    {
-     "unitId": "defender-4",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 12,
-      "r": 20
-     }
-    },
-    {
-     "unitId": "defender-5",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 6,
-      "r": 12
-     }
-    },
-    {
-     "unitId": "defender-6",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 21,
-      "r": 18
-     }
-    },
-    {
-     "unitId": "defender-7",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 20,
-      "r": 9
-     }
-    },
-    {
-     "unitId": "defender-8",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 33,
-      "r": 19
-     }
-    },
-    {
-     "unitId": "defender-9",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 5,
-      "r": 7
-     }
-    },
-    {
-     "unitId": "defender-10",
-     "typeId": "pva-reg",
-     "hex": {
-      "q": 22,
-      "r": 7
-     }
-    },
-    {
-     "unitId": "defender-11",
-     "typeId": "pva-pack",
-     "hex": {
-      "q": 18,
-      "r": 18
-     }
-    },
-    {
-     "unitId": "defender-12",
-     "typeId": "pva-mor",
-     "hex": {
-      "q": 22,
-      "r": 13
-     }
-    },
-    {
-     "unitId": "defender-13",
-     "typeId": "pva-mor",
-     "hex": {
-      "q": 32,
-      "r": 22
-     }
-    },
-    {
-     "unitId": "defender-14",
-     "typeId": "pva-a76",
-     "hex": {
-      "q": 22,
-      "r": 19
-     }
-    },
-    {
-     "unitId": "defender-15",
-     "typeId": "pva-kat",
-     "hex": {
-      "q": 27,
-      "r": 20
-     }
-    },
-    {
-     "unitId": "defender-16",
-     "typeId": "pva-rec",
-     "hex": {
-      "q": 11,
-      "r": 8
-     }
-    },
-    {
-     "unitId": "defender-17",
-     "typeId": "pva-rec",
-     "hex": {
-      "q": 39,
-      "r": 7
-     }
-    },
-    {
-     "unitId": "defender-18",
-     "typeId": "pva-eng",
-     "hex": {
-      "q": 34,
-      "r": 7
-     }
-    },
-    {
-     "unitId": "defender-19",
-     "typeId": "pva-at",
-     "hex": {
-      "q": 21,
-      "r": 10
-     }
-    }
-   ]
   }
- },
- "duration": 2160,
- "end": {
-  "reason": "time",
-  "by": null
- },
- "commanders": {
-  "attacker": "builtin",
-  "defender": "builtin"
- },
- "inputs": [],
- "endHash": "b70ffc15bf1148848a646cc6f9bf47dbce19e3658e67d847008058af6ca53328"
 }
