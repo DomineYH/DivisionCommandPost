@@ -1,7 +1,7 @@
 # 능력치 산정식과 비용 계산식
 
 게임 부대의 능력치를 [조사 기록](data/)의 수량과 제원에서 계산하는 식이다([이슈 #50](https://github.com/DomineYH/DivisionCommandPost/issues/50), PRD 5.6).
-식과 계수는 **초안이며 사용자 승인을 기다린다**. 게임 데이터(`src/engine/data/nations.json`)는 아직 바꾸지 않았다. 반영은 #53에서 한다.
+식과 계수는 **초안이며 사용자 승인을 기다린다**. 데모에서 물려받은 원본([`nations.json`](data/nations.json))은 바꾸지 않았다. 계산값은 #53에서 출하 자료(`crates/core/src/data_catalog.rs`)에 들어갔다.
 
 ## 다시 계산하는 법
 
@@ -176,8 +176,8 @@ npm run data                        # 이 문서와 게임 자료, 근거 JSON, 
 | 계수 | 값 | 상태 | 이유 |
 | --- | --- | --- | --- |
 | `hex_m` | 500 | 게임 규칙 | 한 칸은 500 m |
-| `battalions` | 3 | 게임 규칙 | 보병연대 항목 하나는 대대 셋으로 풀린다(src/engine/deploy.ts) |
-| `mission_min` | 5 | 게임 규칙 | 포격 임무 한 번은 5분이다(src/engine/orders.ts) |
+| `battalions` | 3 | 게임 규칙 | 보병연대 항목 하나는 대대 셋으로 풀린다(crates/core/src/deploy.rs) |
+| `mission_min` | 5 | 게임 규칙 | 포격 임무 한 번은 5분이다(crates/core/src/orders.rs) |
 | `w_rifles` | 1 | 초안(사용자 승인 대기) | 소총 한 정을 1로 둔다 |
 | `w_smgs` | 1 | 초안(사용자 승인 대기) | 기관단총. 소총과 같게 |
 | `w_lmgs` | 5 | 초안(사용자 승인 대기) | 경기관총 |

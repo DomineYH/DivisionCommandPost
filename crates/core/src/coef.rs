@@ -1,5 +1,6 @@
 //! Every coefficient written into the rules, in one table. The values are those of `src/engine`; each comment names the
-//! line they come from. Values of a nation or a unit (night, supply, stealth, speed, ...) are data, not coefficients.
+//! line they come from. These paths, here and in the other files, are those of 52564b3, the last commit that has the
+//! TypeScript engine. Values of a nation or a unit (night, supply, stealth, speed, ...) are data, not coefficients.
 //!
 //! Units: `i64` percentages are exact hundredths for the step cost, which is a fraction and not an `Fx` (ADR 0001,
 //! decision 1). Names ending in `_MIN` that hold a time are minutes; `_ENT` thresholds are entrenchment minutes.

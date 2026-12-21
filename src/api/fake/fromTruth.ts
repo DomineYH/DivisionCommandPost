@@ -2,7 +2,7 @@ import type { CommandRejectReason, ContactId, Hex, Side, UnitId } from "@/api/ty
 import { allView, createFog, recordLosses, refresh, resolveContact, sideEvents, sideView } from "@/api/fake/fog";
 import type { AttackLinks, BattleSim, CommanderMode, RawEvent, Refreshed, SideEvent, SimCommand, Truth } from "@/api/fake/sim";
 
-// 전체 상태를 내는 엔진: EngineSim과 각본 대역 ScriptedSim.
+// 전체 상태를 내는 엔진: 각본 대역 ScriptedSim.
 export interface TruthSim extends Omit<BattleSim, "step" | "refresh" | "view" | "takeEvents" | "resolve" | "all"> {
   step(): RawEvent[];
   aim(unitId: UnitId, toward: Hex | null): boolean; // 공격 목표 칸을 새 장부로. null이면 마지막 목표 칸으로 가는 이동이 된다. 바뀌었으면 true

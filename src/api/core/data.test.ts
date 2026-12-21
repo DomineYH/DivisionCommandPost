@@ -1,12 +1,11 @@
-// 도감의 수치는 근거 JSON의 값이고(#53), 전장과 배치 규칙은 TS 엔진과 같다(#49). 편성과 자동 배치를 TS와 견주는 일은 코어가 데모 자료로 한다(crates/core/tests/parity.rs).
+// 도감의 수치는 근거 JSON의 값이고(#53), 전장은 docs/research/data의 원본이다. 편성과 자동 배치의 정확한 값은 코어가 굳은 시험 자료로 본다(crates/core/tests/parity.rs). 경계의 zone·canPlace·dist가 코어의 값이라는 것은 crates/wasm/tests/data.rs가 본다.
 import { expect, test, vi } from "vitest";
 import type { FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
-import { aiPick, autoDeploy, buildRoster, canPlace, dist, zone } from "@/api/core";
+import { aiPick, autoDeploy, buildRoster, canPlace, zone } from "@/api/core";
 import notes from "@/api/core/catalog-notes.json";
 import { coreData, deployUnits } from "@/api/core/data";
 import { catalog, maps } from "@/api/fake/data";
 import { line, roomMatch } from "@/api/fake/testkit";
-import * as ts from "@/engine";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -14,16 +13,7 @@ const MAP_IDS = ["dabu", "baek", "hoeng"] as const;
 const FACTIONS: FactionId[] = ["rok", "kpa", "pva", "ija"];
 const SIDES: Side[] = ["attacker", "defender"];
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
-const TERRAIN = ["plain", "hill", "mountain", "river", "sea"];
 const itemsOf = (f: FactionId) => coreData().catalog.unitTypes.filter((t) => t.faction === f);
-function battleMap(m: ts.EngineMap) {
-  const hexes = (pred: (i: number) => boolean) => Array.from({ length: m.n }, (_, i) => i).filter(pred);
-  return {
-    id: m.id, name: m.name, subtitle: m.sub, width: m.cols, height: m.rows, terrain: Array.from(m.terA, (c) => TERRAIN[c]), elevation: Array.from(m.elA),
-    roads: hexes((i) => m.rdA[i] > 0), towns: hexes((i) => m.townA[i] > 0), streams: hexes((i) => m.stA[i] > 0),
-    objectives: m.objs.map((o, i) => ({ id: `obj${i + 1}`, name: o.n, hex: { q: o.q, r: o.r }, points: o.vp })), history: ts.SCENARIOS[m.id].hist,
-  };
-}
 
 test("every number in the catalog is the value that the notes give a reason for", () => {
   const { unitTypes } = coreData().catalog;
@@ -45,8 +35,34 @@ test("the catalog names the nations and says what a unit is made of", () => {
   expect({ name, branch, size, organization, units }).toEqual({ name: "보병연대 (3개 대대)", branch: "inf", size: "II", organization: "대대 3개", units: 3 });
 });
 
-test("the maps are those of the TypeScript engine", () => {
-  expect(coreData().maps).toEqual(MAP_IDS.map((id) => battleMap(ts.MAPS[id])));
+// 값은 docs/research/data/maps의 원본에서 손으로 옮겼다. 지형·길 칸은 수로, 자리는 몇 칸으로 본다.
+test("the maps have the size, the terrain, the roads and the objectives of the battlefields", () => {
+  const count = (xs: string[]) => Object.fromEntries([...new Set(xs)].sort().map((x) => [x, xs.filter((y) => y === x).length]));
+  const shown = coreData().maps.map((m) => ({
+    id: m.id, name: m.name, size: [m.width, m.height, m.elevation.length], terrain: count(m.terrain), elevation: [...m.elevation.slice(0, 3), Math.max(...m.elevation)],
+    roads: m.roads.length, streams: m.streams.length, towns: m.towns, objectives: m.objectives.map((o) => [o.id, o.name, o.hex.q, o.hex.r, o.points]), history: m.history.slice(0, 12),
+  }));
+  const size = [44, 30, 1320], hex = (q: number, r: number) => r * 44 + q;
+  expect(shown).toEqual([
+    {
+      id: "dabu", name: "다부동", size, terrain: { plain: 165, hill: 578, mountain: 517, river: 60 }, elevation: [39, 35, 33, 843], roads: 104, streams: 8,
+      towns: [hex(30, 3), hex(26, 13), hex(5, 27)], history: "1950년 8월, 국군",
+      objectives: [["obj1", "다부동", 26, 13, 3], ["obj2", "유학산", 23, 8, 3], ["obj3", "가산", 38, 15, 2], ["obj4", "수암산", 13, 10, 1], ["obj5", "왜관", 5, 27, 2]],
+    },
+    {
+      id: "baek", name: "백마고지", size, terrain: { plain: 601, hill: 629, mountain: 90 }, elevation: [250, 194, 194, 522], roads: 65, streams: 117,
+      towns: [hex(31, 20)], history: "1952년 10월 6일",
+      objectives: [["obj1", "백마고지", 21, 11, 4], ["obj2", "철원", 31, 20, 3], ["obj3", "359고지", 12, 20, 1], ["obj4", "261고지", 6, 12, 1], ["obj5", "254고지", 21, 18, 1]],
+    },
+    {
+      id: "hoeng", name: "횡성", size, terrain: { plain: 98, hill: 778, mountain: 444 }, elevation: [297, 317, 308, 841], roads: 80, streams: 93,
+      towns: [hex(28, 28)], history: "1951년 2월 11일",
+      objectives: [["obj1", "횡성", 28, 28, 4], ["obj2", "350고지", 30, 14, 1], ["obj3", "315고지", 33, 21, 1], ["obj4", "295고지", 38, 12, 1]],
+    },
+  ]);
+  const dabu = coreData().maps[0];
+  expect(dabu.subtitle).toBe("낙동강 방어선 · 경북 칠곡");
+  expect(dabu.roads).toContain(hex(26, 13));
 });
 
 // 도감에 보이는 능력치와 근거 JSON의 칸
@@ -108,33 +124,13 @@ test("buildRoster gives a headquarters and every unit bought, and autoDeploy put
     const hq = items.findIndex((t) => t.branch === "hq");
     expect(items.map((_, i) => roster.filter((u) => u.item === i).length)).toEqual(items.map((t, i) => (i === hq ? 1 : picks[i] * t.units)));
     for (const map of MAP_IDS) for (const side of SIDES) {
-      const occ = new Uint8Array(ts.MAPS[map].n), hexes = Array.from(autoDeploy(map, side, f, Uint8Array.from(roster, (u) => u.item)));
+      const occ = new Uint8Array(coreData().maps.find((m) => m.id === map)!.terrain.length), hexes = Array.from(autoDeploy(map, side, f, Uint8Array.from(roster, (u) => u.item)));
       expect(hexes, `${f} ${map} ${side}`).toHaveLength(roster.length);
       hexes.forEach((i, k) => {
         expect(i >= 0 && canPlace(map, side, f, roster[k].item, i, occ), `${f} ${map} ${side} ${roster[k].name}`).toBe(true);
         occ[i] = 1;
       });
     }
-  }
-});
-
-test("zone and canPlace agree on every hex, for every item of every nation", () => {
-  for (const map of MAP_IDS) for (const side of SIDES) {
-    const m = ts.MAPS[map], occ = Uint8Array.from({ length: m.n }, (_, i) => Number(i % 3 === 0));
-    expect(Array.from(zone(map, side))).toEqual(ts.zone(m, side));
-    for (const f of FACTIONS) ts.NATIONS[f].items.forEach((it, k) => {
-      const hexes = (can: (i: number) => boolean) => Array.from(occ.keys()).filter(can);
-      expect(hexes((i) => canPlace(map, side, f, k, i, occ)), `${map} ${side} ${f}-${it.id}`).toEqual(hexes((i) => ts.canPlace(m, side, it, i, occ)));
-    });
-  }
-});
-
-test("dist agrees on every pair of hexes", () => {
-  for (const map of MAP_IDS) {
-    const m = ts.MAPS[map];
-    let wrong = 0;
-    for (let a = 0; a < m.n; a++) for (let b = 0; b < m.n; b++) if (dist(map, a, b) !== ts.dist(m, a, b)) wrong++;
-    expect(wrong, map).toBe(0);
   }
 });
 
