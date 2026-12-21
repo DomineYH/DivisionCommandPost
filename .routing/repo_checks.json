@@ -25,8 +25,14 @@
   },
   "branch_protection": {
     "require_review": true,
-    "required_status_checks": [],
-    "source": "gh api repos/DomineYH/DivisionCommandPost/branches/main/protection (2026-12-09)"
+    "required_status_checks": [
+      "typecheck",
+      "lint",
+      "test",
+      "engines",
+      "e2e"
+    ],
+    "source": "gh api repos/DomineYH/DivisionCommandPost/branches/main/protection (2026-12-21)"
   },
   "e2e": {
     "command": "npm run e2e",
