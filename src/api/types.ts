@@ -256,7 +256,9 @@ export type Replay = {
   end: { reason: EndReason; by: Side | null }; // by: 기권·몰수패를 낸 진영. 그 밖에는 null
   commanders: Record<Side, SideCommandSetup["mode"]>; // 전투 시작 때의 지휘 방식
   inputs: ReplayInput[];
-  endHash: string; // 실제 전투가 끝 상태에서 낸 해시. 재생기는 이 값과 맞춰 본다(재생 두 번의 자기 일치로 검증하지 않는다)
+  // 실제 전투가 끝 상태에서 낸 해시. CLI 재생기(crates/replay/src/main.rs)와 시험이 이 값과 맞춰 본다(재생 두 번의 자기 일치로 검증하지 않는다).
+  // 브라우저 재생기는 아직 맞춰 보지 않는다: 후속 #60
+  endHash: string;
 };
 
 // 재생기가 다시 먹이는 엔진 입력: 바깥에서 엔진으로 들어간 것 전부. 화면은 풀어 보지 않고 openReplay에 넘긴다.
@@ -291,7 +293,7 @@ export type ReplayFrame = {
 export interface ReplayPlayer {
   readonly duration: GameMinute;
   frame(at: GameMinute, view: ReplayView): ReplayFrame; // 동기. 뒤로 가면 가까운 저장점에서 다시 돈다
-  hash(): string; // 끝 상태 해시. Replay.endHash와 같아야 한다
+  hash(): string; // 끝 상태 해시. Replay.endHash와 같아야 하지만 재생기가 스스로 대조하지는 않는다(후속 #60)
 }
 
 // ── 외부 AI 기록 (본인 진영) ──
