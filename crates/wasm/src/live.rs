@@ -3,7 +3,7 @@
 
 use crate::names::*;
 use rules_core::battle::{AiAct, AiOrder, Battle, EndReason, Reject};
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_core::patrol_range;
 use rules_core::replay::{Command, Input, TimedInput};
 use rules_core::sight;
@@ -49,11 +49,11 @@ impl Live {
     /// `setup` has the `mapId`, `seed`, `sides` and `commanders` of a replay.
     pub fn new(setup: &str) -> Result<Live, Fail> {
         let v: Value = serde_json::from_str(setup).map_err(|_| "json")?;
-        let setup = rules_replay::setup(&DEMO, &v).map_err(|e| code(&e))?;
-        let b = Battle::new(&DEMO, &setup).map_err(|_| "setup")?;
+        let setup = rules_replay::setup(SHIPPED, &v).map_err(|e| code(&e))?;
+        let b = Battle::new(SHIPPED, &setup).map_err(|_| "setup")?;
         Ok(Live {
             cols: b.map().raw.cols,
-            sunset: (DEMO.scenarios[setup.map as usize].nf as i32 - 6) * 60,
+            sunset: (SHIPPED.scenarios[setup.map as usize].nf as i32 - 6) * 60,
             b,
             shown: Default::default(),
             events: Default::default(),

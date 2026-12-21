@@ -3,13 +3,13 @@
     "attacker": "builtin",
     "defender": "builtin"
   },
-  "dataVersion": "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
+  "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
   "duration": 90,
   "end": {
     "by": "attacker",
     "reason": "resign"
   },
-  "endHash": "78551b2280b28a429d177b62e5d33e238c44001125cb9ef9338c2cd7282777e5",
+  "endHash": "c17d9e42f3f00f266c363c14b7805dc2cc582c5286a7c188826115a6ce616245",
   "inputs": [
     {
       "at": 3,

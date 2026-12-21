@@ -109,9 +109,9 @@ fn annihilation() -> Value {
 }
 
 /// Every kind of input: a player who attacks what the side is shown, refreshed every other minute, hands the battle over to
-/// the AI and takes single units back.
+/// the AI and takes single units back. The only fixed replay with the Japanese.
 fn orders() -> Value {
-    let nations = ["rok", "kpa"];
+    let nations = ["rok", "ija"];
     let setup = setup("dabu", nations, picks(nations, [130, 100]), ["manual", "builtin"], 7);
     let mut b = Live::new(&setup.to_string()).unwrap();
     let mut attacks: Vec<(String, String)> = Vec::new();

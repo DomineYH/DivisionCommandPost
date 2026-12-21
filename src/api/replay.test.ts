@@ -115,6 +115,9 @@ test("C7: a record from another rule or data version is refused: the TypeScript 
   const { replay } = await liveBattle(0, 20);
   expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-1" }))).toEqual(["unavailable", "version"]);
   expect(await reject(openReplay({ ...replay, dataVersion: "demo-data-0" }))).toEqual(["unavailable", "version"]);
+  // 데모 자료의 해시: 교리 프로필이 들어가기 전과 뒤
+  for (const dataVersion of ["50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7", "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e"])
+    expect(await reject(openReplay({ ...replay, dataVersion }))).toEqual(["unavailable", "version"]);
   const old = demoBattle(1);
   await old.atk.resign(old.matchId);
   const m1 = await old.atk.replay(old.matchId);
@@ -127,7 +130,7 @@ test("C7: one fixed record of this version opens and replays to its expected end
   const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
   expect(replay).toMatchObject({ ruleVersion: "core-2", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("78551b2280b28a429d177b62e5d33e238c44001125cb9ef9338c2cd7282777e5");
+  expect(player.hash()).toBe("c17d9e42f3f00f266c363c14b7805dc2cc582c5286a7c188826115a6ce616245");
   expect(player.hash()).toBe(replay.endHash);
 });
 

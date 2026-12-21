@@ -17,8 +17,8 @@ test("past-1 is played out on first read, not at seed time, and ends as the dev 
   expect(sync.phase).toBe("ended");
   if (sync.phase !== "ended") return;
   expect(sync.result.verdict).toBe("win");
-  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 8, enemyLosses: 0 }, { objectives: 3, enemyLosses: 0 }]);
-  expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([533, 654]);
+  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 7, enemyLosses: 1 }, { objectives: 3, enemyLosses: 0 }]);
+  expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([416, 1043]);
 });
 
 // 지휘 방식 창(#28)이 쓰는 경기 종류별 전투. 리그전은 외부 AI 기록에 넷째 호출 실패의 대체 행까지 있다

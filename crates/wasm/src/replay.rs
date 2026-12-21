@@ -4,7 +4,7 @@
 use crate::names::*;
 use rules_core::battle::Battle;
 use rules_core::coef::DUR_MIN;
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_core::types::{SIDES, Side};
 use rules_core::view::SideView;
 use serde_json::{Value, json};
@@ -24,14 +24,14 @@ pub struct Replay {
 impl Replay {
     /// Walks nowhere yet: the first call that asks for a minute plays the battle up to it.
     pub fn open(json: &str) -> Result<Replay, Fail> {
-        let r = rules_replay::parse(&DEMO, json).map_err(|e| code(&e))?;
+        let r = rules_replay::parse(SHIPPED, json).map_err(|e| code(&e))?;
         if !(0..=DUR_MIN).contains(&r.duration) {
             return Err("duration");
         }
         if r.inputs.iter().any(|x| !(0..=r.duration).contains(&x.at)) {
             return Err("inputs");
         }
-        let b = Battle::new(&DEMO, &r.setup).map_err(|_| "setup")?;
+        let b = Battle::new(SHIPPED, &r.setup).map_err(|_| "setup")?;
         let mut p = Replay { r, b, fed: 0, saved: Vec::new() };
         p.feed()?;
         p.saved.push((p.b.save(), p.fed));
@@ -97,7 +97,7 @@ impl Replay {
         let near = (at / SAVE_EVERY).min(self.saved.len() as i32 - 1);
         if at < self.b.minute() || self.b.minute() < near * SAVE_EVERY {
             let (state, fed) = &self.saved[near as usize];
-            self.b = Battle::restore(&DEMO, self.r.setup.map, state).map_err(|_| "state")?;
+            self.b = Battle::restore(SHIPPED, self.r.setup.map, state).map_err(|_| "state")?;
             self.fed = *fed;
         }
         while self.b.minute() < at {

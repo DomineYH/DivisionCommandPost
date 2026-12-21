@@ -1,4 +1,4 @@
-import type { FactionId, GameApi, MatchId, MatchKind, Side, SideCommandSetup, UnitTypeId, UserId } from "@/api/types";
+import type { FactionId, GameApi, MapId, MatchId, MatchKind, Side, SideCommandSetup, UnitTypeId, UserId } from "@/api/types";
 import { creditsFor, SIDES, startBattle } from "@/api/fake/battle";
 import { GOOGLE_USER } from "@/api/fake/client";
 import { aiLoadout, DEFAULT_MAP } from "@/api/fake/data";
@@ -13,7 +13,7 @@ const DEV_NAME = "칠곡의밤";
 // 두 명이 이미 찬 공개 방의 코드. 생성 코드(4자)와 겹치지 않게 6자로 둔다
 const SEED_FULL_ROOM_CODE = "CHEOLW";
 
-// 전투 하나를 지금 시작한다(다부동, 180분). 편성·배치를 건너뛴다: 진영마다 데모 내장 AI의 편성(aiPick)과 코어의 자동 배치.
+// 전투 하나를 지금 시작한다(180분, mapId가 없으면 다부동). 편성·배치를 건너뛴다: 진영마다 데모 내장 AI의 편성(aiPick)과 코어의 자동 배치.
 // sim을 넘기면(테스트 대역) 그 전투를 쓰고, 편성은 그 부대들로 적는다.
 export function seedDemoMatch(
   srv: FakeServer,
@@ -22,6 +22,7 @@ export function seedDemoMatch(
     kind: MatchKind;
     attacker: UserId;
     defender: UserId | null;
+    mapId?: MapId;
     sim?: BattleSim;
     factions?: Record<Side, FactionId>;
     commanders?: Record<Side, SideCommandSetup>;
@@ -32,7 +33,7 @@ export function seedDemoMatch(
   const m = createMatch(srv, {
     id: o.id,
     kind: o.kind,
-    mapId: DEFAULT_MAP,
+    mapId: o.mapId ?? DEFAULT_MAP,
     season: "summer",
     credits: 100,
     speed: 1,
@@ -134,10 +135,10 @@ function seedDeployMatch(srv: FakeServer, id: MatchId, side: "attacker" | "defen
   submitLoadout(srv, m, "attacker", players.attacker, army("rok"));
 }
 
-// 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(북한군)에게 이긴 순위전. 양측 내장 AI의 180분 전투를 전투 길이만큼 전에 시작해 둔다.
+// 내 전적의 지난 전투(past-1): 개발 사용자(국군)가 방어측으로 다부동(상대의 이름, 북한군)에게 이긴 백마고지의 순위전. 양측 내장 AI의 180분 전투를 전투 길이만큼 전에 시작해 둔다.
 // seed 때 돌리지 않는다(화면을 열 때마다 seed한다): 처음 읽을 때 끝까지 따라잡는다.
 // 시드는 개발 사용자가 "승"(결정적 승이 아닌)이 되는 것으로 골랐다: 내 전적(data.ts)의 판정과 맞아야 한다.
-export const PAST_SEED = 0;
+export const PAST_SEED = 2;
 function seedPastMatch(srv: FakeServer) {
   const builtin = { mode: "builtin" } as const;
   seedDemoMatch(srv, {
@@ -145,6 +146,7 @@ function seedPastMatch(srv: FakeServer) {
     kind: "ranked",
     attacker: "user-seed-2" as UserId,
     defender: DEV_USER,
+    mapId: "baek" as MapId,
     factions: { attacker: "kpa", defender: "rok" },
     commanders: { attacker: builtin, defender: builtin },
     seed: PAST_SEED,

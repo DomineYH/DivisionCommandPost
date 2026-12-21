@@ -3,7 +3,7 @@
 
 use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::{Canon, sha256_hex};
-use crate::data::DEMO;
+use crate::data::{DEMO, DataSet};
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
@@ -38,19 +38,43 @@ pub fn core_hashes() -> String {
 }
 
 /// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker with
-/// 1.3 times the credits. For tests and probes, like `deployed`: the product does not make its `Setup` here.
-pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
-    let picks = |side: Side, credits| ai_pick(&DEMO.nations[nations[side as usize] as usize], credits);
+/// 1.3 times the credits. For tests and probes, like `deployed`: the product does not make its `Setup` here. The units are
+/// bought from `data`, so the battle must get the same one.
+pub fn auto_setup_of(
+    data: &DataSet,
+    map: MapId,
+    nations: [NationId; 2],
+    seed: u32,
+    credits: i32,
+    commanders: [Commander; 2],
+) -> Setup {
+    let picks = |side: Side, credits| ai_pick(&data.nations[nations[side as usize] as usize], credits);
     let more = round_div(credits as i64 * 13, 10) as i32;
-    deployed(map, nations, seed, [picks(Side::Attacker, more), picks(Side::Defender, credits)], commanders)
+    deployed_of(data, map, nations, seed, [picks(Side::Attacker, more), picks(Side::Defender, credits)], commanders)
 }
 
-/// Both sides deploy their picks automatically. Units are `u1`, `u2`, ...
+/// `auto_setup_of` the data that the TypeScript engine reads.
+pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
+    auto_setup_of(&DEMO, map, nations, seed, credits, commanders)
+}
+
+/// Both sides deploy their picks from `DEMO` automatically. Units are `u1`, `u2`, ...
 pub fn deployed(map: MapId, nations: [NationId; 2], seed: u32, picks: [Vec<u8>; 2], commanders: [Commander; 2]) -> Setup {
-    let m = prep_map(&DEMO.maps[map as usize]);
+    deployed_of(&DEMO, map, nations, seed, picks, commanders)
+}
+
+fn deployed_of(
+    data: &DataSet,
+    map: MapId,
+    nations: [NationId; 2],
+    seed: u32,
+    picks: [Vec<u8>; 2],
+    commanders: [Commander; 2],
+) -> Setup {
+    let m = prep_map(&data.maps[map as usize]);
     let mut units = Vec::new();
     for (side, picks) in SIDES.into_iter().zip(&picks) {
-        let n = &DEMO.nations[nations[side as usize] as usize];
+        let n = &data.nations[nations[side as usize] as usize];
         let roster = build_roster(n, picks);
         let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
         for (e, at) in roster.into_iter().zip(auto_deploy(&m, side, &items)) {
