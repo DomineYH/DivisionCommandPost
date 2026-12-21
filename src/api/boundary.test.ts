@@ -7,9 +7,9 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const eslint = new ESLint();
 
-async function restrictedImports(filePath: string, source: string) {
+async function restrictedImports(filePath: string, source: string, rule = "no-restricted-imports") {
   const [result] = await eslint.lintText(`import { x } from "${source}";\nexport { x };\n`, { filePath });
-  return result.messages.filter((m) => m.ruleId === "no-restricted-imports");
+  return result.messages.filter((m) => m.ruleId === rule);
 }
 
 const outside = ["app/battle/page.tsx", "src/components/X.tsx"];
@@ -31,9 +31,9 @@ test.each([...outside, "src/api/index.ts"])("%s may import @/api", async (file) 
   expect(await restrictedImports(file, "@/api")).toHaveLength(0);
 });
 
-// 각본 대역과 TS 엔진 대역은 테스트 전용이다. 운영 경로(방·시드·서버·재생기)는 WasmSim만 만든다 (#24 계획 7장 K2, #49).
+// 각본 대역은 테스트 전용이다. 운영 경로(방·시드·서버·재생기)는 WasmSim만 만든다 (#24 계획 7장 K2, #49).
 const production = ["src/api/fake/rooms.ts", "src/api/fake/seed.ts", "src/api/fake/battle.ts", "src/api/fake/wasmSim.ts", "src/api/index.ts", "src/api/replayPlayer.ts", "src/api/core/data.ts"];
-const doubles = ["@/api/fake/scripted", "./scripted", "@/api/fake/script", "./script", "@/api/fake/testkit", "@/api/fake/engineSim", "./engineSim", "@/api/fake/fromTruth", "./fromTruth"];
+const doubles = ["@/api/fake/scripted", "./scripted", "@/api/fake/script", "./script", "@/api/fake/testkit", "@/api/fake/fromTruth", "./fromTruth"];
 test.each(production.flatMap((file) => doubles.map((source) => [file, source])))("%s may not import %s", async (file, source) => {
   expect(await restrictedImports(file, source)).toHaveLength(1);
 });
@@ -52,4 +52,8 @@ test("only the catalog reads the notes, and nothing that runs reads the guidance
 // M1의 데모와 그 TS 규칙 엔진은 걷어냈다 (#55). 규칙은 crates/core에만 있다.
 test.each(["src/engine", "Demo", "scripts/extract-demo-data.mjs", "src/api/fake/engineSim.ts"])("%s is gone", (path) => {
   expect(existsSync(path)).toBe(false);
+});
+test.each(["src/api/fake/wasmSim.ts", "src/api/fake/leaks.test.ts", "src/components/X.tsx", "e2e/x.spec.ts", "scripts/x.mjs"])("%s may not import a TypeScript engine", async (file) => {
+  for (const source of ["@/engine", "@/engine/battle", "../engine", "../../src/engine/data/maps"])
+    expect(await restrictedImports(file, source, "@typescript-eslint/no-restricted-imports"), source).toHaveLength(1);
 });
