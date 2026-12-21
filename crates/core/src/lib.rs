@@ -9,7 +9,7 @@ pub mod coef;
 pub mod combat;
 pub mod data;
 mod data_catalog;
-mod data_demo;
+mod data_fixed;
 pub mod decode;
 pub mod deploy;
 pub mod fx;

@@ -2,7 +2,7 @@
 
 use crate::battle::{Battle, Out, Setup, SideSetup, UnitSetup};
 use crate::canon::Canon;
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::probe::deployed;
 use crate::replay::Command;
 use crate::state::*;
@@ -25,12 +25,12 @@ pub fn place(units: &[Put], commanders: [Commander; 2], seed: u32) -> Battle {
     let nations = [NationId::Rok, NationId::Kpa];
     let unit = |(i, &(side, id, q, r)): (usize, &Put)| {
         let name = format!("u{}", i + 1);
-        let item = DEMO.nations[nations[side as usize] as usize].items.iter().position(|it| it.id == id).unwrap() as u8;
+        let item = FIXED.nations[nations[side as usize] as usize].items.iter().position(|it| it.id == id).unwrap() as u8;
         UnitSetup { id: name.clone(), side, item, name, grp: String::new(), idx: Some(hex(q, r)) }
     };
     let side = |k: usize| SideSetup { nation: nations[k], commander: commanders[k] };
     let units = units.iter().enumerate().map(unit).collect();
-    Battle::new(&DEMO, &Setup { map: MapId::Baek, seed, sides: [side(0), side(1)], units }).unwrap()
+    Battle::new(&FIXED, &Setup { map: MapId::Baek, seed, sides: [side(0), side(1)], units }).unwrap()
 }
 
 /// The same with `KEEP` as the last units. The weather stays clear and nobody is dug in, so that in column 24 infantry
@@ -63,7 +63,7 @@ pub fn dabu(commanders: [Commander; 2]) -> Setup {
             "rec" => 1,
             _ => (id == gun) as u8,
         };
-        DEMO.nations[n as usize].items.iter().map(|it| count(it.id)).collect()
+        FIXED.nations[n as usize].items.iter().map(|it| count(it.id)).collect()
     };
     deployed(MapId::Dabu, nations, 1, [buy(nations[0], "m3"), buy(nations[1], "a76")], commanders)
 }

@@ -24,7 +24,7 @@ pub fn versions() -> String {
 
 #[wasm_bindgen(js_name = coreHashes)]
 pub fn core_hashes() -> String {
-    rules_core::probe::core_hashes()
+    rules_core::probe::core_hashes(SHIPPED)
 }
 
 /// The end hash of the replay in `bytes` (`replay::replay_bytes`), or `error: ...`.

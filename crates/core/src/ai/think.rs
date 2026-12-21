@@ -221,7 +221,7 @@ mod tests {
     use super::*;
     use crate::ai::Doctrine;
     use crate::battle::Battle;
-    use crate::data::{DEMO, DataSet};
+    use crate::data::{DataSet, FIXED};
     use crate::probe::auto_setup;
     use crate::types::{MapId, NationId, SIDES};
 
@@ -254,10 +254,10 @@ mod tests {
     }
 
     #[test]
-    fn the_demo_needs_the_ratios_of_the_typescript_engine() {
+    fn the_fixed_data_need_the_ratios_of_the_typescript_engine() {
         let mut cases = 0;
-        for n in DEMO.nations {
-            for ((side, dark, wait), got) in needed(&DEMO, n.key) {
+        for n in FIXED.nations {
+            for ((side, dark, wait), got) in needed(&FIXED, n.key) {
                 assert_eq!(got, by_night_factor(n.night, dark, side, wait as i64), "{:?} {side:?} dark {dark} wait {wait}", n.key);
                 cases += 1;
             }
@@ -265,11 +265,11 @@ mod tests {
         assert_eq!(cases, 144);
     }
 
-    /// Without a finding the ROK of the demo fights at night as by day, though its night factor is weak.
+    /// Without a finding the ROK of `FIXED` fights at night as by day, though its night factor is weak.
     #[test]
     fn no_finding_is_the_middle_grade() {
         const NONE: Doctrine = Doctrine::new(None, None, None, None, None, None);
-        static BARE: DataSet = DataSet { doctrine: &[NONE; 4], ..DEMO };
+        static BARE: DataSet = DataSet { doctrine: &[NONE; 4], ..FIXED };
         for ((side, dark, wait), got) in needed(&BARE, NationId::Rok) {
             assert_eq!(got, by_night_factor(Fx::ONE, dark, side, wait as i64), "{side:?} dark {dark} wait {wait}");
         }

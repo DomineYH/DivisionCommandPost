@@ -1,10 +1,12 @@
-//! The core against values taken from the TypeScript engine. `src/engine/core-fixtures.test.ts` writes the fixtures
-//! and keeps them equal to that engine, `src/api/fake/fog.core-fixtures.test.ts` does so for `fog.json`; nothing here
-//! generates an expected value.
+//! The core against the values that the TypeScript engine of M1 gave last: `fixtures/*.json`, a frozen baseline that nothing
+//! here generates. Only that engine can make it again. The last commit known to have it is
+//! 52564b3ee9666e7b2a8b9331a42f5af11e022973: `src/engine/core-fixtures.test.ts`, and for `fog.json` and `view.json`
+//! `src/api/fake/fog.core-fixtures.test.ts`. When a rule is changed on purpose and a test here breaks, do not edit its
+//! values: write down why, and delete that test with the fixture data that only it reads.
 
 use rules_core::battle::{Battle, Env, Setup, SideSetup, UnitSetup};
 use rules_core::combat::{Defender, estimate};
-use rules_core::data::DEMO;
+use rules_core::data::FIXED;
 use rules_core::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use rules_core::fx::{Fx, pow_neg09, pow09};
 use rules_core::hex::{Map, dist, los, prep_map};
@@ -40,11 +42,11 @@ fn key(x: impl std::fmt::Debug) -> String {
 }
 
 fn nation(v: &Value) -> &'static Nation {
-    DEMO.nations.iter().find(|n| key(n.key) == *v).unwrap()
+    FIXED.nations.iter().find(|n| key(n.key) == *v).unwrap()
 }
 
 fn map_id(v: &Value) -> usize {
-    DEMO.maps.iter().position(|m| key(m.id) == *v).unwrap()
+    FIXED.maps.iter().position(|m| key(m.id) == *v).unwrap()
 }
 
 fn side(v: &Value) -> Side {
@@ -123,23 +125,23 @@ fn demo_data() {
         })
     };
     let f = fixture("data");
-    assert_eq!(json!(DEMO.nations.iter().map(nation).collect::<Vec<_>>()), f["nations"]);
-    assert_eq!(json!(DEMO.scenarios.iter().map(scenario).collect::<Vec<_>>()), f["scenarios"]);
+    assert_eq!(json!(FIXED.nations.iter().map(nation).collect::<Vec<_>>()), f["nations"]);
+    assert_eq!(json!(FIXED.scenarios.iter().map(scenario).collect::<Vec<_>>()), f["scenarios"]);
     let wx = |w: &WxDef| json!({ "n": w.n, "spot": w.spot.raw(), "art": w.art.raw() });
-    assert_eq!(json!(DEMO.wx.iter().map(wx).collect::<Vec<_>>()), f["wx"]);
-    assert_eq!(json!(DEMO.maps.iter().map(map).collect::<Vec<_>>()), f["maps"]);
+    assert_eq!(json!(FIXED.wx.iter().map(wx).collect::<Vec<_>>()), f["wx"]);
+    assert_eq!(json!(FIXED.maps.iter().map(map).collect::<Vec<_>>()), f["maps"]);
     // Tables are indexed by the enum number.
-    for (i, n) in DEMO.nations.iter().enumerate() {
+    for (i, n) in FIXED.nations.iter().enumerate() {
         assert_eq!(n.key as usize, i);
     }
-    for (i, m) in DEMO.maps.iter().enumerate() {
+    for (i, m) in FIXED.maps.iter().enumerate() {
         assert_eq!(m.id as usize, i);
     }
 }
 
 #[test]
 fn prepared_maps() {
-    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+    for (raw, f) in FIXED.maps.iter().zip(rows(&fixture("hex"))) {
         let m = prep_map(raw);
         assert_eq!(bits(m.town.iter().map(|&x| x == 1)), f["townA"], "{}", f["id"]);
         assert_eq!((json!(m.cx), json!(m.cz)), (f["cx"].clone(), f["cz"].clone()), "{}", f["id"]);
@@ -149,7 +151,7 @@ fn prepared_maps() {
 
 #[test]
 fn distances() {
-    for (raw, f) in DEMO.maps.iter().zip(rows(&fixture("hex"))) {
+    for (raw, f) in FIXED.maps.iter().zip(rows(&fixture("hex"))) {
         let m = prep_map(raw);
         assert_eq!(rows(&f["pairs"]).len(), 3000);
         for p in rows(&f["pairs"]) {
@@ -177,7 +179,7 @@ fn has_tie(m: &Map, a: usize, b: usize) -> bool {
 /// Line of sight differs from the TypeScript engine only where that engine's float error breaks a tie.
 #[test]
 fn line_of_sight_differs_only_on_ties() {
-    for ((raw, f), differ) in DEMO.maps.iter().zip(rows(&fixture("hex"))).zip([6, 2, 3]) {
+    for ((raw, f), differ) in FIXED.maps.iter().zip(rows(&fixture("hex"))).zip([6, 2, 3]) {
         let m = prep_map(raw);
         let (mut off, mut ties) = (0, 0);
         for p in rows(&f["pairs"]) {
@@ -198,7 +200,7 @@ fn line_of_sight_differs_only_on_ties() {
 #[test]
 fn line_of_sight_regressions() {
     let f = fixture("hex");
-    let m = prep_map(&DEMO.maps[MapId::Dabu as usize]);
+    let m = prep_map(&FIXED.maps[MapId::Dabu as usize]);
     let ts: Vec<i64> = rows(&f[0]["notable"]).iter().map(|p| int(&p[3])).collect();
     assert_eq!(ts, [0, 1, los(&m, 87, 175) as i64]);
     assert!(los(&m, 1, 120));
@@ -212,7 +214,7 @@ fn weather_exactly() {
     assert_eq!(rows(&f).len(), 300);
     for w in rows(&f) {
         let mut rng = Rng::from_seed(int(&w["seed"]) as u32);
-        let got: Vec<_> = gen_weather(&DEMO.scenarios[map_id(&w["map"])], &mut rng, 13).iter().map(|x| json!([key(x.k), x.temp, x.h])).collect();
+        let got: Vec<_> = gen_weather(&FIXED.scenarios[map_id(&w["map"])], &mut rng, 13).iter().map(|x| json!([key(x.k), x.temp, x.h])).collect();
         assert_eq!(json!(got), w["wx"], "{} seed {}", w["map"], w["seed"]);
         assert_eq!(rng.state() as i64, int(&w["state"]), "{} seed {}", w["map"], w["seed"]);
     }
@@ -244,7 +246,7 @@ fn automatic_deployment() {
     let f = fixture("deploy");
     assert_eq!(rows(&f["autoDeploy"]).len(), 144);
     for f in rows(&f["autoDeploy"]) {
-        let (m, n) = (prep_map(&DEMO.maps[map_id(&f["map"])]), nation(&f["nation"]));
+        let (m, n) = (prep_map(&FIXED.maps[map_id(&f["map"])]), nation(&f["nation"]));
         let roster = build_roster(n, &counts(&f["picks"]));
         let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
         let label = format!("{} {} {} {}", f["map"], f["nation"], f["side"], f["picks"]);
@@ -257,8 +259,8 @@ fn placeable_hexes() {
     let f = fixture("deploy");
     assert_eq!(rows(&f["canPlace"]).len(), 24);
     for f in rows(&f["canPlace"]) {
-        let m = prep_map(&DEMO.maps[map_id(&f["map"])]);
-        let t = DEMO.nations.iter().flat_map(|n| n.items).find(|t| key(t.mv) == f["mv"]).unwrap();
+        let m = prep_map(&FIXED.maps[map_id(&f["map"])]);
+        let t = FIXED.nations.iter().flat_map(|n| n.items).find(|t| key(t.mv) == f["mv"]).unwrap();
         let free = vec![0; m.n()];
         let cells = bits((0..m.n()).map(|i| can_place(&m, side(&f["side"]), t, i, &free)));
         assert_eq!(cells, f["cells"], "{} {} {}", f["map"], f["side"], f["mv"]);
@@ -274,17 +276,17 @@ fn wx_kind(v: &Value) -> WxKind {
 
 /// A state whose unit `i` is item `i` of the nation.
 fn one_of_each(map: MapId, nation: NationId) -> State {
-    let items = DEMO.nations[nation as usize].items;
+    let items = FIXED.nations[nation as usize].items;
     let unit = |i: usize| UnitSetup { id: i.to_string(), side: Side::Attacker, item: i as u8, name: "".into(), grp: "".into(), idx: Some(0) };
     let side = || SideSetup { nation, commander: Commander::Manual };
     let setup = Setup { map, seed: 1, sides: [side(), side()], units: (0..items.len()).map(unit).collect() };
-    Battle::new(&DEMO, &setup).unwrap().state().clone()
+    Battle::new(&FIXED, &setup).unwrap().state().clone()
 }
 
 #[test]
 fn step_costs() {
-    let envs: Vec<Env> = DEMO.maps.iter().map(|m| Env::new(&DEMO, m.id)).collect();
-    let mut states: Vec<Vec<State>> = DEMO.maps.iter().map(|m| DEMO.nations.iter().map(|n| one_of_each(m.id, n.key)).collect()).collect();
+    let envs: Vec<Env> = FIXED.maps.iter().map(|m| Env::new(&FIXED, m.id)).collect();
+    let mut states: Vec<Vec<State>> = FIXED.maps.iter().map(|m| FIXED.nations.iter().map(|n| one_of_each(m.id, n.key)).collect()).collect();
     let f = fixture("move");
     assert_eq!(rows(&f).len(), 3000);
     let (mut worst, mut closed, mut on_road, mut stream, mut up) = (0, 0, 0, 0, 0);
@@ -314,23 +316,23 @@ fn step_costs() {
 /// The example of ADR 0001, decision 1: rounding the coefficients first would give 77 ticks.
 #[test]
 fn a_step_that_takes_a_whole_number_of_minutes() {
-    let env = Env::new(&DEMO, MapId::Dabu);
+    let env = Env::new(&FIXED, MapId::Dabu);
     let mut s = one_of_each(MapId::Dabu, NationId::Rok);
     (s.wx.k, s.night) = (WxKind::Clear, false);
-    let infantry = s.units.iter().find(|u| DEMO.nations[0].items[u.item as usize].id == "reg").unwrap();
+    let infantry = s.units.iter().find(|u| FIXED.nations[0].items[u.item as usize].id == "reg").unwrap();
     let cost = hex_minutes(&env, &s, infantry, 554, 553).unwrap();
     assert_eq!((cost.minutes(2), cost.ticks(2)), (Fx::from_int(19), 76));
 }
 
 #[test]
 fn spotting_ranges() {
-    let env = Env::new(&DEMO, MapId::Baek);
+    let env = Env::new(&FIXED, MapId::Baek);
     let f = fixture("vision");
     assert_eq!(rows(&f).len(), 36);
     let mut s = one_of_each(MapId::Baek, NationId::Rok);
     for row in rows(&f) {
         (s.wx.k, s.night) = (wx_kind(&row[2]), int(&row[1]) == 1);
-        let o = s.units.iter().find(|u| DEMO.nations[0].items[u.item as usize].spot as i64 == int(&row[0])).unwrap();
+        let o = s.units.iter().find(|u| FIXED.nations[0].items[u.item as usize].spot as i64 == int(&row[0])).unwrap();
         assert_eq!(base_range(&env, &s, o) as i64, int(&row[3]), "{row}");
     }
 }
@@ -339,8 +341,8 @@ fn spotting_ranges() {
 /// quarters of a percent.
 #[test]
 fn force_ratios() {
-    let envs: Vec<Env> = DEMO.maps.iter().map(|m| Env::new(&DEMO, m.id)).collect();
-    let mut states: Vec<State> = DEMO.maps.iter().map(|m| one_of_each(m.id, NationId::Rok)).collect();
+    let envs: Vec<Env> = FIXED.maps.iter().map(|m| Env::new(&FIXED, m.id)).collect();
+    let mut states: Vec<State> = FIXED.maps.iter().map(|m| one_of_each(m.id, NationId::Rok)).collect();
     let model = states[0].units[0].clone();
     let f = fixture("combat");
     assert_eq!(rows(&f).len(), 2000);
@@ -385,7 +387,7 @@ fn the_sight_of_a_side() {
         };
         let sides = [(); 2].map(|_| SideSetup { nation: NationId::Rok, commander: Commander::Manual });
         let setup = Setup { map: MapId::Baek, seed: 1, sides, units: (0..13).map(unit).collect() };
-        let mut s = Battle::new(&DEMO, &setup).unwrap().state().clone();
+        let mut s = Battle::new(&FIXED, &setup).unwrap().state().clone();
         let (mut sight, mut last) = (Sight::default(), 0);
         for step in rows(&case["steps"]) {
             let label = format!("{} minute {}", case["name"], step["minute"]);

@@ -3,7 +3,7 @@
 
 use super::kit::*;
 use crate::battle::{AiAct, AiOrder, AiReason, Battle, Event, Out, Setup, SideSetup, UnitSetup};
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::replay::Command;
 use crate::rng::Rng;
@@ -291,7 +291,7 @@ fn remaining_ticks_of_any_size_are_shown() {
             (u.next, u.step_el, u.step_ticks) = (Some(hex(24, 12)), step_el, step_ticks);
             u.patrol = Some(Patrol { idx: hex(24, 12), from: hex(24, 13), t0: 4, eta });
         });
-        let back = Battle::restore(&DEMO, MapId::Baek, &b.save()).unwrap();
+        let back = Battle::restore(&FIXED, MapId::Baek, &b.save()).unwrap();
         let u = &back.view(Attacker).units[0];
         (u.next_hex_at.unwrap() - back.minute(), u.patrol.as_ref().unwrap().returns_at)
     };
@@ -304,7 +304,7 @@ fn remaining_ticks_of_any_size_are_shown() {
 
 #[test]
 fn next_hex_at_is_the_minute_the_unit_arrives() {
-    let mut b = Battle::new(&DEMO, &dabu([Commander::Builtin; 2])).unwrap();
+    let mut b = Battle::new(&FIXED, &dabu([Commander::Builtin; 2])).unwrap();
     let (mut arrivals, mut waits) = (0, 0);
     for _ in 0..300 {
         let before = SIDES.map(|side| b.view(side));
@@ -332,7 +332,7 @@ fn next_hex_at_is_the_minute_the_unit_arrives() {
 }
 
 fn nation(v: &Value) -> &'static Nation {
-    DEMO.nations.iter().find(|n| format!("{:?}", n.key).to_lowercase() == *v).unwrap()
+    FIXED.nations.iter().find(|n| format!("{:?}", n.key).to_lowercase() == *v).unwrap()
 }
 
 /// The figures of own units against those of the TypeScript server. The fixture counts in quarters.
@@ -354,7 +354,7 @@ fn figures_of_own_units() {
         };
         let sides = [0, 1].map(|k| SideSetup { nation: nation(&battle["nations"][k]).key, commander: Commander::Manual });
         let setup = Setup { map: MapId::Baek, seed: 1, sides, units: units.iter().enumerate().map(put).collect() };
-        let mut b = Battle::new(&DEMO, &setup).unwrap();
+        let mut b = Battle::new(&FIXED, &setup).unwrap();
         edit(&mut b, |s| {
             for (u, x) in s.units.iter_mut().zip(units) {
                 let x = &x[2];
@@ -396,7 +396,7 @@ fn losses_make_a_point_for_every_800_men() {
         s.obj_owner[0] = Attacker;
         s.units[4].alive = false;
     });
-    let vp: Vec<i32> = DEMO.maps[MapId::Baek as usize].objs.iter().map(|o| o.vp).collect();
+    let vp: Vec<i32> = FIXED.maps[MapId::Baek as usize].objs.iter().map(|o| o.vp).collect();
     let rest = vp[1..].iter().sum();
     let score = |objectives, enemy_losses| Score { objectives, enemy_losses };
     assert_eq!(b.view(Attacker).score, [score(vp[0], 0), score(rest, 2)]);
@@ -417,7 +417,7 @@ fn deployment_shows_the_units_of_the_side() {
     for side in SIDES {
         let mut own: Vec<UnitSetup> = setup.units.iter().filter(|u| u.side == side).cloned().collect();
         own[0].idx = None;
-        let n = DEMO.nations.iter().find(|n| n.key == setup.sides[side as usize].nation).unwrap();
+        let n = FIXED.nations.iter().find(|n| n.key == setup.sides[side as usize].nation).unwrap();
         let shown = deploy_view(n, &own);
         assert_eq!(shown.len(), own.len());
         for (u, x) in shown.iter().zip(&own) {
@@ -437,6 +437,6 @@ fn deployment_shows_the_units_of_the_side() {
 fn a_unit_that_was_not_deployed_has_no_hex() {
     let mut setup = dabu(MANUAL);
     setup.units[0].idx = None;
-    let u = &Battle::new(&DEMO, &setup).unwrap().view(Attacker).units[0];
+    let u = &Battle::new(&FIXED, &setup).unwrap().view(Attacker).units[0];
     assert_eq!((u.hex, u.status), (None, Status::Destroyed));
 }
