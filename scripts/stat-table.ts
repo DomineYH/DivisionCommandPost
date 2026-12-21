@@ -121,7 +121,7 @@ const FORMULAS: Formula[] = [
 
 const LOW_HIGH = ["낮음", "중간", "높음"];
 // 진영 값의 등급 척도. 배율은 모두 초안(사용자 승인 대기)이다. from: 다른 매개변수의 등급을 함께 쓴다.
-const PARAMS: { id: string; label: string; scope: "성향값" | "행동 매개변수"; accept: string; levels?: string[]; scale?: number[]; from?: string }[] = [
+export const PARAMS: { id: string; label: string; scope: "성향값" | "행동 매개변수"; accept: string; levels?: string[]; scale?: number[]; from?: string }[] = [
   { id: "night", label: "야간 전투 배율", scope: "성향값", accept: "야간 전투의 훈련·숙련 서술. 야간 공격을 선호했다는 서술은 아래 야간 공격 선호도로 보낸다", levels: LOW_HIGH, scale: [0.8, 1, 1.25] },
   { id: "supply", label: "탄약 보충 속도", scope: "성향값", accept: "포병 탄약의 보급 상태 서술. 식량·소화기 보급은 쓰지 않는다", levels: ["부족", "보통", "양호"], scale: [0.18, 0.25, 0.4] },
   { id: "stealth", label: "은폐", scope: "성향값", accept: "위장·은폐 규율이나 접촉 전 미발견의 서술", levels: ["없음", "있음"], scale: [0, 1] },

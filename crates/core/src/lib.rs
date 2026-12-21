@@ -8,6 +8,7 @@ pub mod canon;
 pub mod coef;
 pub mod combat;
 pub mod data;
+mod data_catalog;
 mod data_demo;
 pub mod decode;
 pub mod deploy;
