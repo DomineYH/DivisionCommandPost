@@ -40,7 +40,7 @@ test("준비한 전장은 데모 prepMap과 같다", () => {
 });
 
 test("전장 JSON은 칸 자료만이라 작다(번들에 픽셀 고도가 들어가지 않는다)", () => {
-  for (const id of ["dabu", "baek", "hoeng"]) expect(statSync(new URL(`./data/maps/${id}.json`, import.meta.url)).size).toBeLessThan(16_000);
+  for (const id of ["dabu", "baek", "hoeng"]) expect(statSync(new URL(`../../docs/research/data/maps/${id}.json`, import.meta.url)).size).toBeLessThan(16_000);
 });
 
 test("오라클 패치는 find가 정확히 한 번 나와야 적용된다", () => {

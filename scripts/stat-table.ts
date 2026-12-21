@@ -317,7 +317,7 @@ const at = (path: string) => new URL(`../${path}`, import.meta.url);
 export const DOC = at("docs/research/stat-formulas.md");
 export function load(): Data {
   const json = (path: string) => JSON.parse(readFileSync(at(path), "utf8"));
-  const nations: Data["nations"] = json("src/engine/data/nations.json");
+  const nations: Data["nations"] = json("docs/research/data/nations.json");
   const records = Object.keys(nations).flatMap((k) => json(`docs/research/data/${k}.records.json`).records as Rec[]);
   return { records: Object.fromEntries(records.map((r) => [r.id, r])), inputs: json("docs/research/data/stat-inputs.json"), nations };
 }
