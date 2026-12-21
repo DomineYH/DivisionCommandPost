@@ -134,6 +134,14 @@ test("C7: one fixed record of this version opens and replays to its expected end
   expect(player.hash()).toBe(replay.endHash);
 });
 
+test("seeking outside the record or between minutes stops at a whole minute of the record", async () => {
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const player = await openReplay(replay);
+  // WASM 경계의 i32 변환은 2 ** 32를 0으로, 5 - 2 ** 32를 5로 감는다
+  const seeks = [[2 ** 32, 90], [Infinity, 90], [91, 90], [5 - 2 ** 32, 0], [-1, 0], [-0.5, 0], [NaN, 0], [59.9, 59]];
+  expect(seeks.map(([at]) => [at, player.frame(at, "all").at])).toEqual(seeks);
+});
+
 test("a deployment that does not match the loadout's roster is refused, not patched", async () => {
   const { replay } = await liveBattle(0, 20);
   const swapped = structuredClone(replay);
