@@ -96,16 +96,6 @@ test("지침문은 등급이 있는 행동 매개변수마다 한 문장이고 �
   }
 });
 
-test("데모의 교리는 야간 전투 배율에서 온다: 0.85와 1.1은 중간 등급이고 나머지 다섯은 비운다", () => {
-  const rok = (night: number) => {
-    const d = structuredClone(data);
-    d.nations.rok.night = night;
-    return generate(d)["crates/core/src/data_demo.rs"].match(/Doctrine::new\((.*)\)/)![1];
-  };
-  const grades = [0.8, 0.84, 0.85, 0.86, 1, 1.09, 1.1, 1.11, 1.25].map(rok);
-  expect(grades).toEqual([0, 0, 1, 1, 1, 1, 1, 2, 2].map((g) => `Some(${g}), None, None, None, None, None`));
-});
-
 describe("생성기는 코어의 가정을 어기는 자료를 거절한다", () => {
   const broken = (change: (nations: ReturnType<typeof load>["nations"]) => void) => () => {
     const d = structuredClone(data);

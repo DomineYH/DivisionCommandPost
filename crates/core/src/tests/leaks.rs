@@ -2,7 +2,7 @@
 
 use super::kit::*;
 use crate::battle::{Battle, Event};
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::replay::Command;
 use crate::rng::Rng;
@@ -105,7 +105,7 @@ fn check(b: &Battle, side: Side, out: &SideOut, raw: &[Event], then: &mut Vec<Ve
 
 #[test]
 fn invariants_each_side_is_shown_only_what_it_observes() {
-    let mut b = Battle::new(&DEMO, &dabu([Commander::Builtin; 2])).unwrap();
+    let mut b = Battle::new(&FIXED, &dabu([Commander::Builtin; 2])).unwrap();
     let mut then = [Vec::new(), Vec::new()];
     let mut sums = [Checked::default(), Checked::default()];
     for minute in 0..=300 {
@@ -128,7 +128,7 @@ fn invariants_each_side_is_shown_only_what_it_observes() {
 /// Everything that the side does not know is replaced, every quarter of an hour of a battle.
 #[test]
 fn the_view_does_not_read_the_enemy_units() {
-    let mut b = Battle::new(&DEMO, &dabu([Commander::Builtin; 2])).unwrap();
+    let mut b = Battle::new(&FIXED, &dabu([Commander::Builtin; 2])).unwrap();
     let mut contacts = [0, 0];
     for _ in 0..20 {
         steps(&mut b, 15);

@@ -14,9 +14,14 @@ if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|
   exit 1
 fi
 # Doctrine is for the built-in AI alone: no order and no fight may look at it. The compiler keeps its fields to `ai`; this
-# keeps the rest from passing it around. Allowed are its declaration in the data set, the generated data and the tests.
-if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | grep -vE '^crates/core/src/data(_demo|_catalog)?\.rs:'; then
+# keeps the rest from passing it around. Allowed are its declaration in the data set, the two data files and the tests.
+if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | grep -vE '^crates/core/src/data(_fixed|_catalog)?\.rs:'; then
   echo "engines: doctrine named outside crates/core/src/ai" >&2
+  exit 1
+fi
+# The fixed data are for the tests of the core alone: what the product runs reads SHIPPED.
+if grep -rnE 'FIXED|data_fixed' crates/wasm/src crates/replay/src; then
+  echo "engines: the fixed test data named in the product" >&2
   exit 1
 fi
 

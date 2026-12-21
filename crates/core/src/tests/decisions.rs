@@ -2,7 +2,7 @@
 
 use super::kit::*;
 use crate::battle::{AiAct, AiOrder, Battle, Reject};
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::hex::dist;
 use crate::probe::auto_setup;
@@ -328,7 +328,7 @@ fn d5_each_side_picks_its_commander() {
     // Half an hour. Returns the orders of the AI.
     let run = |commanders, manual: &[&str]| {
         let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders);
-        let mut b = Battle::new(&DEMO, &setup).unwrap();
+        let mut b = Battle::new(&FIXED, &setup).unwrap();
         manual.iter().for_each(|id| b.set_manual(id, true));
         steps(&mut b, 30);
         let orders = b.take_ai_orders();

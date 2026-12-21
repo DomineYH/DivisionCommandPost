@@ -3,7 +3,7 @@
 
 use rules_core::battle::{Battle, EndReason, Setup};
 use rules_core::canon::Canon;
-use rules_core::data::DEMO;
+use rules_core::data::FIXED;
 use rules_core::decode::decode;
 use rules_core::fx::Fx;
 use rules_core::probe::auto_setup;
@@ -25,7 +25,7 @@ fn setup(seed: u32, commanders: [Commander; 2]) -> Setup {
 }
 
 fn battle(seed: u32) -> Battle {
-    Battle::new(&DEMO, &setup(seed, [Manual; 2])).unwrap()
+    Battle::new(&FIXED, &setup(seed, [Manual; 2])).unwrap()
 }
 
 /// Moves, attacks, fire, patrols and stops, some of them refused, with changes of commander and units under manual
@@ -94,7 +94,7 @@ fn play(b: &mut Battle, inputs: &[TimedInput], until: i32) {
 
 /// The hashes of every hour.
 fn hashes(setup: &Setup, inputs: &[TimedInput]) -> Vec<String> {
-    let mut b = Battle::new(&DEMO, setup).unwrap();
+    let mut b = Battle::new(&FIXED, setup).unwrap();
     let hour = |h| {
         play(&mut b, inputs, h * 60);
         b.hash()
@@ -181,7 +181,7 @@ fn d7_a_restored_battle_goes_on_like_the_one_that_was_saved() {
     assert!(s.sight.iter().all(|x| !x.contacts.is_empty() && !x.ghosts.is_empty() && x.seen_loss > Fx::ZERO));
     let issued = s.sight.each_ref().map(|x| x.issued);
     let saved = b.save();
-    let mut back = Battle::restore(&DEMO, MapId::Baek, &saved).unwrap();
+    let mut back = Battle::restore(&FIXED, MapId::Baek, &saved).unwrap();
     b.take_side(Attacker);
     b.take_side(Defender);
     for minute in SAVED..=SAVED + 60 {
@@ -204,12 +204,12 @@ fn d7_a_restored_battle_goes_on_like_the_one_that_was_saved() {
 fn d4_d8_whole_battles_are_restored_every_hour_and_end() {
     use NationId::{Kpa, Pva, Rok};
     for (map, nations) in [(MapId::Dabu, [Rok, Kpa]), (MapId::Baek, [Rok, Pva]), (MapId::Hoeng, [Pva, Rok])] {
-        let mut b = Battle::new(&DEMO, &auto_setup(map, nations, 12345, 100, [Builtin; 2])).unwrap();
+        let mut b = Battle::new(&FIXED, &auto_setup(map, nations, 12345, 100, [Builtin; 2])).unwrap();
         for minute in [0, 37].into_iter().chain((60..2160).step_by(60)).chain([2159, 2160]) {
             play(&mut b, &[], minute);
             assert_eq!(b.ended(), (minute == 2160).then_some(EndReason::Time));
             let bytes = b.save();
-            let back = Battle::restore(&DEMO, map, &bytes).unwrap_or_else(|e| panic!("{map:?}, minute {minute}: {e:?}"));
+            let back = Battle::restore(&FIXED, map, &bytes).unwrap_or_else(|e| panic!("{map:?}, minute {minute}: {e:?}"));
             assert!(back.save() == bytes, "{map:?}, minute {minute}");
         }
         let last = b.save();

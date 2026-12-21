@@ -1,13 +1,13 @@
-//! Whole battles between two built-in AIs, for the comparison with the TypeScript engine (`src/engine/stats.long.test.ts`)
-//! and for the time that a battle takes:
+//! Whole battles between two built-in AIs on the data of the tests, for the time that a battle takes and for what becomes of
+//! them:
 //! `cargo run -q --release -p rules-core --example ai_battles -- [--trace] dabu rok kpa 100 1 100` (map, attacker, defender,
 //! credits, first and last seed).
 //!
-//! One tab-separated line per battle in the columns of `COLUMNS` of that test. With `--trace`, one line per minute in the
-//! form of `traceLine` there.
+//! One tab-separated line per battle: the arguments, the minute and the reason of the end, the score, losses and kills by
+//! side, the events by kind, the orders of the AI and the milliseconds taken. With `--trace`, one line per minute.
 
 use rules_core::battle::{Battle, Event};
-use rules_core::data::DEMO;
+use rules_core::data::FIXED;
 use rules_core::fx::Fx;
 use rules_core::probe::auto_setup;
 use rules_core::state::{Commander, Order, State};
@@ -34,7 +34,7 @@ fn main() {
     for seed in int(first)..=int(last) {
         let setup = auto_setup(map_id, nations, seed, int(credits) as i32, [Commander::Builtin; 2]);
         let started = Instant::now();
-        let mut b = Battle::new(&DEMO, &setup).expect("a legal setup");
+        let mut b = Battle::new(&FIXED, &setup).expect("a legal setup");
         if trace {
             println!("{}", trace_line(&b));
         }
@@ -72,8 +72,8 @@ fn main() {
     }
 }
 
-/// What both engines hold as whole numbers, so that it is equal until they part. The fields after `|` decide nothing by
-/// themselves in that minute, but tell why the ones before it part.
+/// The state in whole numbers. The fields after `|` decide nothing by themselves in that minute, but tell why the ones
+/// before it part in two traces.
 fn trace_line(b: &Battle) -> String {
     let s: &State = b.state();
     let digits = |xs: &mut dyn Iterator<Item = u8>| xs.map(|x| x.to_string()).collect::<String>();

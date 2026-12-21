@@ -2,7 +2,7 @@
 
 use super::kit::*;
 use crate::battle::Battle;
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::replay::Command;
 use crate::sight::refresh;
@@ -53,7 +53,7 @@ fn a_ghost_is_as_old_as_the_last_time_it_was_shown() {
 }
 
 fn assert_restores(b: &Battle) {
-    let back = Battle::restore(&DEMO, MapId::Baek, &b.save()).unwrap();
+    let back = Battle::restore(&FIXED, MapId::Baek, &b.save()).unwrap();
     assert_eq!(back.s, b.s);
 }
 

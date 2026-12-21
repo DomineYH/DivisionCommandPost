@@ -1,7 +1,7 @@
 //! Playing a recorded battle again: when each input takes effect, and which records are refused.
 
 use rules_core::battle::{Battle, EndReason, Setup};
-use rules_core::data::DEMO;
+use rules_core::data::FIXED;
 use rules_core::decode::DecodeError;
 use rules_core::probe::auto_setup;
 use rules_core::replay::{Command, Input, ReplayError, TimedInput, replay_bytes, replay_end_hash, replay_end_hash_from_bytes};
@@ -29,12 +29,12 @@ fn timed(inputs: &[(i32, Input)]) -> Vec<TimedInput> {
 }
 
 fn end_hash(inputs: &[(i32, Input)], duration: i32) -> Result<String, ReplayError> {
-    replay_end_hash(&DEMO, &setup(), &timed(inputs), duration)
+    replay_end_hash(&FIXED, &setup(), &timed(inputs), duration)
 }
 
 /// The battle played by hand: `input` is given once, when `at` minutes have passed.
 fn by_hand(at: i32, input: &Input, duration: i32) -> String {
-    let mut b = Battle::new(&DEMO, &setup()).unwrap();
+    let mut b = Battle::new(&FIXED, &setup()).unwrap();
     (0..at).for_each(|_| b.step());
     b.feed(input).unwrap();
     (at..duration).for_each(|_| b.step());
@@ -64,12 +64,12 @@ fn inputs_of_the_first_and_the_last_minute_take_effect_once() {
 
 #[test]
 fn a_battle_that_ends_before_the_replay_is_an_error() {
-    let mut b = Battle::new(&DEMO, &walkover()).unwrap();
+    let mut b = Battle::new(&FIXED, &walkover()).unwrap();
     b.step();
     assert_eq!(b.ended(), Some(EndReason::Annihilation));
-    assert_eq!(replay_end_hash(&DEMO, &walkover(), &[], 1), Ok(b.hash()));
-    assert_eq!(replay_end_hash(&DEMO, &walkover(), &[], 2), Err(ReplayError::Ended(1)));
-    assert_eq!(replay_end_hash(&DEMO, &walkover(), &timed(&[(2, manual(true))]), 2), Err(ReplayError::Ended(1)));
+    assert_eq!(replay_end_hash(&FIXED, &walkover(), &[], 1), Ok(b.hash()));
+    assert_eq!(replay_end_hash(&FIXED, &walkover(), &[], 2), Err(ReplayError::Ended(1)));
+    assert_eq!(replay_end_hash(&FIXED, &walkover(), &timed(&[(2, manual(true))]), 2), Err(ReplayError::Ended(1)));
 }
 
 #[test]
@@ -92,9 +92,9 @@ fn an_input_off_the_map_is_an_error() {
 fn a_replay_comes_back_from_its_bytes() {
     let inputs = timed(&[(0, manual(true)), (7, Input::Commander { side: Side::Defender, mode: Commander::Manual })]);
     let mut bytes = replay_bytes(&setup(), &inputs, 20);
-    assert_eq!(replay_end_hash_from_bytes(&DEMO, &bytes), replay_end_hash(&DEMO, &setup(), &inputs, 20));
+    assert_eq!(replay_end_hash_from_bytes(&FIXED, &bytes), replay_end_hash(&FIXED, &setup(), &inputs, 20));
     bytes.push(0);
-    assert_eq!(replay_end_hash_from_bytes(&DEMO, &bytes), Err(ReplayError::Decode(DecodeError::Trailing)));
+    assert_eq!(replay_end_hash_from_bytes(&FIXED, &bytes), Err(ReplayError::Decode(DecodeError::Trailing)));
     bytes.truncate(bytes.len() - 2);
-    assert_eq!(replay_end_hash_from_bytes(&DEMO, &bytes), Err(ReplayError::Decode(DecodeError::Short)));
+    assert_eq!(replay_end_hash_from_bytes(&FIXED, &bytes), Err(ReplayError::Decode(DecodeError::Short)));
 }

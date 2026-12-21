@@ -4,14 +4,14 @@
 
 use super::kit::bytes;
 use crate::canon::Canon;
-use crate::data::{CATALOG, DEMO, DataSet};
+use crate::data::{CATALOG, DataSet, FIXED};
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::Fx;
 use crate::hex::prep_map;
 use crate::types::{Nation, SIDES, UnitItem, UnitKind};
 use serde_json::Value;
 
-const DATA_SETS: [(&str, &DataSet); 2] = [("demo", &DEMO), ("catalog", &CATALOG)];
+const DATA_SETS: [(&str, &DataSet); 2] = [("fixed", &FIXED), ("catalog", &CATALOG)];
 /// What the product gives a side to spend: the defender or a league side, and the attacker.
 const CREDITS: [i32; 2] = [100, 130];
 
@@ -173,28 +173,15 @@ fn catalog_has_the_doctrine_of_the_stat_formulas() {
     assert_eq!(grades(3), [1, 2, 1, 2, 1, 0, 0, 0, 0]);
 }
 
-/// Names, structure and texts stay those of the demo, but for the texts that contradict the records.
+/// Texts of the product that contradicted the records were rewritten (`docs/research/data/catalog-text.json`).
 #[test]
-fn catalog_differs_from_the_demo_in_values_and_six_texts() {
-    let mut changed = Vec::new();
-    for (new, old) in CATALOG.nations.iter().zip(DEMO.nations) {
-        let heads = [new, old].map(|n| (n.key, n.name, n.force, n.era, n.div, n.regs, n.blurb, n.ai, n.items.len(), n.traits.len()));
-        assert_eq!(heads[0], heads[1]);
-        changed.extend(new.traits.iter().zip(old.traits).filter(|(a, b)| a != b).map(|(a, _)| (new.key, "", *a)));
-        for (a, b) in new.items.iter().zip(old.items) {
-            assert_eq!((a.id, a.n, a.un, a.t, a.sz, a.cnt), (b.id, b.n, b.un, b.t, b.sz, b.cnt));
-            if a.d != b.d {
-                changed.push((new.key, a.id, a.d));
-            }
-        }
-    }
+fn catalog_texts_agree_with_the_records() {
     use crate::types::NationId::*;
-    let places: Vec<_> = changed.iter().map(|&(n, id, _)| (n, id)).collect();
-    // Two of the six are in the text of the ROK regiment.
-    assert_eq!(places, [(Rok, ""), (Rok, "reg"), (Kpa, "su76"), (Kpa, "t34"), (Pva, "")]);
-    let text = |n, id| changed.iter().find(|x| (x.0, x.1) == (n, id)).unwrap().2;
-    assert!(!text(Rok, "").contains("빠르다"));
+    let nation = |n| &CATALOG.nations[n as usize];
+    let traits = |n| nation(n).traits.join("\n");
+    let text = |n, id| nation(n).items.iter().find(|it| it.id == id).unwrap().d;
+    assert!(!traits(Rok).contains("빠르다"));
     assert!(!text(Rok, "reg").contains("800명") && text(Rok, "reg").contains("3.5인치"));
     assert!(text(Kpa, "su76").contains("16대") && text(Kpa, "t34").contains("13대"));
-    assert!(text(Pva, "").contains("북한군"));
+    assert!(traits(Pva).contains("북한군"));
 }
