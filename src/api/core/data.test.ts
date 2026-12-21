@@ -1,6 +1,6 @@
 // 도감의 수치는 근거 JSON의 값이고(#53), 전장과 배치 규칙은 TS 엔진과 같다(#49). 편성과 자동 배치를 TS와 견주는 일은 코어가 데모 자료로 한다(crates/core/tests/parity.rs).
 import { expect, test, vi } from "vitest";
-import type { FactionId, Hex, MapId, Side, UnitId, UnitTypeId } from "@/api/types";
+import type { FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, dist, zone } from "@/api/core";
 import notes from "@/api/core/catalog-notes.json";
 import { coreData, deployUnits } from "@/api/core/data";
@@ -49,13 +49,39 @@ test("the maps are those of the TypeScript engine", () => {
   expect(coreData().maps).toEqual(MAP_IDS.map((id) => battleMap(ts.MAPS[id])));
 });
 
-test("the fake server adds the sample sources of one unit type and changes nothing else", () => {
-  const want = coreData(), shown = structuredClone(catalog());
-  const { strength } = shown.unitTypes.find((t) => t.id === "rok-reg")!.stats;
-  expect([strength.estimated, strength.sources.map((c) => c.grade)]).toEqual([true, ["A", "C"]]);
-  Object.assign(strength, { estimated: false, sources: [] });
-  expect(shown).toEqual(want.catalog);
-  expect(maps()).toEqual(want.maps);
+// 도감에 보이는 능력치와 근거 JSON의 칸
+const NOTED: [keyof UnitType["stats"], string][] = [
+  ["strength", "men"], ["softAttack", "sa"], ["hardAttack", "ha"], ["defense", "df"], ["mobility", "mv"], ["detection", "spot"], ["range", "rng"], ["ammo", "ammo"],
+];
+test("every stat in the catalog shows the records of its note, in their order, and a game rule value shows none", () => {
+  const { unitTypes } = coreData().catalog;
+  const sources: Record<string, { grade: string; cite: string; page: string }> = notes.sources;
+  let cited = 0, rule = 0;
+  for (const f of FACTIONS) for (const [id, unit] of Object.entries(notes.factions[f].periods[0].units)) {
+    const { stats } = unitTypes.find((t) => t.id === `${f}-${id}`)!;
+    for (const [key, column] of NOTED) {
+      const stat = stats[key], note = (unit as unknown as Record<string, { status: string; records: string[]; estimated: boolean }>)[column];
+      if (!stat) continue; // 탄약이 없는 부대
+      expect({ estimated: stat.estimated, sources: stat.sources }, `${f}-${id} ${key}`).toEqual({
+        estimated: note.estimated, sources: note.status === "calc" ? note.records.map((r) => sources[r]) : [],
+      });
+      if (stat.sources.length) cited++;
+      else rule++;
+    }
+  }
+  expect([unitTypes.length, cited, rule]).toEqual([38, 55, 225]);
+});
+
+test("the sources are those of the research records", () => {
+  const stats = (id: string) => coreData().catalog.unitTypes.find((t) => t.id === id)!.stats;
+  const { strength } = stats("rok-reg");
+  expect([strength.estimated, strength.sources]).toEqual([true, [{ grade: "A", cite: expect.stringContaining("South to the Naktong"), page: "인쇄 p.15 (Table 1) / PDF p.43" }]]);
+  const onlyC = coreData().catalog.unitTypes.flatMap((t) => Object.entries(t.stats).flatMap(([key, s]) => (s?.sources.length && s.sources.every((c) => c.grade === "C") ? [`${t.id} ${key}`] : [])));
+  expect(onlyC.sort()).toEqual(["pva-kat mobility", "pva-reg defense", "pva-reg strength", "rok-mor range"]);
+});
+
+test("the fake server shows the catalog and the maps of the core as they are", () => {
+  expect({ catalog: catalog(), maps: maps() }).toEqual(coreData());
 });
 
 test("the built-in AI's loadouts are paid for and within the caps, and the standard loadouts are those for 100 credits", () => {

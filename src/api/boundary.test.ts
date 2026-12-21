@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from "node:fs";
 import { ESLint } from "eslint";
 import { expect, test, vi } from "vitest";
 
@@ -48,4 +49,12 @@ test.each([...production, "src/api/fake/server.ts", "src/api/fake/testkit.ts", "
 });
 test.each(["src/api/fake/engineSim.ts", "src/api/fake/leaks.test.ts"])("%s may import the TypeScript engine", async (file) => {
   expect(await engineImports(file, "@/engine")).toHaveLength(0);
+});
+
+// 근거 JSON에는 외부 AI에게 줄 진영 지침문도 들어 있다. 도감만 읽고, 명령을 처리하는 쪽은 읽지 않는다 (#53).
+test("only the catalog reads the notes, and nothing that runs reads the guidance", () => {
+  const files = globSync(["src/**/*.{ts,tsx}", "app/**/*.{ts,tsx}"]).filter((file) => !/\.test\.tsx?$/.test(file));
+  const naming = (word: string) => files.filter((file) => readFileSync(file, "utf8").includes(word));
+  expect(naming("catalog-notes")).toEqual(["src/api/core/data.ts"]);
+  expect(naming("guidance")).toEqual([]);
 });
