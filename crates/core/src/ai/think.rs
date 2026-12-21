@@ -215,3 +215,52 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
         move_to(env, s, out, u, AiReason::ReturnToPost, post);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::battle::Battle;
+    use crate::data::{DEMO, DataSet};
+    use crate::probe::auto_setup;
+    use crate::types::{MapId, NationId, SIDES};
+
+    /// The formula of ai.ts:53, which reads the night factor of the nation.
+    fn by_night_factor(night: Fx, dark: bool, side: Side, wait: i64) -> Fx {
+        let (strong, weak) = (Fx::ratio(110, 100), Fx::ratio(85, 100));
+        let base = if side == Side::Attacker { Fx::ratio(85, 100) } else { Fx::ratio(125, 100) };
+        let light = match dark {
+            true if night > strong => Fx::ratio(75, 100),
+            true if night < weak => Fx::ratio(115, 100),
+            false if night > strong => Fx::ratio(115, 100),
+            _ => Fx::ONE,
+        };
+        (base * light - Fx::ratio(10, 100).mul_int(wait)).max(Fx::ratio(50, 100))
+    }
+
+    /// `ratio_needed` of a unit of either side in every case: side, dark, wait.
+    fn needed(data: &'static DataSet, n: NationId) -> Vec<((Side, bool, i32), Fx)> {
+        let mut b = Battle::new(data, &auto_setup(MapId::Dabu, [n; 2], 1, 100, [Commander::Manual; 2])).unwrap();
+        let mut out = Vec::new();
+        for side in SIDES {
+            let u = b.s.units.iter().position(|u| u.side == side).unwrap();
+            for (dark, wait) in [false, true].into_iter().flat_map(|dark| (0..=8).map(move |wait| (dark, wait))) {
+                b.s.night = dark;
+                b.s.units[u].wait = wait;
+                out.push(((side, dark, wait), ratio_needed(&b.env, &b.s, &b.s.units[u])));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn the_demo_needs_the_ratios_of_the_typescript_engine() {
+        let mut cases = 0;
+        for n in DEMO.nations {
+            for ((side, dark, wait), got) in needed(&DEMO, n.key) {
+                assert_eq!(got, by_night_factor(n.night, dark, side, wait as i64), "{:?} {side:?} dark {dark} wait {wait}", n.key);
+                cases += 1;
+            }
+        }
+        assert_eq!(cases, 144);
+    }
+}
