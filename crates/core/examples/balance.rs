@@ -153,7 +153,9 @@ fn head(games: u32) -> String {
 }
 
 fn by_nation(cells: &[Cell]) -> String {
-    let mut out = "| 진영 | 공격 승 / 무 / 패 | 공격 승률 | 방어 승 / 무 / 패 | 방어 승률 |\n| --- | --- | ---: | --- | ---: |\n".to_string();
+    let mut out = "| 진영 | 공격 승 / 무 / 패 | 공격 승률 | 방어 승 / 무 / 패 | 방어 승률 |\n\
+                   | --- | --- | ---: | --- | ---: |\n"
+        .to_string();
     for (id, name) in NATIONS {
         let [aw, ad, al] = results(cells.iter().filter(|c| c.nations[0] == id));
         let [dl, dd, dw] = results(cells.iter().filter(|c| c.nations[1] == id));
@@ -169,7 +171,8 @@ fn by_nation(cells: &[Cell]) -> String {
 fn by_pair(cells: &[Cell]) -> String {
     let mut out = format!("| 공격 \\ 방어 | {} |\n| --- |{}\n", NATIONS.map(|x| x.1).join(" | "), " ---: |".repeat(NATIONS.len()));
     for (attacker, name) in NATIONS {
-        let share = |(defender, _)| format!("{}%", shares(results(cells.iter().filter(|c| c.nations == [attacker, defender])))[0]);
+        let own = |defender| cells.iter().filter(move |c| c.nations == [attacker, defender]);
+        let share = |(defender, _)| format!("{}%", shares(results(own(defender)))[0]);
         writeln!(out, "| {name} | {} |", NATIONS.map(share).join(" | ")).unwrap();
     }
     out
@@ -186,8 +189,8 @@ fn by_cell(cells: &[Cell]) -> String {
         let lead = signed(median(c.games.iter().map(Game::lead).collect()));
         let [la, ld] = [0, 1].map(|k| mean(c.games.iter().map(|g| g.lost[k]), n));
         let minutes = mean(c.games.iter().map(|g| g.minutes as i64), n);
-        let map = map_name(c.map);
-        writeln!(out, "| {map} | {a} | {b} | {w} / {d} / {l} | {ws}% | {ds}% | {ls}% | {lead} | {la} | {ld} | {minutes} |").unwrap();
+        let rates = format!("{w} / {d} / {l} | {ws}% | {ds}% | {ls}%");
+        writeln!(out, "| {} | {a} | {b} | {rates} | {lead} | {la} | {ld} | {minutes} |", map_name(c.map)).unwrap();
     }
     out
 }
@@ -209,7 +212,9 @@ fn handicap<'a>(cells: impl Iterator<Item = &'a Cell>) -> i32 {
 
 /// The pairs out of balance over all maps, then the single maps where another pair is.
 fn uneven(cells: &[Cell]) -> String {
-    let mut out = "| 공격 | 방어 | 전장 합 승률 | 전장 합 덤 | 전장별 승률(덤) |\n| --- | --- | ---: | ---: | --- |\n".to_string();
+    let mut out = "| 공격 | 방어 | 전장 합 승률 | 전장 합 덤 | 전장별 승률(덤) |\n\
+                   | --- | --- | ---: | ---: | --- |\n"
+        .to_string();
     let mut single = String::new();
     for nations in pairs() {
         let [a, d] = nations.map(nation);
@@ -262,7 +267,9 @@ fn trials(cells: &[Cell], games: u32) -> String {
 }
 
 fn purchases(data: &DataSet) -> String {
-    let mut out = "| 진영 | 크레딧 | 쓴 크레딧 | 남은 크레딧 | 편제 전부의 값 | 산 것 |\n| --- | ---: | ---: | ---: | ---: | --- |\n".to_string();
+    let mut out = "| 진영 | 크레딧 | 쓴 크레딧 | 남은 크레딧 | 편제 전부의 값 | 산 것 |\n\
+                   | --- | ---: | ---: | ---: | ---: | --- |\n"
+        .to_string();
     for (id, name) in NATIONS {
         let n = &data.nations[id as usize];
         let all: i32 = n.items.iter().map(|it| it.cost * it.max as i32).sum();
@@ -284,7 +291,10 @@ fn case(data: &DataSet, c: &Cell) -> String {
     let [ws, ds, ls] = shares(wdl);
     let [a, b] = c.nations.map(nation);
     let ended = c.games.iter().filter(|g| g.end == Some(EndReason::Annihilation)).count();
-    let mut out = format!("{} · {a} 공격, {b} 방어: 공격측 승 {w} ({ws}%), 무 {d} ({ds}%), 패 {l} ({ls}%). 전멸로 끝난 판 {ended}.\n\n", map_name(c.map));
+    let mut out = format!(
+        "{} · {a} 공격, {b} 방어: 공격측 승 {w} ({ws}%), 무 {d} ({ds}%), 패 {l} ({ls}%). 전멸로 끝난 판 {ended}.\n\n",
+        map_name(c.map),
+    );
 
     out += "| 지난 시간 | 승 / 무 / 패 | 점수 차 중앙값 |\n| --- | --- | ---: |\n";
     for m in MOMENTS {
