@@ -6,7 +6,7 @@ const l = ko.leaderboard;
 const signedOut = { storageState: { cookies: [], origins: [] } };
 
 // 기대값은 가짜 서버의 고정 자료다(src/api/fake/seed.ts의 past-1, data.ts의 순위표·내 전적).
-// past-1: 개발 사용자가 방어측으로 이긴 순위전(규칙 코어, 내장 AI 대 내장 AI 180분, 시드 0). 목표 vp 8 + ⌊654 ÷ 800⌋ = 8, 상대 3 + ⌊533 ÷ 800⌋ = 3.
+// past-1: 개발 사용자가 방어측으로 이긴 순위전(규칙 코어, 내장 AI 대 내장 AI 백마고지 180분, 시드 2). 목표 vp 7 + ⌊1043 ÷ 800⌋ = 8, 상대 3 + ⌊416 ÷ 800⌋ = 3.
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const row = (page: Page, table: string, header: string) =>
   page.getByRole("table", { name: table }).getByRole("row").filter({ has: page.getByRole("rowheader", { name: header, exact: true }) });
@@ -20,13 +20,13 @@ test("BT-6: the result shows score with breakdown, verdict, losses, point change
 
   const breakdown = page.getByRole("region", { name: r.breakdown });
   const cells = async (name: string) => breakdown.getByRole("row").filter({ hasText: name }).getByRole("cell").allTextContents();
-  expect(await cells(r.objectives)).toEqual(["8", "3"]);
-  expect(await cells(r.enemyLosses)).toEqual(["0", "0"]);
+  expect(await cells(r.objectives)).toEqual(["7", "3"]);
+  expect(await cells(r.enemyLosses)).toEqual(["1", "0"]);
   expect(await cells(r.total)).toEqual(["8", "3"]);
 
   const losses = page.getByRole("region", { name: r.losses });
-  expect(await losses.getByRole("row").filter({ hasText: r.me }).getByRole("cell").allTextContents()).toEqual(["533", "0"]);
-  expect(await losses.getByRole("row").filter({ hasText: r.opponent }).getByRole("cell").allTextContents()).toEqual(["654", "0"]);
+  expect(await losses.getByRole("row").filter({ hasText: r.me }).getByRole("cell").allTextContents()).toEqual(["416", "0"]);
+  expect(await losses.getByRole("row").filter({ hasText: r.opponent }).getByRole("cell").allTextContents()).toEqual(["1,043", "0"]);
 
   const standing = page.getByRole("region", { name: r.standing });
   await expect(standing).toContainText("+3");
