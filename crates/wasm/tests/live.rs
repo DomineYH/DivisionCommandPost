@@ -4,7 +4,7 @@ mod kit;
 
 use kit::*;
 use rules_core::battle::Battle;
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_wasm::live::Live;
 use serde_json::json;
 
@@ -45,7 +45,7 @@ fn a_refresh_every_minute_shows_the_ledger_of_the_minute() {
     let defenders = [("reg", 24, 10), ("reg", 25, 11), ("rec", 12, 9), ("t34", 30, 14)];
     let (setup, _) = setup([&attackers, &defenders], ["builtin"; 2], 50);
     let mut b = live(&setup);
-    let mut core = Battle::new(&DEMO, &rules_replay::setup(&DEMO, &setup).unwrap()).unwrap();
+    let mut core = Battle::new(SHIPPED, &rules_replay::setup(SHIPPED, &setup).unwrap()).unwrap();
     let (mut contacts, mut ghosts) = (0, 0);
     for _ in 0..240 {
         for (side, k) in SIDES.into_iter().zip(rules_core::types::SIDES) {
@@ -159,7 +159,7 @@ fn a_ghost_is_from_the_last_refresh_that_showed_the_contact() {
 fn a_point_for_losses_shows_at_the_next_refresh() {
     let attackers = [("reg", 24, 8), ("reg", 23, 8), ("reg", 25, 8), ("m3", 24, 3)];
     let (setup, _) = setup([&attackers, &[("reg", 24, 10), ("reg", 25, 11), ("reg", 30, 14)]], ["builtin"; 2], 50);
-    let mut core = Battle::new(&DEMO, &rules_replay::setup(&DEMO, &setup).unwrap()).unwrap();
+    let mut core = Battle::new(SHIPPED, &rules_replay::setup(SHIPPED, &setup).unwrap()).unwrap();
     let mut b = live(&setup);
     let mut points = Vec::new();
     for minute in 1..=490 {
@@ -371,6 +371,6 @@ fn the_record_of_a_battle_plays_to_the_same_end() {
         { "at": 2, "order": 1, "kind": "commander", "side": "defender", "mode": "builtin" },
     ]);
     assert_eq!(json(&b.inputs()), want);
-    let r = rules_replay::parse(&DEMO, &record(&setup, &b, "resign").to_string()).unwrap();
-    assert_eq!(rules_core::replay::replay_end_hash(&DEMO, &r.setup, &r.inputs, r.duration), Ok(b.hash()));
+    let r = rules_replay::parse(SHIPPED, &record(&setup, &b, "resign").to_string()).unwrap();
+    assert_eq!(rules_core::replay::replay_end_hash(SHIPPED, &r.setup, &r.inputs, r.duration), Ok(b.hash()));
 }

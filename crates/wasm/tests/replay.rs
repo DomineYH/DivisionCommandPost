@@ -4,7 +4,7 @@ mod kit;
 
 use kit::*;
 use rules_core::battle::Battle;
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_core::types::SIDES;
 use rules_wasm::replay::Replay;
 use serde_json::{Value, json};
@@ -24,8 +24,8 @@ fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, &'static str> {
 #[test]
 fn frames_show_the_battle_as_walked_from_the_start() {
     let record = json(DABU);
-    let parsed = rules_replay::parse(&DEMO, DABU).unwrap();
-    let mut core = Battle::new(&DEMO, &parsed.setup).unwrap();
+    let parsed = rules_replay::parse(SHIPPED, DABU).unwrap();
+    let mut core = Battle::new(SHIPPED, &parsed.setup).unwrap();
     let mut player = Replay::open(DABU).unwrap();
     assert_eq!(player.duration(), 90);
     let hex = |i: u16| at(i as i32 % COLS, i as i32 / COLS);

@@ -3,7 +3,7 @@
 mod kit;
 
 use kit::*;
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_core::fx::{Fx, round_div};
 use rules_wasm::data::*;
 use rules_wasm::names::narrow;
@@ -17,7 +17,7 @@ fn every_number_of_the_data_is_an_integer() {
 /// Decimals leave in hundredths. Data with a third digit needs another scale, here and in `src/api/core/data.ts`.
 #[test]
 fn hundredths_lose_nothing_of_the_data() {
-    for it in DEMO.nations.iter().flat_map(|n| n.items) {
+    for it in SHIPPED.nations.iter().flat_map(|n| n.items) {
         for x in [it.sa, it.ha, it.df] {
             assert_eq!(round_div(hundredths(x).unwrap() as i64 * Fx::ONE.raw(), 100), x.raw(), "{}", it.n);
         }
@@ -59,8 +59,8 @@ fn units_that_are_not_placed_yet_have_no_hex() {
 
 #[test]
 fn arguments_that_name_nothing_are_refused() {
-    let n = DEMO.maps[0].el.len();
-    let (free, items) = (vec![0; n], DEMO.nations[0].items.len());
+    let n = SHIPPED.maps[0].el.len();
+    let (free, items) = (vec![0; n], SHIPPED.nations[0].items.len());
     assert_eq!(can_place("dabu", "attacker", "rok", 1, 26 + 3 * COLS, &free), Ok(true));
     assert_eq!(can_place("moon", "attacker", "rok", 1, 0, &free), Err("map"));
     assert_eq!(can_place("dabu", "north", "rok", 1, 0, &free), Err("side"));
@@ -83,7 +83,7 @@ fn arguments_that_name_nothing_are_refused() {
 
     let mut picks = vec![0; items];
     assert_eq!(build_roster_json("rok", &picks[1..]), Err("picks"));
-    picks[1] = DEMO.nations[0].items[1].max + 1;
+    picks[1] = SHIPPED.nations[0].items[1].max + 1;
     assert_eq!(build_roster_json("rok", &picks), Err("picks"));
     for own in ["", "[]", "{}", r#"{"faction":"rok"}"#, r#"{"faction":7}"#] {
         assert!(deploy_units_json("dabu", "attacker", own).is_err(), "{own}");

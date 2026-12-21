@@ -1,7 +1,7 @@
 //! Replay files: what they become for the core, and which are refused. Cases from `src/api/replay.test.ts`.
 
-use rules_core::data::DEMO;
-use rules_core::probe::auto_setup;
+use rules_core::data::SHIPPED;
+use rules_core::probe::auto_setup_of;
 use rules_core::replay::{Command, Input, replay_end_hash};
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, Side};
@@ -15,7 +15,7 @@ const BAEK: &str = include_str!("../fixtures/replay-baek-core-2.json");
 fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, ParseError> {
     let mut v: Value = serde_json::from_str(DABU).unwrap();
     change(&mut v);
-    parse(&DEMO, &v.to_string())
+    parse(SHIPPED, &v.to_string())
 }
 
 fn inputs(rows: Value) -> Result<Vec<(i32, Input)>, ParseError> {
@@ -26,9 +26,9 @@ fn inputs(rows: Value) -> Result<Vec<(i32, Input)>, ParseError> {
 #[test]
 fn the_fixed_replays_end_in_the_hash_they_record() {
     for (json, minutes) in [(DABU, 90), (BAEK, 2160)] {
-        let r = parse(&DEMO, json).unwrap();
+        let r = parse(SHIPPED, json).unwrap();
         assert_eq!(r.duration, minutes);
-        assert_eq!(replay_end_hash(&DEMO, &r.setup, &r.inputs, r.duration), Ok(r.end_hash));
+        assert_eq!(replay_end_hash(SHIPPED, &r.setup, &r.inputs, r.duration), Ok(r.end_hash));
     }
 }
 
@@ -43,11 +43,11 @@ fn the_recorded_reason_of_the_end_is_kept() {
     assert_eq!(with(|v| _ = v.as_object_mut().unwrap().remove("end")).unwrap_err(), ParseError::Field("end"));
 }
 
-/// The TypeScript engine chose the loadout and the deployment in the file, the core makes the same ones.
+/// The built-in AI bought and deployed the units in the file from the shipped data.
 #[test]
 fn the_setup_is_the_one_the_core_makes_itself() {
-    let r = parse(&DEMO, BAEK).unwrap();
-    let mut want = auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 12345, 100, [Commander::Builtin; 2]);
+    let r = parse(SHIPPED, BAEK).unwrap();
+    let mut want = auto_setup_of(SHIPPED, MapId::Baek, [NationId::Rok, NationId::Pva], 12345, 100, [Commander::Builtin; 2]);
     let mut count = [0; 2];
     for u in &mut want.units {
         count[u.side as usize] += 1;
@@ -121,7 +121,7 @@ fn the_order_of_one_minute_reaches_the_battle() {
         let units = ["attacker-5"];
         let gun = |order: i32, on: bool| json!({"at": 3, "order": order, "kind": "manual", "unitIds": units, "manual": on});
         let r = with(|v| v["inputs"] = json!([gun(first, true), gun(second, false)])).unwrap();
-        replay_end_hash(&DEMO, &r.setup, &r.inputs, r.duration).unwrap()
+        replay_end_hash(SHIPPED, &r.setup, &r.inputs, r.duration).unwrap()
     };
     assert_ne!(end(0, 1), end(1, 0));
 }
@@ -171,7 +171,7 @@ fn numbers_must_be_integers_in_range() {
     // Minutes do not wrap around.
     assert_eq!(with(|v| v["duration"] = json!((1i64 << 32) + 90)).unwrap_err(), ParseError::Field("duration"));
     assert_eq!(with(|v| _ = v.as_object_mut().unwrap().remove("endHash")).unwrap_err(), ParseError::Field("endHash"));
-    assert!(matches!(parse(&DEMO, "{"), Err(ParseError::Json(_))));
+    assert!(matches!(parse(SHIPPED, "{"), Err(ParseError::Json(_))));
 }
 
 /// The low 32 bits are the seed.
@@ -204,7 +204,7 @@ fn loadouts_stay_within_the_table_of_organization() {
             v["sides"]["attacker"] = json!({"faction": "rok", "loadout": loadout, "deployment": []});
         })
     };
-    let max = DEMO.nations[0].items.iter().find(|it| it.id == "reg").unwrap().max as i64;
+    let max = SHIPPED.nations[0].items.iter().find(|it| it.id == "reg").unwrap().max as i64;
     let reg = ParseError::Loadout("rok-reg".into());
     let units = |r: Replay| r.setup.units.iter().filter(|u| u.side == Side::Attacker).count() as i64;
     assert_eq!(units(buy(&[("rok-reg", max)]).unwrap()), 1 + 3 * max);
@@ -215,7 +215,7 @@ fn loadouts_stay_within_the_table_of_organization() {
         assert_eq!(buy(&[("rok-reg", count)]).unwrap_err(), reg, "{count}");
     }
     // Every nation has a name for every regiment it may field.
-    assert!(DEMO.nations.iter().all(|n| n.items.iter().all(|it| it.id != "reg" || it.max as usize <= n.regs.len())));
+    assert!(SHIPPED.nations.iter().all(|n| n.items.iter().all(|it| it.id != "reg" || it.max as usize <= n.regs.len())));
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! What the screens and the server need before a battle: the rule data, rosters, deployment, distances.
 
 use crate::names::*;
-use rules_core::data::DEMO;
+use rules_core::data::SHIPPED;
 use rules_core::deploy;
 use rules_core::fx::Fx;
 use rules_core::hex::{self, Map, prep_map};
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use std::sync::LazyLock;
 
 /// Prepared once: the server tries every hex of a map when a unit finds its place taken.
-static PREPARED: LazyLock<Vec<Map>> = LazyLock::new(|| DEMO.maps.iter().map(prep_map).collect());
+static PREPARED: LazyLock<Vec<Map>> = LazyLock::new(|| SHIPPED.maps.iter().map(prep_map).collect());
 
 const TERRAIN: [&str; 5] = ["plain", "hill", "mountain", "river", "sea"];
 
@@ -21,7 +21,7 @@ pub fn map(name: &str) -> Result<&'static Map, Fail> {
 }
 
 pub fn nation(name: &str) -> Result<&'static Nation, Fail> {
-    Ok(&DEMO.nations[find(&NATIONS, name, "nation")? as usize])
+    Ok(&SHIPPED.nations[find(&NATIONS, name, "nation")? as usize])
 }
 
 fn hex_of(m: &Map, i: i32) -> Result<usize, Fail> {
@@ -63,8 +63,8 @@ pub fn data_json() -> Result<String, Fail> {
             "items": n.items.iter().map(item).collect::<Result<Vec<Value>, Fail>>()?,
         }))
     };
-    let nations = DEMO.nations.iter().map(nation).collect::<Result<Vec<Value>, Fail>>()?;
-    let maps: Value = MAPS.iter().map(|&(id, k)| map_json(id, &PREPARED[k as usize], DEMO.scenarios[k as usize].hist)).collect();
+    let nations = SHIPPED.nations.iter().map(nation).collect::<Result<Vec<Value>, Fail>>()?;
+    let maps: Value = MAPS.iter().map(|&(id, k)| map_json(id, &PREPARED[k as usize], SHIPPED.scenarios[k as usize].hist)).collect();
     Ok(json!({ "nations": nations, "maps": maps }).to_string())
 }
 
