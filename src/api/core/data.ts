@@ -1,8 +1,9 @@
-import type { BattleMap, Branch, Catalog, DeployUnit, FactionId, LoadoutLine, MapId, Replay, Side, Stat, UnitType, UnitTypeId } from "@/api/types";
+import type { BattleMap, Branch, Catalog, Citation, DeployUnit, FactionId, LoadoutLine, MapId, Replay, Side, Stat, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, toUnit, type CoreUnit } from "@/api/core";
+import notes from "@/api/core/catalog-notes.json";
 import { dataJson, deployUnits as deployUnitsJson } from "@/api/core/pkg/rules_wasm";
 
-// 코어의 자료로 도감·전장을 만든다(ready() 뒤에 부른다). 이름과 설명은 코어의 것, 진영 이름과 기동 표기는 화면의 것이다.
+// 코어의 자료로 도감·전장을 만든다(ready() 뒤에 부른다). 값과 이름, 설명은 코어의 것, 출처는 근거 JSON의 것, 진영 이름과 기동 표기는 화면의 것이다.
 type CoreItem = {
   id: string;
   name: string;
@@ -28,9 +29,13 @@ type CoreData = { nations: { id: FactionId; era: string; description: string; it
 const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
 const LEAGUE_CREDITS = 100; // 리그전 표준 편성은 내장 AI가 이만큼으로 사는 편성이다
-const stat = <T>(value: T): Stat<T> => ({ value, estimated: false, sources: [] });
+type Note = { records: string[]; estimated: boolean }; // 게임 규칙 값은 기록이 없다
+type UnitNotes = Record<"men" | "sa" | "ha" | "df" | "mv" | "spot" | "rng" | "ammo", Note>;
+const SOURCES = notes.sources as Record<string, Citation>;
+const stat = <T>(value: T, { records, estimated }: Note): Stat<T> => ({ value, estimated, sources: records.map((id) => SOURCES[id]) });
 
 function unitType(faction: FactionId, it: CoreItem): UnitType {
+  const note = (notes.factions[faction].periods[0].units as Record<string, UnitNotes>)[it.id];
   return {
     id: `${faction}-${it.id}` as UnitTypeId,
     faction,
@@ -43,14 +48,14 @@ function unitType(faction: FactionId, it: CoreItem): UnitType {
     cap: it.max,
     units: it.count,
     stats: {
-      strength: stat(it.men),
-      softAttack: stat(it.softAttack100 / 100),
-      hardAttack: stat(it.hardAttack100 / 100),
-      defense: stat(it.defense100 / 100),
-      mobility: stat(MOBILITY[it.mobility]),
-      detection: stat(it.spot),
-      range: stat(it.range),
-      ammo: it.ammo > 0 ? stat(it.ammo) : null,
+      strength: stat(it.men, note.men),
+      softAttack: stat(it.softAttack100 / 100, note.sa),
+      hardAttack: stat(it.hardAttack100 / 100, note.ha),
+      defense: stat(it.defense100 / 100, note.df),
+      mobility: stat(MOBILITY[it.mobility], note.mv),
+      detection: stat(it.spot, note.spot),
+      range: stat(it.range, note.rng),
+      ammo: it.ammo > 0 ? stat(it.ammo, note.ammo) : null,
     },
   };
 }

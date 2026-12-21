@@ -4,16 +4,17 @@ import { ko } from "@/messages/ko";
 const t = ko.units;
 type StatKey = keyof typeof t.stats;
 
-// 기대값은 카탈로그(src/api/fake/data.ts, 엔진 편제표에서 만든다)의 값이다. 린트가 화면 밖에서도 가짜 서버 import를 막아 여기 적는다.
+// 기대값은 조사 기록(docs/research/data/*.records.json)의 등급·출처·쪽이다. 린트가 화면 밖에서도 @/api/core import를 막아 여기 적는다.
 const FACTIONS = ["국군", "북한군", "중국군", "일본군"];
-const CITED = {
-  unit: "rok-reg",
-  key: "strength" as StatKey,
-  sources: [
-    { grade: "A", cite: "가짜 1차 문서(화면 개발용)", page: "12" },
-    { grade: "C", cite: "가짜 백과 항목(화면 개발용)", page: null },
-  ],
-};
+const ROK_003 = { grade: "A", cite: "Roy E. Appleman, South to the Naktong, North to the Yalu", page: "인쇄 p.15 (Table 1) / PDF p.43" };
+const KPA_059 = { grade: "A", cite: "History of the North Korean Army", page: "Appendix I, p.31 / PDF p.185" };
+const PVA_039 = { grade: "C", cite: 'Wikipedia, "76 mm divisional gun M1942 (ZiS-3)"', page: "웹: Specifications(infobox)" };
+const PVA_009 = { grade: "C", cite: 'Wikipedia, "People\'s Volunteer Army"', page: "웹: Organization 절" };
+const CITED: { name: string; unit: string; key: StatKey; estimated: boolean; sources: (typeof ROK_003)[] }[] = [
+  { name: "an estimated value shows its source, grade and the estimate mark", unit: "rok-reg", key: "strength", estimated: true, sources: [ROK_003] },
+  { name: "one value shows several sources with grades", unit: "pva-a76", key: "range", estimated: false, sources: [KPA_059, PVA_039] },
+  { name: "a value with C sources only shows no other grade", unit: "pva-reg", key: "strength", estimated: false, sources: [PVA_009] },
+];
 const UNSOURCED = { unit: "rok-reg", key: "softAttack" as StatKey };
 
 const statRow = (page: Page, key: StatKey) =>
@@ -40,19 +41,21 @@ test("OR-5: a unit entry shows its stats, description and sources", async ({ pag
   await expect(statRow(page, "strength")).toContainText(t.unsourced);
 });
 
-test("one value shows several sources with grades and the estimate mark", async ({ page }) => {
-  await page.goto(`/units?unit=${CITED.unit}`);
-  const row = statRow(page, CITED.key);
-  await expect(row.getByText(t.estimated, { exact: true })).toBeVisible();
-  const items = row.getByRole("listitem");
-  await expect(items).toHaveCount(CITED.sources.length);
-  for (const [i, c] of CITED.sources.entries()) {
-    await expect(items.nth(i)).toContainText(c.cite);
-    await expect(items.nth(i).getByText(c.grade, { exact: true })).toBeVisible();
-    if (c.page) await expect(items.nth(i)).toContainText(c.page);
-  }
-  await expect(row).not.toContainText(t.unsourced);
-});
+for (const { name, unit, key, estimated, sources } of CITED) {
+  test(name, async ({ page }) => {
+    await page.goto(`/units?unit=${unit}`);
+    const row = statRow(page, key);
+    const items = row.getByRole("listitem");
+    await expect(items).toHaveCount(sources.length);
+    for (const [i, c] of sources.entries()) {
+      await expect(items.nth(i)).toContainText(c.cite);
+      await expect(items.nth(i)).toContainText(c.page);
+    }
+    await expect(row.getByText(/^[ABC]$/)).toHaveText(sources.map((c) => c.grade));
+    await expect(row.getByText(t.estimated, { exact: true })).toHaveCount(estimated ? 1 : 0);
+    await expect(row).not.toContainText(t.unsourced);
+  });
+}
 
 test("a value without sources says the source is unconfirmed", async ({ page }) => {
   await page.goto(`/units?unit=${UNSOURCED.unit}`);
