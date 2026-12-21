@@ -7,9 +7,9 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const eslint = new ESLint();
 
-async function restrictedImports(filePath: string, source: string, rule = "no-restricted-imports") {
+async function restrictedImports(filePath: string, source: string) {
   const [result] = await eslint.lintText(`import { x } from "${source}";\nexport { x };\n`, { filePath });
-  return result.messages.filter((m) => m.ruleId === rule);
+  return result.messages.filter((m) => m.ruleId === "no-restricted-imports");
 }
 
 const outside = ["app/battle/page.tsx", "src/components/X.tsx"];
@@ -39,16 +39,6 @@ test.each(production.flatMap((file) => doubles.map((source) => [file, source])))
 });
 test.each(["src/api/fake/testkit.ts", "src/api/fake/leaks.test.ts", "src/api/fake/script.ts"])("%s may import the doubles", async (file) => {
   for (const source of doubles) expect(await restrictedImports(file, source), source).toHaveLength(0);
-});
-
-// TS 엔진은 실제 파일 경로로 막는다: 별명이든 상대 경로든 같다.
-const engineImports = (file: string, source: string) => restrictedImports(file, source, "import/no-restricted-paths");
-test.each([...production, "src/api/fake/server.ts", "src/api/fake/testkit.ts", "src/api/fake/fromTruth.ts"])("%s may not import the TypeScript engine", async (file) => {
-  for (const source of ["@/engine", "@/engine/battle", file.startsWith("src/api/fake/") || file.startsWith("src/api/core/") ? "../../engine" : "../engine"])
-    expect(await engineImports(file, source), source).toHaveLength(1);
-});
-test.each(["src/api/fake/engineSim.ts", "src/api/fake/leaks.test.ts"])("%s may import the TypeScript engine", async (file) => {
-  expect(await engineImports(file, "@/engine")).toHaveLength(0);
 });
 
 // 근거 JSON에는 외부 AI에게 줄 진영 지침문도 들어 있다. 도감만 읽고, 명령을 처리하는 쪽은 읽지 않는다 (#53).

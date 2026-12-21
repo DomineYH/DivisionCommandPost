@@ -1,15 +1,13 @@
 // WASM 코어의 전투(WasmSim)가 BattleSim의 자리를 그대로 채우는지 본다(#49).
-// TS 엔진과 코어는 수 형식이 달라 전투가 갈린다: 0분은 값까지, 그 뒤는 모양만 견준다.
+// 모양의 스냅숏은 M1의 TS 엔진이 낸 것과 같음을 확인하고 적었다(ca4848a). 다시 쓸 때는 달라진 키와 형이 뜻한 것인지 읽는다.
 import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import type { BattleSync, Command, CommandId, ContactId, Hex, MatchId, Replay, Side, UnitId, UnitTypeId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
-import { mapOf, typeOf } from "@/api/fake/data";
-import { EngineSim, setupOf } from "@/api/fake/engineSim";
-import { FromTruth } from "@/api/fake/fromTruth";
+import { typeOf } from "@/api/fake/data";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import type { AllView, AttackLinks, BattleSim, SideEvent, SideView } from "@/api/fake/sim";
+import type { AttackLinks, BattleSim, SideEvent, SideView } from "@/api/fake/sim";
 import { ATTACKER, DEFENDER, line, placedSide } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 
@@ -23,36 +21,8 @@ const none: AttackLinks = new Map();
 
 // 고정 리플레이의 편성과 배치. orders는 다부동, 국군 공격(130) 대 일본군 방어(100)
 const replay = (name: string): Replay => JSON.parse(readFileSync(`crates/replay/fixtures/replay-${name}-core-2.json`, "utf8"));
-// 시드 1: 두 엔진의 전투가 갈려도 값의 갈래는 모두 겹친다(붙어 있는 적을 치는 내장 AI의 명령은 겨눈 칸이 null이다)
+// 시드 1: 값의 갈래가 거의 다 나온다(붙어 있는 적을 치는 내장 AI의 명령은 겨눈 칸이 null이다)
 const dabu: Setup = { ...replay("orders"), seed: 1, commanders: { attacker: "builtin", defender: "builtin" } };
-const engine = (r: Setup) => new FromTruth(new EngineSim(setupOf(r)), Object.fromEntries(mapOf(r.mapId)!.objectives.map((o) => [o.id, o.points])));
-
-// TS 엔진은 데모 자료로 돈다: 정원과 접촉의 어림 병력(100명 단위)만 코어의 도감 값으로 바꿔 견준다.
-const men = (u: { typeId: UnitTypeId }) => typeOf(u.typeId)!.stats.strength.value;
-const manned = <T extends { typeId: UnitTypeId }>(units: readonly T[]) => units.map((u) => ({ ...u, strength: men(u), strengthMax: men(u) }));
-const sized = (contacts: SideView["contacts"], { units }: AllView) =>
-  contacts.map((c) => (c.level === "identified" ? { ...c, strengthApprox: Math.round(men(units.find((u) => u.hex.q === c.hex.q && u.hex.r === c.hex.r)!) / 100) * 100 } : c));
-
-// 그 밖에 다른 것은 시야 칸뿐이다. 칸마다 시야선 한 쌍이 원인이고, 칸 변의 한가운데를 지나는 선에서 TS의 부동소수 오차가 낸 차이다(ADR 0001 결정 6).
-test.each([
-  ["orders", { attacker: { core: [218], ts: [12] }, defender: { core: [194], ts: [] } }],
-  ["dabu", { attacker: { core: [206], ts: [] }, defender: { core: [], ts: [] } }],
-  ["baek", { attacker: { core: [59, 190], ts: [] }, defender: { core: [222], ts: [] } }],
-  ["hoeng", { attacker: { core: [213, 216], ts: [] }, defender: { core: [], ts: [] } }],
-])("minute 0 of %s: every value that a side or the server gets equals the TypeScript engine's", (name, only) => {
-  const record = replay(name), core = new WasmSim(record), ts = engine(record);
-  for (const sim of [core, ts]) for (const side of SIDES) expect(sim.refresh(side, none)).toEqual({ cut: [], aimed: [] });
-  const all = ts.all();
-  for (const side of SIDES) {
-    const { visibleHexes: a, ...mine } = core.view(side, none), { visibleHexes: b, ...theirs } = ts.view(side, none);
-    expect(mine).toEqual({ ...theirs, myUnits: manned(theirs.myUnits), contacts: sized(theirs.contacts, all) });
-    expect({ core: a.filter((i) => !b.includes(i)), ts: b.filter((i) => !a.includes(i)) }).toEqual(only[side]);
-    expect(core.takeEvents(side)).toEqual([]);
-  }
-  expect(core.all()).toEqual({ ...all, units: manned(all.units) });
-  expect([core.time, core.ended(), core.takeAiOrders(), core.inputs()]).toEqual([0, null, [], []]);
-  expect(core.versions).toEqual({ rule: record.ruleVersion, data: record.dataVersion });
-});
 
 test.each(["orders", "dabu", "baek", "hoeng"])("minute 0 of %s: nothing has happened yet, and the battle has the versions of its record", (name) => {
   const record = replay(name), sim = new WasmSim(record);
@@ -124,10 +94,8 @@ function shapesOf(sim: BattleSim): Shapes {
 }
 
 test("after that: the keys and types that the TypeScript engine of M1 gave, in every variant", () => {
-  const core = shapesOf(new WasmSim(dabu)), ts = shapesOf(engine(dabu));
-  const plain = (s: Shapes) => Object.fromEntries([...s].sort(([a], [b]) => (a < b ? -1 : 1)).map(([at, keys]) => [at, Object.fromEntries([...keys].map(([k, t]) => [k, [...t].sort().join(" | ")]))]));
-  expect(plain(core)).toEqual(plain(ts));
-  expect(plain(core)).toMatchSnapshot();
+  const core = shapesOf(new WasmSim(dabu));
+  expect(Object.fromEntries([...core].map(([at, keys]) => [at, Object.fromEntries([...keys].map(([k, t]) => [k, [...t].sort().join(" | ")]))]))).toMatchSnapshot();
   // 헛돌지 않음: 갈래마다 적어도 한 번씩 나왔다. 내장 AI의 사격은 드물어 이 전투에 없다(이동과 같은 길로 나간다)
   expect([...core.keys()]).toEqual(expect.arrayContaining([
     "view.contacts[]<unidentified>", "view.contacts[]<identified>", "view.ghosts[]<>", "view.myUnits[].order<attack>", "view.myUnits[].order<fire>", "view.myUnits[].patrol<>",
@@ -250,8 +218,7 @@ test("F-2: an attack on a target that is dead goes on, minute by minute, like on
   expect(dead).toEqual(lives);
 });
 
-test("a setup that the core does not take is refused as unavailable, like the TypeScript engine's", () => {
+test("a setup that the core does not take is refused as unavailable", () => {
   const bad = { ...dabu, mapId: "moon" as Setup["mapId"] };
   expect(() => new WasmSim(bad)).toThrow(expect.objectContaining({ code: "unavailable", detail: "map" }));
-  expect(() => setupOf(bad)).toThrow(expect.objectContaining({ code: "unavailable", detail: "map" }));
 });
