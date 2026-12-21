@@ -4,7 +4,7 @@ use super::kit::*;
 use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::Canon;
 use crate::coef::DUR_MIN;
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::decode::{DecodeError, decode};
 use crate::fx::Fx;
 use crate::replay::{Command, Input, TimedInput};
@@ -22,7 +22,7 @@ const MAP_AT: usize = DATA_AT + 32;
 const STATE_AT: usize = MAP_AT + 1;
 
 fn restore(bytes: &[u8]) -> Result<Battle, RestoreError> {
-    Battle::restore(&DEMO, MapId::Baek, bytes)
+    Battle::restore(&FIXED, MapId::Baek, bytes)
 }
 
 /// Contacts at both levels under numbers, a ghost, a step, an attack, a mission with losses and a patrol.
@@ -100,7 +100,7 @@ fn another_head_is_refused() {
     // Dabudong has as many hexes and objectives as White Horse Hill: only the head tells them apart.
     assert_eq!(bytes[MAP_AT], MapId::Baek as u8);
     assert_eq!(with(MAP_AT, MapId::Dabu as u8), Some(RestoreError::Map));
-    assert_eq!(Battle::restore(&DEMO, MapId::Dabu, &bytes).err(), Some(RestoreError::Map));
+    assert_eq!(Battle::restore(&FIXED, MapId::Dabu, &bytes).err(), Some(RestoreError::Map));
 }
 
 #[test]

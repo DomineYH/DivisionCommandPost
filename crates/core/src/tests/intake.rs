@@ -2,7 +2,7 @@
 
 use super::kit::{MANUAL, hex as at, mini, steps};
 use crate::battle::{AiReason, Battle, Event, OffMap, Reject};
-use crate::data::DEMO;
+use crate::data::FIXED;
 use crate::orders::order_fire;
 use crate::probe::auto_setup;
 use crate::replay::{Command, Input};
@@ -11,7 +11,7 @@ use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId};
 
 fn battle() -> Battle {
-    Battle::new(&DEMO, &auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 7, 100, MANUAL)).unwrap()
+    Battle::new(&FIXED, &auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 7, 100, MANUAL)).unwrap()
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn a_unit_that_found_no_room_takes_no_part() {
     let (inf, gun) = (1, 10);
     setup.units[inf].idx = None;
     setup.units[gun].idx = None;
-    let mut b = Battle::new(&DEMO, &setup).unwrap();
+    let mut b = Battle::new(&FIXED, &setup).unwrap();
     assert!(!b.state().units[inf].alive && !b.state().units[gun].alive);
     let to = at(20, 8);
     assert_eq!(b.apply(Attacker, "u2", &Command::Move { to }), Ok(Some(Reject::Dead)));
@@ -115,13 +115,13 @@ fn a_unit_that_found_no_room_takes_no_part() {
     assert_eq!(b.apply(Attacker, "u2", &Command::Patrol { to }), Ok(Some(Reject::PatrolUnavailable)));
     assert_eq!(b.apply(Attacker, "u11", &Command::Fire { to }), Ok(Some(Reject::Dead)));
     b.step();
-    assert!(Battle::restore(&DEMO, MapId::Baek, &b.save()).is_ok());
+    assert!(Battle::restore(&FIXED, MapId::Baek, &b.save()).is_ok());
 }
 
 #[test]
 fn ai_orders_are_taken_once_and_taking_keeps_the_hash() {
     let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 1, 100, [Commander::Builtin; 2]);
-    let [mut a, mut b] = [(); 2].map(|_| Battle::new(&DEMO, &setup).unwrap());
+    let [mut a, mut b] = [(); 2].map(|_| Battle::new(&FIXED, &setup).unwrap());
     let mut taken = Vec::new();
     for _ in 0..30 {
         a.step();

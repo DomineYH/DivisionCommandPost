@@ -15,7 +15,7 @@ if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|
 fi
 # Doctrine is for the built-in AI alone: no order and no fight may look at it. The compiler keeps its fields to `ai`; this
 # keeps the rest from passing it around. Allowed are its declaration in the data set, the generated data and the tests.
-if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | grep -vE '^crates/core/src/data(_demo|_catalog)?\.rs:'; then
+if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | grep -vE '^crates/core/src/data(_fixed|_catalog)?\.rs:'; then
   echo "engines: doctrine named outside crates/core/src/ai" >&2
   exit 1
 fi

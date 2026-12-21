@@ -3,7 +3,7 @@
 
 use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::{Canon, sha256_hex};
-use crate::data::{DEMO, DataSet};
+use crate::data::{DataSet, FIXED};
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
@@ -14,14 +14,14 @@ use crate::weather::gen_weather;
 
 /// One `name hash` line per module.
 pub fn core_hashes() -> String {
-    let maps: Vec<Map> = DEMO.maps.iter().map(prep_map).collect();
+    let maps: Vec<Map> = FIXED.maps.iter().map(prep_map).collect();
     let (dabu, dabu_views) = battle(MapId::Dabu, [NationId::Rok, NationId::Kpa]);
     let (baek, baek_views) = battle(MapId::Baek, [NationId::Rok, NationId::Pva]);
     let (hoeng, hoeng_views) = battle(MapId::Hoeng, [NationId::Pva, NationId::Rok]);
     let lines = [
         ("fx", fx()),
         ("rng", rng()),
-        ("data", bytes(&DEMO)),
+        ("data", bytes(&FIXED)),
         ("hex.dabu", hex(&maps[0])),
         ("hex.baek", hex(&maps[1])),
         ("hex.hoeng", hex(&maps[2])),
@@ -55,12 +55,12 @@ pub fn auto_setup_of(
 
 /// `auto_setup_of` the data that the TypeScript engine reads.
 pub fn auto_setup(map: MapId, nations: [NationId; 2], seed: u32, credits: i32, commanders: [Commander; 2]) -> Setup {
-    auto_setup_of(&DEMO, map, nations, seed, credits, commanders)
+    auto_setup_of(&FIXED, map, nations, seed, credits, commanders)
 }
 
-/// Both sides deploy their picks from `DEMO` automatically. Units are `u1`, `u2`, ...
+/// Both sides deploy their picks from `FIXED` automatically. Units are `u1`, `u2`, ...
 pub fn deployed(map: MapId, nations: [NationId; 2], seed: u32, picks: [Vec<u8>; 2], commanders: [Commander; 2]) -> Setup {
-    deployed_of(&DEMO, map, nations, seed, picks, commanders)
+    deployed_of(&FIXED, map, nations, seed, picks, commanders)
 }
 
 fn deployed_of(
@@ -137,7 +137,7 @@ fn hex(m: &Map) -> Vec<u8> {
 
 fn weather() -> Vec<u8> {
     let mut out = Vec::new();
-    for scn in DEMO.scenarios {
+    for scn in FIXED.scenarios {
         for seed in (0..98).chain([12345, 987_654_321]) {
             let mut rng = Rng::from_seed(seed);
             (gen_weather(scn, &mut rng, 13), rng).put(&mut out);
@@ -148,7 +148,7 @@ fn weather() -> Vec<u8> {
 
 fn deploy(maps: &[Map]) -> Vec<u8> {
     let mut out = Vec::new();
-    for n in DEMO.nations {
+    for n in FIXED.nations {
         for credits in 0..=260 {
             ai_pick(n, credits).put(&mut out);
         }
@@ -164,7 +164,7 @@ fn deploy(maps: &[Map]) -> Vec<u8> {
         }
     }
     for mv in [Mobility::Foot, Mobility::Truck, Mobility::Horse, Mobility::Track] {
-        let t = DEMO.nations.iter().flat_map(|n| n.items).find(|t| t.mv == mv).expect("every mobility is in use");
+        let t = FIXED.nations.iter().flat_map(|n| n.items).find(|t| t.mv == mv).expect("every mobility is in use");
         for m in maps {
             let free = vec![0; m.n()];
             SIDES.map(|side| (0..m.n()).map(|i| can_place(m, side, t, i, &free)).collect::<Vec<_>>()).put(&mut out);
@@ -175,7 +175,7 @@ fn deploy(maps: &[Map]) -> Vec<u8> {
 
 /// Six hours between two built-in AIs: the hashes of every hour and of the end, and what both sides are told every hour.
 fn battle(map: MapId, nations: [NationId; 2]) -> (Vec<u8>, Vec<u8>) {
-    let mut b = Battle::new(&DEMO, &auto_setup(map, nations, 12345, 100, [Commander::Builtin; 2])).expect("a legal setup");
+    let mut b = Battle::new(&FIXED, &auto_setup(map, nations, 12345, 100, [Commander::Builtin; 2])).expect("a legal setup");
     let (mut hashes, mut views) = (String::new(), Vec::new());
     for _ in 0..6 {
         (0..60).for_each(|_| b.step());

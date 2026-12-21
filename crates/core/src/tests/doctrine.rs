@@ -4,15 +4,15 @@
 use super::kit::*;
 use crate::ai::Doctrine;
 use crate::battle::{Battle, Event, Reject};
-use crate::data::{DEMO, DataSet};
+use crate::data::{DataSet, FIXED};
 use crate::probe::auto_setup;
 use crate::replay::Command;
 use crate::state::Commander;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId, Side};
 
-/// The demo with another doctrine in every field, its nations being the same.
-static OTHER: DataSet = DataSet { doctrine: &[HIGH; 4], ..DEMO };
+/// `FIXED` with another doctrine in every field, its nations being the same.
+static OTHER: DataSet = DataSet { doctrine: &[HIGH; 4], ..FIXED };
 const HIGH: Doctrine = Doctrine::new(Some(2), Some(2), Some(2), Some(45), Some(9), Some(2));
 
 /// Orders of every kind and one that the rules refuse, by day (from six o'clock) and after dusk (minute 840).
@@ -53,7 +53,7 @@ struct Pair {
 /// the hash of the data.
 fn play(commander: Commander) -> Pair {
     let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, [commander; 2]);
-    let [mut a, mut b] = [&DEMO, &OTHER].map(|data| Battle::new(data, &setup).unwrap());
+    let [mut a, mut b] = [&FIXED, &OTHER].map(|data| Battle::new(data, &setup).unwrap());
     assert_ne!(a.hash(), b.hash());
     let mut pair = Pair { differ: None, replies: Vec::new(), events: Vec::new() };
     for minute in 0..960 {
