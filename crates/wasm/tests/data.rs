@@ -1,4 +1,4 @@
-//! Rule data, rosters and deployment. `src/api/core/data.test.ts` compares the values with the TypeScript engine's.
+//! Rule data, rosters and deployment. `src/api/core/data.test.ts` compares the values with the notes of the research.
 
 mod kit;
 

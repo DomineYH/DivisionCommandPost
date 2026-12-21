@@ -132,6 +132,13 @@ fn other_versions_are_refused() {
     assert_eq!(refused("ruleVersion", "core-1"), ParseError::RuleVersion("core-1".into()));
     assert_eq!(refused("ruleVersion", "demo-engine-1"), ParseError::RuleVersion("demo-engine-1".into()));
     assert_eq!(refused("dataVersion", "demo-data-1"), ParseError::DataVersion("demo-data-1".into()));
+    // The demo data, before and after it got a doctrine.
+    for old in [
+        "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
+        "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
+    ] {
+        assert_eq!(refused("dataVersion", old), ParseError::DataVersion(old.into()));
+    }
 }
 
 #[test]

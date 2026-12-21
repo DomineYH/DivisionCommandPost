@@ -12,7 +12,7 @@ const SIDES: [&str; 2] = ["attacker", "defender"];
 /// A battalion each out of reach, so that the battle goes on.
 const FAR: Put = ("reg", 40, 28);
 
-/// Two battalions and a battery against a tank that drives off in minute `start`. It is out of sight 11 minutes later.
+/// Two battalions and a battery against a tank that drives off in minute `start`. It is out of sight 14 minutes later.
 fn chase(start: i32, minutes: i32, mut each: impl FnMut(&mut Live)) -> (Live, [Vec<String>; 2]) {
     let attackers = [("reg", 24, 8), ("reg", 23, 8), ("m3", 24, 3)];
     let (setup, ids) = setup([&attackers, &[("t34", 24, 10), FAR]], MANUAL, 11);
@@ -70,15 +70,15 @@ fn a_refresh_every_minute_shows_the_ledger_of_the_minute() {
     assert!(contacts > 0 && ghosts > 0);
 }
 
-/// Refreshed in minutes 0, 10 and 20; the tank is gone from the ledger of the minute in 12.
+/// Refreshed in minutes 0, 10 and 20; the tank is gone from the ledger of the minute in 15.
 #[test]
 fn an_attack_keeps_the_number_it_was_ordered_with_until_the_next_refresh() {
-    let (mut now, _) = chase(1, 13, every(1));
+    let (mut now, _) = chase(1, 15, every(1));
     assert_eq!(view(&now, "attacker")["contacts"], json!([]));
     assert_eq!(now.resolve("attacker", "c1"), Ok(String::new()));
 
-    let (mut b, [a, d]) = chase(1, 11, every(10));
-    let seen = json!({ "unitId": d[0], "hex": at(27, 11) });
+    let (mut b, [a, d]) = chase(1, 13, every(10));
+    let seen = json!({ "unitId": d[0], "hex": at(26, 11) });
     attack(&mut b, "attacker", &a[0], "c1");
     b.step();
     b.step();
@@ -88,8 +88,8 @@ fn an_attack_keeps_the_number_it_was_ordered_with_until_the_next_refresh() {
     attack(&mut b, "attacker", &a[1], "c1");
     let both = links(&[(&a[1], "c1"), (&a[0], "c1")]);
     let v = json(&b.view("attacker", &both).unwrap());
-    assert_eq!((&v["gameTime"], &v["asOf"]), (&json!(13), &json!(10)));
-    assert_eq!(v["contacts"][0]["hex"], at(27, 11));
+    assert_eq!((&v["gameTime"], &v["asOf"]), (&json!(15), &json!(10)));
+    assert_eq!(v["contacts"][0]["hex"], at(26, 11));
     for id in &a[..2] {
         assert_eq!(unit(&v, id)["order"], json!({ "type": "attack", "target": "c1" }));
     }
@@ -105,14 +105,14 @@ fn an_attack_keeps_the_number_it_was_ordered_with_until_the_next_refresh() {
     assert_eq!(gone, json!({ "cut": [a[1], a[0]], "aimed": [lost(&a[1]), lost(&a[0])] }));
     assert_eq!(b.resolve("attacker", "c1"), Ok(String::new()));
     let v = view(&b, "attacker");
-    assert_eq!(v["ghosts"], json!([{ "hex": at(27, 11), "lastSeenAt": 10 }]));
-    assert_eq!(unit(&v, &a[0])["order"], json!({ "type": "move", "to": at(27, 11) }));
+    assert_eq!(v["ghosts"], json!([{ "hex": at(26, 11), "lastSeenAt": 10 }]));
+    assert_eq!(unit(&v, &a[0])["order"], json!({ "type": "move", "to": at(26, 11) }));
 
     // The aims are inputs of the replay, the first refreshes left none.
     let inputs = json(&b.inputs());
     let kinds: Vec<_> = inputs.as_array().unwrap().iter().map(|x| (x["at"].clone(), x["order"].clone(), x["kind"].clone())).collect();
     let row = |at: i32, order: i32, kind: &str| (json!(at), json!(order), json!(kind));
-    assert_eq!(kinds, [row(1, 0, "order"), row(11, 0, "order"), row(13, 0, "order"), row(20, 0, "aim"), row(20, 1, "aim")]);
+    assert_eq!(kinds, [row(1, 0, "order"), row(13, 0, "order"), row(15, 0, "order"), row(20, 0, "aim"), row(20, 1, "aim")]);
     // Refreshing again changes nothing: the attacks are over, the links stay cut.
     let again = json(&b.refresh("attacker", &both).unwrap());
     assert_eq!(again, json!({ "cut": [a[1], a[0]], "aimed": [] }));
@@ -136,12 +136,12 @@ fn a_refresh_aims_attacks_at_the_new_hex_of_the_contact() {
     assert_eq!(last, json!({ "at": 4, "order": 0, "kind": "aim", "unitId": a[0], "toward": at(24, 11) }));
 }
 
-/// Observed at the refreshes of minutes 10 and 20, lost in minute 23 and missed at 30.
+/// Observed at the refreshes of minutes 10 and 20, lost in minute 24 and missed at 30.
 #[test]
 fn a_ghost_is_from_the_last_refresh_that_showed_the_contact() {
     let ghosts = |minutes| {
         let mut seen = Vec::new();
-        let (b, _) = chase(12, 30, |b| {
+        let (b, _) = chase(10, 30, |b| {
             every(minutes)(b);
             if b.minute() % 10 == 0 {
                 seen.push(view(b, "attacker")["contacts"].as_array().unwrap().len());
@@ -151,29 +151,29 @@ fn a_ghost_is_from_the_last_refresh_that_showed_the_contact() {
         view(&b, "attacker")["ghosts"].clone()
     };
     assert_eq!(ghosts(10), json!([{ "hex": at(26, 11), "lastSeenAt": 20 }]));
-    assert_eq!(ghosts(1), json!([{ "hex": at(27, 11), "lastSeenAt": 22 }]));
+    assert_eq!(ghosts(1), json!([{ "hex": at(27, 11), "lastSeenAt": 23 }]));
 }
 
-/// The losses that the attacker saw pass 800, a point, in minute 484.
+/// The losses that the attacker saw pass 800, a point, in minute 477.
 #[test]
 fn a_point_for_losses_shows_at_the_next_refresh() {
     let attackers = [("reg", 24, 8), ("reg", 23, 8), ("reg", 25, 8), ("m3", 24, 3)];
-    let (setup, _) = setup([&attackers, &[("reg", 24, 10), ("reg", 25, 11), ("reg", 30, 14)]], ["builtin"; 2], 50);
+    let (setup, _) = setup([&attackers, &[("reg", 24, 10), ("reg", 25, 11), ("reg", 30, 14)]], ["builtin"; 2], 6);
     let mut core = Battle::new(SHIPPED, &rules_replay::setup(SHIPPED, &setup).unwrap()).unwrap();
     let mut b = live(&setup);
     let mut points = Vec::new();
-    for minute in 1..=490 {
+    for minute in 1..=480 {
         core.step();
         b.step();
         every(10)(&mut b);
         match minute {
-            483 => assert_eq!(core.state().sight[0].seen_loss.floor(), 799),
-            484 => assert!(core.state().sight[0].seen_loss.floor() >= 800),
+            476 => assert!(core.state().sight[0].seen_loss.floor() < 800),
+            477 => assert!(core.state().sight[0].seen_loss.floor() >= 800),
             _ => {}
         }
         points.push(view(&b, "attacker")["score"]["mine"]["enemyLosses"].as_i64().unwrap());
     }
-    assert_eq!(points.iter().position(|x| *x == 1), Some(490 - 1));
+    assert_eq!(points.iter().position(|x| *x == 1), Some(480 - 1));
     assert_eq!(points.iter().max(), Some(&1));
 }
 
