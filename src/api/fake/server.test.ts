@@ -41,7 +41,7 @@ test("rooms: create, join by code, refuse a third player and unknown codes", asy
 
 test("loadout: attacker credits are 1.3×, caps hold, ranked forbids external AI, missing key blocks it", async () => {
   const { atk, def, matchId } = await roomMatch();
-  const over100 = [line("kpa-reg", 3), line("kpa-a76", 2), line("kpa-a122", 1), line("kpa-t34", 1)]; // 108
+  const over100 = [line("kpa-reg", 3), line("kpa-a76", 2), line("kpa-a122", 1), line("kpa-t34", 1)]; // 118
   expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: over100, command: { mode: "manual" } }))).toEqual(["invalid_loadout", "credit_exceeded"]);
   expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 4)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "cap_exceeded"]);
   expect(await code(def.submitLoadout(matchId, { faction: "kpa", units: [line("rok-reg", 1)], command: { mode: "manual" } }))).toEqual(["invalid_loadout", "unknown_unit"]);
