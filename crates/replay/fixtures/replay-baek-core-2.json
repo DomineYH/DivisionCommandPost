@@ -3,13 +3,13 @@
     "attacker": "builtin",
     "defender": "builtin"
   },
-  "dataVersion": "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
+  "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
   "duration": 2160,
   "end": {
     "by": null,
     "reason": "time"
   },
-  "endHash": "7b20d6b009eef0b7fba6c85674ae8662542ff2ef55b5024bcc0b39bad96075c5",
+  "endHash": "17f8e0398212070975de2340d102c42a1c13d6e977b4c68538b4df4a2b1389a8",
   "inputs": [],
   "mapId": "baek",
   "matchId": "match-baek-36h",
@@ -173,19 +173,11 @@
         },
         {
           "hex": {
-            "q": 23,
-            "r": 2
-          },
-          "typeId": "rok-at",
-          "unitId": "attacker-20"
-        },
-        {
-          "hex": {
             "q": 33,
             "r": 2
           },
           "typeId": "rok-tank",
-          "unitId": "attacker-21"
+          "unitId": "attacker-20"
         }
       ],
       "displayName": "공격 지휘관",
@@ -212,7 +204,7 @@
           "typeId": "rok-eng"
         },
         {
-          "count": 2,
+          "count": 1,
           "typeId": "rok-at"
         },
         {
@@ -313,8 +305,8 @@
         },
         {
           "hex": {
-            "q": 18,
-            "r": 18
+            "q": 13,
+            "r": 17
           },
           "typeId": "pva-pack",
           "unitId": "defender-11"
@@ -337,19 +329,35 @@
         },
         {
           "hex": {
-            "q": 22,
-            "r": 19
+            "q": 18,
+            "r": 18
           },
           "typeId": "pva-a76",
           "unitId": "defender-14"
         },
         {
           "hex": {
+            "q": 22,
+            "r": 19
+          },
+          "typeId": "pva-a76",
+          "unitId": "defender-15"
+        },
+        {
+          "hex": {
             "q": 27,
             "r": 20
           },
+          "typeId": "pva-a122",
+          "unitId": "defender-16"
+        },
+        {
+          "hex": {
+            "q": 32,
+            "r": 18
+          },
           "typeId": "pva-kat",
-          "unitId": "defender-15"
+          "unitId": "defender-17"
         },
         {
           "hex": {
@@ -357,7 +365,7 @@
             "r": 8
           },
           "typeId": "pva-rec",
-          "unitId": "defender-16"
+          "unitId": "defender-18"
         },
         {
           "hex": {
@@ -365,7 +373,7 @@
             "r": 7
           },
           "typeId": "pva-rec",
-          "unitId": "defender-17"
+          "unitId": "defender-19"
         },
         {
           "hex": {
@@ -373,7 +381,7 @@
             "r": 7
           },
           "typeId": "pva-eng",
-          "unitId": "defender-18"
+          "unitId": "defender-20"
         },
         {
           "hex": {
@@ -381,7 +389,7 @@
             "r": 10
           },
           "typeId": "pva-at",
-          "unitId": "defender-19"
+          "unitId": "defender-21"
         }
       ],
       "displayName": "방어 지휘관",
@@ -408,12 +416,16 @@
           "typeId": "pva-eng"
         },
         {
-          "count": 1,
+          "count": 2,
           "typeId": "pva-a76"
         },
         {
           "count": 1,
           "typeId": "pva-kat"
+        },
+        {
+          "count": 1,
+          "typeId": "pva-a122"
         },
         {
           "count": 1,

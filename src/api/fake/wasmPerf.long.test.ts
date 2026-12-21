@@ -1,5 +1,5 @@
 // WASM 경계의 호출 비용(#49 H9: 측정만, 실패 조건 없음). PERF_OUT=<파일>일 때만 돈다: CI에 넣지 않는다.
-// 다부동 36시간, 국군 공격 130 대 북한군 방어 100, 내장 AI 대 내장 AI, 시드 12345. 가짜 서버가 접속 하나를 따라잡을 때 부르는 순서 그대로다.
+// 다부동 36시간, 국군 공격 130 대 일본군 방어 100, 내장 AI 대 내장 AI, 시드 12345. 가짜 서버가 접속 하나를 따라잡을 때 부르는 순서 그대로다.
 import { appendFileSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { Live, Replay as Player } from "@/api/core";
