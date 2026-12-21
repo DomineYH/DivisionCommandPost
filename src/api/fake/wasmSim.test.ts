@@ -9,7 +9,7 @@ import { EngineSim, setupOf } from "@/api/fake/engineSim";
 import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import type { AllView, AttackLinks, BattleSim, SideView } from "@/api/fake/sim";
+import type { AllView, AttackLinks, BattleSim, SideEvent, SideView } from "@/api/fake/sim";
 import { ATTACKER, DEFENDER, line, placedSide } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 
@@ -54,6 +54,36 @@ test.each([
   expect(core.versions).toEqual({ rule: record.ruleVersion, data: record.dataVersion });
 });
 
+test.each(["orders", "dabu", "baek", "hoeng"])("minute 0 of %s: nothing has happened yet, and the battle has the versions of its record", (name) => {
+  const record = replay(name), sim = new WasmSim(record);
+  for (const side of SIDES) expect([sim.refresh(side, none), sim.takeEvents(side)]).toEqual([{ cut: [], aimed: [] }, []]);
+  expect([sim.time, sim.ended(), sim.takeAiOrders(), sim.inputs()]).toEqual([0, null, [], []]);
+  expect(sim.versions).toEqual({ rule: record.ruleVersion, data: record.dataVersion });
+});
+
+test("minute 0 of dabu: what the attacker gets, and what the server gets of the same unit", () => {
+  const sim = new WasmSim(replay("dabu"));
+  SIDES.forEach((side) => sim.refresh(side, none));
+  const { myUnits, visibleHexes, ...rest } = sim.view("attacker", none);
+  const owner = "defender", points = 3 + 3 + 2 + 1 + 2;
+  expect(rest).toEqual({
+    gameTime: 0, asOf: 0, mapWidth: 44, contacts: [], ghosts: [], weather: { kind: "rain", tempC: 22 }, night: false, sunsetAt: 14 * 60, // 6시에 시작해 20시에 해가 진다
+    objectives: ["obj1", "obj2", "obj3", "obj4", "obj5"].map((id) => ({ id, owner })),
+    score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: points, enemyLosses: 0 } },
+  });
+  const typeId = "rok-reg" as UnitTypeId, strength = typeOf(typeId)!.stats.strength.value;
+  const unit = {
+    id: "attacker-2", typeId, name: "제11연대 1대대", branch: "inf", group: "제11연대", hex: h(26, 3), strength, strengthMax: strength, morale: 100, ammo: null, ammoMax: null,
+    entrench: 0, status: "ok", order: { type: "hold" }, path: [], nextHexAt: null, manual: false, emplaced: null, patrol: null,
+  };
+  expect(myUnits[1]).toEqual(unit);
+  expect(visibleHexes).toContain(3 * 44 + 26);
+  const { units, score, losses } = sim.all();
+  expect(units.find((u) => u.id === "attacker-2")).toEqual({ ...unit, side: "attacker", moving: false, lost: 0 });
+  expect(score).toEqual({ attacker: rest.score.mine, defender: rest.score.enemy });
+  expect(losses).toEqual({ attacker: { strengthLost: 0, unitsDestroyed: 0 }, defender: { strengthLost: 0, unitsDestroyed: 0 } });
+});
+
 // 값의 모양: 객체마다 갈래(type·kind·level·command)별 키와 그 형. 같은 자리에 나온 형은 모은다.
 type Shapes = Map<string, Map<string, Set<string>>>;
 function collect(v: unknown, path: string, out: Shapes) {
@@ -93,10 +123,11 @@ function shapesOf(sim: BattleSim): Shapes {
   return out;
 }
 
-test("after that: the same keys and types as the TypeScript engine's, in every variant", () => {
+test("after that: the keys and types that the TypeScript engine of M1 gave, in every variant", () => {
   const core = shapesOf(new WasmSim(dabu)), ts = shapesOf(engine(dabu));
-  const plain = (s: Shapes) => Object.fromEntries([...s].sort(([a], [b]) => (a < b ? -1 : 1)).map(([at, keys]) => [at, Object.fromEntries([...keys].map(([k, t]) => [k, [...t].sort()]))]));
+  const plain = (s: Shapes) => Object.fromEntries([...s].sort(([a], [b]) => (a < b ? -1 : 1)).map(([at, keys]) => [at, Object.fromEntries([...keys].map(([k, t]) => [k, [...t].sort().join(" | ")]))]));
   expect(plain(core)).toEqual(plain(ts));
+  expect(plain(core)).toMatchSnapshot();
   // 헛돌지 않음: 갈래마다 적어도 한 번씩 나왔다. 내장 AI의 사격은 드물어 이 전투에 없다(이동과 같은 길로 나간다)
   expect([...core.keys()]).toEqual(expect.arrayContaining([
     "view.contacts[]<unidentified>", "view.contacts[]<identified>", "view.ghosts[]<>", "view.myUnits[].order<attack>", "view.myUnits[].order<fire>", "view.myUnits[].patrol<>",
@@ -117,6 +148,28 @@ function small(defenders: Record<string, Hex>): Setup {
   };
 }
 const TANK = id("defender-5"), [A1, A2, A3] = ["attacker-2", "attacker-3", "attacker-4"].map(id);
+
+test("a fire mission is told once, not every minute that it lasts, and an attack once to each side with its own unit", () => {
+  const at = h(24, 10), sim = new WasmSim(small({ "defender-2": at, "defender-3": h(40, 28) }));
+  const told = (minutes: number) => {
+    const out: Record<Side, SideEvent[]> = { attacker: [], defender: [] };
+    for (let i = 0; i < minutes; i++) {
+      sim.step();
+      for (const side of SIDES) out[side].push(...sim.takeEvents(side));
+    }
+    return out;
+  };
+  const lost = (side: Side) => sim.all().losses[side].strengthLost;
+  expect(sim.apply("attacker", id("attacker-5"), { type: "fire", at })).toBeNull();
+  const shelling = { kind: "shelling", at: expect.any(Number), hex: at };
+  expect(told(40)).toEqual({ attacker: [{ ...shelling, by: "mine" }], defender: [{ ...shelling, by: "enemy" }] });
+  expect([lost("attacker"), lost("defender") > 0]).toEqual([0, true]);
+
+  expect(sim.apply("attacker", A1, { type: "attack", target: id("defender-2"), toward: at })).toBeNull();
+  const engagement = { kind: "engagement", at: expect.any(Number), hex: at };
+  expect(told(60)).toEqual({ attacker: [{ ...engagement, unitId: "attacker-2" }], defender: [{ ...engagement, unitId: "defender-2" }] });
+  expect(lost("attacker")).toBeGreaterThan(0);
+});
 
 // fromTruth.test.ts의 refresh 계약(H3)과 같은 것: 전차는 시야 밖으로, 보병은 시야 안의 다른 칸으로 간다.
 test("refresh tells cut links apart from re-aimed attacks, in link order, and leaves the links to the server", () => {

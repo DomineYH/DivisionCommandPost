@@ -4,7 +4,10 @@ mod kit;
 
 use kit::*;
 use rules_core::data::SHIPPED;
+use rules_core::deploy;
 use rules_core::fx::{Fx, round_div};
+use rules_core::hex::{self, prep_map};
+use rules_core::types::{MapId, NationId, Side};
 use rules_wasm::data::*;
 use rules_wasm::names::narrow;
 use serde_json::{Value, json};
@@ -87,5 +90,35 @@ fn arguments_that_name_nothing_are_refused() {
     assert_eq!(build_roster_json("rok", &picks), Err("picks"));
     for own in ["", "[]", "{}", r#"{"faction":"rok"}"#, r#"{"faction":7}"#] {
         assert!(deploy_units_json("dabu", "attacker", own).is_err(), "{own}");
+    }
+}
+
+/// The names go to the map, the side and the nation that they stand for: on every hex the boundary gives what the core does.
+#[test]
+fn places_and_distances_are_those_of_the_core() {
+    let maps = [("dabu", MapId::Dabu), ("baek", MapId::Baek), ("hoeng", MapId::Hoeng)];
+    let nations = [("rok", NationId::Rok), ("kpa", NationId::Kpa), ("pva", NationId::Pva), ("ija", NationId::Ija)];
+    for (map, id) in maps {
+        let m = prep_map(SHIPPED.maps.iter().find(|m| m.id == id).unwrap());
+        let occ: Vec<u8> = (0..m.n()).map(|i| (i % 3 == 0) as u8).collect();
+        let hexes = || 0..m.n() as i32;
+        for (name, side) in [("attacker", Side::Attacker), ("defender", Side::Defender)] {
+            let (first, last) = deploy::zone(&m, side);
+            assert_eq!(zone(map, name), Ok(vec![first, last]), "{map} {name}");
+            for (nation, key) in nations {
+                let items = SHIPPED.nations.iter().find(|n| n.key == key).unwrap().items;
+                for (it, k) in items.iter().zip(0..) {
+                    for i in hexes() {
+                        let want = deploy::can_place(&m, side, it, i as usize, &occ);
+                        assert_eq!(can_place(map, name, nation, k, i, &occ), Ok(want), "{map} {name} {nation} {} {i}", it.id);
+                    }
+                }
+            }
+        }
+        for a in hexes() {
+            for b in hexes() {
+                assert_eq!(dist(map, a, b), Ok(hex::dist(&m, a as usize, b as usize)), "{map} {a} {b}");
+            }
+        }
     }
 }

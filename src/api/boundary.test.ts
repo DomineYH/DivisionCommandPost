@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { ESLint } from "eslint";
 import { expect, test, vi } from "vitest";
 
@@ -57,4 +57,9 @@ test("only the catalog reads the notes, and nothing that runs reads the guidance
   const naming = (word: string) => files.filter((file) => readFileSync(file, "utf8").includes(word));
   expect(naming("catalog-notes")).toEqual(["src/api/core/data.ts"]);
   expect(naming("guidance")).toEqual([]);
+});
+
+// M1의 데모와 그 TS 규칙 엔진은 걷어냈다 (#55). 규칙은 crates/core에만 있다.
+test.each(["src/engine", "Demo", "scripts/extract-demo-data.mjs", "src/api/fake/engineSim.ts"])("%s is gone", (path) => {
+  expect(existsSync(path)).toBe(false);
 });

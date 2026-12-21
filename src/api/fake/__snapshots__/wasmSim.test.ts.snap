@@ -1,0 +1,342 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`after that: the keys and types that the TypeScript engine of M1 gave, in every variant 1`] = `
+{
+  "ai[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "ai[]<attack>": {
+    "at": "number",
+    "command": "string",
+    "hex": "null | object",
+    "reason": "string",
+    "side": "string",
+    "target": "string",
+    "unitId": "string",
+  },
+  "ai[]<move>": {
+    "at": "number",
+    "command": "string",
+    "hex": "object",
+    "reason": "string",
+    "side": "string",
+    "unitId": "string",
+  },
+  "ai[]<patrol>": {
+    "at": "number",
+    "command": "string",
+    "hex": "object",
+    "reason": "string",
+    "side": "string",
+    "unitId": "string",
+  },
+  "ai[]<stop>": {
+    "at": "number",
+    "command": "string",
+    "hex": "null",
+    "reason": "string",
+    "side": "string",
+    "unitId": "string",
+  },
+  "aimed[].toward<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "aimed[]<>": {
+    "toward": "null | object",
+    "unitId": "string",
+  },
+  "all.losses.attacker<>": {
+    "strengthLost": "number",
+    "unitsDestroyed": "number",
+  },
+  "all.losses.defender<>": {
+    "strengthLost": "number",
+    "unitsDestroyed": "number",
+  },
+  "all.losses<>": {
+    "attacker": "object",
+    "defender": "object",
+  },
+  "all.score.attacker<>": {
+    "enemyLosses": "number",
+    "objectives": "number",
+  },
+  "all.score.defender<>": {
+    "enemyLosses": "number",
+    "objectives": "number",
+  },
+  "all.score<>": {
+    "attacker": "object",
+    "defender": "object",
+  },
+  "all.units[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].order.at<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].order.to<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].order.toward<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].order<attack>": {
+    "target": "string",
+    "toward": "object",
+    "type": "string",
+  },
+  "all.units[].order<fire>": {
+    "at": "object",
+    "type": "string",
+  },
+  "all.units[].order<hold>": {
+    "type": "string",
+  },
+  "all.units[].order<move>": {
+    "to": "object",
+    "type": "string",
+  },
+  "all.units[].path[]<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].patrol.to<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "all.units[].patrol<>": {
+    "returnsAt": "number",
+    "to": "object",
+  },
+  "all.units[]<>": {
+    "ammo": "null | number",
+    "ammoMax": "null | number",
+    "branch": "string",
+    "emplaced": "boolean | null",
+    "entrench": "number",
+    "group": "string",
+    "hex": "object",
+    "id": "string",
+    "lost": "number",
+    "manual": "boolean",
+    "morale": "number",
+    "moving": "boolean",
+    "name": "string",
+    "nextHexAt": "null | number",
+    "order": "object",
+    "path": "array",
+    "patrol": "null | object",
+    "side": "string",
+    "status": "string",
+    "strength": "number",
+    "strengthMax": "number",
+    "typeId": "string",
+  },
+  "all<>": {
+    "losses": "object",
+    "score": "object",
+    "units": "array",
+  },
+  "events[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "events[]<engagement>": {
+    "at": "number",
+    "hex": "object",
+    "kind": "string",
+    "unitId": "string",
+  },
+  "events[]<objective>": {
+    "at": "number",
+    "kind": "string",
+    "objectiveId": "string",
+    "owner": "string",
+  },
+  "events[]<retreat.enemy>": {
+    "at": "number",
+    "hex": "object",
+    "kind": "string",
+    "who": "string",
+  },
+  "events[]<retreat.mine>": {
+    "at": "number",
+    "hex": "object",
+    "kind": "string",
+    "unitId": "string",
+    "who": "string",
+  },
+  "events[]<shelling>": {
+    "at": "number",
+    "by": "string",
+    "hex": "object",
+    "kind": "string",
+  },
+  "inputs[].command<attack>": {
+    "target": "string",
+    "type": "string",
+  },
+  "inputs[].toward<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "inputs[]<aim>": {
+    "at": "number",
+    "kind": "string",
+    "order": "number",
+    "toward": "null | object",
+    "unitId": "string",
+  },
+  "inputs[]<manual>": {
+    "at": "number",
+    "kind": "string",
+    "manual": "boolean",
+    "order": "number",
+    "unitIds": "array",
+  },
+  "inputs[]<order>": {
+    "at": "number",
+    "command": "object",
+    "kind": "string",
+    "order": "number",
+    "side": "string",
+    "toward": "object",
+    "unitId": "string",
+  },
+  "known.hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "known<>": {
+    "hex": "object",
+    "unitId": "string",
+  },
+  "view.contacts[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.contacts[]<identified>": {
+    "branch": "string",
+    "contactId": "string",
+    "entrenched": "boolean",
+    "hex": "object",
+    "level": "string",
+    "moving": "boolean",
+    "strengthApprox": "number",
+  },
+  "view.contacts[]<unidentified>": {
+    "contactId": "string",
+    "hex": "object",
+    "level": "string",
+  },
+  "view.ghosts[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.ghosts[]<>": {
+    "hex": "object",
+    "lastSeenAt": "number",
+  },
+  "view.myUnits[].hex<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.myUnits[].order.at<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.myUnits[].order.to<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.myUnits[].order<attack>": {
+    "target": "string",
+    "type": "string",
+  },
+  "view.myUnits[].order<fire>": {
+    "at": "object",
+    "type": "string",
+  },
+  "view.myUnits[].order<hold>": {
+    "type": "string",
+  },
+  "view.myUnits[].order<move>": {
+    "to": "object",
+    "type": "string",
+  },
+  "view.myUnits[].path[]<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.myUnits[].patrol.to<>": {
+    "q": "number",
+    "r": "number",
+  },
+  "view.myUnits[].patrol<>": {
+    "returnsAt": "number",
+    "to": "object",
+  },
+  "view.myUnits[]<>": {
+    "ammo": "null | number",
+    "ammoMax": "null | number",
+    "branch": "string",
+    "emplaced": "boolean | null",
+    "entrench": "number",
+    "group": "string",
+    "hex": "object",
+    "id": "string",
+    "manual": "boolean",
+    "morale": "number",
+    "name": "string",
+    "nextHexAt": "null | number",
+    "order": "object",
+    "path": "array",
+    "patrol": "null | object",
+    "status": "string",
+    "strength": "number",
+    "strengthMax": "number",
+    "typeId": "string",
+  },
+  "view.objectives[]<>": {
+    "id": "string",
+    "owner": "string",
+  },
+  "view.score.enemy<>": {
+    "enemyLosses": "number",
+    "objectives": "number",
+  },
+  "view.score.mine<>": {
+    "enemyLosses": "number",
+    "objectives": "number",
+  },
+  "view.score<>": {
+    "enemy": "object",
+    "mine": "object",
+  },
+  "view.weather": {
+    "kind": "string",
+    "tempC": "number",
+  },
+  "view<>": {
+    "asOf": "number",
+    "contacts": "array",
+    "gameTime": "number",
+    "ghosts": "array",
+    "mapWidth": "number",
+    "myUnits": "array",
+    "night": "boolean",
+    "objectives": "array",
+    "score": "object",
+    "sunsetAt": "number",
+    "visibleHexes": "array",
+    "weather": "object",
+  },
+}
+`;
