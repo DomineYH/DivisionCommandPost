@@ -19,10 +19,13 @@ function orUnavailable<T>(call: () => T): T {
 
 export function replayPlayer(r: Replay): ReplayPlayer {
   const core = orUnavailable(() => CoreReplay.open(JSON.stringify(r)));
+  const duration = core.duration();
   return {
-    duration: core.duration(),
+    duration,
     frame(at, view) {
-      const f: CoreFrame = JSON.parse(orUnavailable(() => core.frame(at, view)));
+      // WASM에 넘기면 i32로 감기므로(2 ** 32 → 0) 그 전에 제한한다. NaN은 0분
+      const minute = Math.max(0, Math.min(duration, Math.floor(at) || 0));
+      const f: CoreFrame = JSON.parse(orUnavailable(() => core.frame(minute, view)));
       return { ...f, units: f.units.map(toBattleUnit) };
     },
     hash: () => orUnavailable(() => core.hash()),
