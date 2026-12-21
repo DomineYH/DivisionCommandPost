@@ -8,6 +8,7 @@
 ```
 node scripts/stat-table.ts          # 결과를 표준 출력에 찍는다
 node scripts/stat-table.ts --write  # 이 문서의 생성 구간을 다시 쓴다
+npm run data                        # 이 문서와 게임 자료, 근거 JSON, 고정 리플레이까지 모두 다시 만든다
 ```
 
 - 입력은 [data/stat-inputs.json](data/stat-inputs.json)에 있다. 조사 결과가 바뀌면 이 파일만 고치고 다시 돌린다. 식은 건드리지 않는다.
