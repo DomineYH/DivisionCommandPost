@@ -4,6 +4,7 @@
   "scripts": {
     "wasm": "bash scripts/build-wasm.sh",
     "data": "bash scripts/data.sh",
+    "balance": "cargo run -q --release -p rules-core --example balance --",
     "predev": "npm run wasm",
     "dev": "next dev",
     "prebuild": "npm run wasm",
