@@ -1,7 +1,8 @@
-// 코어의 자료·편성·배치 함수가 TS 엔진과 같은 값을 낸다(#49). 전투 전의 함수들이라 수 형식의 차이가 없다: 하나라도 다르면 이식이 틀린 것이다.
+// 도감의 수치는 근거 JSON의 값이고(#53), 전장과 배치 규칙은 TS 엔진과 같다(#49). 편성과 자동 배치를 TS와 견주는 일은 코어가 데모 자료로 한다(crates/core/tests/parity.rs).
 import { expect, test, vi } from "vitest";
 import type { FactionId, Hex, MapId, Side, UnitId, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, dist, zone } from "@/api/core";
+import notes from "@/api/core/catalog-notes.json";
 import { coreData, deployUnits } from "@/api/core/data";
 import { catalog, maps } from "@/api/fake/data";
 import { line, roomMatch } from "@/api/fake/testkit";
@@ -12,22 +13,9 @@ vi.setConfig({ testTimeout: 60_000 });
 const MAP_IDS = ["dabu", "baek", "hoeng"] as const;
 const FACTIONS: FactionId[] = ["rok", "kpa", "pva", "ija"];
 const SIDES: Side[] = ["attacker", "defender"];
-const itemsOf = (f: FactionId) => ts.NATIONS[f].items;
-const counts = (f: FactionId, picks: ts.Picks) => itemsOf(f).map((it) => picks[it.id] ?? 0);
-
-// 도감과 전장을 TS 엔진의 자료에서 만든 것. 이름표는 화면의 것이다.
-const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
 const TERRAIN = ["plain", "hill", "mountain", "river", "sea"];
-const stat = (value: unknown) => ({ value, estimated: false, sources: [] });
-const unitType = (f: FactionId, it: ts.UnitItem) => ({
-  id: `${f}-${it.id}`, faction: f, name: it.n, branch: it.t, size: it.sz, organization: it.cnt > 1 ? `${it.un} ${it.cnt}개` : it.un, description: it.d,
-  cost: it.cost, cap: it.max, units: it.cnt,
-  stats: {
-    strength: stat(it.men), softAttack: stat(it.sa), hardAttack: stat(it.ha), defense: stat(it.df), mobility: stat(MOBILITY[it.mv]), detection: stat(it.spot),
-    range: stat(it.rng), ammo: it.ammo > 0 ? stat(it.ammo) : null,
-  },
-});
+const itemsOf = (f: FactionId) => coreData().catalog.unitTypes.filter((t) => t.faction === f);
 function battleMap(m: ts.EngineMap) {
   const hexes = (pred: (i: number) => boolean) => Array.from({ length: m.n }, (_, i) => i).filter(pred);
   return {
@@ -37,17 +25,28 @@ function battleMap(m: ts.EngineMap) {
   };
 }
 
-test("the catalog and the maps are those of the TypeScript engine's data", () => {
-  const core = coreData();
-  expect(core.catalog).toEqual({
-    factions: FACTIONS.map((id) => ({ id, name: NAMES[id], era: ts.NATIONS[id].era, description: ts.NATIONS[id].blurb })),
-    unitTypes: FACTIONS.flatMap((f) => itemsOf(f).map((it) => unitType(f, it))),
-    standardLoadouts: FACTIONS.map((f) => {
-      const picks = ts.aiPick(f, 100);
-      return { faction: f, units: itemsOf(f).filter((it) => picks[it.id]).map((it) => ({ typeId: `${f}-${it.id}`, count: picks[it.id] })) };
-    }),
-  });
-  expect(core.maps).toEqual(MAP_IDS.map((id) => battleMap(ts.MAPS[id])));
+test("every number in the catalog is the value that the notes give a reason for", () => {
+  const { unitTypes } = coreData().catalog;
+  const shown = unitTypes.map(({ id, cost, cap, stats }) => [id, Object.fromEntries(Object.entries({ ...stats, cost: { value: cost }, cap: { value: cap } }).map(([k, x]) => [k, x?.value ?? null]))]);
+  const noted = FACTIONS.flatMap((f) => Object.entries(notes.factions[f].periods[0].units).map(([id, u]) => [`${f}-${id}`, {
+    strength: u.men.value, softAttack: u.sa.value, hardAttack: u.ha.value, defense: u.df.value, mobility: MOBILITY[u.mv.value as keyof typeof MOBILITY],
+    detection: u.spot.value, range: u.rng.value, ammo: u.ammo.value || null, cost: u.cost.value, cap: u.max.value,
+  }]));
+  expect(noted).toHaveLength(38);
+  expect(Object.fromEntries(shown)).toEqual(Object.fromEntries(noted));
+});
+
+test("the catalog names the nations and says what a unit is made of", () => {
+  const { factions, unitTypes } = coreData().catalog;
+  expect(factions.map((f) => [f.id, f.name])).toEqual([["rok", "국군"], ["kpa", "북한군"], ["pva", "중국군"], ["ija", "일본군"]]);
+  expect(factions.every((f) => f.era && f.description)).toBe(true);
+  expect(unitTypes.every((t) => t.description && t.id.startsWith(`${t.faction}-`))).toBe(true);
+  const { name, branch, size, organization, units } = unitTypes.find((t) => t.id === "kpa-reg")!;
+  expect({ name, branch, size, organization, units }).toEqual({ name: "보병연대 (3개 대대)", branch: "inf", size: "II", organization: "대대 3개", units: 3 });
+});
+
+test("the maps are those of the TypeScript engine", () => {
+  expect(coreData().maps).toEqual(MAP_IDS.map((id) => battleMap(ts.MAPS[id])));
 });
 
 test("the fake server adds the sample sources of one unit type and changes nothing else", () => {
@@ -59,23 +58,37 @@ test("the fake server adds the sample sources of one unit type and changes nothi
   expect(maps()).toEqual(want.maps);
 });
 
-test("aiPick buys the same for every nation and credits from 0 to 200", () => {
-  for (const f of FACTIONS) for (let credits = 0; credits <= 200; credits++) expect(Array.from(aiPick(f, credits))).toEqual(counts(f, ts.aiPick(f, credits)));
+test("the built-in AI's loadouts are paid for and within the caps, and the standard loadouts are those for 100 credits", () => {
+  const { standardLoadouts } = coreData().catalog;
+  for (const f of FACTIONS) {
+    const items = itemsOf(f);
+    for (let credits = 0; credits <= 200; credits++) {
+      const picks = Array.from(aiPick(f, credits));
+      expect(picks.reduce((sum, n, i) => sum + n * items[i].cost, 0), `${f} ${credits}`).toBeLessThanOrEqual(credits);
+      expect(picks.every((n, i) => n <= items[i].cap), `${f} ${credits}`).toBe(true);
+    }
+    const bought = Array.from(aiPick(f, 100)).flatMap((count, i) => (count ? [{ typeId: items[i].id, count }] : []));
+    expect(bought.length).toBeGreaterThan(0);
+    expect(standardLoadouts.find((l) => l.faction === f)!.units).toEqual(bought);
+  }
 });
 
-// 크레딧별 내장 AI 편성과 상한까지 채운 편성
-const loadouts = (f: FactionId): ts.Picks[] => [
-  ...[0, 20, 60, 100, 130, 200].map((credits) => ts.aiPick(f, credits)),
-  Object.fromEntries(itemsOf(f).map((it) => [it.id, it.max])),
-];
+// 크레딧별 내장 AI 편성과 상한까지 채운 편성(본부는 사지 않는다)
+const loadouts = (f: FactionId) => [...[0, 20, 60, 100, 130, 200].map((credits) => Array.from(aiPick(f, credits))), itemsOf(f).map((t) => (t.cost ? t.cap : 0))];
 
-test("buildRoster and autoDeploy give the same units the same names and hexes", () => {
+test("buildRoster gives a headquarters and every unit bought, and autoDeploy puts each on a free hex that takes it", () => {
   for (const f of FACTIONS) for (const picks of loadouts(f)) {
-    const roster = ts.buildRoster(f, picks), items = roster.map((u) => itemsOf(f).indexOf(u.item));
-    const core = JSON.parse(buildRoster(f, Uint8Array.from(counts(f, picks))));
-    expect(core).toEqual(roster.map((u, i) => ({ item: items[i], name: u.name, grp: u.grp })));
-    for (const map of MAP_IDS) for (const side of SIDES)
-      expect(Array.from(autoDeploy(map, side, f, Uint8Array.from(items))), `${f} ${map} ${side}`).toEqual(ts.autoDeploy(ts.MAPS[map], side, roster.map((u) => u.item)));
+    const items = itemsOf(f), roster: { item: number; name: string; grp: string }[] = JSON.parse(buildRoster(f, Uint8Array.from(picks)));
+    const hq = items.findIndex((t) => t.branch === "hq");
+    expect(items.map((_, i) => roster.filter((u) => u.item === i).length)).toEqual(items.map((t, i) => (i === hq ? 1 : picks[i] * t.units)));
+    for (const map of MAP_IDS) for (const side of SIDES) {
+      const occ = new Uint8Array(ts.MAPS[map].n), hexes = Array.from(autoDeploy(map, side, f, Uint8Array.from(roster, (u) => u.item)));
+      expect(hexes, `${f} ${map} ${side}`).toHaveLength(roster.length);
+      hexes.forEach((i, k) => {
+        expect(i >= 0 && canPlace(map, side, f, roster[k].item, i, occ), `${f} ${map} ${side} ${roster[k].name}`).toBe(true);
+        occ[i] = 1;
+      });
+    }
   }
 });
 
@@ -83,7 +96,7 @@ test("zone and canPlace agree on every hex, for every item of every nation", () 
   for (const map of MAP_IDS) for (const side of SIDES) {
     const m = ts.MAPS[map], occ = Uint8Array.from({ length: m.n }, (_, i) => Number(i % 3 === 0));
     expect(Array.from(zone(map, side))).toEqual(ts.zone(m, side));
-    for (const f of FACTIONS) itemsOf(f).forEach((it, k) => {
+    for (const f of FACTIONS) ts.NATIONS[f].items.forEach((it, k) => {
       const hexes = (can: (i: number) => boolean) => Array.from(occ.keys()).filter(can);
       expect(hexes((i) => canPlace(map, side, f, k, i, occ)), `${map} ${side} ${f}-${it.id}`).toEqual(hexes((i) => ts.canPlace(m, side, it, i, occ)));
     });
@@ -110,11 +123,15 @@ test("deployUnits and the deploy screen show the roster at full strength: hex nu
     return r.phase === "deploy" ? r.myUnits : [];
   };
   const core = (deployment: Parameters<typeof deployUnits>[2]["deployment"]) => deployUnits("dabu" as MapId, "defender", { faction: "kpa", loadout, deployment });
-  const units = ts.buildRoster("kpa", { reg: 2, a76: 1, rec: 1 }).map(({ item, name, grp }, k) => ({
-    id: `defender-${k + 1}`, typeId: `kpa-${item.id}`, name, branch: item.t, group: grp, hex: null as Hex | null, strength: item.men, strengthMax: item.men, morale: 100,
-    ammo: item.ammo > 0 ? item.ammo : null, ammoMax: item.ammo > 0 ? item.ammo : null, entrench: 0, status: "ok", order: { type: "hold" }, path: [],
-    nextHexAt: null, manual: false, emplaced: item.rng > 0 ? true : null, patrol: null,
-  }));
+  const items = itemsOf("kpa"), bought = items.map((t) => loadout.find((l) => l.typeId === t.id)?.count ?? 0);
+  const units = (JSON.parse(buildRoster("kpa", Uint8Array.from(bought))) as { item: number; name: string; grp: string }[]).map(({ item, name, grp }, k) => {
+    const { id: typeId, branch, stats } = items[item], men = stats.strength.value, ammo = stats.ammo?.value ?? null;
+    return {
+      id: `defender-${k + 1}`, typeId, name, branch, group: grp, hex: null as Hex | null, strength: men, strengthMax: men, morale: 100,
+      ammo, ammoMax: ammo, entrench: 0, status: "ok", order: { type: "hold" }, path: [],
+      nextHexAt: null, manual: false, emplaced: stats.range.value > 0 ? true : null, patrol: null,
+    };
+  });
   expect(units).toHaveLength(9);
   expect(core([])).toEqual(units);
   expect(await shown()).toEqual(units);

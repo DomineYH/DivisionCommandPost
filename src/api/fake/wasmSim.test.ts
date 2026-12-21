@@ -2,14 +2,14 @@
 // TS 엔진과 코어는 수 형식이 달라 전투가 갈린다: 0분은 값까지, 그 뒤는 모양만 견준다.
 import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
-import type { BattleSync, Command, CommandId, ContactId, Hex, MatchId, Replay, Side, UnitId } from "@/api/types";
+import type { BattleSync, Command, CommandId, ContactId, Hex, MatchId, Replay, Side, UnitId, UnitTypeId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
-import { mapOf } from "@/api/fake/data";
+import { mapOf, typeOf } from "@/api/fake/data";
 import { EngineSim, setupOf } from "@/api/fake/engineSim";
 import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
-import type { AttackLinks, BattleSim, SideView } from "@/api/fake/sim";
+import type { AllView, AttackLinks, BattleSim, SideView } from "@/api/fake/sim";
 import { ATTACKER, DEFENDER, line, placedSide } from "@/api/fake/testkit";
 import { WasmSim } from "@/api/fake/wasmSim";
 
@@ -21,12 +21,19 @@ const h = (q: number, r: number): Hex => ({ q, r });
 const id = (s: string) => s as UnitId;
 const none: AttackLinks = new Map();
 
-// 고정 리플레이의 편성과 배치. orders는 다부동, 국군 공격(130) 대 북한군 방어(100)
+// 고정 리플레이의 편성과 배치. orders는 다부동, 국군 공격(130) 대 일본군 방어(100)
 const replay = (name: string): Replay => JSON.parse(readFileSync(`crates/replay/fixtures/replay-${name}-core-2.json`, "utf8"));
-const dabu: Setup = { ...replay("orders"), commanders: { attacker: "builtin", defender: "builtin" } };
+// 시드 1: 두 엔진의 전투가 갈려도 값의 갈래는 모두 겹친다(붙어 있는 적을 치는 내장 AI의 명령은 겨눈 칸이 null이다)
+const dabu: Setup = { ...replay("orders"), seed: 1, commanders: { attacker: "builtin", defender: "builtin" } };
 const engine = (r: Setup) => new FromTruth(new EngineSim(setupOf(r)), Object.fromEntries(mapOf(r.mapId)!.objectives.map((o) => [o.id, o.points])));
 
-// 다른 것은 시야 칸뿐이다. 칸마다 시야선 한 쌍이 원인이고, 칸 변의 한가운데를 지나는 선에서 TS의 부동소수 오차가 낸 차이다(ADR 0001 결정 6).
+// TS 엔진은 데모 자료로 돈다: 정원과 접촉의 어림 병력(100명 단위)만 코어의 도감 값으로 바꿔 견준다.
+const men = (u: { typeId: UnitTypeId }) => typeOf(u.typeId)!.stats.strength.value;
+const manned = <T extends { typeId: UnitTypeId }>(units: readonly T[]) => units.map((u) => ({ ...u, strength: men(u), strengthMax: men(u) }));
+const sized = (contacts: SideView["contacts"], { units }: AllView) =>
+  contacts.map((c) => (c.level === "identified" ? { ...c, strengthApprox: Math.round(men(units.find((u) => u.hex.q === c.hex.q && u.hex.r === c.hex.r)!) / 100) * 100 } : c));
+
+// 그 밖에 다른 것은 시야 칸뿐이다. 칸마다 시야선 한 쌍이 원인이고, 칸 변의 한가운데를 지나는 선에서 TS의 부동소수 오차가 낸 차이다(ADR 0001 결정 6).
 test.each([
   ["orders", { attacker: { core: [218], ts: [12] }, defender: { core: [194], ts: [] } }],
   ["dabu", { attacker: { core: [206], ts: [] }, defender: { core: [], ts: [] } }],
@@ -35,13 +42,14 @@ test.each([
 ])("minute 0 of %s: every value that a side or the server gets equals the TypeScript engine's", (name, only) => {
   const record = replay(name), core = new WasmSim(record), ts = engine(record);
   for (const sim of [core, ts]) for (const side of SIDES) expect(sim.refresh(side, none)).toEqual({ cut: [], aimed: [] });
+  const all = ts.all();
   for (const side of SIDES) {
     const { visibleHexes: a, ...mine } = core.view(side, none), { visibleHexes: b, ...theirs } = ts.view(side, none);
-    expect(mine).toEqual(theirs);
+    expect(mine).toEqual({ ...theirs, myUnits: manned(theirs.myUnits), contacts: sized(theirs.contacts, all) });
     expect({ core: a.filter((i) => !b.includes(i)), ts: b.filter((i) => !a.includes(i)) }).toEqual(only[side]);
     expect(core.takeEvents(side)).toEqual([]);
   }
-  expect(core.all()).toEqual(ts.all());
+  expect(core.all()).toEqual({ ...all, units: manned(all.units) });
   expect([core.time, core.ended(), core.takeAiOrders(), core.inputs()]).toEqual([0, null, [], []]);
   expect(core.versions).toEqual({ rule: record.ruleVersion, data: record.dataVersion });
 });
