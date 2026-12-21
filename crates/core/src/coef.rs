@@ -240,9 +240,7 @@ pub const SEEN_ENT: i32 = 360;
 /// Ratio needed to attack: attacker, defender (:53).
 pub const THR_ATK: Fx = pct(85);
 pub const THR_DEF: Fx = pct(125);
-/// Night fighting above or below these counts as strong or weak, and scales the ratio needed (:53).
-pub const NIGHT_STRONG: Fx = pct(110);
-pub const NIGHT_WEAK: Fx = pct(85);
+/// What a preference for or against attacks by night makes of the ratio needed (:53).
 pub const THR_NIGHT_STRONG: Fx = pct(75);
 pub const THR_NIGHT_WEAK: Fx = pct(115);
 pub const THR_DAY_STRONG: Fx = pct(115);

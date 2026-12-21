@@ -1,5 +1,6 @@
 //! Rule data. Rule functions take the data they need as arguments and never read `DEMO` or `CATALOG` themselves.
 
+use crate::ai::Doctrine;
 use crate::canon::canon_struct;
 use crate::types::{Nation, RawMap, Scenario, WxDef};
 
@@ -17,5 +18,7 @@ canon_struct! {
         pub wx: &'static [WxDef],
         /// By `MapId`.
         pub maps: &'static [RawMap],
+        /// By `NationId`. Only the built-in AI can read it.
+        pub doctrine: &'static [Doctrine],
     }
 }

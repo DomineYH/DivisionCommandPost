@@ -1,6 +1,7 @@
 //! The built-in AI: every half hour it assigns objectives, every ten minutes each unit decides. It knows its own units,
 //! the ledger of contacts and the ghosts. It never reads the enemy's units.
 
+mod doctrine;
 mod think;
 
 use crate::battle::{AiAct, AiOrder, AiReason, Env, Out};
@@ -16,6 +17,7 @@ use crate::units::{at, item, moving, nation, own};
 use crate::vision::contacts;
 use std::cmp::Reverse;
 
+pub use doctrine::Doctrine;
 pub use think::think;
 
 pub fn tick(env: &Env, s: &mut State, out: &mut Out) {

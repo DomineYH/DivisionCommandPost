@@ -69,7 +69,7 @@ for (const delaySec of [0, 1] as const)
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
 
-// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 UPDATE_CORE_FIXTURES=1로 다시 쓴다
+// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 `npm run data`가 다시 쓴다(UPDATE_CORE_FIXTURES=1)
 test("the fixed record of a served battle is what the fake server gives out, human orders and an aim included", async () => {
   const file = "crates/replay/fixtures/replay-served-core-2.json", { replay } = await liveBattle(1, 150);
   if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(replay, null, 2) + "\n");
@@ -127,7 +127,7 @@ test("C7: one fixed record of this version opens and replays to its expected end
   const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
   expect(replay).toMatchObject({ ruleVersion: "core-2", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8");
+  expect(player.hash()).toBe("78551b2280b28a429d177b62e5d33e238c44001125cb9ef9338c2cd7282777e5");
   expect(player.hash()).toBe(replay.endHash);
 });
 

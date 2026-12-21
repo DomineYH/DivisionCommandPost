@@ -2,6 +2,7 @@
 
 mod dataset;
 mod decisions;
+mod doctrine;
 mod intake;
 mod kit;
 mod knowledge;
