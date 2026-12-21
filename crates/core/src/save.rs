@@ -139,6 +139,7 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
         on_map(m.idx) && (1..=FIRE_ROUNDS).contains(&m.left) && toll.contains(&m.men) && hit
     });
     ensure(mission, "unit.mission")?;
+    ensure((0..=COOL_MIN).contains(&u.cool), "unit.cool")?;
     let patrol = u.patrol.as_ref().is_none_or(|p| on_map(p.idx) && on_map(p.from) && given.contains(&p.t0));
     ensure(patrol, "unit.patrol")?;
     ensure((0..=s.minute).contains(&u.wait), "unit.wait")?;

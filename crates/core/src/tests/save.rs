@@ -3,7 +3,7 @@
 use super::kit::*;
 use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::Canon;
-use crate::coef::DUR_MIN;
+use crate::coef::{COOL_MIN, DUR_MIN};
 use crate::data::FIXED;
 use crate::decode::{DecodeError, decode};
 use crate::fx::Fx;
@@ -157,6 +157,10 @@ fn states_no_battle_can_hold_are_refused() {
     assert_eq!(refusal(|s| s.units[0].post = Some(off)), invalid("unit.post"));
     assert_eq!(refusal(|s| s.units[0].hit_at = s.t + 1), invalid("unit times"));
     assert_eq!(refusal(|s| s.units[0].wait = -1), invalid("unit.wait"));
+    // A battery that has fired waits for at most `COOL_MIN` minutes.
+    let cool = |x| refusal(|s| s.units[3].cool = x);
+    assert_eq!([cool(0), cool(COOL_MIN)], [None; 2]);
+    assert_eq!([cool(i32::MIN), cool(-1), cool(COOL_MIN + 1)], [invalid("unit.cool"); 3]);
     // A step: the hex, and ticks that lie between its start and its end.
     assert_eq!(refusal(|s| s.units[2].step_el = 1), invalid("unit.next"));
     assert_eq!(refusal(|s| s.units[4].next = Some(off)), invalid("unit.next"));
