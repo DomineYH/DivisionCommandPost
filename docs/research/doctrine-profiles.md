@@ -50,7 +50,7 @@
 
 | 성향값 | 현재 | 근거 기록 | 원문 인용 | 판정 | 설명 |
 | --- | --- | --- | --- | --- | --- |
-| `night` (야간 전투 배율) | 0.9 | kpa-021(A) | "Concentrate your battle actions mostly at night" | 근거 없음 | 배율 수치 없음. 기록은 야간 공격 지침(선호)이며 야간 전투력이 높거나 낮다는 기록이 아니다. 0.9는 야간 공격값을 줄이는 값이다(src/engine/combat.ts:17) |
+| `night` (야간 전투 배율) | 0.9 | kpa-021(A) | "Concentrate your battle actions mostly at night" | 근거 없음 | 배율 수치 없음. 기록은 야간 공격 지침(선호)이며 야간 전투력이 높거나 낮다는 기록이 아니다. 0.9는 야간 공격값을 줄이는 값이다(crates/core/src/combat.rs의 `estimate`) |
 | `supply` (탄약 보충 속도) | 0.25 | kpa-024(A) | "Rear areas were able to fill only about one third of the requisitions" | 근거 없음 | 속도 수치 없음. kpa-024는 1950년 8월 중순 소화기 청구의 약 3분의 1 충족 기록이며 탄약 보충 속도가 아니다 |
 | `stealth` (은폐(탐지 거리 감소)) | 0 | kpa-020(A) | "infiltration to the rear." | 근거 없음 | 수치 근거 없음. 침투 서술은 있어 M2에서 검토 |
 | `mtnf` (산악 도보 속도 배율) | 0.6 | kpa-039(A) | "particular emphasis placed on mountain warfare tactics and night combat." | 근거 없음 | 수치 근거 없음. 산악전 훈련 기록 |
@@ -74,7 +74,7 @@
 
 | 성향값 | 현재 | 근거 기록 | 원문 인용 | 판정 | 설명 |
 | --- | --- | --- | --- | --- | --- |
-| `night` (야간 전투 배율) | 1.25 | pva-063(A) | "the night attack was the favored assault." | 근거 없음 | 배율 수치 없음. 기록은 야간 공격 선호이며 야간 전투력이 높다는 기록이 아니다. 1.25는 야간 공격값을 높이는 값이다(src/engine/combat.ts:17) |
+| `night` (야간 전투 배율) | 1.25 | pva-063(A) | "the night attack was the favored assault." | 근거 없음 | 배율 수치 없음. 기록은 야간 공격 선호이며 야간 전투력이 높다는 기록이 아니다. 1.25는 야간 공격값을 높이는 값이다(crates/core/src/combat.rs의 `estimate`) |
 | `supply` (탄약 보충 속도) | 0.18 | pva-111(A) | "The enemy lacked sufficient logistical support to sustain an extended offensive." | 근거 없음 | 속도 수치 없음. 장기 공세를 지탱할 병참이 없다는 서술뿐이며 진영 간 속도 비교의 근거는 없다 |
 | `stealth` (은폐(탐지 거리 감소)) | 1 | pva-121(A) | "moved 300,000 men into position in October and November" | 근거 없음 | 수치(1헥스) 근거 없음. 기록 요약은 접촉 전 발견 없음이나 인용문은 투입 사실만 적는다 |
 | `mtnf` (산악 도보 속도 배율) | 0.75 | — | — | 근거 없음 | 수치 근거 없음 |
@@ -98,7 +98,7 @@
 
 | 성향값 | 현재 | 근거 기록 | 원문 인용 | 판정 | 설명 |
 | --- | --- | --- | --- | --- | --- |
-| `night` (야간 전투 배율) | 1.05 | ija-087(A) | "strong partiality for the night attack." | 근거 없음 | 배율 수치 없음. 기록은 야간공격 선호이며 야간 전투력이 높다는 기록이 아니다. 1.05는 야간 공격값을 높이는 값이다(src/engine/combat.ts:17) |
+| `night` (야간 전투 배율) | 1.05 | ija-087(A) | "strong partiality for the night attack." | 근거 없음 | 배율 수치 없음. 기록은 야간공격 선호이며 야간 전투력이 높다는 기록이 아니다. 1.05는 야간 공격값을 높이는 값이다(crates/core/src/combat.rs의 `estimate`) |
 | `supply` (탄약 보충 속도) | 0.18 | ija-116(A) | "reduced to a half or third of the normal amount" | 근거 없음 | 속도 수치 없음. ija-116은 식량 급식량이 흔히 1/2~1/3로 줄었다는 기록이며 탄약 보충 속도가 아니다 |
 | `stealth` (은폐(탐지 거리 감소)) | 0 | — | — | 근거 없음 | 수치 근거 없음 |
 | `mtnf` (산악 도보 속도 배율) | 0.6 | — | — | 근거 없음 | 수치 근거 없음 |

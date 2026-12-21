@@ -29,8 +29,8 @@ export type Cell = {
 const DRAFT = "초안(사용자 승인 대기)", RULE = "게임 규칙";
 const K = {
   hex_m: { v: 500, status: RULE, why: "한 칸은 500 m" },
-  battalions: { v: 3, status: RULE, why: "보병연대 항목 하나는 대대 셋으로 풀린다(src/engine/deploy.ts)" },
-  mission_min: { v: 5, status: RULE, why: "포격 임무 한 번은 5분이다(src/engine/orders.ts)" },
+  battalions: { v: 3, status: RULE, why: "보병연대 항목 하나는 대대 셋으로 풀린다(crates/core/src/deploy.rs)" },
+  mission_min: { v: 5, status: RULE, why: "포격 임무 한 번은 5분이다(crates/core/src/orders.rs)" },
   w_rifles: { v: 1, status: DRAFT, why: "소총 한 정을 1로 둔다" },
   w_smgs: { v: 1, status: DRAFT, why: "기관단총. 소총과 같게" },
   w_lmgs: { v: 5, status: DRAFT, why: "경기관총" },
