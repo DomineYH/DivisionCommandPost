@@ -29,10 +29,10 @@ type CoreData = { nations: { id: FactionId; era: string; description: string; it
 const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
 const LEAGUE_CREDITS = 100; // 리그전 표준 편성은 내장 AI가 이만큼으로 사는 편성이다
-type Note = { records: string[]; estimated: boolean }; // 게임 규칙 값은 기록이 없다
+type Note = { status: "calc" | "rule"; records: string[]; estimated: boolean }; // rule은 게임 규칙 값이다. 기록이 있어도 값의 출처가 아니다
 type UnitNotes = Record<"men" | "sa" | "ha" | "df" | "mv" | "spot" | "rng" | "ammo", Note>;
 const SOURCES = notes.sources as Record<string, Citation>;
-const stat = <T>(value: T, { records, estimated }: Note): Stat<T> => ({ value, estimated, sources: records.map((id) => SOURCES[id]) });
+export const stat = <T>(value: T, { status, records, estimated }: Note): Stat<T> => ({ value, estimated, sources: status === "calc" ? records.map((id) => SOURCES[id]) : [] });
 
 function unitType(faction: FactionId, it: CoreItem): UnitType {
   const note = (notes.factions[faction].periods[0].units as Record<string, UnitNotes>)[it.id];

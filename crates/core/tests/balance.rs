@@ -3,7 +3,7 @@
 #[path = "../examples/balance/batch.rs"]
 mod batch;
 
-use batch::{CREDITS, Game, Job, run, verdicts};
+use batch::{CREDITS, Game, Job, Results, run, verdicts};
 use rules_core::data::SHIPPED;
 use rules_core::probe::auto_setup_of;
 use rules_core::state::Commander;
@@ -12,7 +12,7 @@ use rules_core::types::{MapId, NationId};
 #[test]
 fn the_same_seeds_give_the_same_games_on_any_number_of_threads() {
     let nations = [NationId::Kpa, NationId::Rok];
-    let jobs: Vec<Job> = (0..4).map(|seed| Job { map: MapId::Dabu, nations, credits: [CREDITS; 2], seed }).collect();
+    let jobs: Vec<Job> = (0..4).map(|seed| Job { map: MapId::Dabu, nations, credits: CREDITS, seed }).collect();
     let games = run(SHIPPED, &jobs, 180, 1);
     assert_eq!(games.len(), jobs.len());
     assert!(games.iter().all(|g| g.minutes == 180 && g.lost[0] > 0));
@@ -25,11 +25,11 @@ fn the_same_seeds_give_the_same_games_on_any_number_of_threads() {
 #[test]
 fn with_the_usual_credits_the_setup_is_the_one_of_the_core() {
     let nations = [NationId::Pva, NationId::Rok];
-    let setup = Job { map: MapId::Baek, nations, credits: [CREDITS; 2], seed: 5 }.setup(SHIPPED);
-    assert!(setup == auto_setup_of(SHIPPED, MapId::Baek, nations, 5, CREDITS, [Commander::Builtin; 2]));
+    let setup = Job { map: MapId::Baek, nations, credits: CREDITS, seed: 5 }.setup(SHIPPED);
+    assert!(setup == auto_setup_of(SHIPPED, MapId::Baek, nations, 5, CREDITS.defender, [Commander::Builtin; 2]));
 }
 
 #[test]
 fn a_lead_of_one_point_is_a_draw() {
-    assert_eq!(verdicts([7, 2, 1, 0, -1, -2, -7, -11]), [2, 3, 3]);
+    assert_eq!(verdicts([7, 2, 1, 0, -1, -2, -7, -11]), Results { won: 2, drawn: 3, lost: 3 });
 }

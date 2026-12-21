@@ -3,37 +3,37 @@
 
 use rules_core::battle::{Battle, EndReason, Event, Setup};
 use rules_core::data::DataSet;
-use rules_core::probe::auto_setup_of;
+use rules_core::probe::{attacker_credits, bought_setup_of};
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, SIDES, Side};
+use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-/// What the automatic matching of the app gives the defender (`src/api/fake/rooms.ts`). `auto_setup_of` gives the attacker
-/// 1.3 times as much, like `creditsFor` in `src/api/fake/battle.ts`.
-pub const CREDITS: i32 = 100;
+/// What each side has to spend. The attacker's 1.3 times are already in it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Credits {
+    pub attacker: i32,
+    pub defender: i32,
+}
+
+/// The game as it is: what the automatic matching of the app gives the defender (`src/api/fake/rooms.ts`), and what the
+/// attacker gets for that.
+pub const CREDITS: Credits = Credits { attacker: attacker_credits(100), defender: 100 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Job {
     pub map: MapId,
     /// Attacker, defender.
     pub nations: [NationId; 2],
-    /// For `auto_setup_of`, which gives the attacker 1.3 times the first. `[CREDITS; 2]` is the game as it is.
-    pub credits: [i32; 2],
+    pub credits: Credits,
     pub seed: u32,
 }
 
 impl Job {
-    /// Neither side's purchases and places depend on the other side, so each can come from a setup with its own credits.
     pub fn setup(&self, data: &DataSet) -> Setup {
-        let [attacker, defender] =
-            self.credits.map(|c| auto_setup_of(data, self.map, self.nations, self.seed, c, [Commander::Builtin; 2]));
-        let mut units: Vec<_> = attacker.units.into_iter().filter(|u| u.side == Side::Attacker).collect();
-        units.extend(defender.units.into_iter().filter(|u| u.side == Side::Defender));
-        for (i, u) in units.iter_mut().enumerate() {
-            u.id = format!("u{}", i + 1);
-        }
-        Setup { units, ..attacker }
+        let Credits { attacker, defender } = self.credits;
+        bought_setup_of(data, self.map, self.nations, self.seed, [attacker, defender], [Commander::Builtin; 2])
     }
 }
 
@@ -120,12 +120,26 @@ pub fn run(data: &'static DataSet, jobs: &[Job], limit: i32, threads: usize) -> 
     games.into_iter().map(|g| g.expect("every job is played")).collect()
 }
 
-/// Wins, draws and losses of the attacker, by the rule of `matchResult` in `src/api/fake/fog.ts` (PRD 4): a lead of up to
-/// one point is a draw.
-pub fn verdicts(leads: impl IntoIterator<Item = i32>) -> [i64; 3] {
-    let mut out = [0; 3];
+/// How many games one side won, drew and lost.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub struct Results {
+    pub won: i64,
+    pub drawn: i64,
+    pub lost: i64,
+}
+
+impl fmt::Display for Results {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} / {} / {}", self.won, self.drawn, self.lost)
+    }
+}
+
+/// The attacker's results, by the rule of `matchResult` in `src/api/fake/fog.ts` (PRD 4): a lead of up to one point is a
+/// draw.
+pub fn verdicts(leads: impl IntoIterator<Item = i32>) -> Results {
+    let mut out = Results::default();
     for lead in leads {
-        out[if lead >= 2 { 0 } else if lead > -2 { 1 } else { 2 }] += 1;
+        *(if lead >= 2 { &mut out.won } else if lead > -2 { &mut out.drawn } else { &mut out.lost }) += 1;
     }
     out
 }

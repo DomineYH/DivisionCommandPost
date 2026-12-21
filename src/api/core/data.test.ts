@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import type { FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, zone } from "@/api/core";
 import notes from "@/api/core/catalog-notes.json";
-import { coreData, deployUnits } from "@/api/core/data";
+import { coreData, deployUnits, stat } from "@/api/core/data";
 import { catalog, maps } from "@/api/fake/data";
 import { line, roomMatch } from "@/api/fake/testkit";
 
@@ -86,6 +86,12 @@ test("every stat in the catalog shows the records of its note, in their order, a
     }
   }
   expect([unitTypes.length, cited, rule]).toEqual([38, 55, 225]);
+});
+
+test("a game rule value shows no source even if its note has records", () => {
+  const note = { records: ["rok-003"], estimated: false };
+  expect(stat(900, { ...note, status: "calc" }).sources).toEqual([notes.sources["rok-003"]]);
+  expect(stat(900, { ...note, status: "rule" })).toEqual({ value: 900, estimated: false, sources: [] });
 });
 
 test("the sources are those of the research records", () => {

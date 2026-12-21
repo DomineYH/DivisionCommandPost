@@ -24,6 +24,14 @@ fn is_hundredths(x: Fx) -> bool {
 }
 
 #[test]
+fn tables_are_indexed_by_the_enum_number() {
+    for (label, d) in DATA_SETS {
+        assert!(d.nations.iter().enumerate().all(|(i, n)| n.key as usize == i), "{label} nations");
+        assert!(d.maps.iter().enumerate().all(|(i, m)| m.id as usize == i), "{label} maps");
+    }
+}
+
+#[test]
 fn values_are_in_range() {
     for (label, n) in nations() {
         assert!([n.night, n.supply, n.mtnf].into_iter().all(|x| x > Fx::ZERO && is_hundredths(x)), "{label}");
