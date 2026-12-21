@@ -3,7 +3,6 @@ import type {
   BattleMap,
   Board,
   Catalog,
-  Citation,
   FactionId,
   Leaderboard,
   LoadoutLine,
@@ -17,21 +16,10 @@ import type {
 import { aiPick, zone } from "@/api/core";
 import { coreData } from "@/api/core/data";
 
-// 카탈로그와 전장: 규칙 코어의 자료(데모 편제표 4진영, 전장 3곳)에서 만든다. typeId는 `${진영}-${항목}`(예: rok-reg).
+// 카탈로그와 전장: 규칙 코어의 자료(편제표 4진영, 전장 3곳)에서 만든다. typeId는 `${진영}-${항목}`(예: rok-reg).
 // 코어가 실린 뒤(ready())에만 만들 수 있어 처음 쓸 때 만든다.
-// 출처는 아직 없다(#35·M2). 도감 화면이 기대는 출처 표시 예시만 국군 보병연대 병력에 가짜로 둔다(H2).
-const sample: Citation[] = [
-  { grade: "A", cite: "가짜 1차 문서(화면 개발용)", page: "12" },
-  { grade: "C", cite: "가짜 백과 항목(화면 개발용)", page: null },
-];
 let made: { catalog: Catalog; maps: BattleMap[] } | null = null;
-function data() {
-  if (!made) {
-    made = coreData();
-    Object.assign(made.catalog.unitTypes.find((t) => t.id === "rok-reg")!.stats.strength, { estimated: true, sources: sample });
-  }
-  return made;
-}
+const data = () => (made ??= coreData());
 export const catalog = () => data().catalog;
 export const maps = () => data().maps;
 export const mapOf = (id: MapId) => maps().find((m) => m.id === id);

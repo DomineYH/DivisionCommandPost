@@ -27,9 +27,12 @@ const cells = Object.entries(notes.factions).flatMap(([k, f]) => [
 ]);
 const cell = (name: string) => cells.find((x) => x.name === name)!.c;
 
-test("칸은 산정식 결과표의 칸 전부이고 값·기록·표시가 결과표와 같다", () => {
-  const table = [...compute(data), ...grade(data)].map((c) => [`${c.key} ${c.stat}`, c.value, c.records, c.flags]);
-  const shown = cells.map(({ name, c }) => [name, c.value, c.records, c.flags]);
+test("칸은 산정식 결과표의 칸 전부이고 값·기록·표시·상태·사유가 결과표와 같다", () => {
+  const table = [...compute(data), ...grade(data)].map((c) => {
+    const bare = c.status === "calc" && !c.records.length; // 식은 있으나 입력이 모두 게임 규칙 값이다
+    return [`${c.key} ${c.stat}`, c.value, c.records, c.flags, ...(bare ? ["rule", "게임 규칙 값에서 계산"] : [c.status, c.why])];
+  });
+  const shown = cells.map(({ name, c }) => [name, c.value, c.records, c.flags, c.status, c.why]);
   const sorted = (rows: unknown[][]) => rows.sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
   expect(sorted(shown)).toEqual(sorted(table));
 });
