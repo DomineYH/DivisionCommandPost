@@ -1,13 +1,12 @@
 // 리플레이 재생(A7, 계획 5장, C5~C9): 실제 전투의 기록으로 같은 전투를 다시 만들고 라이브의 끝 해시와 맞춘다.
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, Replay, ReplayFrame, SideCommandSetup } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { openReplay } from "@/api";
-import type { EngineSim } from "@/api/fake/engineSim";
 import { demoBattle, line, roomMatch } from "@/api/fake/testkit";
-import fixed from "@/api/fixtures/replay-dabu-v1.json";
 
-// 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
+// 실제 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
 vi.setConfig({ testTimeout: 60_000 });
 
 const external: SideCommandSetup = {
@@ -15,7 +14,7 @@ const external: SideCommandSetup = {
 };
 const reject = (p: Promise<unknown>) => p.then(() => null, (e: ApiError) => [e.code, e.detail]);
 
-// 방 경로의 실제 엔진 전투: 공격측은 외부 AI(지휘 방식 입력·AI 명령), 방어측은 사람(이동·공격·수동 지정). minute에서 기권.
+// 방 경로의 실제 전투: 공격측은 외부 AI(지휘 방식 입력·AI 명령), 방어측은 사람(이동·공격·수동 지정). minute에서 기권.
 async function liveBattle(delaySec: 0 | 1, minute: number) {
   const r = await roomMatch("friendly", delaySec);
   await r.atk.putKey("anthropic", "sk-test-0123456789");
@@ -47,7 +46,7 @@ async function liveBattle(delaySec: 0 | 1, minute: number) {
     b = await sync();
   }
   await r.def.resign(r.matchId);
-  const sim = r.srv.matches.get(r.matchId)!.sim as EngineSim;
+  const sim = r.srv.matches.get(r.matchId)!.sim!;
   const replay: Replay = JSON.parse(JSON.stringify(await r.atk.replay(r.matchId)));
   return { ...r, sim, replay, attacked };
 }
@@ -58,7 +57,7 @@ for (const delaySec of [0, 1] as const)
     expect(attacked).toBe(true); // 방어측 사람이 접촉 번호로 공격 명령을 냈다
     const kinds = new Set(replay.inputs.map((x) => x.kind));
     expect([...kinds].sort()).toEqual(expect.arrayContaining(["commander", "manual", "order"]));
-    expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
+    expect(replay).toMatchObject({ ruleVersion: "core-2", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
     expect(replay.duration).toBe(sim.time);
     expect(replay.endHash).toBe(sim.hash());
     const player = await openReplay(replay);
@@ -66,9 +65,19 @@ for (const delaySec of [0, 1] as const)
     // 실전의 끝 상태와 재생의 끝 프레임이 같다
     const last = player.frame(replay.duration, "all");
     expect(last.ended).toBe("resign");
-    const live = sim.truth().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
+    const live = sim.all().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
+
+// engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 `npm run data`가 다시 쓴다(UPDATE_CORE_FIXTURES=1)
+test("the fixed record of a served battle is what the fake server gives out, human orders and an aim included", async () => {
+  const file = "crates/replay/fixtures/replay-served-core-2.json", { replay } = await liveBattle(1, 150);
+  if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(replay, null, 2) + "\n");
+  expect(replay).toEqual(JSON.parse(readFileSync(file, "utf8")));
+  const human = replay.commands.filter((c) => c.issuer === "human").map((c) => c.command.type);
+  expect(human).toEqual(["move", "move", "stop", "attack"]);
+  expect(replay.inputs.some((x) => x.kind === "aim")).toBe(true);
+});
 
 test("C6: seeking 59 → 61 → 59 → 61 gives the same frames in every view, ledger numbers and ghosts included", async () => {
   const { replay } = await liveBattle(1, 130);
@@ -102,10 +111,13 @@ test("frames: a side's view carries its own units and only contacts and ghosts o
   expect(sawContact).toBe(true);
 });
 
-test("C7: a record from another rule or data version is refused; a scripted M1 record never opens", async () => {
+test("C7: a record from another rule or data version is refused: the TypeScript engine's, and a scripted one", async () => {
   const { replay } = await liveBattle(0, 20);
-  expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-0" }))).toEqual(["unavailable", "version"]);
+  expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-1" }))).toEqual(["unavailable", "version"]);
   expect(await reject(openReplay({ ...replay, dataVersion: "demo-data-0" }))).toEqual(["unavailable", "version"]);
+  // 데모 자료의 해시: 교리 프로필이 들어가기 전과 뒤
+  for (const dataVersion of ["50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7", "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e"])
+    expect(await reject(openReplay({ ...replay, dataVersion }))).toEqual(["unavailable", "version"]);
   const old = demoBattle(1);
   await old.atk.resign(old.matchId);
   const m1 = await old.atk.replay(old.matchId);
@@ -114,12 +126,20 @@ test("C7: a record from another rule or data version is refused; a scripted M1 r
 });
 
 test("C7: one fixed record of this version opens and replays to its expected end hash", async () => {
-  // 고정 기록(다부동, 시드 3, 90분 공격측 기권). 규칙·자료가 바뀌면 ruleVersion·dataVersion을 올리고 이 기록을 새로 만든다
-  const replay = fixed as unknown as Replay;
-  expect(replay).toMatchObject({ ruleVersion: "demo-engine-1", dataVersion: "demo-data-1", duration: 90 });
+  // 고정 기록(다부동, 시드 3, 90분 공격측 기권)은 engines 검사의 것 하나다. 규칙·자료가 바뀌면 그 기록을 새로 만든다
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  expect(replay).toMatchObject({ ruleVersion: "core-2", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("3814a6d11947efa7");
+  expect(player.hash()).toBe("c17d9e42f3f00f266c363c14b7805dc2cc582c5286a7c188826115a6ce616245");
   expect(player.hash()).toBe(replay.endHash);
+});
+
+test("seeking outside the record or between minutes stops at a whole minute of the record", async () => {
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const player = await openReplay(replay);
+  // WASM 경계의 i32 변환은 2 ** 32를 0으로, 5 - 2 ** 32를 5로 감는다
+  const seeks = [[2 ** 32, 90], [Infinity, 90], [91, 90], [5 - 2 ** 32, 0], [-1, 0], [-0.5, 0], [NaN, 0], [59.9, 59]];
+  expect(seeks.map(([at]) => [at, player.frame(at, "all").at])).toEqual(seeks);
 });
 
 test("a deployment that does not match the loadout's roster is refused, not patched", async () => {
@@ -130,4 +150,13 @@ test("a deployment that does not match the loadout's roster is refused, not patc
   const stranger = structuredClone(replay);
   stranger.sides.defender.deployment.push({ unitId: "defender-99" as never, typeId: "kpa-reg" as never, hex: { q: 20, r: 20 } });
   expect(await reject(openReplay(stranger))).toEqual(["unavailable", "deployment"]);
+});
+
+test("a record that goes on after its battle has ended plays up to the end and is refused beyond it", async () => {
+  const { replay } = await liveBattle(0, 5);
+  // 양측이 부대를 놓지 않은 판은 첫 분에 끝난다
+  for (const side of [replay.sides.attacker, replay.sides.defender]) side.deployment = [];
+  const player = await openReplay({ ...replay, inputs: [] });
+  expect(player.frame(1, "all").at).toBe(1);
+  for (const call of [() => player.frame(2, "all"), () => player.hash()]) expect(call).toThrow(expect.objectContaining({ code: "unavailable", detail: "ended" }));
 });

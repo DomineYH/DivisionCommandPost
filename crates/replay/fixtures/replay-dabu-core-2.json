@@ -1,0 +1,157 @@
+{
+  "commanders": {
+    "attacker": "builtin",
+    "defender": "builtin"
+  },
+  "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
+  "duration": 90,
+  "end": {
+    "by": "attacker",
+    "reason": "resign"
+  },
+  "endHash": "c17d9e42f3f00f266c363c14b7805dc2cc582c5286a7c188826115a6ce616245",
+  "inputs": [
+    {
+      "at": 3,
+      "command": {
+        "to": {
+          "q": 26,
+          "r": 5
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2"
+    },
+    {
+      "at": 3,
+      "kind": "manual",
+      "manual": true,
+      "order": 1,
+      "unitIds": [
+        "attacker-2"
+      ]
+    }
+  ],
+  "mapId": "dabu",
+  "matchId": "match-2",
+  "ruleVersion": "core-2",
+  "season": "summer",
+  "seed": 3,
+  "sides": {
+    "attacker": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 30,
+            "r": 0
+          },
+          "typeId": "rok-hq",
+          "unitId": "attacker-1"
+        },
+        {
+          "hex": {
+            "q": 26,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-2"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-3"
+        },
+        {
+          "hex": {
+            "q": 28,
+            "r": 3
+          },
+          "typeId": "rok-reg",
+          "unitId": "attacker-4"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 1
+          },
+          "typeId": "rok-m3",
+          "unitId": "attacker-5"
+        }
+      ],
+      "displayName": "공격 지휘관",
+      "faction": "rok",
+      "loadout": [
+        {
+          "count": 1,
+          "typeId": "rok-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "rok-m3"
+        }
+      ]
+    },
+    "defender": {
+      "deployment": [
+        {
+          "hex": {
+            "q": 22,
+            "r": 24
+          },
+          "typeId": "kpa-hq",
+          "unitId": "defender-1"
+        },
+        {
+          "hex": {
+            "q": 26,
+            "r": 13
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-2"
+        },
+        {
+          "hex": {
+            "q": 23,
+            "r": 8
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-3"
+        },
+        {
+          "hex": {
+            "q": 38,
+            "r": 15
+          },
+          "typeId": "kpa-reg",
+          "unitId": "defender-4"
+        },
+        {
+          "hex": {
+            "q": 22,
+            "r": 21
+          },
+          "typeId": "kpa-a76",
+          "unitId": "defender-5"
+        }
+      ],
+      "displayName": "방어 지휘관",
+      "faction": "kpa",
+      "loadout": [
+        {
+          "count": 1,
+          "typeId": "kpa-reg"
+        },
+        {
+          "count": 1,
+          "typeId": "kpa-a76"
+        }
+      ]
+    }
+  }
+}

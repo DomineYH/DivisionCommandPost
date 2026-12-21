@@ -1,9 +1,11 @@
 // 가짜 서버 안쪽 상태. index.ts에서 내보내지 않는다.
 import type {
+  BattleEvent,
   Command,
   CommandAck,
   ContactId,
   ControlRequest,
+  DeployUnit,
   EndReason,
   FactionId,
   GameMinute,
@@ -26,10 +28,9 @@ import type {
   UserId,
 } from "@/api/types";
 import type { Clock } from "@/api/fake/clock";
-import type { FogState } from "@/api/fake/fog";
 import type { AiState } from "@/api/fake/commander";
 import type { Notifier } from "@/api/fake/notifier";
-import type { BattleSim, SimUnit } from "@/api/fake/sim";
+import type { BattleSim } from "@/api/fake/sim";
 
 export type User = {
   id: UserId;
@@ -54,8 +55,8 @@ export type SideState = {
   faction: FactionId | null;
   loadout: LoadoutLine[] | null;
   setup: SideCommandSetup;
-  attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시용)
-  fog: FogState;
+  attackContacts: Map<UnitId, ContactId>; // 공격 명령을 낼 때 쓴 접촉 번호(내 부대 표시와 다시 겨누기). 주인은 여기 하나다
+  events: BattleEvent[]; // 이 진영의 사건열. 번호(seq)는 1부터
   ai: AiState; // 내장·외부 AI 기록과 사용량(commander.ts)
   rev: number;
 };
@@ -76,7 +77,7 @@ export type Match = {
   credits: 80 | 100 | 130;
   phase: "loadout" | "deploy" | "battle" | "ended";
   sides: Record<Side, SideState>;
-  deploy: { turn: Side; turnStart: number; roster: SimUnit[]; placed: Map<UnitId, Hex> } | null;
+  deploy: { turn: Side; turnStart: number; roster: Record<Side, DeployUnit[]>; placed: Map<UnitId, Hex> } | null; // roster의 칸은 비어 있다: 놓은 칸은 placed
   sim: BattleSim | null;
   duration: GameMinute;
   seed: number; // 엔진 난수 시드(리플레이)
@@ -89,7 +90,6 @@ export type Match = {
   end: { reason: EndReason; resigned: Side | null } | null;
   replay: ReplayCommand[];
   deployment: Record<Side, { unitId: UnitId; typeId: UnitTypeId; hex: Hex }[]>;
-  points: Record<string, number>;
 };
 
 // 가짜 서버가 모듈들에 건네는 공용 자원.

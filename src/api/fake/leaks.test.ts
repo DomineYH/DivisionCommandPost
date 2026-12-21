@@ -2,11 +2,12 @@
 import { expect, test } from "vitest";
 import type { BattleSync, Command, CommandId, ContactId, GameMinute, Hex, MatchId, Side, SyncResponse, UnitId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
+import { FromTruth } from "@/api/fake/fromTruth";
 import { seedDemoMatch } from "@/api/fake/seed";
 import { FakeServer } from "@/api/fake/server";
 import { makeUnit, ScriptedSim, scriptType, type ScriptEvent } from "@/api/fake/scripted";
 import type { SimUnit } from "@/api/fake/sim";
-import { ATTACKER, DEFENDER, line, roomMatch } from "@/api/fake/testkit";
+import { ATTACKER, DEFENDER, line, POINTS, roomMatch } from "@/api/fake/testkit";
 
 const h = (q: number, r: number): Hex => ({ q, r });
 const unit = (id: string, side: Side, type: string, hex: Hex) =>
@@ -22,7 +23,7 @@ async function attackerView(w: World, delaySec: number, untilMs: number, command
   const srv = new FakeServer({ clock, delaySec });
   const sim = new ScriptedSim({ width: 44, height: 30, duration: 180, units: w.units, objectives: [], objectiveOwner: "defender", paths: w.paths ?? {}, events: w.events ?? [] });
   const atk = srv.clientFor(ATTACKER);
-  const matchId = seedDemoMatch(srv, { id: "w" as MatchId, kind: "friendly", attacker: ATTACKER, defender: DEFENDER, sim });
+  const matchId = seedDemoMatch(srv, { id: "w" as MatchId, kind: "friendly", attacker: ATTACKER, defender: DEFENDER, sim: new FromTruth(sim, POINTS) });
   const seen: BattleSync[] = [];
   let last = (await atk.sync(matchId)) as BattleSync;
   for (let ms = 500; ms <= untilMs; ms += 500) {

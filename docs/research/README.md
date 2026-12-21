@@ -10,9 +10,12 @@
 | [factions/rok.md](factions/rok.md), [kpa.md](factions/kpa.md), [pva.md](factions/pva.md), [ija.md](factions/ija.md) | 진영별 조사 노트(여덟 항목) |
 | [unit-data.md](unit-data.md) | 부대 38개의 현재값, 근거, 판정 |
 | [doctrine-profiles.md](doctrine-profiles.md) | 교리 프로필 |
+| [stat-formulas.md](stat-formulas.md) | 능력치 산정식과 비용 계산식, 결과표 |
 | [sources.md](sources.md) | 출처 목록, C등급만 있는 값, 열지 못한 자료 |
 | [conflicts.md](conflicts.md) | 상충 기록 |
 | [validation-cases.md](validation-cases.md) | 다부동·횡성·백마고지 검증 사례 |
+| [validation-run.md](validation-run.md) | 검증 사례를 내장 AI끼리 돌린 결과와 어긋나는 지점 |
+| [balance.md](balance.md) | 진영 조합의 공방 승률과 균형 보정안 |
 | [sample-check.md](sample-check.md) | 원문 대조용 표본(진영마다 15건) |
 | [data/](data/) | 조사 기록 원본(JSON 4개, 555건) |
 
@@ -64,4 +67,4 @@
 | 진영마다 A등급 출처 둘 이상 | 충족 | 위 표 참고. 다만 국군·중국군의 한국·중국 공간사는 B등급 재인용으로 대신했다 |
 | 엇갈리는 값은 상충 기록에 | 부분 충족 | 조사 기록이 상충으로 표시한 것은 모두 [conflicts.md](conflicts.md)에 있다. PRD 5.4의 한국 공간사 값(188,297명, 242대 등)은 원문을 열지 못해 싣지 못했다 |
 | 교리 매개변수마다 근거 서술을 인용 범위 안에서 | 부분 충족 | [doctrine-profiles.md](doctrine-profiles.md). 행동 매개변수는 인용을 달았다. 일부 성향값(`stealth`, `mtnf`)은 근거 서술이 없는 진영이 있고, `nmove`는 네 진영 모두 현재 값을 뒷받침하는 기록이 없다 |
-| 검증 사례를 AI 대 AI로 여러 번 돌려 비교 | **미충족** | 코어와 AI가 생기는 M2 이후에 한다. 지금은 [validation-cases.md](validation-cases.md)만 있다 |
+| 검증 사례를 AI 대 AI로 여러 번 돌려 비교 | 충족 | 사례마다 200판을 돌려 [validation-run.md](validation-run.md)에 어긋나는 지점을 정리했다 |

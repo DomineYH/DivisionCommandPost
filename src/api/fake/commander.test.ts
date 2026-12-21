@@ -1,7 +1,6 @@
 // 지휘 방식(A6, 계획 6장): 내장 AI 기록, 가짜 외부 AI의 구간 호출·실패(네 번째마다)·대체 구간·상한, 수동 지정 건너뛰기.
 import { expect, test, vi } from "vitest";
 import type { BattleSync, CommandId, GameApi, MatchId, SideCommandSetup } from "@/api/types";
-import type { EngineSim } from "@/api/fake/engineSim";
 import { line, roomMatch } from "@/api/fake/testkit";
 
 // 실제 엔진 전투를 여러 판 돌린다. 부하가 큰 기계에서 기본 5초를 넘긴다.
@@ -19,7 +18,7 @@ async function battle(atkSetup: SideCommandSetup, defSetup: SideCommandSetup = {
   r.clock.advance(300_000); // 방어측 배치 시간 초과 → 엔진 자동 배치. 외부 AI 진영은 서버가 바로 배치한다(H8)
   if ((await r.atk.sync(r.matchId)).phase !== "battle") r.clock.advance(300_000);
   expect(await r.atk.sync(r.matchId)).toMatchObject({ phase: "battle", gameTime: 0 });
-  const sim = () => r.srv.matches.get(r.matchId)!.sim as EngineSim;
+  const sim = () => r.srv.matches.get(r.matchId)!.sim!;
   return { ...r, sim };
 }
 const until = async (api: GameApi, matchId: MatchId, clock: { advance(ms: number): void }, minute: number) => {

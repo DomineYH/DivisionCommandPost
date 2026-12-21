@@ -3,7 +3,6 @@ import { expect, test } from "vitest";
 import type { BattleSync, CommandId, DeploySync, MapId, MatchKind } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { catalog } from "@/api/fake/data";
-import { NATIONS } from "@/engine";
 import { line, roomMatch } from "@/api/fake/testkit";
 
 const fail = async (p: Promise<unknown>) => p.then(() => null, (e: ApiError) => [e.code, e.detail]);
@@ -13,9 +12,9 @@ test("C8: one regiment becomes three battalions and the HQ; the second battalion
   await def.submitLoadout(matchId, { faction: "kpa", units: [line("kpa-reg", 1)], command: { mode: "manual" } });
   await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { mode: "manual" } });
   const d = (await def.sync(matchId)) as DeploySync;
-  const reg = NATIONS.kpa.regs[0];
+  const reg = "제19연대";
   expect(d.myUnits.map((u) => [u.typeId, u.name, u.group])).toEqual([
-    ["kpa-hq", `${NATIONS.kpa.div} 본부`, ""],
+    ["kpa-hq", "제13보병사단 본부", ""],
     ["kpa-reg", `${reg} 1대대`, reg],
     ["kpa-reg", `${reg} 2대대`, reg],
     ["kpa-reg", `${reg} 3대대`, reg],
@@ -26,7 +25,7 @@ test("C8: one regiment becomes three battalions and the HQ; the second battalion
   const b = (await atk.sync(matchId)) as BattleSync;
   expect(b.phase).toBe("battle");
   const second = b.myUnits[2];
-  expect(second.name).toBe(`${NATIONS.rok.regs[0]} 2대대`);
+  expect(second.name).toBe("제11연대 2대대");
   const to = { q: second.hex.q, r: second.hex.r + 1 };
   const sent = await atk.sync(matchId, { commands: [{ id: "c1" as CommandId, unitId: second.id, type: "move", to }] });
   expect(JSON.parse(JSON.stringify(sent))).toEqual(sent);
@@ -49,7 +48,7 @@ test("a solo opponent takes the built-in AI's loadout for its credits (aiPick)",
   const room = await atk.createRoom({ kind: "solo", mapId: "dabu" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_attacker", public: false });
   const ready = await atk.setReady(room.id, true);
   const m = srv.matches.get(ready.matchId!)!;
-  expect(m.sides.defender.loadout).toEqual(catalog.standardLoadouts.find((l) => l.faction === "kpa")!.units);
+  expect(m.sides.defender.loadout).toEqual(catalog().standardLoadouts.find((l) => l.faction === "kpa")!.units);
 });
 
 test("a league room cannot be created with 80 credits; at 100 the defender can submit every standard loadout", async () => {
@@ -61,7 +60,7 @@ test("a league room cannot be created with 80 credits; at 100 the defender can s
   for (const credits of [100, 130] as const) expect((await create("league", credits)).settings.credits).toBe(credits);
 
   const command = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
-  for (const { faction, units } of catalog.standardLoadouts) {
+  for (const { faction, units } of catalog().standardLoadouts) {
     const { def, matchId } = await roomMatch("league");
     await def.putKey("anthropic", "sk-test-0123456789");
     expect(await fail(def.submitLoadout(matchId, { faction, units, command }))).toBeNull();

@@ -1,0 +1,780 @@
+{
+  "matchId": "match-2",
+  "ruleVersion": "core-2",
+  "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
+  "seed": 3,
+  "mapId": "dabu",
+  "season": "summer",
+  "sides": {
+    "attacker": {
+      "displayName": "공격 지휘관",
+      "faction": "rok",
+      "loadout": [
+        {
+          "typeId": "rok-reg",
+          "count": 2
+        },
+        {
+          "typeId": "rok-m3",
+          "count": 1
+        },
+        {
+          "typeId": "rok-rec",
+          "count": 1
+        }
+      ],
+      "deployment": [
+        {
+          "unitId": "attacker-1",
+          "typeId": "rok-hq",
+          "hex": {
+            "q": 30,
+            "r": 0
+          }
+        },
+        {
+          "unitId": "attacker-2",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 26,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-3",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 23,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-4",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 28,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-5",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 25,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-6",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 38,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-7",
+          "typeId": "rok-reg",
+          "hex": {
+            "q": 5,
+            "r": 3
+          }
+        },
+        {
+          "unitId": "attacker-8",
+          "typeId": "rok-m3",
+          "hex": {
+            "q": 22,
+            "r": 1
+          }
+        },
+        {
+          "unitId": "attacker-9",
+          "typeId": "rok-rec",
+          "hex": {
+            "q": 27,
+            "r": 3
+          }
+        }
+      ]
+    },
+    "defender": {
+      "displayName": "방어 지휘관",
+      "faction": "kpa",
+      "loadout": [
+        {
+          "typeId": "kpa-reg",
+          "count": 2
+        },
+        {
+          "typeId": "kpa-a76",
+          "count": 1
+        }
+      ],
+      "deployment": [
+        {
+          "unitId": "defender-1",
+          "typeId": "kpa-hq",
+          "hex": {
+            "q": 22,
+            "r": 24
+          }
+        },
+        {
+          "unitId": "defender-2",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 26,
+            "r": 13
+          }
+        },
+        {
+          "unitId": "defender-3",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 23,
+            "r": 8
+          }
+        },
+        {
+          "unitId": "defender-4",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 38,
+            "r": 15
+          }
+        },
+        {
+          "unitId": "defender-5",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 5,
+            "r": 27
+          }
+        },
+        {
+          "unitId": "defender-6",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 13,
+            "r": 10
+          }
+        },
+        {
+          "unitId": "defender-7",
+          "typeId": "kpa-reg",
+          "hex": {
+            "q": 26,
+            "r": 10
+          }
+        },
+        {
+          "unitId": "defender-8",
+          "typeId": "kpa-a76",
+          "hex": {
+            "q": 22,
+            "r": 21
+          }
+        }
+      ]
+    }
+  },
+  "commands": [
+    {
+      "at": 2,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-3",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 2,
+      "side": "attacker",
+      "unitId": "attacker-4",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 3,
+      "side": "attacker",
+      "unitId": "attacker-5",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 4,
+      "side": "attacker",
+      "unitId": "attacker-6",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 38,
+          "r": 15
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 5,
+      "side": "attacker",
+      "unitId": "attacker-7",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 13,
+          "r": 10
+        }
+      }
+    },
+    {
+      "at": 2,
+      "order": 6,
+      "side": "attacker",
+      "unitId": "attacker-9",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 6,
+      "order": 0,
+      "side": "defender",
+      "unitId": "defender-3",
+      "issuer": "human",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 7
+        }
+      }
+    },
+    {
+      "at": 8,
+      "order": 0,
+      "side": "defender",
+      "unitId": "defender-4",
+      "issuer": "human",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 38,
+          "r": 13
+        }
+      }
+    },
+    {
+      "at": 8,
+      "order": 1,
+      "side": "defender",
+      "unitId": "defender-4",
+      "issuer": "human",
+      "command": {
+        "type": "stop"
+      }
+    },
+    {
+      "at": 32,
+      "order": 0,
+      "side": "defender",
+      "unitId": "defender-2",
+      "issuer": "human",
+      "command": {
+        "type": "attack",
+        "target": "attacker-3"
+      }
+    },
+    {
+      "at": 47,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-3",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 26,
+          "r": 13
+        }
+      }
+    },
+    {
+      "at": 51,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-9",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "patrol",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 52,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-8",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 37,
+          "r": 0
+        }
+      }
+    },
+    {
+      "at": 55,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-5",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 26,
+          "r": 13
+        }
+      }
+    },
+    {
+      "at": 61,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-3",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 61,
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-5",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 106,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-4",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 26,
+          "r": 13
+        }
+      }
+    },
+    {
+      "at": 111,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-9",
+      "issuer": "builtin_ai",
+      "command": {
+        "type": "patrol",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 121,
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 121,
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-4",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    },
+    {
+      "at": 121,
+      "order": 2,
+      "side": "attacker",
+      "unitId": "attacker-5",
+      "issuer": "external_ai",
+      "command": {
+        "type": "move",
+        "to": {
+          "q": 23,
+          "r": 8
+        }
+      }
+    }
+  ],
+  "duration": 150,
+  "end": {
+    "reason": "resign",
+    "by": "defender"
+  },
+  "commanders": {
+    "attacker": "external",
+    "defender": "builtin"
+  },
+  "inputs": [
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-3"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 2,
+      "side": "attacker",
+      "unitId": "attacker-4"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 3,
+      "side": "attacker",
+      "unitId": "attacker-5"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 38,
+          "r": 15
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 4,
+      "side": "attacker",
+      "unitId": "attacker-6"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 13,
+          "r": 10
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 5,
+      "side": "attacker",
+      "unitId": "attacker-7"
+    },
+    {
+      "at": 2,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 6,
+      "side": "attacker",
+      "unitId": "attacker-9"
+    },
+    {
+      "at": 6,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 7
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "defender",
+      "unitId": "defender-3"
+    },
+    {
+      "at": 6,
+      "kind": "manual",
+      "manual": true,
+      "order": 1,
+      "unitIds": [
+        "defender-3"
+      ]
+    },
+    {
+      "at": 8,
+      "command": {
+        "to": {
+          "q": 38,
+          "r": 13
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "defender",
+      "unitId": "defender-4"
+    },
+    {
+      "at": 8,
+      "kind": "manual",
+      "manual": true,
+      "order": 1,
+      "unitIds": [
+        "defender-4"
+      ]
+    },
+    {
+      "at": 8,
+      "command": {
+        "type": "stop"
+      },
+      "kind": "order",
+      "order": 2,
+      "side": "defender",
+      "unitId": "defender-4"
+    },
+    {
+      "at": 32,
+      "command": {
+        "target": "attacker-3",
+        "type": "attack"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "defender",
+      "toward": {
+        "q": 23,
+        "r": 3
+      },
+      "unitId": "defender-2"
+    },
+    {
+      "at": 32,
+      "kind": "manual",
+      "manual": true,
+      "order": 1,
+      "unitIds": [
+        "defender-2"
+      ]
+    },
+    {
+      "at": 36,
+      "kind": "aim",
+      "order": 0,
+      "toward": null,
+      "unitId": "defender-2"
+    },
+    {
+      "at": 45,
+      "kind": "commander",
+      "mode": "builtin",
+      "order": 0,
+      "side": "attacker"
+    },
+    {
+      "at": 60,
+      "kind": "commander",
+      "mode": "external",
+      "order": 0,
+      "side": "attacker"
+    },
+    {
+      "at": 61,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-3"
+    },
+    {
+      "at": 61,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-5"
+    },
+    {
+      "at": 105,
+      "kind": "commander",
+      "mode": "builtin",
+      "order": 0,
+      "side": "attacker"
+    },
+    {
+      "at": 120,
+      "kind": "commander",
+      "mode": "external",
+      "order": 0,
+      "side": "attacker"
+    },
+    {
+      "at": 121,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 0,
+      "side": "attacker",
+      "unitId": "attacker-2"
+    },
+    {
+      "at": 121,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 1,
+      "side": "attacker",
+      "unitId": "attacker-4"
+    },
+    {
+      "at": 121,
+      "command": {
+        "to": {
+          "q": 23,
+          "r": 8
+        },
+        "type": "move"
+      },
+      "kind": "order",
+      "order": 2,
+      "side": "attacker",
+      "unitId": "attacker-5"
+    }
+  ],
+  "endHash": "4ae21a79a555ba8fe16c4cf575cf7a34e861bf52f3ce3f43331de977125a8e12"
+}

@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import type { MatchId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
 import { FakeServer } from "@/api/fake/server";
-import { DEV_USER, seed } from "@/api/fake/seed";
+import { DEV_USER, devClient, liveServer, seed } from "@/api/fake/seed";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -17,8 +17,8 @@ test("past-1 is played out on first read, not at seed time, and ends as the dev 
   expect(sync.phase).toBe("ended");
   if (sync.phase !== "ended") return;
   expect(sync.result.verdict).toBe("win");
-  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 8, enemyLosses: 0 }, { objectives: 3, enemyLosses: 0 }]);
-  expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([555, 723]);
+  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 7, enemyLosses: 1 }, { objectives: 3, enemyLosses: 0 }]);
+  expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([416, 1043]);
 });
 
 // 지휘 방식 창(#28)이 쓰는 경기 종류별 전투. 리그전은 외부 AI 기록에 넷째 호출 실패의 대체 행까지 있다
@@ -36,4 +36,18 @@ test("ranked, practice and league battles are live, and the league log already h
   const commanders = new Set(log.entries.map((e) => e.commander));
   expect(commanders).toEqual(new Set(["external", "builtin_fallback"]));
   expect(log.summary.fallbacks).toBe(1);
+});
+
+test("a seed that fails halfway leaves no server behind: the next call starts over", async () => {
+  const next = vi.spyOn(FakeServer.prototype, "nextSeq");
+  for (let i = 1; i <= 5; i++) next.mockReturnValueOnce(i);
+  next.mockImplementationOnce(() => {
+    throw new Error("seed");
+  });
+  expect(() => devClient(0, true)).toThrow("seed");
+  expect(liveServer()).toBeNull();
+  next.mockRestore();
+  const api = devClient(0, true);
+  expect(await api.openRooms()).toHaveLength(4);
+  expect((await api.sync("duel" as MatchId)).phase).toBe("loadout"); // seed의 마지막 전투
 });
