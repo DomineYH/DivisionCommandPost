@@ -2,6 +2,8 @@
 //! of the stat formulas. `catalog.test.ts` holds `catalog-notes.json` to those results; here the fields are named by hand,
 //! so a field that the generator fills from the wrong column does not pass.
 
+use super::kit::bytes;
+use crate::canon::Canon;
 use crate::data::{CATALOG, DEMO, DataSet};
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::Fx;
@@ -143,6 +145,32 @@ fn catalog_has_the_values_of_the_stat_formulas() {
             assert_eq!(format!("{:?}", it.mv).to_lowercase(), cells["mv"]["value"], "{:?}/{} mv", n.key, it.id);
         }
     }
+}
+
+/// The notes name the fields; the bytes have them in the order of the list. An empty field stays apart from grade 0.
+#[test]
+fn catalog_has_the_doctrine_of_the_stat_formulas() {
+    let notes: Value = serde_json::from_str(include_str!("../../../../src/api/core/catalog-notes.json")).unwrap();
+    assert_eq!(CATALOG.doctrine.len(), CATALOG.nations.len());
+    for (n, got) in CATALOG.nations.iter().zip(CATALOG.doctrine) {
+        let cells = &notes["factions"][format!("{:?}", n.key).to_lowercase()]["doctrine"];
+        // These and `guidance`.
+        assert_eq!(cells.as_object().unwrap().len(), 7);
+        let cell = |key: &str| cells[key]["value"].as_i64();
+        let mut want = Vec::new();
+        for grade in ["night_attack", "infiltration", "collapse"] {
+            cell(grade).map(|x| x as u8).put(&mut want);
+        }
+        for number in ["artillery_delay_min", "offensive_days"] {
+            cell(number).map(|x| x as i32).put(&mut want);
+        }
+        cell("discretion").map(|x| x as u8).put(&mut want);
+        assert_eq!(bytes(got), want, "{:?}", n.key);
+    }
+    let grades = |k: usize| bytes(&CATALOG.doctrine[k]);
+    assert_eq!(grades(0), [0; 6]);
+    // The IJA: night attack 2, infiltration 2, collapse 0.
+    assert_eq!(grades(3), [1, 2, 1, 2, 1, 0, 0, 0, 0]);
 }
 
 /// Names, structure and texts stay those of the demo, but for the texts that contradict the records.

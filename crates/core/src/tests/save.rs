@@ -63,8 +63,9 @@ fn a_battle_comes_back_as_it_was() {
     assert_eq!(back.save(), b.save());
 }
 
-/// A save of format 1 is refused for its format, then for its rules, and with the head of today because it ends before the
-/// sight of the sides. It is never taken for a battle in which nothing has been shown.
+/// A save of format 1 is refused for its format, then for its rules, then for its data, which had no doctrine, and with the
+/// head of today because it ends before the sight of the sides. It is never taken for a battle in which nothing has been
+/// shown.
 #[test]
 fn a_save_of_format_1_is_refused() {
     let mut bytes = hex_file(include_str!("../../tests/fixtures/save-v1.hex"));
@@ -73,6 +74,8 @@ fn a_save_of_format_1_is_refused() {
     bytes[FORMAT_AT] = 2;
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Rules));
     bytes[DATA_AT - 1] = b'2';
+    assert_eq!(restore(&bytes).err(), Some(RestoreError::Data));
+    bytes[DATA_AT..MAP_AT].copy_from_slice(&battle().env.data_hash);
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Decode(DecodeError::Short)));
     let mut sight = Vec::new();
     [Sight::default(), Sight::default()].put(&mut sight);

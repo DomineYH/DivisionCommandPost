@@ -110,12 +110,12 @@ fn reconnaissance(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Th
 
 /// The ratio at which the unit attacks.
 fn ratio_needed(env: &Env, s: &State, unit: &Unit) -> Fx {
-    let night = nation(env, s, unit.side).night;
+    let night_attack = env.data.doctrine[nation(env, s, unit.side).key as usize].night_attack;
     let side = if unit.side == Side::Attacker { THR_ATK } else { THR_DEF };
-    let light = match s.night {
-        true if night > NIGHT_STRONG => THR_NIGHT_STRONG,
-        true if night < NIGHT_WEAK => THR_NIGHT_WEAK,
-        false if night > NIGHT_STRONG => THR_DAY_STRONG,
+    let light = match (night_attack, s.night) {
+        (Some(2), true) => THR_NIGHT_STRONG,
+        (Some(2), false) => THR_DAY_STRONG,
+        (Some(0), true) => THR_NIGHT_WEAK,
         _ => Fx::ONE,
     };
     (side * light - THR_WAIT.mul_int(unit.wait as i64)).max(THR_MIN)
@@ -219,6 +219,7 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ai::Doctrine;
     use crate::battle::Battle;
     use crate::data::{DEMO, DataSet};
     use crate::probe::auto_setup;
@@ -262,5 +263,15 @@ mod tests {
             }
         }
         assert_eq!(cases, 144);
+    }
+
+    /// Without a finding the ROK of the demo fights at night as by day, though its night factor is weak.
+    #[test]
+    fn no_finding_is_the_middle_grade() {
+        const NONE: Doctrine = Doctrine::new(None, None, None, None, None, None);
+        static BARE: DataSet = DataSet { doctrine: &[NONE; 4], ..DEMO };
+        for ((side, dark, wait), got) in needed(&BARE, NationId::Rok) {
+            assert_eq!(got, by_night_factor(Fx::ONE, dark, side, wait as i64), "{side:?} dark {dark} wait {wait}");
+        }
     }
 }

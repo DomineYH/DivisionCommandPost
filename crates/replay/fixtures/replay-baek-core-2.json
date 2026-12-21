@@ -3,13 +3,13 @@
     "attacker": "builtin",
     "defender": "builtin"
   },
-  "dataVersion": "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
+  "dataVersion": "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
   "duration": 2160,
   "end": {
     "by": null,
     "reason": "time"
   },
-  "endHash": "b70ffc15bf1148848a646cc6f9bf47dbce19e3658e67d847008058af6ca53328",
+  "endHash": "7b20d6b009eef0b7fba6c85674ae8662542ff2ef55b5024bcc0b39bad96075c5",
   "inputs": [],
   "mapId": "baek",
   "matchId": "match-baek-36h",
