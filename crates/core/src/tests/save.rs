@@ -26,7 +26,7 @@ fn restore(bytes: &[u8]) -> Result<Battle, RestoreError> {
 }
 
 /// Contacts at both levels under numbers, a ghost, a step, an attack, a mission with losses and a patrol.
-fn battle() -> Battle {
+pub(super) fn battle() -> Battle {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 11), (Defender, "reg", 24, 10), (Attacker, "m2", 22, 16)], MANUAL);
     b.step();
     let attack = Command::Attack { target: "u2".into(), toward: hex(24, 11) };

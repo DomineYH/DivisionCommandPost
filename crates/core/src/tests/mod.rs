@@ -10,6 +10,7 @@ mod layout;
 mod leaks;
 mod movement;
 mod save;
+mod save_sweep;
 mod sight;
 mod support;
 mod thresholds;
