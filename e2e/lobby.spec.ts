@@ -47,7 +47,7 @@ test("MM-1: room kinds show their leaderboard and allowed speeds; the created ro
   await expect(speed.locator("option")).toHaveText(["×1", `×2 (${t.speedDefault})`, "×5"]);
   await expect(speed).toHaveValue("2");
 
-  // 리그전의 표준 편성은 98~100크레딧이라 80으로는 방어측이 편성을 낼 수 없다
+  // 리그전의 표준 편성은 97~99크레딧이라 80으로는 방어측이 편성을 낼 수 없다
   const credits = page.getByLabel(t.credits);
   await expect(credits.locator("option")).toHaveText(["100", "130"]);
   await kind(page, "ranked").check();

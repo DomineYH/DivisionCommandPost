@@ -1,22 +1,18 @@
 import type {
   ContactId,
-  EndReason,
   EnemyContact,
   GameMinute,
   Ghost,
   Hex,
-  MatchKind,
-  MatchResult,
   OwnUnit,
   ScoreParts,
   Side,
   UnitId,
-  Verdict,
 } from "@/api/types";
 import type { AllView, AttackLinks, RawEvent, SideEvent, SideView, SimUnit, Truth } from "@/api/fake/sim";
 
 // 진영별 걸러내기. 전체 상태에서 그 진영이 볼 수 있는 것만 허용 목록으로 골라 새 객체를 조립한다.
-// 테스트 대역 FromTruth(fromTruth.ts)가 쓴다. 실행 경로의 전투는 규칙 코어가 거르고, 서버는 여기서 결과(matchResult)만 쓴다.
+// 테스트 대역 FromTruth(fromTruth.ts)만 쓴다. 실행 경로의 전투는 규칙 코어가 거른다.
 export type FogState = {
   ledger: Map<UnitId, EnemyContact>; // 마지막 갱신 경계에서 포착한 적
   issued: number; // 진영별 접촉 번호 계수기
@@ -169,26 +165,5 @@ export function allView(t: Truth, points: Record<string, number>): AllView {
     units: t.units,
     score: { attacker: score(t, "attacker", points), defender: score(t, "defender", points) },
     losses: { attacker: losses("attacker"), defender: losses("defender") },
-  };
-}
-
-const BOARD: Partial<Record<MatchKind, "pvp" | "ai_league" | "vs_builtin">> = { ranked: "pvp", league: "ai_league", solo: "vs_builtin" };
-
-// 끝난 전투의 결과. 끝난 뒤에는 양측이 공개되므로 손실을 양쪽 다 준다.
-export function matchResult(all: AllView, side: Side, reason: EndReason, kind: MatchKind, resigned: Side | null): MatchResult {
-  const mine = all.score[side], enemy = all.score[other(side)];
-  const diff = mine.objectives + mine.enemyLosses - enemy.objectives - enemy.enemyLosses;
-  const verdict: Verdict = resigned
-    ? resigned === side ? "loss" : "win"
-    : diff >= 7 ? "decisive_win" : diff >= 2 ? "win" : diff > -2 ? "draw" : diff > -7 ? "loss" : "decisive_loss";
-  const board = BOARD[kind];
-  return {
-    verdict,
-    endReason: reason,
-    score: { mine, enemy },
-    losses: { mine: all.losses[side], enemy: all.losses[other(side)] },
-    standing: board
-      ? { board, pointsGained: verdict.endsWith("win") ? 3 : verdict === "draw" ? 1 : 0, rankBefore: null, rankAfter: null, counted: true }
-      : null,
   };
 }

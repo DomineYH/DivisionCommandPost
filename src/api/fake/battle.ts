@@ -12,8 +12,8 @@ import type {
 import { ApiError } from "@/api/errors";
 import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
 import { deployZone, mapOf } from "@/api/fake/data";
-import { matchResult } from "@/api/fake/fog";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
+import { matchResult } from "@/api/fake/result";
 import type { BattleSim, NewEvent, SimCommand } from "@/api/fake/sim";
 
 // 전투 경로: 요청이 올 때 따라잡기, 명령 접수와 반영, 진영별 응답 조립(전투 정보는 BattleSim이 진영별로 걸러 낸 것만 쓴다).

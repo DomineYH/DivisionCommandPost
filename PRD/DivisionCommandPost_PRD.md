@@ -669,5 +669,5 @@ v1의 미결 질문 24개와 그 답이다. 근거와 검토 과정은 각 이�
 - [Supabase Realtime Limits](https://supabase.com/docs/guides/realtime/limits) — 요금제별 동시 연결과 메시지 제한
 - [People's Volunteer Army (Wikipedia)](https://en.wikipedia.org/wiki/People%27s_Volunteer_Army) — 5.4의 인민지원군 수치
 - Vercel 문서: Rust 런타임, 함수 제한, 함수의 WebSocket 지원 — 12장의 플랫폼 제약. 베타 기능이라 착수할 때 다시 확인
-- 데모 아티팩트 「사단 지휘소」 — 4장 게임 규칙의 원본. 저장소의 `Demo/사단지휘소.html`
+- 데모 아티팩트 「사단 지휘소」 — 4장 게임 규칙의 원본. 저장소의 `Demo/사단지휘소.html`이었고 M2에서 지웠다(#55). 깃 기록의 `52564b3`에 남아 있다
 - v2의 결정 근거: 길 찾기 지도 [#1](https://github.com/DomineYH/DivisionCommandPost/issues/1)과 결정 이슈 [#2](https://github.com/DomineYH/DivisionCommandPost/issues/2)~[#18](https://github.com/DomineYH/DivisionCommandPost/issues/18). 조사·측정 원자료는 각 이슈가 가리키는 `research/*` 브랜치에 있다

@@ -2,7 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-const doubles = ["testkit", "scripted", "script", "fromTruth"]; // src/api/fake의 테스트 대역
+const doubles = ["testkit", "scripted", "script", "fromTruth", "fog"]; // src/api/fake의 테스트 대역
 
 export default defineConfig([
   ...nextVitals,

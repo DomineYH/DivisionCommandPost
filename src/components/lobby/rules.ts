@@ -19,7 +19,7 @@ export const speedsFor = (kind: MatchKind): Speed[] => (kind === "solo" ? [1, 2,
 
 export const DEFAULT_CREDITS: RoomSettings["credits"] = 100;
 
-// 리그전은 표준 편성(98~100크레딧)만 쓰므로 80으로는 방어측이 편성을 낼 수 없다
+// 리그전은 표준 편성(97~99크레딧)만 쓰므로 80으로는 방어측이 편성을 낼 수 없다
 export const creditsFor = (kind: MatchKind): RoomSettings["credits"][] => (kind === "league" ? [100, 130] : [80, 100, 130]);
 
 export const boardText = (kind: MatchKind) => {

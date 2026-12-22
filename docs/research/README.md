@@ -1,14 +1,14 @@
 # 5장 고증 조사 결과
 
 「사단 지휘소」의 부대 수치와 행동 성향을 견주어 볼 역사 조사 문서다([이슈 #20](https://github.com/DomineYH/DivisionCommandPost/issues/20), [PRD 5장](../../PRD/DivisionCommandPost_PRD.md)).
-게임 데이터는 아직 바꾸지 않았다. 반영은 M2에서 한다.
+조사 기록에서 [산정식](stat-formulas.md)으로 계산한 값은 M2의 #53에서 게임 데이터에 들어갔다. 기록이 없는 칸은 게임 규칙 값으로 표시했다.
 
 ## 문서 목록
 
 | 문서 | 내용 |
 | --- | --- |
 | [factions/rok.md](factions/rok.md), [kpa.md](factions/kpa.md), [pva.md](factions/pva.md), [ija.md](factions/ija.md) | 진영별 조사 노트(여덟 항목) |
-| [unit-data.md](unit-data.md) | 부대 38개의 현재값, 근거, 판정 |
+| [unit-data.md](unit-data.md) | 부대 38개의 데모 값, 근거, 판정(산정식을 넣기 전) |
 | [doctrine-profiles.md](doctrine-profiles.md) | 교리 프로필 |
 | [stat-formulas.md](stat-formulas.md) | 능력치 산정식과 비용 계산식, 결과표 |
 | [sources.md](sources.md) | 출처 목록, C등급만 있는 값, 열지 못한 자료 |
@@ -63,7 +63,7 @@
 
 | 기준 | 상태 | 설명 |
 | --- | --- | --- |
-| 부대 카탈로그의 모든 수치에 출처가 하나 이상 | **미충족** | [unit-data.md](unit-data.md)의 380칸 중 유지 27, 수정 제안 16, 근거 없음 337. 대인·대장갑 화력, 방호, 탄약, 비용은 추상 수치라 M2에서 계산식과 함께 정한다. 탐지 거리는 근거가 없다 |
+| 부대 카탈로그의 수치 가운데 계산값에는 출처가 하나 이상, 게임 규칙 값은 그렇게 표시하고 센다 | 충족 | 출하 자료의 380칸 중 계산값 93칸은 모두 출처가 있고, 나머지 287칸은 게임 규칙 값으로 표시했다(`src/api/core/catalog-notes.json`). 그 가운데 입력 기록이 없는 184칸의 조사는 #59에서 한다 |
 | 진영마다 A등급 출처 둘 이상 | 충족 | 위 표 참고. 다만 국군·중국군의 한국·중국 공간사는 B등급 재인용으로 대신했다 |
 | 엇갈리는 값은 상충 기록에 | 부분 충족 | 조사 기록이 상충으로 표시한 것은 모두 [conflicts.md](conflicts.md)에 있다. PRD 5.4의 한국 공간사 값(188,297명, 242대 등)은 원문을 열지 못해 싣지 못했다 |
 | 교리 매개변수마다 근거 서술을 인용 범위 안에서 | 부분 충족 | [doctrine-profiles.md](doctrine-profiles.md). 행동 매개변수는 인용을 달았다. 일부 성향값(`stealth`, `mtnf`)은 근거 서술이 없는 진영이 있고, `nmove`는 네 진영 모두 현재 값을 뒷받침하는 기록이 없다 |

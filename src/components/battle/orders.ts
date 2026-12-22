@@ -4,7 +4,7 @@ import { neighbors } from "@/components/map/hex";
 export type OrderKind = Command["type"];
 export type Target = { hex: Hex; contactId?: ContactId };
 
-// 병과별로 낼 수 있는 명령. 엔진 규칙(src/engine/orders.ts)과 같다. 최종 판정은 서버가 한다.
+// 병과별로 낼 수 있는 명령. 규칙 코어(crates/core/src/orders.rs)와 같다. 최종 판정은 서버가 한다.
 const ALLOWED: Partial<Record<OrderKind, readonly Branch[]>> = {
   attack: ["inf", "arm", "rec", "eng", "at"],
   fire: ["art", "mor"],
