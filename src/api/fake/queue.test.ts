@@ -101,3 +101,22 @@ test("another match of the same player ending leaves the running queue match in 
   expect((await a.sync(friendly)).phase).toBe("ended");
   expect(await a.queueStatus()).toEqual({ state: "matched", matchId });
 });
+
+// 시계를 읽을 때마다 1ms가 간다
+function tickOnRead(clock: ManualClock) {
+  const now = clock.now.bind(clock);
+  let reads = 0;
+  clock.now = () => now() + reads++;
+}
+
+test("one enterQueue call decides at one moment: never idle while the battle ends, and a new entry has waited 0ms", async () => {
+  for (const left of [1, 2, 3, 4, 5]) {
+    const { clock, a } = await queueBattle();
+    clock.advance(BATTLE_LIMIT - left); // 읽기 left번 뒤에 전투가 끝난다
+    tickOnRead(clock);
+    expect(["matched", "waiting"], `${left}ms before the end`).toContain((await a.enterQueue()).state);
+  }
+  const { clock, a } = newServer();
+  tickOnRead(clock);
+  expect(await a.enterQueue()).toEqual({ state: "waiting", waitedMs: 0 });
+});
