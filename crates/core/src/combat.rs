@@ -8,7 +8,7 @@ use crate::hex::dist;
 use crate::orders::{can_assault, fire_check, lose_target, order_fire, plan_attack};
 use crate::path::hex_minutes;
 use crate::state::{Hex, Order, State, Unit, UnitIx};
-use crate::types::{Side, UnitItem, WxKind};
+use crate::types::{Side, Terrain, UnitItem, WxKind};
 use crate::units::{alive, at, clear_step, hurt, item, kill, maneuver, nation, own};
 use crate::vision::spot_now;
 
@@ -40,7 +40,7 @@ fn effect(str: Fx, org: Fx) -> Fx {
 
 pub fn estimate(env: &Env, s: &State, a: UnitIx, d: &Defender) -> Estimate {
     let (m, unit) = (&env.map, &s.units[a as usize]);
-    let (it, from, ter) = (item(env, s, unit), at(unit), m.ter[d.idx] as usize);
+    let (it, from, ter) = (item(env, s, unit), at(unit), m.ter[d.idx]);
     let mut attack = match d.item.arm {
         0 => it.sa,
         2 => it.ha * VS_HEAVY_ARMOR,
@@ -52,20 +52,20 @@ pub fn estimate(env: &Env, s: &State, a: UnitIx, d: &Defender) -> Estimate {
     if matches!(s.wx.k, WxKind::Storm | WxKind::Snow) {
         attack = attack * ATK_BAD_WX;
     }
-    if it.arm > 0 && ter >= 1 {
+    if it.arm > 0 && ter != Terrain::Plain {
         attack = attack * ARMOR_INTO_ROUGH;
     }
     if m.raw.el[d.idx] as i32 - m.raw.el[from] as i32 > UPHILL_M {
         attack = attack * ATK_UPHILL;
     }
-    if m.ter[from] == 3 {
+    if m.ter[from] == Terrain::River {
         attack = attack * ATK_FROM_RIVER;
     }
     let beside = |(o, x): &(UnitIx, &Unit)| *o != a && dist(m, at(x), d.idx) == 1 && maneuver(item(env, s, x).t);
     let support = own(s, unit.side).filter(beside).count() as i64;
     attack = attack * (Fx::ONE + SUPPORT_EACH.mul_int(support.min(SUPPORT_MAX)));
 
-    let ground = DEF_TER[ter] + if m.town[d.idx] != 0 { DEF_TOWN } else { Fx::ZERO };
+    let ground = DEF_TER[ter as usize] + if m.town[d.idx] != 0 { DEF_TOWN } else { Fx::ZERO };
     let dug_in = Fx::ONE + DEF_ENT.mul_int((d.ent / ENT_LEVEL) as i64);
     let mut defense = d.item.df * effect(d.str, d.org) * ground * dug_in;
     if it.arm > 0 && d.item.arm == 0 {
@@ -84,7 +84,7 @@ fn retreat(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
     let mut best: Option<(Fx, Hex)> = None;
     for &to in &m.nb[here] {
         let j = to as usize;
-        if m.ter[j] >= 3 || !passable(m, it, j) || hex_minutes(env, s, &s.units[u as usize], here, j).is_none() {
+        if !m.ter[j].is_land() || !passable(m, it, j) || hex_minutes(env, s, &s.units[u as usize], here, j).is_none() {
             continue;
         }
         if own(s, side.foe()).any(|(_, e)| at(e) == j) {

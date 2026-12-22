@@ -368,7 +368,7 @@ fn force_ratios() {
         }
         armor += (nation(&a[0]).items[int(&a[1]) as usize].arm > 0) as i32;
         town += (env.map.town[target.idx] != 0) as i32;
-        river += (env.map.ter[int(&a[2]) as usize] == 3) as i32;
+        river += (env.map.ter[int(&a[2]) as usize] == Terrain::River) as i32;
         crowded += (friends.len() > 3) as i32;
     }
     println!("ratios: 2000 rows x 3, max error {worst}e-11; {armor} by armor, {town} on towns, {river} out of rivers, {crowded} with over 3 friends");

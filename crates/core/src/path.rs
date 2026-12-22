@@ -4,7 +4,7 @@ use crate::battle::Env;
 use crate::coef::*;
 use crate::fx::Fx;
 use crate::state::{Hex, State, Unit, UnitIx};
-use crate::types::{Mobility, WxKind};
+use crate::types::{Mobility, Terrain, WxKind};
 use crate::units::{item, nation};
 
 /// Minutes of one step as an exact fraction. Rounding happens once, after the multiplier (ADR 0001, decision 1).
@@ -32,13 +32,13 @@ fn centi(x: Fx) -> i64 {
 /// The cost of stepping from one hex to a neighbor, or `None` if the unit cannot.
 pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: usize, to: usize) -> Option<Cost> {
     let (m, it, nat) = (&env.map, item(env, s, u), nation(env, s, u.side));
-    let (ter, mv, k) = (m.ter[to] as usize, it.mv, s.wx.k);
+    let (ter, mv, k) = (m.ter[to], it.mv, s.wx.k);
     let foot = mv == Mobility::Foot;
     let road = m.rd[to] != 0 && m.rd[from] != 0;
-    if ter == 4 {
+    if ter == Terrain::Sea {
         return None;
     }
-    if ter == 3 && !road {
+    if ter == Terrain::River && !road {
         return foot.then_some(Cost { num: RIVER_FOOT_MIN as i128, den: 1 });
     }
     let snow = k == WxKind::Snow || env.scn().snow;
@@ -53,7 +53,7 @@ pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: usize, to: usize) -> Op
         let night = if nat.nmove { 100 } else { ROAD_NIGHT };
         [centi(it.vr), 100, by_rain([ROAD_RAIN, ROAD_STORM]), when(snow, ROAD_SNOW), when(s.night, night)]
     } else {
-        let ground = if foot && ter == 2 { centi(nat.mtnf) } else { OFF_TER[mv as usize][ter] };
+        let ground = if foot && ter == Terrain::Mountain { centi(nat.mtnf) } else { OFF_TER[mv as usize][ter as usize] };
         let wheel = mv == Mobility::Truck || mv == Mobility::Horse;
         let on_snow = if wheel { OFF_SNOW_WHEEL } else { OFF_SNOW };
         let night = if nat.nmove { OFF_NIGHT_NMOVE } else { OFF_NIGHT };

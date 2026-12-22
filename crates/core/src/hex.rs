@@ -1,14 +1,13 @@
 //! Battle map preparation, distance, line of sight, clamped coordinates.
 
 use crate::canon::canon_struct;
-use crate::types::RawMap;
+use crate::types::{RawMap, Terrain};
 
 canon_struct! {
     /// A map ready for the rules. Hex `i` is column `i % cols`, row `i / cols`.
     pub struct Map {
         pub raw: &'static RawMap,
-        /// 0 plain, 1 hill, 2 mountain, 3 river, 4 sea.
-        pub ter: Vec<u8>,
+        pub ter: Vec<Terrain>,
         pub st: Vec<u8>,
         pub rd: Vec<u8>,
         pub town: Vec<u8>,
@@ -44,9 +43,17 @@ const EVEN: [(i32, i32); 6] = [(1, 0), (-1, 0), (-1, -1), (0, -1), (-1, 1), (0, 
 
 pub fn prep_map(raw: &'static RawMap) -> Map {
     let digits = |s: &str| s.bytes().map(|b| b - b'0').collect::<Vec<u8>>();
+    let terrain = |b: u8| match b {
+        b'0' => Terrain::Plain,
+        b'1' => Terrain::Hill,
+        b'2' => Terrain::Mountain,
+        b'3' => Terrain::River,
+        b'4' => Terrain::Sea,
+        _ => panic!("no such terrain"),
+    };
     let mut m = Map {
         raw,
-        ter: digits(raw.ter),
+        ter: raw.ter.bytes().map(terrain).collect(),
         st: digits(raw.st),
         rd: digits(raw.rd),
         town: vec![0; raw.el.len()],

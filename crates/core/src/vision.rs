@@ -6,7 +6,7 @@ use crate::coef::*;
 use crate::fx::{Fx, round_div};
 use crate::hex::{dist, los};
 use crate::state::{Ghost, Hex, Ident, Mem, State, Unit, UnitIx};
-use crate::types::{Mobility, SIDES, Side, UnitKind};
+use crate::types::{Mobility, SIDES, Side, Terrain, UnitKind};
 use crate::units::{at, item, men, moving, nation, own};
 
 /// Spotting range of a unit in the present light and weather, in hexes.
@@ -19,13 +19,13 @@ pub fn base_range(env: &Env, s: &State, o: &Unit) -> i32 {
 fn conceal(env: &Env, s: &State, e: &Unit) -> i32 {
     let (m, i) = (&env.map, at(e));
     let dug_in = e.ent >= CONCEAL_ENT && !moving(e);
-    (m.ter[i] == 2) as i32 + (m.town[i] != 0) as i32 + nation(env, s, e.side).stealth + dug_in as i32
+    (m.ter[i] == Terrain::Mountain) as i32 + (m.town[i] != 0) as i32 + nation(env, s, e.side).stealth + dug_in as i32
 }
 
 fn expose(env: &Env, s: &State, e: &Unit) -> i32 {
     let mv = moving(e);
     let fired = if s.t - e.fired_at <= EXPOSE_FIRED_MIN * TICKS_PER_MIN { EXPOSE_FIRED } else { 0 };
-    fired + (mv && env.map.ter[at(e)] == 0) as i32 + (mv && item(env, s, e).mv != Mobility::Foot) as i32
+    fired + (mv && env.map.ter[at(e)] == Terrain::Plain) as i32 + (mv && item(env, s, e).mv != Mobility::Foot) as i32
 }
 
 /// Hexes of range gained by looking down from `from` to `to`.

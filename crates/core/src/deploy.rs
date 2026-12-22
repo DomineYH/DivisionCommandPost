@@ -5,7 +5,7 @@ use crate::canon::canon_struct;
 use crate::coef::*;
 use crate::fx::round_div;
 use crate::hex::{Map, dist, ix, ix2};
-use crate::types::{Mobility, Nation, Objective, Side, UnitItem, UnitKind};
+use crate::types::{Mobility, Nation, Objective, Side, Terrain, UnitItem, UnitKind};
 
 /// How many of each item the built-in AI buys, in the order of `n.items`.
 pub fn ai_pick(n: &Nation, credits: i32) -> Vec<u8> {
@@ -67,16 +67,16 @@ pub fn zone(m: &Map, side: Side) -> (i32, i32) {
 pub fn passable(m: &Map, t: &UnitItem, i: usize) -> bool {
     let (road, foot) = (m.rd[i] != 0, t.mv == Mobility::Foot);
     match m.ter[i] {
-        4 => false,
-        2 | 3 => road || foot,
-        _ => true,
+        Terrain::Sea => false,
+        Terrain::Mountain | Terrain::River => road || foot,
+        Terrain::Plain | Terrain::Hill => true,
     }
 }
 
 /// `occ` is nonzero where a unit already stands.
 pub fn can_place(m: &Map, side: Side, t: &UnitItem, i: usize, occ: &[u8]) -> bool {
     let (first, last) = zone(m, side);
-    (first..=last).contains(&m.row(i)) && occ[i] == 0 && m.ter[i] < 3 && passable(m, t, i)
+    (first..=last).contains(&m.row(i)) && occ[i] == 0 && m.ter[i].is_land() && passable(m, t, i)
 }
 
 /// The best of `items` by `score`; the first one wins a tie.
@@ -122,7 +122,7 @@ impl Deployment<'_> {
     fn put(&mut self, u: usize, i: usize) {
         let (m, t) = (self.m, self.items[u]);
         let dist2 = |j: &usize| {
-            let rough = m.ter[*j] == 2 && t.t != UnitKind::Inf && t.t != UnitKind::Rec;
+            let rough = m.ter[*j] == Terrain::Mountain && t.t != UnitKind::Inf && t.t != UnitKind::Rec;
             2 * dist(m, i, *j) + rough as i32
         };
         let free = (0..m.n()).filter(|&j| can_place(m, self.side, t, j, &self.occ));
@@ -136,7 +136,7 @@ impl Deployment<'_> {
     fn road_near(&self, i: usize, radius: i32) -> usize {
         let m = self.m;
         let (first, last) = zone(m, self.side);
-        let roads = (0..m.n()).filter(|&j| m.rd[j] != 0 && m.ter[j] < 3 && (first..=last).contains(&m.row(j)));
+        let roads = (0..m.n()).filter(|&j| m.rd[j] != 0 && m.ter[j].is_land() && (first..=last).contains(&m.row(j)));
         best_by(roads, |&j| -dist(m, i, j)).filter(|&j| dist(m, i, j) <= radius).unwrap_or(i)
     }
 
@@ -144,7 +144,7 @@ impl Deployment<'_> {
     fn defend(&mut self) {
         let m = self.m;
         let (cols, (first, last)) = (m.raw.cols, zone(m, self.side));
-        let open = |occ: &[u8], j: usize| occ[j] == 0 && m.ter[j] < 3;
+        let open = |occ: &[u8], j: usize| occ[j] == 0 && m.ter[j].is_land();
         let top = self.obj(0);
         let objs = self.objs.clone();
         let mut line = self.line().into_iter().enumerate().peekable();
@@ -181,7 +181,7 @@ impl Deployment<'_> {
             let front = (first..=first + BAND_ROWS)
                 .flat_map(|r| (0.max(c - BAND_COLS)..=(cols - 1).min(c + BAND_COLS)).map(move |q| (r * cols + q) as usize));
             let spot = best_by(front.filter(|&j| open(&self.occ, j)), |&j| {
-                let cover = if m.ter[j] != 0 { FRONT_COVER } else { 0 };
+                let cover = if m.ter[j] != Terrain::Plain { FRONT_COVER } else { 0 };
                 let road = if m.nb[j].iter().any(|&nb| m.rd[nb as usize] != 0) { FRONT_ROAD } else { 0 };
                 let crowd = self.at.iter().flatten().filter(|&&p| dist(m, p, j) < CROWD_DIST).count() as i32;
                 m.raw.el[j] as i32 + cover + road - FRONT_CROWD * crowd

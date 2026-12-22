@@ -85,7 +85,7 @@ fn free_near(env: &Env, s: &State, u: UnitIx, i: usize) -> Option<Hex> {
     let (m, unit) = (&env.map, &s.units[u as usize]);
     let it = item(env, s, unit);
     let taken = |j: usize| own(s, unit.side).any(|(o, x)| o != u && !moving(x) && at(x) == j);
-    let free = |j: usize| dist(m, i, j) <= FREE_NEAR && m.ter[j] < 3 && passable(m, it, j) && !taken(j);
+    let free = |j: usize| dist(m, i, j) <= FREE_NEAR && m.ter[j].is_land() && passable(m, it, j) && !taken(j);
     nearest(m, i, (0..m.n()).filter(|&j| free(j)).map(|j| j as Hex)).map(|(j, _)| j)
 }
 
