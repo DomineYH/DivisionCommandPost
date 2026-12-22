@@ -231,6 +231,22 @@ test("AI-3: units are taken into manual and handed back to the built-in AI from 
   await expect(d.getByRole("definition").filter({ hasText: r.manualCount(0) })).toBeVisible({ timeout: 5_000 });
 });
 
+// 리그전은 AI끼리의 전투다: 고르고 볼 수만 있다(#43)
+test("AI-3: the league roster picks units but has no manual buttons; the practice roster keeps them", async ({ page }) => {
+  const d = drawer(page), ai = t.setupModes.external;
+  await openRoster(page, "/battle?match=league");
+  await d.getByRole("checkbox", { name: r.pickGroup(INF) }).check();
+  await expect(selection(page).getByRole("heading", { name: t.many(3) })).toBeVisible();
+  await expect(row(d, B1).getByText(ai, { exact: true })).toBeVisible();
+  await expect(d.getByRole("button", { name: t.toManual, exact: true })).toHaveCount(0);
+
+  await openRoster(page, "/battle?match=practice");
+  await expect(row(d, B1).getByRole("button", { name: t.toManual, exact: true })).toBeVisible();
+  await d.getByRole("checkbox", { name: r.pickGroup(INF) }).check();
+  await d.getByRole("button", { name: t.toManual, exact: true }).first().click();
+  await expect(row(d, B1).getByText(t.manualMark, { exact: true })).toBeVisible({ timeout: 5_000 });
+});
+
 // 30: 체크박스에 초점이 있어도 전투 단축키는 먹는다. Space만 체크박스가 받는다(전투는 멈추지 않는다)
 test("with a roster checkbox focused the battle shortcuts still work, and Space only toggles the checkbox", async ({ page }) => {
   await openRoster(page, "/battle");
