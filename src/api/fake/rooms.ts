@@ -182,11 +182,11 @@ export function openRooms(srv: FakeServer): RoomSummary[] {
 
 // ── 자동 매칭: 배속 ×2, 크레딧 100, 공방은 번갈아 ──
 // 진행 중인 매칭 경기. 끝난 경기면 이 사용자의 기록만 지운다(상대의 기록은 상대가 읽을 때 지워진다).
-function currentMatch(srv: FakeServer, userId: UserId): MatchId | undefined {
+function currentMatch(srv: FakeServer, userId: UserId, now: number): MatchId | undefined {
   const matchId = srv.matched.get(userId);
   if (!matchId) return undefined;
   const m = srv.matches.get(matchId)!;
-  srv.advance(m, srv.clock.now());
+  srv.advance(m, now);
   if (m.phase !== "ended") return matchId;
   srv.matched.delete(userId);
   return undefined;
@@ -194,7 +194,7 @@ function currentMatch(srv: FakeServer, userId: UserId): MatchId | undefined {
 
 export function enterQueue(srv: FakeServer, userId: UserId): QueueStatus {
   const now = srv.clock.now();
-  if (!currentMatch(srv, userId) && !srv.waiting.some((w) => w.userId === userId)) {
+  if (!currentMatch(srv, userId, now) && !srv.waiting.some((w) => w.userId === userId)) {
     const partner = srv.waiting.find((w) => w.userId !== userId);
     if (partner) {
       srv.waiting = srv.waiting.filter((w) => w !== partner);
@@ -206,14 +206,14 @@ export function enterQueue(srv: FakeServer, userId: UserId): QueueStatus {
     } else srv.waiting.push({ userId, since: now });
     srv.notifier.notify("lobby");
   }
-  return queueStatus(srv, userId);
+  return queueStatus(srv, userId, now);
 }
 
-export function queueStatus(srv: FakeServer, userId: UserId): QueueStatus {
-  const matchId = currentMatch(srv, userId);
+export function queueStatus(srv: FakeServer, userId: UserId, now = srv.clock.now()): QueueStatus {
+  const matchId = currentMatch(srv, userId, now);
   if (matchId) return { state: "matched", matchId };
   const w = srv.waiting.find((x) => x.userId === userId);
-  return w ? { state: "waiting", waitedMs: srv.clock.now() - w.since } : { state: "idle" };
+  return w ? { state: "waiting", waitedMs: now - w.since } : { state: "idle" };
 }
 
 export function leaveQueue(srv: FakeServer, userId: UserId) {
