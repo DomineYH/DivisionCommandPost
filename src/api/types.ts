@@ -130,7 +130,7 @@ export type Command = { id: CommandId; unitId: UnitId } & (
 export type CommandRejectReason =
   | "not_your_unit" | "unit_gone" | "wrong_branch" | "bad_hex" | "unreachable"
   | "target_not_visible" | "out_of_range" | "no_ammo" | "not_emplaced"
-  | "patrol_out" | "match_ended" | "wrong_phase";
+  | "patrol_out" | "match_ended" | "wrong_phase" | "league_ai_only";
 // 같은 CommandId를 다시 보내면 처음 접수 결정과 반영 예정 시각을 보존하고 남은 시간만 다시 계산한다.
 export type CommandAck =
   | { id: CommandId; accepted: true; appliesInMs: number }

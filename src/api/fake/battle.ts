@@ -162,6 +162,7 @@ export function acceptCommands(ctx: Ctx, m: Match, side: Side, commands: Command
     const applyAt = now + ctx.delaySec * 1000;
     let ack: CommandAck;
     if (m.phase !== "battle") ack = { id: c.id, accepted: false, reason: m.phase === "ended" ? "match_ended" : "wrong_phase" };
+    else if (m.kind === "league") ack = { id: c.id, accepted: false, reason: "league_ai_only" };
     else {
       const order = toOrder(m.sim!, side, c);
       const reason = order ? m.sim!.check(side, c.unitId, order) : "target_not_visible";
@@ -214,7 +215,8 @@ export function control(ctx: Ctx, m: Match, side: Side, userId: UserId, req: Con
   } else if (req.kind === "setup" || req.kind === "manual") {
     if (req.kind === "setup") checkSetup(ctx, m, userId, req.setup);
     const own = new Set(m.sim!.all().units.filter((u) => u.side === side).map((u) => u.id));
-    if (req.kind === "manual" && !req.unitIds.every((id) => own.has(id))) ack = { id: req.id, accepted: false, reason: "not_your_unit" };
+    if (req.kind === "manual" && m.kind === "league") ack = { id: req.id, accepted: false, reason: "league_ai_only" };
+    else if (req.kind === "manual" && !req.unitIds.every((id) => own.has(id))) ack = { id: req.id, accepted: false, reason: "not_your_unit" };
     else {
       applyAt = now + ctx.delaySec * 1000;
       ack = { id: req.id, accepted: true, appliesInMs: applyAt - now };
