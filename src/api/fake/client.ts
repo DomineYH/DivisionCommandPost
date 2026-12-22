@@ -59,7 +59,7 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
   const impl: Impl = {
     session() {
       if (pendingEmail) {
-        me = `user-email-${pendingEmail.toLowerCase()}` as UserId; // 가짜: 확인 메일을 바로 누른 것으로 본다
+        me = srv.emailUserId(pendingEmail); // 가짜: 확인 메일을 바로 누른 것으로 본다
         srv.user(me);
         pendingEmail = null;
       }
