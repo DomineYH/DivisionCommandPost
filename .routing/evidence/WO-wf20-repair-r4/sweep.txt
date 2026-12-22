@@ -1,0 +1,144 @@
+factions/ija.md:20 — ija-018, ija-017 — OK
+factions/ija.md:22 — ija-001, ija-002 — OK
+factions/ija.md:26 — ija-001, ija-002 — OK
+factions/ija.md:27 — ija-003, ija-004 — OK
+factions/ija.md:28 — ija-005, ija-006 — OK
+factions/ija.md:38 — ija-010, ija-012 — OK
+factions/ija.md:49 — ija-021, ija-022, ija-023, ija-024, ija-025, ija-026, ija-027 — OK
+factions/ija.md:51 — ija-032, ija-033, ija-035 — OK
+factions/ija.md:54 — ija-028, ija-029, ija-030 — OK
+factions/ija.md:55 — ija-036, ija-037, ija-038 — OK
+factions/ija.md:62 — ija-062, ija-063, ija-064 — OK
+factions/ija.md:63 — ija-058, ija-059, ija-060, ija-043, ija-044 — OK
+factions/ija.md:64 — ija-045, ija-046 — OK
+factions/ija.md:65 — ija-061, ija-040 — OK
+factions/ija.md:66 — ija-041, ija-042 — OK
+factions/ija.md:67 — ija-076, ija-078, ija-075, ija-047 — OK
+factions/ija.md:68 — ija-072, ija-073, ija-074, ija-075, ija-048 — OK
+factions/ija.md:69 — ija-065, ija-066, ija-067, ija-068, ija-069, ija-070, ija-071, ija-049, ija-050 — OK
+factions/ija.md:70 — ija-079, ija-080, ija-081, ija-051, ija-082, ija-052, ija-053 — OK
+factions/ija.md:71 — ija-054, ija-055, ija-056, ija-057, ija-083 — OK
+factions/ija.md:86 — ija-085, ija-086 — OK
+factions/ija.md:90 — ija-091, ija-092 — OK
+factions/ija.md:92 — ija-088, ija-089 — OK
+factions/ija.md:93 — ija-095, ija-096 — OK
+factions/ija.md:99 — ija-147, ija-148 — OK
+factions/ija.md:100 — ija-146, ija-143 — OK
+factions/ija.md:106 — ija-098, ija-134 — OK
+factions/ija.md:107 — ija-151, ija-099 — OK
+factions/ija.md:109 — ija-102, ija-100 — OK
+factions/ija.md:111 — ija-101, ija-137 — OK
+factions/ija.md:112 — ija-138, ija-139 — OK
+factions/ija.md:121 — ija-104, ija-105, ija-106 — OK
+factions/ija.md:125 — ija-108, ija-133 — OK
+factions/ija.md:126 — ija-109, ija-110, ija-111 — OK
+factions/ija.md:127 — ija-112, ija-150 — OK
+factions/ija.md:134 — ija-118, ija-135 — OK
+factions/ija.md:136 — ija-114, ija-115 — OK
+factions/ija.md:143 — ija-141, ija-142 — OK
+factions/ija.md:150 — ija-130, ija-131, ija-132 — OK
+factions/ija.md:152 — ija-126, ija-123 — OK
+factions/ija.md:158 — ija-140, ija-144 — OK
+factions/ija.md:162 — ija-129, ija-127 — 고침 — ija-129는 "전투의 목적"(전쟁 목적 아님); ija-127은 미군 TM-E 평가로 분리
+factions/ija.md:163 — ija-152, ija-128 — 고침 — ija-128은 1943년 9월 이후 전환이므로 시점 명시(과달카날 직후로 읽히던 것 정정)
+factions/kpa.md:21 — kpa-002, kpa-040 — OK
+factions/kpa.md:55 — kpa-084, kpa-085, kpa-087, kpa-089, kpa-093 — OK
+factions/kpa.md:62 — kpa-006, kpa-007 — OK
+factions/kpa.md:65 — kpa-073, kpa-100, kpa-109 — OK
+factions/kpa.md:78 — kpa-009, kpa-059 — OK
+factions/kpa.md:79 — kpa-009, kpa-060 — OK
+factions/kpa.md:83 — kpa-064, kpa-065 — OK
+factions/kpa.md:86 — kpa-009, kpa-067 — OK
+factions/kpa.md:87 — kpa-068, kpa-016 — OK
+factions/kpa.md:89 — kpa-064, kpa-065 — OK
+factions/kpa.md:103 — kpa-088, kpa-090 — OK
+factions/kpa.md:113 — kpa-113, kpa-112 — OK
+factions/kpa.md:123 — kpa-083, kpa-091, kpa-092 — OK
+factions/kpa.md:131 — kpa-075, kpa-076 — OK
+factions/kpa.md:142 — kpa-078, kpa-079 — OK
+factions/pva.md:21 — pva-003, pva-007 — OK
+factions/pva.md:22 — pva-004, pva-005 — OK
+factions/pva.md:26 — pva-001, pva-002 — OK
+factions/pva.md:27 — pva-008, pva-009, pva-007 — OK
+factions/pva.md:31 — pva-010, pva-134, pva-135 — OK
+factions/pva.md:39 — pva-049, pva-048 — OK
+factions/pva.md:40 — pva-050, pva-051 — OK
+factions/pva.md:46 — pva-011, pva-024 — OK
+factions/pva.md:47 — pva-012, pva-024 — OK
+factions/pva.md:48 — pva-013, pva-014, pva-024 — OK
+factions/pva.md:49 — pva-016, pva-015, pva-024 — OK
+factions/pva.md:50 — pva-017, pva-018, pva-024 — OK
+factions/pva.md:51 — pva-019, pva-024 — OK
+factions/pva.md:52 — pva-020, pva-021, pva-022, pva-023 — OK
+factions/pva.md:56 — pva-033, pva-032, pva-031, pva-034 — OK
+factions/pva.md:58 — pva-036, pva-037 — OK
+factions/pva.md:65 — pva-028, pva-025 — OK
+factions/pva.md:67 — pva-043, pva-044, pva-045 — OK
+factions/pva.md:68 — pva-044, pva-043, pva-045 — OK
+factions/pva.md:69 — pva-039, pva-040, pva-041, pva-042 — OK
+factions/pva.md:77 — pva-053, pva-052 — OK
+factions/pva.md:78 — pva-054, pva-055 — OK
+factions/pva.md:81 — pva-057, pva-058 — OK
+factions/pva.md:85 — pva-063, pva-064 — OK
+factions/pva.md:88 — pva-061, pva-062 — OK
+factions/pva.md:91 — pva-076, pva-075 — OK
+factions/pva.md:100 — pva-071, pva-072 — OK
+factions/pva.md:102 — pva-140, pva-141, pva-142, pva-143, pva-144, pva-145, pva-146, pva-147, pva-160 — OK
+factions/pva.md:121 — pva-081, pva-082 — OK
+factions/pva.md:122 — pva-083, pva-084 — OK
+factions/pva.md:123 — pva-085, pva-086 — OK
+factions/pva.md:125 — pva-092, pva-094 — OK
+factions/pva.md:129 — pva-137, pva-139, pva-148, pva-149, pva-150, pva-151, pva-152, pva-153 — OK
+factions/pva.md:135 — pva-098, pva-099 — OK
+factions/pva.md:137 — pva-105, pva-106 — OK
+factions/pva.md:141 — pva-096, pva-097 — OK
+factions/pva.md:144 — pva-102, pva-101 — OK
+factions/pva.md:151 — pva-113, pva-112 — OK
+factions/pva.md:156 — pva-107, pva-108 — OK
+factions/pva.md:157 — pva-109, pva-110 — OK
+factions/pva.md:166 — pva-121, pva-118 — 고침 — pva-118 한계(초기 부대도 동일 속도 추정)는 행군 속도에 대한 것임을 명시; pva-121은 접촉 전 발견 여부만
+factions/pva.md:167 — pva-120, pva-119 — OK
+factions/pva.md:173 — pva-161, pva-162 — OK
+factions/pva.md:175 — pva-124, pva-125, pva-138, pva-140, pva-144 — 고침 — 손실(pva-125)·연습(pva-138)·공격 경과(pva-140, 144)를 분리, 손실 이후 제340연대 반복 공격 귀속 삭제
+factions/pva.md:176 — pva-154, pva-155, pva-156, pva-157, pva-158, pva-159 — OK
+factions/pva.md:183 — pva-127, pva-128, pva-129 — OK
+factions/pva.md:190 — pva-132, pva-133 — OK
+factions/rok.md:26 — rok-007, rok-008 — OK
+factions/rok.md:35 — rok-009, rok-010 — OK
+factions/rok.md:36 — rok-005, rok-006 — OK
+factions/rok.md:37 — rok-008, rok-007 — OK
+factions/rok.md:38 — rok-002, rok-003 — OK
+factions/rok.md:48 — rok-065, rok-066, rok-070, rok-072, rok-084, rok-124, rok-125 — OK
+factions/rok.md:59 — rok-014, rok-015 — OK
+factions/rok.md:62 — rok-020, rok-021 — OK
+factions/rok.md:75 — rok-016, rok-085 — OK
+factions/rok.md:76 — rok-016, rok-086 — OK
+factions/rok.md:92 — rok-058, rok-117 — OK
+factions/rok.md:99 — rok-071, rok-077, rok-078, rok-079 — OK
+factions/rok.md:111 — rok-075, rok-076 — OK
+factions/rok.md:112 — rok-067, rok-073 — OK
+factions/rok.md:130 — rok-060, rok-055 — OK
+factions/rok.md:134 — rok-112, rok-113 — OK (rok-113 recommended 필드에 통제 범위 차이·미확정이 적혀 있어 원문 유지)
+factions/rok.md:188 — rok-068, rok-074, rok-080, rok-081 — OK
+validation-cases.md:20 — rok-032, rok-033 — OK
+validation-cases.md:21 — rok-035, rok-036 — OK
+validation-cases.md:30 — rok-065, rok-067 — OK
+validation-cases.md:33 — rok-076, rok-077 — OK
+validation-cases.md:34 — rok-073, rok-078 — OK
+validation-cases.md:42 — rok-068, rok-069 — OK
+validation-cases.md:44 — rok-080, rok-081 — OK
+validation-cases.md:46 — rok-084, kpa-031 — OK
+validation-cases.md:63 — kpa-083, kpa-091 — OK
+validation-cases.md:83 — pva-136, pva-137 — OK
+validation-cases.md:85 — rok-110, rok-111 — OK
+validation-cases.md:86 — rok-114, rok-116 — OK
+validation-cases.md:92 — pva-139, pva-140 — OK
+validation-cases.md:93 — pva-141, pva-147 — OK
+validation-cases.md:95 — pva-143, pva-144 — OK
+validation-cases.md:100 — pva-160, pva-125 — OK
+validation-cases.md:104 — pva-148, pva-149 — OK
+validation-cases.md:105 — pva-150, pva-151 — OK
+validation-cases.md:108 — rok-112, rok-113 — OK
+factions/pva.md:143 — pva-104 (단일 기록) — 고침: 미 9군단의 판단임을 서술어("…불허되었다고 판단했다")로 명시, 재량 주체 "대대 이하 지휘관에게"
+factions/kpa.md:68 — kpa-111 (단일 기록) — 고침: 기록에 없는 "제2사단" 삭제, "6연대 도하 계산표"
+factions/kpa.md:157 — kpa-115 (단일 기록) — 고침: 기록에 없는 "제2사단은" 삭제(주어 없이 서술)

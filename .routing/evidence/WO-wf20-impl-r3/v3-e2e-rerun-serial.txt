@@ -1,0 +1,14 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts:183 e2e/battle-map.spec.ts:32 --workers=1
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped (8.6s)
+  ✓  2 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (14.9s)
+
+  2 passed (33.6s)
+rerun exit 0

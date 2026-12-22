@@ -1,0 +1,288 @@
+npm notice run engines
+npm notice run bash scripts/engines.sh
+   Compiling rules-core v0.0.0 (/home/dominelinux/.herdr/worktrees/DivisionCommandPost/jev/m2-review-fixes/crates/core)
+   Compiling rules-replay v0.0.0 (/home/dominelinux/.herdr/worktrees/DivisionCommandPost/jev/m2-review-fixes/crates/replay)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.09s
+     Running unittests src/lib.rs (target/debug/build/rules-core/6d5657c151daeee5/out/rules_core-6d5657c151daeee5)
+
+running 85 tests
+test canon::tests::layout_of_the_adr ... ok
+test fx::tests::decimals_round_half_up ... ok
+test canon::tests::sha256_known_answer ... ok
+test fx::tests::pow_vectors_of_the_adr ... ok
+test fx::tests::to_integers_like_js ... ok
+test fx::tests::range_ends ... ok
+test fx::tests::overflow_panics_instead_of_truncating ... ok
+test rng::tests::chance_always_draws_once ... ok
+test rng::tests::restoring_keeps_the_stream ... ok
+test rng::tests::vectors_of_the_adr ... ok
+test tests::decisions::d1_lost_contact_becomes_a_ghost_and_stays ... ok
+test tests::decisions::c3_auto_fire_targets_the_last_seen_hex_in_both_worlds ... ok
+test tests::decisions::d1_builtin_recon_patrols_to_a_ghost ... ok
+test tests::decisions::d2_attack_is_accepted_by_own_unit_branch_and_path_only ... ok
+test tests::decisions::d2_aim_moves_toward_and_null_turns_it_into_a_move ... ok
+test tests::decisions::d2_attack_goes_toward_not_to_the_real_position ... ok
+test tests::decisions::c2_unidentified_contacts_differ_only_by_branch ... ok
+test tests::decisions::d2_builtin_attack_follows_the_ledger_and_falls_back_to_a_move ... ok
+test tests::decisions::d3_unit_losses_follow_strength_and_rout_bonus ... ok
+test tests::decisions::d2b_retreat_direction_uses_known_enemies_only ... ok
+test tests::decisions::u1_identification_lasts_only_while_tracked ... ok
+test tests::decisions::d1_ghost_goes_after_90_minutes_or_when_its_hex_is_seen ... ok
+test tests::intake::fire_missions_start_sooner_on_a_hex_that_is_observed ... ok
+test tests::intake::guns_limber_up_before_they_march ... ok
+test tests::intake::a_rejected_order_leaves_the_state_unchanged ... ok
+test tests::decisions::c3_hidden_position_and_death_do_not_change_decisions ... ok
+test tests::intake::a_unit_that_found_no_room_takes_no_part ... ok
+test tests::intake::hexes_off_the_map_are_errors ... ok
+test tests::intake::moving_artillery_cannot_fire ... ok
+test tests::knowledge::o2_ledger_entry_is_a_copy_of_the_moment_of_observation ... ok
+test tests::knowledge::o1_entrenchment_below_level_two_does_not_change_auto_fire ... ok
+test tests::layout::format_2_only_adds_to_the_end_of_format_1 ... ok
+test tests::layout::state_bytes_of_format_2 ... ok
+test tests::layout::bytes_that_no_state_writes_are_refused ... ok
+test tests::intake::reject_reasons ... ok
+test tests::knowledge::o1_hidden_morale_and_low_entrenchment_do_not_change_the_attack_decision ... ok
+test tests::movement::a_step_of_too_many_ticks_panics - should panic ... ok
+test tests::movement::a_hidden_enemy_in_the_way_is_an_ambush ... ok
+test tests::movement::an_observed_enemy_in_the_way_is_no_ambush ... ok
+test tests::movement::the_losses_of_an_ambush_spread_from_3_to_7_percent ... ok
+test tests::save::a_battle_comes_back_as_it_was ... ok
+test tests::save::a_save_of_format_1_is_refused ... ok
+test tests::save::another_head_is_refused ... ok
+test tests::intake::ai_orders_are_taken_once_and_taking_keeps_the_hash ... ok
+test tests::save::inputs_and_setups_have_fixed_bytes ... ok
+test tests::leaks::chase_a_lost_target_tells_nothing_more ... ok
+test tests::save::odd_states_of_real_battles_are_kept ... ok
+test tests::leaks::two_worlds_a_unit_never_seen_changes_no_view ... ok
+test tests::sight::a_ghost_is_as_old_as_the_last_time_it_was_shown ... ok
+test tests::save::repeated_and_reversed_keys_are_refused ... ok
+test tests::sight::a_retreat_out_of_sight_leaves_the_contact_where_it_was_observed ... ok
+test tests::decisions::d5_each_side_picks_its_commander ... ok
+test tests::sight::numbers_and_ghosts_go_by_the_times_of_showing ... ok
+test tests::sight::losses_of_a_unit_spotted_and_routed_in_one_minute_are_counted ... ok
+test tests::sight::losses_of_a_unit_out_of_sight_are_not_counted ... ok
+test tests::sight::only_a_minute_that_is_played_changes_what_is_shown ... ok
+test tests::thresholds::a_round_is_needed_to_accept_a_fire_order ... ok
+test tests::thresholds::a_round_is_needed_to_begin_the_mission ... ok
+test tests::thresholds::a_round_is_needed_to_take_a_mission ... ok
+test tests::support::organization_recovers_by_the_hour ... ok
+test tests::thresholds::every_800_losses_are_worth_a_point ... ok
+test tests::thresholds::ghosts_are_fired_at_with_a_full_load_only ... ok
+test tests::thresholds::supply_fills_a_round_in_151_minutes ... ok
+test tests::view::a_number_that_is_no_contact_resolves_to_nothing_whatever_the_reason ... ok
+test tests::thresholds::the_reserve_is_kept_for_urgent_targets ... ok
+test tests::leaks::the_view_does_not_read_the_enemy_units ... ok
+test tests::view::an_ai_attack_is_noted_at_the_ledger_hex_or_nowhere ... ok
+test tests::view::a_unit_that_was_not_deployed_has_no_hex ... ok
+test tests::view::an_unidentified_contact_is_a_number_and_a_hex ... ok
+test tests::view::deployment_shows_the_units_of_the_side ... ok
+test tests::view::events_are_picked_by_what_the_side_saw ... ok
+test tests::view::f1_a_retreat_in_the_minute_of_the_assault_is_shown_where_it_was_observed ... ok
+test tests::view::ghosts_are_shown_by_hex_with_their_minute ... ok
+test tests::view::losses_make_a_point_for_every_800_men ... ok
+test tests::view::figures_of_own_units ... ok
+test tests::view::numbers_of_own_units_do_not_tell_how_many_the_enemy_has ... ok
+test tests::view::orders_and_paths_of_own_units ... ok
+test tests::view::what_happens_where_an_own_unit_was_routed_is_not_told ... ok
+test tests::view::remaining_ticks_of_any_size_are_shown ... ok
+test tests::support::a_patrol_risks_being_caught_only_when_it_finds_something ... ok
+test tests::leaks::invariants_each_side_is_shown_only_what_it_observes ... ok
+test tests::view::next_hex_at_is_the_minute_the_unit_arrives ... ok
+test tests::save::damaged_bytes_are_refused ... ok
+test tests::save::states_no_battle_can_hold_are_refused ... ok
+test tests::save::every_changed_byte_is_noticed ... ok
+
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.21s
+
+     Running tests/determinism.rs (target/debug/build/rules-core/e154d6b8db383215/out/determinism-e154d6b8db383215)
+
+running 5 tests
+test d7_a_restored_battle_goes_on_like_the_one_that_was_saved ... ok
+test d2_the_seed_changes_the_battle ... ok
+test d1_the_same_setup_and_inputs_give_the_same_hashes ... ok
+test d3_reading_every_minute_does_not_change_the_battle ... ok
+test d4_d8_whole_battles_are_restored_every_hour_and_end ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.86s
+
+     Running tests/golden.rs (target/debug/build/rules-core/7639a4387355ee7b/out/golden-7639a4387355ee7b)
+
+running 1 test
+test hashes_are_the_golden_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.05s
+
+     Running tests/parity.rs (target/debug/build/rules-core/9d5eb879e0b0d8af/out/parity-9d5eb879e0b0d8af)
+
+running 17 tests
+test a_step_that_takes_a_whole_number_of_minutes ... ok
+test demo_data ... ok
+test ai_picks ... ok
+test pow_within_tolerance ... ok
+test rng_stream ... ok
+test line_of_sight_regressions ... ok
+test rosters ... ok
+test distances ... ok
+test spotting_ranges ... ok
+test prepared_maps ... ok
+test weather_exactly ... ok
+test line_of_sight_differs_only_on_ties ... ok
+test force_ratios ... ok
+test placeable_hexes ... ok
+test step_costs ... ok
+test the_sight_of_a_side ... ok
+test automatic_deployment ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/replay.rs (target/debug/build/rules-core/d5b708a469efa345/out/replay-d5b708a469efa345)
+
+running 6 tests
+test an_input_off_the_map_is_an_error ... ok
+test times_outside_the_battle_or_out_of_order_are_errors ... ok
+test a_battle_that_ends_before_the_replay_is_an_error ... ok
+test a_replay_comes_back_from_its_bytes ... ok
+test inputs_of_one_minute_take_effect_in_their_order ... ok
+test inputs_of_the_first_and_the_last_minute_take_effect_once ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running unittests src/lib.rs (target/debug/build/rules-replay/dc028efaab5658de/out/rules_replay-dc028efaab5658de)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/rules-replay/cd42ccece35da6fb/out/rules_replay-cd42ccece35da6fb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parse.rs (target/debug/build/rules-replay/8fd8314e354f098f/out/parse-8fd8314e354f098f)
+
+running 13 tests
+test every_kind_of_input_is_read ... ok
+test inputs_are_sorted_and_their_units_taken_one_by_one ... ok
+test other_versions_are_refused ... ok
+test deployments_must_match_the_loadout ... ok
+test seeds_are_cut_to_32_bits ... ok
+test loadouts_stay_within_the_table_of_organization ... ok
+test the_setup_is_the_one_the_core_makes_itself ... ok
+test names_the_core_does_not_have_are_refused ... ok
+test hexes_off_the_map_are_refused ... ok
+test the_recorded_reason_of_the_end_is_kept ... ok
+test the_order_of_one_minute_reaches_the_battle ... ok
+test numbers_must_be_integers_in_range ... ok
+test the_fixed_replays_end_in_the_hash_they_record ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.17s
+
+     Running unittests src/lib.rs (target/debug/build/rules-wasm/fdc5914c764934f3/out/rules_wasm-fdc5914c764934f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/data.rs (target/debug/build/rules-wasm/b031204c3429d032/out/data-b031204c3429d032)
+
+running 5 tests
+test a_number_that_does_not_fit_is_an_error ... ok
+test hundredths_lose_nothing_of_the_data ... ok
+test arguments_that_name_nothing_are_refused ... ok
+test units_that_are_not_placed_yet_have_no_hex ... ok
+test every_number_of_the_data_is_an_integer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/live.rs (target/debug/build/rules-wasm/12495397ddd4b5c2/out/live-12495397ddd4b5c2)
+
+running 11 tests
+test an_ended_battle_stands_still ... ok
+test a_refresh_aims_attacks_at_the_new_hex_of_the_contact ... ok
+test refused_orders_give_their_reason_and_change_nothing ... ok
+test a_ghost_is_from_the_last_refresh_that_showed_the_contact ... ok
+test an_attack_keeps_the_number_it_was_ordered_with_until_the_next_refresh ... ok
+test contacts_that_are_not_shown_resolve_to_the_same_nothing ... ok
+test the_record_of_a_battle_plays_to_the_same_end ... ok
+test a_point_for_losses_shows_at_the_next_refresh ... ok
+test a_refresh_every_minute_shows_the_ledger_of_the_minute ... ok
+test a_unit_never_seen_changes_nothing_that_the_side_is_told ... ok
+test an_unidentified_contact_has_three_keys_and_all_numbers_are_integers ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+
+     Running tests/replay.rs (target/debug/build/rules-wasm/4e76057b06b814d1/out/replay-4e76057b06b814d1)
+
+running 5 tests
+test inputs_are_taken_once_also_in_the_minute_of_a_saved_state ... ok
+test records_that_cannot_be_played_are_refused_when_opened ... ok
+test frames_show_the_battle_as_walked_from_the_start ... ok
+test every_number_of_a_battle_with_orders_is_an_integer ... ok
+test a_frame_does_not_depend_on_the_one_before ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.65s
+
+     Running tests/versions.rs (target/debug/build/rules-wasm/6d9012f1b56179f0/out/versions-6d9012f1b56179f0)
+
+running 1 test
+test versions_are_those_that_replays_and_saves_carry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests rules_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rules_replay
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rules_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+fx 969466a573848435ad5e0fe1aa7b56301f9997fa65993edcf801e4489b38c577
+rng 3e72d4d0c05dfd643596e72ddd207de244cb9651a0874ff23d92522521971f7a
+data 50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7
+hex.dabu ed6960a0c8c1726bb48760026a11b52e4a34ce274014f1f0e128974fb19113ef
+hex.baek 6fdbb63dd8dd530086e7bf100fab500aa24d385947e401f7ac3194358ad461f0
+hex.hoeng c6e9fb46ebfd7cee4d109847500cce2d54aef07479bf3e06bae90f51a49684d0
+weather dcf830a0dd7abd0caa2cf4b97737de3f3cb4c1a2a4ea04fe9c87bfdf2463efa5
+deploy a66e6566201064eb6d291ba5c1817d394ad6cf4eaf6298d40864b26f8e3c6449
+battle.dabu 5c7c4ede6d0171864ede401270fc636d8a298fe94efbb479bac29d3154f8a7f4
+battle.baek 094970cb4a18e51a0d53b9712516414163e283ef630176ac15a25587c241b200
+battle.hoeng bbd31e367839742dadf65012d0e0c27c83b979a65a5ebd52ec015dff413129c3
+view.dabu ea65fa00ebad8f9119cddaecc9f33df3a5ded750e9bbbf19dacc1be35f96ad88
+view.baek 6d499e7d55b01dafcd82149a8cf5a83b651aab52b12af83192d1a753f884083f
+view.hoeng f0e78de3e842177ce4f4db3582fcb568fbc656c47f0311940b581c0984b24e98
+engines: native and WASM hashes match
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+replay-baek-core-2.json b70ffc15bf1148848a646cc6f9bf47dbce19e3658e67d847008058af6ca53328
+  boundary: 36 hashes match
+replay-dabu-core-2.json 3376e15b1937c4491ad7332ffc0cab05eaed6245fe57a2677a006bfc4692b6f8
+  boundary: 36 hashes match
+replay-hoeng-core-2.json a0915d1049ec9b62055282893a4687c08ee6534143813d350a7f3f0893c9f4a3
+  boundary: 36 hashes match
+replay-orders-core-2.json 3d90aa0e0627bd5a2a498e8088fb3ea2b5e87999e396f7acb5a35beb4d43f57c
+  boundary: 36 hashes match
+replay-served-core-2.json 04c76ef4148794a6872f5492acef8c244fc071b5e835e1e2717c1fd785f58c05
+  boundary: 36 hashes match
+engines: native and WASM replays end in the recorded hashes

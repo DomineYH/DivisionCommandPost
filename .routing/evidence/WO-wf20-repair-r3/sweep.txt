@@ -1,0 +1,636 @@
+factions/rok.md:18 — rok-009 — OK — 기록 대조 후 변경 없음
+factions/rok.md:19 — rok-010 — OK — 기록 대조 후 변경 없음
+factions/rok.md:21 — rok-001 — OK — 기록 대조 후 변경 없음
+factions/rok.md:22 — rok-001 — OK — 기록 대조 후 변경 없음
+factions/rok.md:23 — rok-005 — OK — 기록 대조 후 변경 없음
+factions/rok.md:24 — rok-006 — OK — 기록 대조 후 변경 없음
+factions/rok.md:26 — rok-007,rok-008 — OK — 기록 대조 후 변경 없음
+factions/rok.md:27 — rok-011 — OK — 기록 대조 후 변경 없음
+factions/rok.md:29 — rok-002 — OK — 기록 대조 후 변경 없음
+factions/rok.md:30 — rok-004 — OK — 기록 대조 후 변경 없음
+factions/rok.md:31 — rok-003 — OK — 기록 대조 후 변경 없음
+factions/rok.md:35 — rok-009,rok-010 — OK — 기록 대조 후 변경 없음
+factions/rok.md:36 — rok-005,rok-006 — OK — 기록 대조 후 변경 없음
+factions/rok.md:37 — rok-007,rok-008 — OK — 기록 대조 후 변경 없음
+factions/rok.md:38 — rok-002,rok-003 — OK — 기록 대조 후 변경 없음
+factions/rok.md:42 — rok-051 — OK — 기록 대조 후 변경 없음
+factions/rok.md:43 — rok-052 — OK — 기록 대조 후 변경 없음
+factions/rok.md:44 — rok-053 — OK — 기록 대조 후 변경 없음
+factions/rok.md:46 — rok-122 — OK — 기록 대조 후 변경 없음
+factions/rok.md:48 — rok-065,rok-066,rok-070,rok-072,rok-084,rok-124,rok-125 — OK — 기록 대조 후 변경 없음
+factions/rok.md:54 — rok-019 — OK — 기록 대조 후 변경 없음
+factions/rok.md:55 — rok-018 — OK — 기록 대조 후 변경 없음
+factions/rok.md:57 — rok-012 — OK — 기록 대조 후 변경 없음
+factions/rok.md:58 — rok-013 — OK — 기록 대조 후 변경 없음
+factions/rok.md:59 — rok-014,rok-015 — OK — 기록 대조 후 변경 없음
+factions/rok.md:60 — rok-017 — OK — 기록 대조 후 변경 없음
+factions/rok.md:62 — rok-020,rok-021 — OK — 기록 대조 후 변경 없음
+factions/rok.md:63 — rok-020 — OK — 기록 대조 후 변경 없음
+factions/rok.md:64 — rok-021 — OK — 기록 대조 후 변경 없음
+factions/rok.md:65 — rok-022 — OK — 기록 대조 후 변경 없음
+factions/rok.md:67 — rok-023 — OK — 기록 대조 후 변경 없음
+factions/rok.md:68 — rok-024 — OK — 기록 대조 후 변경 없음
+factions/rok.md:69 — rok-025 — OK — 기록 대조 후 변경 없음
+factions/rok.md:75 — rok-016,rok-085 — OK — 기록 대조 후 변경 없음
+factions/rok.md:76 — rok-016,rok-086 — OK — 기록 대조 후 변경 없음
+factions/rok.md:77 — rok-088 — OK — 기록 대조 후 변경 없음
+factions/rok.md:78 — rok-089 — OK — 기록 대조 후 변경 없음
+factions/rok.md:79 — rok-090 — OK — 기록 대조 후 변경 없음
+factions/rok.md:80 — rok-091 — OK — 기록 대조 후 변경 없음
+factions/rok.md:84 — rok-059 — OK — 기록 대조 후 변경 없음
+factions/rok.md:85 — rok-054 — OK — 기록 대조 후 변경 없음
+factions/rok.md:86 — rok-055 — OK — 기록 대조 후 변경 없음
+factions/rok.md:87 — rok-118 — b — 기록 question "1953년 1월" 기준을 "휴전 무렵"으로 옮김(R4-03) → "1953년 1월 현재"
+factions/rok.md:88 — rok-087 — OK — 기록 대조 후 변경 없음
+factions/rok.md:90 — rok-056 — OK — 기록 대조 후 변경 없음
+factions/rok.md:91 — rok-057 — OK — 기록 대조 후 변경 없음
+factions/rok.md:92 — rok-058,rok-117 — b — 기록 "전차중대당 전차 수(1953-01)"를 "휴전 무렵"으로 옮김(R4-03) → "1953년 1월 가동 중이던"
+factions/rok.md:93 — rok-116 — OK — 기록 대조 후 변경 없음
+factions/rok.md:94 — rok-092 — OK — 기록 대조 후 변경 없음
+factions/rok.md:96 — rok-114 — OK — 기록 대조 후 변경 없음
+factions/rok.md:97 — rok-123 — OK — 기록 대조 후 변경 없음
+factions/rok.md:99 — rok-071,rok-077,rok-078,rok-079 — OK — 기록 대조 후 변경 없음
+factions/rok.md:105 — rok-026 — OK — 기록 대조 후 변경 없음
+factions/rok.md:106 — rok-093 — d — 기록은 2사단장의 "해명"인데 사실 이유로 단정 → "기다렸다고 해명하며"
+factions/rok.md:107 — rok-094 — OK — 기록 대조 후 변경 없음
+factions/rok.md:109 — rok-027 — OK — 기록 대조 후 변경 없음
+factions/rok.md:110 — rok-083 — OK — 기록 대조 후 변경 없음
+factions/rok.md:111 — rok-075,rok-076 — OK — 기록 대조 후 변경 없음
+factions/rok.md:112 — rok-067,rok-073 — OK — 기록 대조 후 변경 없음
+factions/rok.md:116 — rok-115 — OK — 기록 대조 후 변경 없음
+factions/rok.md:122 — rok-039 — OK — 기록 대조 후 변경 없음
+factions/rok.md:123 — rok-040 — d — 기록 limitations: 국방장관·KMAG 논의에서 제기된 평가를 Appleman이 전한 것인데 단정 → 출처 표시
+factions/rok.md:124 — rok-095 — OK — 기록 대조 후 변경 없음
+factions/rok.md:125 — rok-103 — OK — 기록 대조 후 변경 없음
+factions/rok.md:126 — rok-082 — OK — 기록 대조 후 변경 없음
+factions/rok.md:130 — rok-055,rok-060 — OK — 기록 대조 후 변경 없음
+factions/rok.md:131 — rok-110 — OK — 기록 대조 후 변경 없음
+factions/rok.md:132 — rok-111 — OK — 기록 대조 후 변경 없음
+factions/rok.md:134 — rok-112,rok-113 — d — 기록 recommended: 통제 범위 차이 "미확정"인데 "통제 범위에 따라 다르다"로 단정 → "차이로 보이나 확정되지는 않았다"
+factions/rok.md:135 — rok-109 — OK — 기록 대조 후 변경 없음
+factions/rok.md:136 — rok-108 — OK — 기록 대조 후 변경 없음
+factions/rok.md:142 — rok-098 — OK — 기록 대조 후 변경 없음
+factions/rok.md:143 — rok-037 — OK — 기록 대조 후 변경 없음
+factions/rok.md:144 — rok-097 — OK — 기록 대조 후 변경 없음
+factions/rok.md:146 — rok-036 — b — 기록 "1950년 재편 시"에 없는 "7월"(R4-04) → "1950년 재편 시"
+factions/rok.md:147 — rok-035 — OK — 기록 대조 후 변경 없음
+factions/rok.md:148 — rok-038 — OK — 기록 대조 후 변경 없음
+factions/rok.md:152 — rok-101 — OK — 기록 대조 후 변경 없음
+factions/rok.md:153 — rok-099 — OK — 기록 대조 후 변경 없음
+factions/rok.md:154 — rok-100 — b — 기록 question "1953년 7월 돌파"인데 시점 누락 → "실제로 1953년 7월"
+factions/rok.md:160 — rok-041 — OK — 기록 대조 후 변경 없음
+factions/rok.md:161 — rok-042 — OK — 기록 대조 후 변경 없음
+factions/rok.md:162 — rok-043 — OK — 기록 대조 후 변경 없음
+factions/rok.md:163 — rok-044 — OK — 기록 대조 후 변경 없음
+factions/rok.md:164 — rok-069 — OK — 기록 대조 후 변경 없음
+factions/rok.md:168 — rok-045 — a — 기록은 "전방 부대"인데 "산악 전선" → "전방 부대"
+factions/rok.md:169 — rok-121 — OK — 기록 대조 후 변경 없음
+factions/rok.md:171 — rok-119 — b — 기록 "1952"에 없는 "중반" → "1952년"
+factions/rok.md:172 — rok-120 — OK — 기록 대조 후 변경 없음
+factions/rok.md:178 — rok-028 — OK — 기록 대조 후 변경 없음
+factions/rok.md:179 — rok-029 — OK — 기록 대조 후 변경 없음
+factions/rok.md:180 — rok-030 — OK — 기록 대조 후 변경 없음
+factions/rok.md:181 — rok-031 — OK — 기록 대조 후 변경 없음
+factions/rok.md:182 — rok-034 — OK — 기록 대조 후 변경 없음
+factions/rok.md:184 — rok-096 — OK — 기록 대조 후 변경 없음
+factions/rok.md:185 — rok-032 — OK — 기록 대조 후 변경 없음
+factions/rok.md:186 — rok-033 — d — 기록 인용 "seldom firing more than one clip"(한 클립 넘게 쏘는 일이 드묾)을 "한 클립도 못 쏨"로 바꿈 → 인용대로
+factions/rok.md:187 — rok-102 — OK — 기록 대조 후 변경 없음
+factions/rok.md:188 — rok-068,rok-074,rok-080,rok-081 — OK — 기록 대조 후 변경 없음
+factions/rok.md:192 — rok-063 — OK — 기록 대조 후 변경 없음
+factions/rok.md:193 — rok-061 — OK — 기록 대조 후 변경 없음
+factions/rok.md:194 — rok-062 — OK — 기록 대조 후 변경 없음
+factions/rok.md:196 — rok-104 — OK — 기록 대조 후 변경 없음
+factions/rok.md:197 — rok-105 — OK — 기록 대조 후 변경 없음
+factions/rok.md:198 — rok-106 — OK — 기록 대조 후 변경 없음
+factions/rok.md:199 — rok-107 — OK — 기록 대조 후 변경 없음
+factions/rok.md:205 — rok-046 — OK — 기록 대조 후 변경 없음
+factions/rok.md:206 — rok-050 — OK — 기록 대조 후 변경 없음
+factions/rok.md:207 — rok-049 — OK — 기록 대조 후 변경 없음
+factions/rok.md:208 — rok-047 — OK — 기록 대조 후 변경 없음
+factions/rok.md:209 — rok-048 — OK — 기록 대조 후 변경 없음
+factions/rok.md:213 — rok-064 — d — 기록은 1953-05 승인뿐인데 "전쟁이 길어지면서 ... 크게 늘렸고" 추가 → 삭제
+factions/kpa.md:20 — kpa-001 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:21 — kpa-002,kpa-040 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:22 — kpa-012 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:23 — kpa-010 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:25 — kpa-003 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:26 — kpa-004 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:27 — kpa-104 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:28 — kpa-105 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:29 — kpa-100 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:31 — kpa-013 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:32 — kpa-041 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:33 — kpa-014 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:37 — kpa-023 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:38 — kpa-033 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:39 — kpa-031 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:45 — kpa-044 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:46 — kpa-054 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:47 — kpa-046 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:48 — kpa-048 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:49 — kpa-049 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:50 — kpa-050 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:51 — kpa-051 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:52 — kpa-052 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:53 — kpa-053 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:55 — kpa-084,kpa-085,kpa-087,kpa-089,kpa-093 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:61 — kpa-005 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:62 — kpa-006,kpa-007 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:63 — kpa-008 — d — "압도했다" 해석 → 48문/국군 105mm M3 15문 수치만
+factions/kpa.md:65 — kpa-073,kpa-100,kpa-109 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:66 — kpa-109 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:67 — kpa-110 — c — 기록 인용문 "비슷했을 것이다"의 추정 한정어 — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/kpa.md:68 — kpa-111 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:70 — kpa-015 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:71 — kpa-016 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:72 — kpa-028 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:78 — kpa-009,kpa-059 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:79 — kpa-009,kpa-060 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:80 — kpa-061 — a — 표의 "76mm 연대포"에 기록의 모델 M1927 누락(R4-14) → "(M1927)" 추가
+factions/kpa.md:81 — kpa-062 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:82 — kpa-063 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:83 — kpa-064,kpa-065 — a — M1937(kpa-065) 근접지원 설명이 M1942 제원 칸에 섞임(R4-14) → M1937/M1942 구분
+factions/kpa.md:84 — kpa-066 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:85 — kpa-069 — a — 12.7mm DShK 제원을 7.62mm 맥심에 붙임(R4-01) → "12.7mm DShK 중기관총"
+factions/kpa.md:86 — kpa-009,kpa-067 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:87 — kpa-016,kpa-068 — d — 기록은 "최고 30mph"인데 "도로 30mph"로 씀 → "최고 30mph"
+factions/kpa.md:89 — kpa-064,kpa-065 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:93 — kpa-024 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:94 — kpa-102 — b — 기록 "9월"에 없는 "중순" 추가 → "9월"
+factions/kpa.md:95 — kpa-043 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:96 — kpa-094 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:98 — kpa-045 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:99 — kpa-047 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:100 — kpa-057 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:101 — kpa-058 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:103 — kpa-088,kpa-090 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:109 — kpa-019 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:110 — kpa-020 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:111 — kpa-042 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:113 — kpa-112,kpa-113 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:114 — kpa-021 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:115 — kpa-022 — d — 기록은 22시 공격 "명령"인데 실제 "감행했다"로 단정 → "작전명령은 ... 요구했다"
+factions/kpa.md:116 — kpa-082 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:117 — kpa-077 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:121 — kpa-097 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:122 — kpa-098 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:123 — kpa-083,kpa-091,kpa-092 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:129 — kpa-027 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:130 — kpa-080 — c — 기록 인용문 "may also be used" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/kpa.md:131 — kpa-075,kpa-076 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:135 — kpa-099 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:141 — kpa-018 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:142 — kpa-078,kpa-079 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:143 — kpa-074 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:144 — kpa-114 — d — 기록 question이 "소련 평가"인데 출처 표시 없이 사실처럼 씀 → "소련의 평가에 따르면"
+factions/kpa.md:148 — kpa-032 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:149 — kpa-056 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:150 — kpa-086 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:156 — kpa-036 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:157 — kpa-115 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:158 — kpa-116 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:159 — kpa-026 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:160 — kpa-025 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:164 — kpa-029 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:165 — kpa-101 — b — 기록 "9월 8일까지 탄약 소진"을 "9월 8일 탄약이 바닥나고"로 → "9월 8일까지 ... 모두 소진"
+factions/kpa.md:166 — kpa-103 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:167 — kpa-096 — c — 기록 "near exhaustion"의 "거의"를 뺌 → "거의 소진"
+factions/kpa.md:173 — kpa-011 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:174 — kpa-038 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:175 — kpa-039 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:176 — kpa-107 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:177 — kpa-108 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:179 — kpa-071 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:180 — kpa-072 — c — 기록 인용문 "reportedly" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/kpa.md:184 — kpa-030 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:185 — kpa-106 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:186 — kpa-081 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:187 — kpa-095 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:188 — kpa-055 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:192 — kpa-037 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:193 — kpa-070 — d — 기록에 없는 "압도적 우위" 해석 → 수치 대비로만 서술
+factions/kpa.md:195 — kpa-034 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:196 — kpa-017 — OK — 기록 대조 후 변경 없음
+factions/kpa.md:197 — kpa-035 — OK — 기록 대조 후 변경 없음
+factions/pva.md:21 — pva-003,pva-007 — OK — 기록 대조 후 변경 없음
+factions/pva.md:22 — pva-004,pva-005 — OK — 기록 대조 후 변경 없음
+factions/pva.md:23 — pva-006 — OK — 기록 대조 후 변경 없음
+factions/pva.md:24 — pva-003 — OK — 기록 대조 후 변경 없음
+factions/pva.md:26 — pva-001,pva-002 — OK — 기록 대조 후 변경 없음
+factions/pva.md:27 — pva-007,pva-008,pva-009 — e — C등급만 표시가 pva-009(850명)에만 붙고 pva-008(only_c_grade)에 없음(R4-12) → pva-008 값에도 "(C등급만, 신뢰도 중간)"
+factions/pva.md:29 — pva-051 — OK — 기록 대조 후 변경 없음
+factions/pva.md:31 — pva-010,pva-134,pva-135 — e — 1950-11-23 전투서열이 validation-cases.md에 정리됐다고 잘못 연결(R4-11) → 문장 분리, 전투서열은 pva-010 직접 서술, 검증 사례 연결은 1952년 병력만
+factions/pva.md:37 — pva-047 — b — 기록은 "1950년 1차 공세"인데 "10~11월" 추가(R4-04) → "1950년 제1차 공세"
+factions/pva.md:38 — pva-046 — c — 기록 인용문 "as many as two-thirds" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/pva.md:39 — pva-048,pva-049 — a — 기록 limitations는 "39군 노획 팸플릿(1950-11)"인데 "노획 교범"으로 씀 → "39군 노획 팸플릿(1950-11)상"
+factions/pva.md:40 — pva-050,pva-051 — OK — 기록 대조 후 변경 없음
+factions/pva.md:44 — pva-024 — c — 기록 limitations "might be drawn from(가능한 화기 목록)"이 표 머리에 없음 → "원문은 인출 가능한 화기 목록" 추가
+factions/pva.md:46 — pva-011,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:47 — pva-012,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:48 — pva-013,pva-014,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:49 — pva-015,pva-016,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:50 — pva-017,pva-018,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:51 — pva-019,pva-024 — OK — 기록 대조 후 변경 없음
+factions/pva.md:52 — pva-020,pva-021,pva-022,pva-023 — OK — 기록 대조 후 변경 없음
+factions/pva.md:54 — pva-026 — OK — 기록 대조 후 변경 없음
+factions/pva.md:55 — pva-027 — OK — 기록 대조 후 변경 없음
+factions/pva.md:56 — pva-031,pva-032,pva-033,pva-034 — OK — 기록 대조 후 변경 없음
+factions/pva.md:57 — pva-035 — a,e — "산포"→기록 question은 "41식 75mm 연대포"; 운용 문장 p.43 누락(R4-02) → "연대포", p.43·44
+factions/pva.md:58 — pva-036,pva-037 — c — "판단" 한정어 누락, 교체 중을 단정(R4-02) → "교체 중으로 판단된다"
+factions/pva.md:59 — pva-038 — OK — 기록 대조 후 변경 없음
+factions/pva.md:63 — pva-030 — OK — 기록 대조 후 변경 없음
+factions/pva.md:64 — pva-029 — OK — 기록 대조 후 변경 없음
+factions/pva.md:65 — pva-025,pva-028 — OK — 기록 대조 후 변경 없음
+factions/pva.md:67 — pva-043,pva-044,pva-045 — OK — 기록 대조 후 변경 없음
+factions/pva.md:68 — pva-043,pva-044,pva-045 — OK — 기록 대조 후 변경 없음
+factions/pva.md:69 — pva-039,pva-040,pva-041,pva-042 — OK — 기록 대조 후 변경 없음
+factions/pva.md:71 — pva-136 — OK — 기록 대조 후 변경 없음
+factions/pva.md:77 — pva-052,pva-053 — OK — 기록 대조 후 변경 없음
+factions/pva.md:78 — pva-054,pva-055 — OK — 기록 대조 후 변경 없음
+factions/pva.md:79 — pva-056 — OK — 기록 대조 후 변경 없음
+factions/pva.md:81 — pva-057,pva-058 — OK — 기록 대조 후 변경 없음
+factions/pva.md:82 — pva-059 — OK — 기록 대조 후 변경 없음
+factions/pva.md:83 — pva-060 — OK — 기록 대조 후 변경 없음
+factions/pva.md:85 — pva-063,pva-064 — d — "야간전은 지원군 교리의 핵심"은 기록(선호)에 없는 해석 → "대부분의 공격에서 야간공격을 선호했고"
+factions/pva.md:86 — pva-066 — OK — 기록 대조 후 변경 없음
+factions/pva.md:87 — pva-065 — c — 기록 인용문 "approximately 2 kilometers", "or at first dark" — R4-13이므로 지시에 따라 고치지 않음
+factions/pva.md:88 — pva-061,pva-062 — OK — 기록 대조 후 변경 없음
+factions/pva.md:89 — pva-067 — OK — 기록 대조 후 변경 없음
+factions/pva.md:91 — pva-075,pva-076 — d — "철저히"는 기록에 없는 평가 → 삭제
+factions/pva.md:92 — pva-074 — OK — 기록 대조 후 변경 없음
+factions/pva.md:93 — pva-073 — OK — 기록 대조 후 변경 없음
+factions/pva.md:97 — pva-068 — OK — 기록 대조 후 변경 없음
+factions/pva.md:98 — pva-069 — OK — 기록 대조 후 변경 없음
+factions/pva.md:99 — pva-070 — OK — 기록 대조 후 변경 없음
+factions/pva.md:100 — pva-071,pva-072 — OK — 기록 대조 후 변경 없음
+factions/pva.md:102 — pva-140,pva-141,pva-142,pva-143,pva-144,pva-145,pva-146,pva-147,pva-160 — c — 기록 인용문 "대체로" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/pva.md:108 — pva-090 — OK — 기록 대조 후 변경 없음
+factions/pva.md:109 — pva-087 — c — 기록 인용문 "Numerous POWs have stated" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/pva.md:110 — pva-088 — OK — 기록 대조 후 변경 없음
+factions/pva.md:111 — pva-089 — OK — 기록 대조 후 변경 없음
+factions/pva.md:115 — pva-091 — b — 기록에 없는 "1951년" 추가 → "후기 공세에서도"
+factions/pva.md:116 — pva-077 — OK — 기록 대조 후 변경 없음
+factions/pva.md:117 — pva-078 — OK — 기록 대조 후 변경 없음
+factions/pva.md:118 — pva-079 — OK — 기록 대조 후 변경 없음
+factions/pva.md:120 — pva-080 — OK — 기록 대조 후 변경 없음
+factions/pva.md:121 — pva-081,pva-082 — OK — 기록 대조 후 변경 없음
+factions/pva.md:122 — pva-083,pva-084 — OK — 기록 대조 후 변경 없음
+factions/pva.md:123 — pva-085,pva-086 — OK — 기록 대조 후 변경 없음
+factions/pva.md:125 — pva-092,pva-094 — d — 기록에 없는 "눈에 띄게" → 삭제
+factions/pva.md:126 — pva-093 — OK — 기록 대조 후 변경 없음
+factions/pva.md:127 — pva-095 — OK — 기록 대조 후 변경 없음
+factions/pva.md:129 — pva-137,pva-139,pva-148,pva-149,pva-150,pva-151,pva-152,pva-153 — a,c — 2,067발의 "국군 추산" 누락, "약 55,000발"은 기록의 "55,000발 이상"과 다름, 185,000발은 IX군단 포병 → 각각 바로잡음
+factions/pva.md:135 — pva-098,pva-099 — OK — 기록 대조 후 변경 없음
+factions/pva.md:136 — pva-100 — OK — 기록 대조 후 변경 없음
+factions/pva.md:137 — pva-105,pva-106 — OK — 기록 대조 후 변경 없음
+factions/pva.md:141 — pva-096,pva-097 — OK — 기록 대조 후 변경 없음
+factions/pva.md:142 — pva-103 — d — "하급 부대의 재량은 매우 낮았다"가 공격 방법·시간에 한정된 기록을 일반화(R4-09 계열) → "공격 방법과 시간에 관한 ... 낮았다"
+factions/pva.md:143 — pva-104 — d — 기록 question "재량(9군단 판단)" 출처 누락 → "미 9군단은 ... 판단" 서술
+factions/pva.md:144 — pva-101,pva-102 — OK — 기록 대조 후 변경 없음
+factions/pva.md:150 — pva-115 — OK — 기록 대조 후 변경 없음
+factions/pva.md:151 — pva-112,pva-113 — OK — 기록 대조 후 변경 없음
+factions/pva.md:155 — pva-114 — OK — 기록 대조 후 변경 없음
+factions/pva.md:156 — pva-107,pva-108 — OK — 기록 대조 후 변경 없음
+factions/pva.md:157 — pva-109,pva-110 — d — 두 사례(5일, 7일)를 "공세 지속 한계"로 일반화 → "공세 지속 사례"
+factions/pva.md:158 — pva-111 — OK — 기록 대조 후 변경 없음
+factions/pva.md:164 — pva-116 — OK — 기록 대조 후 변경 없음
+factions/pva.md:165 — pva-117 — OK — 기록 대조 후 변경 없음
+factions/pva.md:166 — pva-118,pva-121 — d — "극도로"는 기록에 없는 정도어 → 삭제
+factions/pva.md:167 — pva-119,pva-120 — OK — 기록 대조 후 변경 없음
+factions/pva.md:168 — pva-122 — OK — 기록 대조 후 변경 없음
+factions/pva.md:172 — pva-123 — d — 기록에 없는 원인 "전쟁이 길어지며" → 삭제
+factions/pva.md:173 — pva-161,pva-162 — OK — 기록 대조 후 변경 없음
+factions/pva.md:175 — pva-124,pva-125,pva-138 — a,c — "340연대 등"은 기록(340연대)보다 넓음, "귀순 장교 증언 재인용" 누락 → 바로잡음
+factions/pva.md:176 — pva-154,pva-155,pva-156,pva-157,pva-158,pva-159 — c — "약 9,300"의 "약" 누락(R4-05) → "약 9,300명"
+factions/pva.md:182 — pva-126 — OK — 기록 대조 후 변경 없음
+factions/pva.md:183 — pva-127,pva-128,pva-129 — OK — 기록 대조 후 변경 없음
+factions/pva.md:185 — pva-130 — d — 원칙 9항(규정)을 실제 조달 사실로 단정 → "원칙 9항은 ... 규정했다"
+factions/pva.md:186 — pva-131 — OK — 기록 대조 후 변경 없음
+factions/pva.md:190 — pva-132,pva-133 — b,c — 기록 "1952 전선 병력"에 없는 "중반"(R4-04) → "1952년에는" ; 기록 인용문 "estimated 207,800"의 추정 한정어 — R4-13이므로 지시에 따라 고치지 않음
+factions/ija.md:19 — ija-015 — OK — 기록 대조 후 변경 없음
+factions/ija.md:20 — ija-017,ija-018 — OK — 기록 대조 후 변경 없음
+factions/ija.md:22 — ija-001,ija-002 — OK — 기록 대조 후 변경 없음
+factions/ija.md:26 — ija-001,ija-002 — OK — 기록 대조 후 변경 없음
+factions/ija.md:27 — ija-003,ija-004 — OK — 기록 대조 후 변경 없음
+factions/ija.md:28 — ija-005,ija-006 — OK — 기록 대조 후 변경 없음
+factions/ija.md:29 — ija-006 — OK — 기록 대조 후 변경 없음
+factions/ija.md:30 — ija-013 — OK — 기록 대조 후 변경 없음
+factions/ija.md:31 — ija-007 — OK — 기록 대조 후 변경 없음
+factions/ija.md:32 — ija-009 — OK — 기록 대조 후 변경 없음
+factions/ija.md:33 — ija-011 — OK — 기록 대조 후 변경 없음
+factions/ija.md:37 — ija-008 — OK — 기록 대조 후 변경 없음
+factions/ija.md:38 — ija-010,ija-012 — OK — 기록 대조 후 변경 없음
+factions/ija.md:39 — ija-020 — OK — 기록 대조 후 변경 없음
+factions/ija.md:41 — ija-014 — c — 기록 인용문 "about 20" — R4-13이므로 지시에 따라 고치지 않음
+factions/ija.md:42 — ija-016 — OK — 기록 대조 후 변경 없음
+factions/ija.md:43 — ija-019 — OK — 기록 대조 후 변경 없음
+factions/ija.md:49 — ija-021,ija-022,ija-023,ija-024,ija-025,ija-026,ija-027 — OK — 기록 대조 후 변경 없음
+factions/ija.md:51 — ija-032,ija-033,ija-035 — OK — 기록 대조 후 변경 없음
+factions/ija.md:52 — ija-034 — OK — 기록 대조 후 변경 없음
+factions/ija.md:54 — ija-028,ija-029,ija-030 — OK — 기록 대조 후 변경 없음
+factions/ija.md:55 — ija-036,ija-037,ija-038 — c — 기록 인용문 "are believed to have 10 to 17" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/ija.md:56 — ija-039 — OK — 기록 대조 후 변경 없음
+factions/ija.md:62 — ija-062,ija-063,ija-064 — OK — 기록 대조 후 변경 없음
+factions/ija.md:63 — ija-043,ija-044,ija-058,ija-059,ija-060 — OK — 기록 대조 후 변경 없음
+factions/ija.md:64 — ija-045,ija-046 — OK — 기록 대조 후 변경 없음
+factions/ija.md:65 — ija-040,ija-061 — c,d — 표의 "(도달 최대거리)"는 기록 "탄종에 따라 다름"과 달라 → "(탄종에 따라 다름)" ; 6,000m가 도달 최대거리(대전차 유효거리 아님) 조건 누락 → 병기(conflicts.md:336과 일치)
+factions/ija.md:66 — ija-041,ija-042 — OK — 기록 대조 후 변경 없음
+factions/ija.md:67 — ija-047,ija-075,ija-076,ija-078 — e — 개조38식 방향사계 7°의 근거 ija-075가 행 출처에 없음(R4-12) → ija-075 추가
+factions/ija.md:68 — ija-048,ija-072,ija-073,ija-074,ija-075 — OK — 기록 대조 후 변경 없음
+factions/ija.md:69 — ija-049,ija-050,ija-065,ija-066,ija-067,ija-068,ija-069,ija-070,ija-071 — OK — 기록 대조 후 변경 없음
+factions/ija.md:70 — ija-051,ija-052,ija-053,ija-079,ija-080,ija-081,ija-082 — OK — 기록 대조 후 변경 없음
+factions/ija.md:71 — ija-054,ija-055,ija-056,ija-057,ija-083 — OK — 기록 대조 후 변경 없음
+factions/ija.md:75 — ija-031 — OK — 기록 대조 후 변경 없음
+factions/ija.md:76 — ija-077 — OK — 기록 대조 후 변경 없음
+factions/ija.md:82 — ija-084 — OK — 기록 대조 후 변경 없음
+factions/ija.md:83 — ija-097 — OK — 기록 대조 후 변경 없음
+factions/ija.md:84 — ija-094 — OK — 기록 대조 후 변경 없음
+factions/ija.md:86 — ija-085,ija-086 — d — 기록은 "통상 한정"·"선택 가능"인데 "한정하고 ... 고르도록 했다"로 규범화 → "통상 한정되고 ... 선택할 수 있다고 했다"
+factions/ija.md:87 — ija-087 — OK — 기록 대조 후 변경 없음
+factions/ija.md:88 — ija-090 — OK — 기록 대조 후 변경 없음
+factions/ija.md:90 — ija-091,ija-092 — b — 기록에 없는 "주간" 추가 → 삭제
+factions/ija.md:91 — ija-093 — OK — 기록 대조 후 변경 없음
+factions/ija.md:92 — ija-088,ija-089 — c — 기록 인용문 "apparently ... considered sufficient" — fact에는 없어 R4-13류, 지시에 따라 고치지 않음
+factions/ija.md:93 — ija-095,ija-096 — a — 기록 question은 "방어 시 대대 정면"인데 "연대 기준"으로 씀 → "대대 기준"
+factions/ija.md:97 — ija-149 — b — 기록 question "1943년 이후"를 "전쟁이 길어지며"로 바꿈 → "1943년 이후"
+factions/ija.md:98 — ija-145 — OK — 기록 대조 후 변경 없음
+factions/ija.md:99 — ija-147,ija-148 — OK — 기록 대조 후 변경 없음
+factions/ija.md:100 — ija-143,ija-146 — OK — 기록 대조 후 변경 없음
+factions/ija.md:106 — ija-098,ija-134 — OK — 기록 대조 후 변경 없음
+factions/ija.md:107 — ija-099,ija-151 — b — 기록 question은 "야간공격 시" 포병 협동인데 한정 누락 → "야간공격에서"
+factions/ija.md:109 — ija-100,ija-102 — d — 기록 question "미군이 평가한" 출처 누락 → "미군 평가로는"
+factions/ija.md:110 — ija-136 — OK — 기록 대조 후 변경 없음
+factions/ija.md:111 — ija-101,ija-137 — a — 기록 question은 "75mm 차단사격의 실제 사거리"인데 무기 누락 → "75mm 차단사격의"
+factions/ija.md:112 — ija-138,ija-139 — b — 기록 question "방어 시" 누락, fact "대체로 보는 듯"을 단정("경향이 있었다") → "방어 시 ... 대체한 것으로 보인다"
+factions/ija.md:113 — ija-103 — a — 기록 question은 "연대 탄약대가 휴행하는 탄약"인데 "보유 기준"으로 씀 → "탄약대가 휴행하는"
+factions/ija.md:117 — ija-121 — OK — 기록 대조 후 변경 없음
+factions/ija.md:121 — ija-104,ija-105,ija-106 — OK — 기록 대조 후 변경 없음
+factions/ija.md:122 — ija-107 — OK — 기록 대조 후 변경 없음
+factions/ija.md:123 — ija-113 — OK — 기록 대조 후 변경 없음
+factions/ija.md:125 — ija-108,ija-133 — OK — 기록 대조 후 변경 없음
+factions/ija.md:126 — ija-109,ija-110,ija-111 — c — 기록 limitations "도상연습·기동 관찰 기반" 누락 → 표기
+factions/ija.md:127 — ija-112,ija-150 — d — 기록은 작전요무령 영역(규정)·전후 편찬인데 실제 시행처럼 "내렸다" → "내리도록 했다(작전요무령 영역)"
+factions/ija.md:133 — ija-119 — OK — 기록 대조 후 변경 없음
+factions/ija.md:134 — ija-118,ija-135 — OK — 기록 대조 후 변경 없음
+factions/ija.md:136 — ija-114,ija-115 — b — 기록 question "평시 휴행 식량"을 "통상"으로 씀 → "평시"
+factions/ija.md:137 — ija-116 — d — 기록 limitations "미군의 정황 평가" 누락 → "(미군 평가)"
+factions/ija.md:138 — ija-117 — c — 기록 인용문 "approximately 10-12" — R4-13이므로 지시에 따라 고치지 않음
+factions/ija.md:142 — ija-120 — b — 기록 question "1943년 말 이후"를 "전쟁 후반기"로 바꿈 → "1943년 말 이후"
+factions/ija.md:143 — ija-141,ija-142 — OK — 기록 대조 후 변경 없음
+factions/ija.md:149 — ija-122 — OK — 기록 대조 후 변경 없음
+factions/ija.md:150 — ija-130,ija-131,ija-132 — c — 기록 fact "주로" 누락 → "주로 군의 역사에 근원하고"
+factions/ija.md:152 — ija-123,ija-126 — OK — 기록 대조 후 변경 없음
+factions/ija.md:153 — ija-125 — OK — 기록 대조 후 변경 없음
+factions/ija.md:154 — ija-124 — OK — 기록 대조 후 변경 없음
+factions/ija.md:158 — ija-140,ija-144 — b,d — "전쟁 중반 이후" 추가, ija-144(야간전투 전술 붕괴)를 사기 붕괴로 바꾸고 과달카날 사례로 묶음(R4-06) → 사기 문장과 전술 붕괴 문장을 분리
+factions/ija.md:162 — ija-127,ija-129 — OK — 기록 대조 후 변경 없음
+factions/ija.md:163 — ija-128,ija-152 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:8 — rok-101 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:18 — rok-076,rok-115 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:19 — rok-075 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:20 — rok-040,rok-111 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:21 — rok-041 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:22 — rok-099,rok-101 — b — rok-101(1951)과 rok-099(1953-06)를 "1951년 평가"로 뭉뚱그림(R4-08) → 두 시점 분리, rok-099는 재량을 직접 말하지 않음 명시
+doctrine-profiles.md:23 — rok-102,rok-105,rok-106 — b — "높음(개전기)"는 기록에 없음(영천 1950-09 한 사례) → "높음(1950년 9월 영천 한 사례) → 1953년 6월"
+doctrine-profiles.md:29 — rok-076 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:30 — rok-120 — a — 8군 전체 155mm 재보급률 예상치를 국군 속도로 읽을 수 있는 표현 → 국군의 속도 수치 없음 명시
+doctrine-profiles.md:33 — — — f — nmove 라벨 "야간 행군 감속 없음"이 move.ts:16,23과 불일치(R4-07) → 도로 ×1/×0.8, 비도로 ×0.9/×0.67
+doctrine-profiles.md:34 — rok-102 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:42 — kpa-021,kpa-039 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:43 — kpa-020,kpa-097 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:44 — kpa-080 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:45 — kpa-096 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:46 — kpa-032 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:47 — kpa-011,kpa-030 — b — "중간(개전 정예)"는 기록에 없는 등급 → "개전기 붕괴 기록 없음(5개 사단은 잘 훈련됨)"
+doctrine-profiles.md:53 — kpa-021 — d,f — 야간 공격 선호 지침을 "야간에 강함"의 근거로 씀(R4-10) → 선호일 뿐 전투력 기록 아님, 0.9는 공격값을 줄임(combat.ts:17)
+doctrine-profiles.md:54 — kpa-024 — d,f — 소화기 청구 충족률을 탄약 보충 속도 "방향 일치"로 씀 → 속도 아님
+doctrine-profiles.md:55 — kpa-020 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:56 — kpa-039 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:57 — — — f — nmove 라벨(R4-07)
+doctrine-profiles.md:58 — kpa-030 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:66 — pva-063,pva-064 — c — "공군력 열세 때문" 단정 → "한 군장은 ~라고 했다"
+doctrine-profiles.md:67 — pva-054,pva-075 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:68 — pva-077,pva-079 — d — "느림" 판단어는 기록에 없음 → 삭제
+doctrine-profiles.md:69 — pva-108,pva-109,pva-110 — c — 5~7일이 두 사례(4월·5월)에 기댐을 명시
+doctrine-profiles.md:70 — pva-103,pva-104 — d — pva-104 예외(중간 집결지 점령만 재량) 삭제됨(R4-09) → 복원
+doctrine-profiles.md:71 — pva-123,pva-124,pva-161 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:77 — pva-063 — d,f — 야간 선호를 "야간에 강함"으로(R4-10) → 선호일 뿐, 1.25는 공격값을 높임
+doctrine-profiles.md:78 — pva-111 — d,f — pva-111을 "가장 느리다" 비교 근거로 씀(R4-10) → 진영 간 비교 근거 없음
+doctrine-profiles.md:79 — pva-121 — c,d — 인용문은 투입 사실뿐, "접촉 전 발견 없음"은 기록 요약 → 구분
+doctrine-profiles.md:81 — pva-119 — f — nmove 1을 pva-119 한 건으로 "유지"(R4-07) → 근거 없음, 주간 대비 속도 기록 없음
+doctrine-profiles.md:82 — pva-124 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:90 — ija-086,ija-087,ija-149 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:91 — ija-090,ija-146 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:92 — ija-099,ija-100 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:93 — ija-115 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:94 — ija-108,ija-126 — OK — 기록 대조 후 변경 없음
+doctrine-profiles.md:95 — ija-123,ija-144 — d — ija-144(야간전투 전술 붕괴)를 사기로 분류(R4-06) → 사기 아님, 전술 붕괴로 분리
+doctrine-profiles.md:101 — ija-087 — d,f — 야간 선호를 "일치"(R4-10 동류) → 선호일 뿐, 1.05는 공격값을 높임
+doctrine-profiles.md:102 — ija-116 — a,f — ija-116은 식량 급식 감소인데 탄약 보충 속도 "일치" → 식량 기록이며 탄약 속도 아님
+doctrine-profiles.md:105 — — — f — nmove 라벨(R4-07)
+doctrine-profiles.md:106 — ija-125 — d,f — 애투 한 사례를 hold 값 "방향 일치"로 → 한 사례 서술
+validation-cases.md:10 — rok-065 — OK — 기록 대조 후 변경 없음
+validation-cases.md:11 — rok-066 — d — 기록 인용문은 "15·13·1사단 ... 함창, 2군단 예하 3·10사단 ... 왜관 서측"인데 "2군단의 15·13·1사단"으로 소속을 바꿈 → 인용대로
+validation-cases.md:12 — rok-070 — OK — 기록 대조 후 변경 없음
+validation-cases.md:13 — rok-072 — OK — 기록 대조 후 변경 없음
+validation-cases.md:14 — rok-124 — OK — 기록 대조 후 변경 없음
+validation-cases.md:15 — rok-125 — OK — 기록 대조 후 변경 없음
+validation-cases.md:20 — rok-032,rok-033 — d — 기록 인용 "seldom firing more than one clip"을 "한 클립도 못 쏘고"로 씀 → 인용대로
+validation-cases.md:21 — rok-035,rok-036 — b — "1950년 8월" 문장 바로 뒤라 8월로 읽힘, 기록은 "1950년 재편 시" → "1950년 재편 시"
+validation-cases.md:22 — rok-038 — OK — 기록 대조 후 변경 없음
+validation-cases.md:23 — rok-044 — OK — 기록 대조 후 변경 없음
+validation-cases.md:24 — rok-083 — OK — 기록 대조 후 변경 없음
+validation-cases.md:30 — rok-065,rok-067 — b — 13일 행에 날짜 없는 사건을 넣음 → "날짜는 없으나"
+validation-cases.md:31 — rok-071 — OK — 기록 대조 후 변경 없음
+validation-cases.md:32 — rok-073 — OK — 기록 대조 후 변경 없음
+validation-cases.md:33 — rok-076,rok-077 — OK — 기록 대조 후 변경 없음
+validation-cases.md:34 — rok-073,rok-078 — OK — 기록 대조 후 변경 없음
+validation-cases.md:35 — rok-074 — OK — 기록 대조 후 변경 없음
+validation-cases.md:37 — rok-075 — OK — 기록 대조 후 변경 없음
+validation-cases.md:38 — rok-082 — OK — 기록 대조 후 변경 없음
+validation-cases.md:42 — rok-068,rok-069 — OK — 기록 대조 후 변경 없음
+validation-cases.md:43 — rok-079 — OK — 기록 대조 후 변경 없음
+validation-cases.md:44 — rok-080,rok-081 — d — 기록은 "연대장 진술" → "연대장이 말했다"
+validation-cases.md:46 — kpa-031,rok-084 — OK — 기록 대조 후 변경 없음
+validation-cases.md:52 — kpa-084 — OK — 기록 대조 후 변경 없음
+validation-cases.md:53 — kpa-083 — OK — 기록 대조 후 변경 없음
+validation-cases.md:54 — kpa-093 — OK — 기록 대조 후 변경 없음
+validation-cases.md:61 — kpa-098 — OK — 기록 대조 후 변경 없음
+validation-cases.md:62 — kpa-085 — b — 기록 question "2월 7–9일"을 "2월 8~9일"로 줄임 → "2월 7~9일"
+validation-cases.md:63 — kpa-083,kpa-091 — OK — 기록 대조 후 변경 없음
+validation-cases.md:64 — kpa-086 — OK — 기록 대조 후 변경 없음
+validation-cases.md:65 — kpa-091 — OK — 기록 대조 후 변경 없음
+validation-cases.md:66 — kpa-092 — OK — 기록 대조 후 변경 없음
+validation-cases.md:67 — kpa-093 — OK — 기록 대조 후 변경 없음
+validation-cases.md:71 — kpa-087 — OK — 기록 대조 후 변경 없음
+validation-cases.md:72 — kpa-089 — OK — 기록 대조 후 변경 없음
+validation-cases.md:73 — kpa-088 — OK — 기록 대조 후 변경 없음
+validation-cases.md:74 — kpa-090 — OK — 기록 대조 후 변경 없음
+validation-cases.md:75 — kpa-089 — OK — 기록 대조 후 변경 없음
+validation-cases.md:81 — pva-135 — OK — 기록 대조 후 변경 없음
+validation-cases.md:82 — pva-134 — OK — 기록 대조 후 변경 없음
+validation-cases.md:83 — pva-136,pva-137 — OK — 기록 대조 후 변경 없음
+validation-cases.md:84 — pva-138 — c — 기록 limitations "귀순 장교 증언 재인용" 누락 → 표기
+validation-cases.md:85 — rok-110,rok-111 — OK — 기록 대조 후 변경 없음
+validation-cases.md:86 — rok-114,rok-116 — OK — 기록 대조 후 변경 없음
+validation-cases.md:92 — pva-139,pva-140 — OK — 기록 대조 후 변경 없음
+validation-cases.md:93 — pva-141,pva-147 — OK — 기록 대조 후 변경 없음
+validation-cases.md:94 — pva-142 — OK — 기록 대조 후 변경 없음
+validation-cases.md:95 — pva-143,pva-144 — OK — 기록 대조 후 변경 없음
+validation-cases.md:96 — pva-145 — OK — 기록 대조 후 변경 없음
+validation-cases.md:97 — pva-146 — OK — 기록 대조 후 변경 없음
+validation-cases.md:99 — rok-115 — OK — 기록 대조 후 변경 없음
+validation-cases.md:100 — pva-125,pva-160 — OK — 기록 대조 후 변경 없음
+validation-cases.md:104 — pva-148,pva-149 — OK — 기록 대조 후 변경 없음
+validation-cases.md:105 — pva-150,pva-151 — OK — 기록 대조 후 변경 없음
+validation-cases.md:106 — pva-152 — OK — 기록 대조 후 변경 없음
+validation-cases.md:107 — pva-153 — OK — 기록 대조 후 변경 없음
+validation-cases.md:108 — rok-112,rok-113 — a — "(4.2인치 제외)"는 rok-112(전투상보)만의 조건인데 두 값에 걸림 → rok-112 쪽에만
+validation-cases.md:109 — rok-114 — OK — 기록 대조 후 변경 없음
+validation-cases.md:115 — pva-154 — OK — 기록 대조 후 변경 없음
+validation-cases.md:116 — pva-155 — OK — 기록 대조 후 변경 없음
+validation-cases.md:117 — pva-156 — OK — 기록 대조 후 변경 없음
+validation-cases.md:118 — pva-157 — OK — 기록 대조 후 변경 없음
+validation-cases.md:119 — pva-158 — OK — 기록 대조 후 변경 없음
+validation-cases.md:120 — pva-159 — OK — 기록 대조 후 변경 없음
+conflicts.md:12 — rok-005 — OK — 기록 대조 후 변경 없음
+conflicts.md:13 — rok-006 — OK — 기록 대조 후 변경 없음
+conflicts.md:17 — rok-006 — OK — 기록 대조 후 변경 없음
+conflicts.md:23 — rok-007 — OK — 기록 대조 후 변경 없음
+conflicts.md:24 — rok-008 — OK — 기록 대조 후 변경 없음
+conflicts.md:28 — rok-008 — OK — 기록 대조 후 변경 없음
+conflicts.md:34 — rok-009 — OK — 기록 대조 후 변경 없음
+conflicts.md:35 — rok-010 — OK — 기록 대조 후 변경 없음
+conflicts.md:39 — rok-010 — OK — 기록 대조 후 변경 없음
+conflicts.md:45 — rok-014 — OK — 기록 대조 후 변경 없음
+conflicts.md:46 — rok-015 — OK — 기록 대조 후 변경 없음
+conflicts.md:50 — rok-015 — OK — 기록 대조 후 변경 없음
+conflicts.md:56 — rok-016 — OK — 기록 대조 후 변경 없음
+conflicts.md:57 — rok-085 — OK — 기록 대조 후 변경 없음
+conflicts.md:61 — rok-085 — OK — 기록 대조 후 변경 없음
+conflicts.md:67 — rok-020 — OK — 기록 대조 후 변경 없음
+conflicts.md:68 — rok-021 — OK — 기록 대조 후 변경 없음
+conflicts.md:70 — rok-020,rok-021 — OK — 기록 대조 후 변경 없음
+conflicts.md:76 — rok-077 — OK — 기록 대조 후 변경 없음
+conflicts.md:77 — rok-078 — OK — 기록 대조 후 변경 없음
+conflicts.md:81 — rok-078 — OK — 기록 대조 후 변경 없음
+conflicts.md:87 — rok-080 — OK — 기록 대조 후 변경 없음
+conflicts.md:88 — rok-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:92 — rok-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:98 — rok-112 — OK — 기록 대조 후 변경 없음
+conflicts.md:99 — rok-113 — OK — 기록 대조 후 변경 없음
+conflicts.md:101 — rok-113 — d — "군단 일반지원 포함 여부의 차이다"를 단정 → "차이로 보이나 확정되지 않았다"(기록 recommended 원문)
+conflicts.md:109 — kpa-001 — OK — 기록 대조 후 변경 없음
+conflicts.md:110 — kpa-002 — OK — 기록 대조 후 변경 없음
+conflicts.md:111 — kpa-040 — OK — 기록 대조 후 변경 없음
+conflicts.md:115 — kpa-001 — OK — 기록 대조 후 변경 없음
+conflicts.md:116 — kpa-001,kpa-002 — OK — 기록 대조 후 변경 없음
+conflicts.md:117 — kpa-040 — OK — 기록 대조 후 변경 없음
+conflicts.md:123 — kpa-003 — OK — 기록 대조 후 변경 없음
+conflicts.md:124 — kpa-044 — OK — 기록 대조 후 변경 없음
+conflicts.md:128 — kpa-003 — OK — 기록 대조 후 변경 없음
+conflicts.md:129 — kpa-044 — OK — 기록 대조 후 변경 없음
+conflicts.md:135 — kpa-004 — OK — 기록 대조 후 변경 없음
+conflicts.md:136 — kpa-046 — OK — 기록 대조 후 변경 없음
+conflicts.md:137 — kpa-104 — OK — 기록 대조 후 변경 없음
+conflicts.md:141 — kpa-004 — OK — 기록 대조 후 변경 없음
+conflicts.md:142 — kpa-046 — OK — 기록 대조 후 변경 없음
+conflicts.md:143 — kpa-104 — OK — 기록 대조 후 변경 없음
+conflicts.md:149 — kpa-005 — OK — 기록 대조 후 변경 없음
+conflicts.md:150 — kpa-045 — OK — 기록 대조 후 변경 없음
+conflicts.md:151 — kpa-073 — OK — 기록 대조 후 변경 없음
+conflicts.md:152 — kpa-100 — OK — 기록 대조 후 변경 없음
+conflicts.md:153 — kpa-109 — OK — 기록 대조 후 변경 없음
+conflicts.md:155 — kpa-005,kpa-045,kpa-073,kpa-100 — OK — 기록 대조 후 변경 없음
+conflicts.md:161 — kpa-013 — OK — 기록 대조 후 변경 없음
+conflicts.md:162 — kpa-015 — OK — 기록 대조 후 변경 없음
+conflicts.md:163 — kpa-057 — OK — 기록 대조 후 변경 없음
+conflicts.md:167 — kpa-013,kpa-057 — OK — 기록 대조 후 변경 없음
+conflicts.md:168 — kpa-015 — OK — 기록 대조 후 변경 없음
+conflicts.md:176 — pva-003 — OK — 기록 대조 후 변경 없음
+conflicts.md:177 — pva-009 — OK — 기록 대조 후 변경 없음
+conflicts.md:179 — pva-003,pva-009 — OK — 기록 대조 후 변경 없음
+conflicts.md:185 — pva-007 — OK — 기록 대조 후 변경 없음
+conflicts.md:186 — pva-008 — OK — 기록 대조 후 변경 없음
+conflicts.md:190 — pva-007 — OK — 기록 대조 후 변경 없음
+conflicts.md:196 — pva-011 — OK — 기록 대조 후 변경 없음
+conflicts.md:197 — pva-012 — OK — 기록 대조 후 변경 없음
+conflicts.md:198 — pva-013 — OK — 기록 대조 후 변경 없음
+conflicts.md:199 — pva-014 — OK — 기록 대조 후 변경 없음
+conflicts.md:200 — pva-016 — OK — 기록 대조 후 변경 없음
+conflicts.md:201 — pva-018 — OK — 기록 대조 후 변경 없음
+conflicts.md:202 — pva-024 — OK — 기록 대조 후 변경 없음
+conflicts.md:206 — pva-024 — OK — 기록 대조 후 변경 없음
+conflicts.md:212 — pva-022 — OK — 기록 대조 후 변경 없음
+conflicts.md:213 — pva-100 — OK — 기록 대조 후 변경 없음
+conflicts.md:221 — pva-025 — OK — 기록 대조 후 변경 없음
+conflicts.md:222 — pva-026 — OK — 기록 대조 후 변경 없음
+conflicts.md:223 — pva-027 — OK — 기록 대조 후 변경 없음
+conflicts.md:224 — pva-028 — OK — 기록 대조 후 변경 없음
+conflicts.md:226 — pva-025,pva-028 — OK — 기록 대조 후 변경 없음
+conflicts.md:232 — pva-052 — OK — 기록 대조 후 변경 없음
+conflicts.md:233 — pva-053 — OK — 기록 대조 후 변경 없음
+conflicts.md:234 — pva-160 — OK — 기록 대조 후 변경 없음
+conflicts.md:238 — pva-160 — OK — 기록 대조 후 변경 없음
+conflicts.md:244 — pva-057 — OK — 기록 대조 후 변경 없음
+conflicts.md:245 — pva-059 — OK — 기록 대조 후 변경 없음
+conflicts.md:249 — pva-059 — OK — 기록 대조 후 변경 없음
+conflicts.md:255 — pva-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:256 — pva-082 — OK — 기록 대조 후 변경 없음
+conflicts.md:257 — pva-139 — OK — 기록 대조 후 변경 없음
+conflicts.md:261 — pva-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:267 — pva-117 — OK — 기록 대조 후 변경 없음
+conflicts.md:268 — pva-123 — OK — 기록 대조 후 변경 없음
+conflicts.md:276 — pva-136 — OK — 기록 대조 후 변경 없음
+conflicts.md:277 — pva-140 — OK — 기록 대조 후 변경 없음
+conflicts.md:285 — pva-148 — OK — 기록 대조 후 변경 없음
+conflicts.md:286 — pva-149 — OK — 기록 대조 후 변경 없음
+conflicts.md:287 — pva-150 — OK — 기록 대조 후 변경 없음
+conflicts.md:291 — pva-150 — OK — 기록 대조 후 변경 없음
+conflicts.md:297 — pva-154 — OK — 기록 대조 후 변경 없음
+conflicts.md:298 — pva-155 — OK — 기록 대조 후 변경 없음
+conflicts.md:299 — pva-156 — OK — 기록 대조 후 변경 없음
+conflicts.md:303 — pva-156 — OK — 기록 대조 후 변경 없음
+conflicts.md:309 — pva-157 — OK — 기록 대조 후 변경 없음
+conflicts.md:310 — pva-158 — OK — 기록 대조 후 변경 없음
+conflicts.md:311 — pva-159 — OK — 기록 대조 후 변경 없음
+conflicts.md:313 — pva-157,pva-158,pva-159 — OK — 기록 대조 후 변경 없음
+conflicts.md:319 — pva-161 — OK — 기록 대조 후 변경 없음
+conflicts.md:320 — pva-162 — OK — 기록 대조 후 변경 없음
+conflicts.md:330 — ija-040 — OK — 기록 대조 후 변경 없음
+conflicts.md:331 — ija-061 — OK — 기록 대조 후 변경 없음
+conflicts.md:335 — ija-040,ija-061 — OK — 기록 대조 후 변경 없음
+conflicts.md:336 — ija-061 — OK — 기록 대조 후 변경 없음
+conflicts.md:342 — ija-044 — OK — 기록 대조 후 변경 없음
+conflicts.md:343 — ija-059 — OK — 기록 대조 후 변경 없음
+conflicts.md:347 — ija-044,ija-059 — OK — 기록 대조 후 변경 없음
+conflicts.md:348 — ija-059 — OK — 기록 대조 후 변경 없음
+conflicts.md:354 — ija-047 — OK — 기록 대조 후 변경 없음
+conflicts.md:355 — ija-076 — OK — 기록 대조 후 변경 없음
+conflicts.md:359 — ija-047,ija-076 — OK — 기록 대조 후 변경 없음
+conflicts.md:360 — ija-076 — OK — 기록 대조 후 변경 없음
+conflicts.md:366 — ija-048 — OK — 기록 대조 후 변경 없음
+conflicts.md:367 — ija-072 — OK — 기록 대조 후 변경 없음
+conflicts.md:371 — ija-048,ija-072 — OK — 기록 대조 후 변경 없음
+conflicts.md:372 — ija-072 — OK — 기록 대조 후 변경 없음
+conflicts.md:378 — ija-049 — OK — 기록 대조 후 변경 없음
+conflicts.md:379 — ija-065 — OK — 기록 대조 후 변경 없음
+conflicts.md:383 — ija-049,ija-065 — OK — 기록 대조 후 변경 없음
+conflicts.md:384 — ija-065 — OK — 기록 대조 후 변경 없음
+conflicts.md:390 — ija-051 — OK — 기록 대조 후 변경 없음
+conflicts.md:391 — ija-079 — OK — 기록 대조 후 변경 없음
+conflicts.md:395 — ija-051,ija-079 — OK — 기록 대조 후 변경 없음
+conflicts.md:396 — ija-079 — OK — 기록 대조 후 변경 없음
+conflicts.md:402 — ija-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:403 — ija-082 — OK — 기록 대조 후 변경 없음
+conflicts.md:407 — ija-081 — OK — 기록 대조 후 변경 없음
+conflicts.md:408 — ija-082 — OK — 기록 대조 후 변경 없음
+conflicts.md:415 — rok-012 — OK — 기록 대조 후 변경 없음
+conflicts.md:416 — ija-005,ija-007,ija-028 — OK — 기록 대조 후 변경 없음
+conflicts.md:421 — rok-084 — OK — 기록 대조 후 변경 없음
+conflicts.md:422 — kpa-031 — OK — 기록 대조 후 변경 없음
+conflicts.md:423 — ija-001,ija-002 — OK — 기록 대조 후 변경 없음
+conflicts.md:424 — rok-018 — OK — 기록 대조 후 변경 없음
+README.md:66 — — — f — nmove 판정 변경(유지→근거 없음)에 맞춰 PRD 5.7 설명 정렬
+sample-check.md:6 — — — d — R4-15 "아직 아무도 대조하지 않았다" → "사용자가 아직 대조하지 않았다"

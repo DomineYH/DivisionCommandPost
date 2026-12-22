@@ -1,0 +1,24 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/battle.spec.ts --workers=2
+[WebServer] npm notice run prebuild
+[WebServer] npm notice run npm run wasm
+[WebServer] npm notice run wasm
+[WebServer] npm notice run bash scripts/build-wasm.sh
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3153 -H 127.0.0.1
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/battle.spec.ts:46:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed (9.6s)
+  ✓  2 [chromium] › e2e/battle.spec.ts:86:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it (5.2s)
+  ✓  3 [chromium] › e2e/battle.spec.ts:105:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay (11.9s)
+  ✓  4 [chromium] › e2e/battle.spec.ts:122:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders (16.4s)
+  ✓  5 [chromium] › e2e/battle.spec.ts:156:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it (7.8s)
+  ✓  6 [chromium] › e2e/battle.spec.ts:200:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice (2.1s)
+  ✓  7 [chromium] › e2e/battle.spec.ts:212:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back (7.7s)
+  ✓  8 [chromium] › e2e/battle.spec.ts:225:1 › score shows the total, and hovering splits it into objectives and enemy losses (2.5s)
+  ✓  9 [chromium] › e2e/battle.spec.ts:236:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue (5.3s)
+
+  9 passed (1.6m)

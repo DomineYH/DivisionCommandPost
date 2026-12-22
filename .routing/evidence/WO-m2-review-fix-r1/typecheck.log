@@ -1,0 +1,8 @@
+npm notice run pretypecheck
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run typecheck
+npm notice run next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully

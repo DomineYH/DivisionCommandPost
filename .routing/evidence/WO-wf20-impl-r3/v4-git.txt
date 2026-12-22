@@ -1,0 +1,29 @@
+On branch jev/wf-20-research-docs
+nothing to commit, working tree clean
+---
+ docs/research/README.md             |   67 +
+ docs/research/conflicts.md          |  424 +++
+ docs/research/data/ija.records.json | 4471 ++++++++++++++++++++++++++++++++
+ docs/research/data/kpa.records.json | 3512 +++++++++++++++++++++++++
+ docs/research/data/pva.records.json | 4895 +++++++++++++++++++++++++++++++++++
+ docs/research/data/rok.records.json | 3669 ++++++++++++++++++++++++++
+ docs/research/doctrine-profiles.md  |  106 +
+ docs/research/factions/ija.md       |  180 ++
+ docs/research/factions/kpa.md       |  211 ++
+ docs/research/factions/pva.md       |  206 ++
+ docs/research/factions/rok.md       |  231 ++
+ docs/research/sample-check.md       |   89 +
+ docs/research/sources.md            |  110 +
+ docs/research/unit-data.md          |  707 +++++
+ docs/research/validation-cases.md   |  126 +
+ 15 files changed, 19004 insertions(+)
+---
+bbf3d7d docs(research): do not count allied mortar usage as support for the ROK cap
+73448d9 docs(research): add research index
+5fbdedc docs(research): add sources, conflicts, validation cases, sample check
+c83b098 docs(research): add unit data comparison and doctrine profiles
+e06b687 docs(research): fix citations and over-broad wording in faction notes
+16dbe5b docs(research): write faction research notes for rok, kpa, pva, and ija
+1ec920f docs(research): add verbatim historical research evidence JSON files
+---
+only docs/research
