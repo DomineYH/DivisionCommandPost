@@ -1,0 +1,4 @@
+npm notice run engines
+npm notice run bash scripts/engines.sh
+scripts/engines.sh: line 6: cargo: command not found
+engines exit 127

@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts:183 e2e/battle-map.spec.ts:32 e2e/battle.spec.ts:122 e2e/roster.spec.ts:37
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3100 -H 127.0.0.1
+
+Running 4 tests using 4 workers
+
+  ✘  3 [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag (30.6s)
+  ✘  2 [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped (31.4s)
+  ✓  4 [chromium] › e2e/roster.spec.ts:37:1 › BT-5: the drawer shows summary tiles and every unit, sorts four ways, and picks units on the map (58.2s)
+  ✓  1 [chromium] › e2e/battle.spec.ts:122:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders (59.8s)
+
+
+  1) [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results/army-practice-AA-1·AA-4-on-7e9e7-vider-has-no-key-is-stopped-chromium/error-context.md
+
+  2) [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: mouse.move: Test timeout of 30000ms exceeded.
+
+      39 |     await page.mouse.move(x, y);
+      40 |     await page.mouse.down();
+    > 41 |     await page.mouse.move(x + 60, y, { steps: 5 });
+         |                      ^
+      42 |     if (cancel) {
+      43 |       await canvas.dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true });
+      44 |       await page.mouse.move(x + 260, y + 100, { steps: 5 });
+        at hexAfter (/home/dominelinux/.herdr/worktrees/DivisionCommandPost/jev/wf-20-research-docs/e2e/battle-map.spec.ts:41:22)
+        at /home/dominelinux/.herdr/worktrees/DivisionCommandPost/jev/wf-20-research-docs/e2e/battle-map.spec.ts:50:37
+
+    Error Context: test-results/battle-map-a-cancelled-pointer-ends-the-drag-chromium/error-context.md
+
+  2 failed
+    [chromium] › e2e/army.spec.ts:183:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped 
+    [chromium] › e2e/battle-map.spec.ts:32:1 › a cancelled pointer ends the drag ───────────────────
+  2 passed (1.2m)
+rerun exit 1

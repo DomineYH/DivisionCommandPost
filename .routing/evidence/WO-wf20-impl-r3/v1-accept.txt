@@ -1,0 +1,40 @@
+README.md: 2917 chars, 2 distinct record ids cited
+unit-data.md: 31629 chars, 185 distinct record ids cited
+doctrine-profiles.md: 8604 chars, 53 distinct record ids cited
+sources.md: 13172 chars, 11 distinct record ids cited
+conflicts.md: 17068 chars, 97 distinct record ids cited
+validation-cases.md: 7142 chars, 76 distinct record ids cited
+sample-check.md: 23715 chars, 62 distinct record ids cited
+factions/rok.md: 15760 chars, 125 distinct record ids cited
+factions/kpa.md: 14744 chars, 116 distinct record ids cited
+factions/pva.md: 15203 chars, 162 distinct record ids cited
+factions/ija.md: 12293 chars, 152 distinct record ids cited
+  rok: 124 content lines, 12 without a record id
+     - 주요 화기의 미군 공식 제원은 다음과 같다(모두 미 병기감실 제원 목록 스캔 그림 판독이며, 국군 지급품 실측치가 아님에 유의한다).
+     - - 국방부 군사편찬연구소 『6·25전쟁사』 1~11권, 『6·25전쟁 주요 무기』, 『통계자료집』: `imhc.mil.kr`·`archives.imhc.mil.k
+     - - 대대 단위 정원(보병대대·포병대대·공병대대·수색중대·대전차중대·전차중대 인원): 원문 미확인. 게임의 "대대당 약 800명"은 근거 없음.
+     - - 사단별 기관총·박격포·대전차포·차량·마필 수량 표(T/O&E 원문): 미열람, 마필 기록 없음.
+     - - 4.2인치 중박격포 A등급 제원(FM 23-92/TM)과 1951년 창설·연대 편제 여부 미확인(사거리만 C등급).
+  kpa: 110 content lines, 8 without a record id
+     - 1952년 7월 31일 미 극동군 편제표(도표 이미지 판독)에 나타난 재편 보병사단의 정원은 다음과 같다(개전 시 값이 아님에 유의한다).
+     - 주요 화기의 제원은 미 공간사와 극동군 보고서 부록 I(스캔 이미지 대조)에서 확인했다.
+     - - 항목 4: 포병 요청~탄착 시간은 어느 원문에서도 찾지 못함. 탄약 휴대·보급률도 SP포 60발 외에 정량 근거 없음.
+     - - 항목 6: 공세 지속 일수 직접 서술 없음(원주 1951년 1월 사례 약 10일만 추정 기록).
+     - - 항목 7: 사기 붕괴 임계(손실 %) 규정 문서 없음(사례 수치만 있음).
+  pva: 104 content lines, 10 without a record id
+     - 1951년 9월 미 9군단 편성표(포로 심문 합성 추정, 같은 사단 연대끼리도 편차 큼)와 1952년 9월 편람 기반 Hermes 기록의 보병연대 추정 장비 수량
+     - | 장비 | 1951-09 미 9군단 추정(S2) | 1952-09 편람(S3, 신뢰도 중간) | 출처 |
+     - - 『중국군의 한국전쟁사』 1~3권과 『6·25전쟁사』 원본 미열람: `imhc.mil.kr`·`archives.imhc.mil.kr` 접속 시간 초과(2026-
+     - - 포병 요청~탄착 소요 시간(분): 요청 3단계와 전령 통신만 확인, 분 단위 수치 없음.
+     - - 산포대대 "75mm 12문·노새 운반" 직접 확인 불가(12문은 군 직할 대대 편제, 94식은 6바리 분해).
+  ija: 86 content lines, 8 without a record id
+     - | 제대 | 정원 (작전) | 주요 구성 및 비고 (TM-E 30-480 미군 추정) | 출처 |
+     - 주요 화기의 제원은 일본 측 1차 공문서·교재와 미군 TM-E 30-480을 교차 확인했다(상충 항목은 일본 1차 자료를 권장; 상세는 [conflicts.md]
+     - | 화기 | 일본 측 1차 제원 | TM-E 30-480 제원 | 출처 |
+     - - 방위연구소 『戦史叢書』 전자판: 2026-12-12 점검 중(メンテナンス)으로 미열람.
+     - - 일본 측 표준 3단위 사단 정원·장비 편제표 미확보: 사단 인원·화기 수량은 TM-E 30-480 추정치 단일 출처.
+rok records 125 cited 125
+kpa records 116 cited 116
+pva records 162 cited 162
+ija records 152 cited 152
+RESULT: PASS

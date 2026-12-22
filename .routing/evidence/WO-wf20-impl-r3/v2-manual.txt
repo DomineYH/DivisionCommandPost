@@ -1,0 +1,106 @@
+
+## rok-012 v=91 문 page=인쇄 p.16 / PDF p.44 grade=A est=False
+  unit-data.md: - 근거 칸의 `rok-012(A)`는 [data/](data/) 기록 id와 등급이다. 서지·쪽수·원문은 그 기록과 [so
+  conflicts.md: | 국군 105mm 곡사포 91문 | 확인. 91문 중 89문 가동 [rok-012, Appleman p.16, A] |
+  factions/rok.md: 포병은 1950년 6월 15일 기준 M3 105mm 경곡사포 91문을 보유했고 그중 89문이 가동 상태였다 [rok-012, Appleman p.16, A].
+
+## rok-021 v=114 문(57mm) page=인쇄 p.106 / PDF p.116 grade=A est=False
+  unit-data.md: | 대장갑 화력 | 5 | rok-088(A), rok-021(A), rok-095(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함. 57mm 관통
+  conflicts.md: | rok-021 | 114 문(57mm) | Sawyer: 가동 M3 105mm 89문, 57mm 대전차포(M
+  factions/rok.md: 전 육군 보유 장비 수량에서 Appleman과 Sawyer의 집계가 일부 엇갈린다 [rok-020, Appleman p.17, A] [rok-021, Sawyer p.106, A].
+
+## rok-051 v=13554 명 page=인쇄 p.166 / PDF p.177 grade=A est=False
+  factions/rok.md: 1951년 2월 21일 승인된 새 국군 사단 편제(T/O&E)의 정원은 13,554명(장교 712명, 준사관 38명, 병 12,804명)으로, 같은 시기 미군 사단(18,855명)보다 작았다 [rok-051, Sawyer p.166, A].
+
+## rok-085 v=7250 야드 page=인쇄 p.171 / PDF p.25 grade=A est=False
+  unit-data.md: | 대인 화력 | 1 | rok-085(A), rok-012(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함 |
+  conflicts.md: | rok-085 | 7250 야드 | 최대 사거리 7,250야드(약 6.6km, 사각 30°), 포탄 M1 고
+  factions/rok.md: | 105mm 경곡사포 M3 | 유효 7,250야드(약 6.6km) / 최대 8,200야드(약 7.5km); 사각 30° 최대 7,250야드 | 방패 없음·짧은 포신, M1 고폭탄 33lb | [rok-016, Appleman p.16, A], [rok-085, Ordnance Vol.II p.171, A] |
+
+## rok-087 v=16000 야드 page=인쇄 p.173 / PDF p.27 grade=A est=False
+  unit-data.md: | 대인 화력 | 1 | rok-087(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함 |
+  factions/rok.md: 155mm 곡사포 M1의 미군 제원은 최대 사거리 16,000야드(약 14.6km), 발사 속도 분당 2발, 탄두 95파운드다 [rok-087, Ordnance Vol.II p.173, A].
+
+## rok-117 v=22 대/중대 page=인쇄 p.360 / PDF p.387 grade=A est=False
+  unit-data.md: | 병력 | 110 | rok-117(A) | 근거 없음 | 중대당 M36 22대. 인원 수는 없음 |
+  factions/rok.md: 1952년 말까지 국군에 인가된 전차중대는 10개뿐이었고 [rok-058, Na p.105, B], 휴전 무렵 가동된 국군 전차중대 7개는 중대마다 M36(90mm) 22대를 보유했다 [rok-117, Hermes p.360, A].
+
+## kpa-005 v=12 문(122mm 곡사포; 76mm 24, SU-76 12, 45mm 12, 대전차총 36) page=인쇄 p.11 / PDF p.39 grade=A est=False
+  unit-data.md: | 비용 | 8 | kpa-005(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함 |
+  conflicts.md: | kpa-005 | 12 문(122mm 곡사포; 76mm 24, SU-76 12, 45mm 12, 대전차총 3
+  factions/kpa.md: Appleman은 1950년 보병사단의 사단 직할 화기로 122mm 곡사포 12문, 76mm 사단포 24문, SU-76 자주포 12문, 45mm 대전차포 12문, 14.5mm 대전차총 36정을 적었다(연대·대대 화기 별도) [kpa-005, Appleman p.11, A].
+
+## kpa-013 v=120 대 page=인쇄 p.10 / PDF p.38 grade=A est=False
+  unit-data.md: | 병력 | 160 | kpa-014(A) | 근거 없음 | 대대 전차 13대, 승무원 5명. 대대 총원은 없음. 게임 설명 "약 30대"는 대대(13대)가 아니라 연대(40대)에 가까움(kpa-013) |
+  conflicts.md: | kpa-013 | 120 대 | 여단 6,000명, T-34 120대. 전차연대 3개(107·109·203,
+  factions/kpa.md: 제105전차여단은 병력 6,000명과 T-34 120대로 편성되었고, 전차연대 3개(107·109·203연대, 각 40대)와 기계화보병연대(206연대, 약 2,500명)를 두었다 [kpa-013, Appleman p.10, A].
+
+## kpa-044 v=10381 명 page=Chart 4a(Infantry Division – Statistical Table) / PDF p.116 grade=A est=False
+  conflicts.md: | kpa-044 | 10381 명 | 장교 926·사병 9,455(계 10,381명). 보병연대 3, 포병연대
+  factions/kpa.md: | 보병사단 계 | 10,381명 (926 / 9,455) | 보병연대 3, 포병연대, 대전차·고사·정찰·공병대대, 통신중대(SU-76 미기재) | [kpa-044, FEC Chart 4a, A] |
+
+## kpa-062 v=6564 yd page=Appendix I, p.20 / PDF p.174 grade=A est=False
+  unit-data.md: | 대인 화력 | 1 | kpa-062(A), kpa-006(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함 |
+  factions/kpa.md: | 120mm 박격포 | 최대 6,564야드(6.0km) | 축력·차량 견인 또는 3개 짐 분해 | [kpa-062, FEC App.I p.20, A] |
+
+## kpa-087 v=7465 명(장교 323+병 7,142) page=인쇄 p.269 / PDF p.289 grade=A est=False
+  validation-cases.md: - 국군 8사단의 사망·실종은 장교 323명과 병 7,142명이다 [kpa-087, Mossman p.269, A].
+  factions/kpa.md: 1951년 2월 횡성 전투의 참가 부대와 손실 기록은 [validation-cases.md](../validation-cases.md)에 정리했다 [kpa-084, Mossman p.263, A], [kpa-085, Mossman p.261, A], [kpa-087, Mossman p.269, A], [kpa-089, Mossman p.279, A], [kp
+
+## kpa-089 v=11862 명 page=인쇄 p.279, Table 4 / PDF p.299 grade=A est=False
+  validation-cases.md: - 2월 11~13일 유엔군 손실은 총 11,862명이다. 국군 3사단 1,238명, 5사단 1,141명, 8사단 7,465명, 미 2사단 등 1,769명(네덜란드대대 포함), 미 7사단 190명, 187공수 59명이다(부상·실종 구분 없음) [kpa-089, Mossman p.279, A].
+  factions/kpa.md: 대와 손실 기록은 [validation-cases.md](../validation-cases.md)에 정리했다 [kpa-084, Mossman p.263, A], [kpa-085, Mossman p.261, A], [kpa-087, Mossman p.269, A], [kpa-089, Mossman p.279, A], [kpa-093, FEC PDF p.94, A].
+
+## kpa-100 v=16 문 page=Report No.1090 ¶3 grade=A est=False
+  unit-data.md: | 병력 | 150 | kpa-100(A) | 수정 제안 110 | SP포대대 약 110명, 16문(1950-09 포로신문). 게임
+  conflicts.md: | kpa-100 | 16 문 | SP포대대 약 110명, 16문. 1문 승무 4명, 문당 탄약 60발(30+2
+  factions/kpa.md: 자주포(SP) 대대는 포로 신문 보고서에서 약 110명·16문(1문 승무원 4명, 문당 탄약 60발)으로 기록되었다 [kpa-100, ATIS No.1090 ¶3, A].
+
+## pva-031 v=8230 m page=인쇄 p.46 / PDF p.46 grade=A est=False
+  unit-data.md: | 대인 화력 | 1 | pva-034(A), pva-031(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함. 분당 10~12발 |
+  factions/pva.md:  상당수 운용했고 [pva-033, DA Pam 30-4-4 p.45, A], 이 포는 11개 부분(6바리, 가장 무거운 짐 210파운드)으로 신속히 분해되었으며 [pva-032, DA Pam 30-4-4 p.45, A], 90식 고폭탄 최대 수평사거리 8,230m [pva-031, DA Pam 30-4-4 p.46, A], 분당 10~12발, 방열 중량 536kg이었다 [
+
+## pva-052 v=6 :1 page=인쇄 p.15 / PDF p.28 grade=A est=False
+  conflicts.md: | pva-052 | 6 :1 | 수적 우세 최소 6:1 없이는 공격하지 않음 | S2 | 인쇄 p.15 / P
+  factions/pva.md: 모택동 10대 군사원칙 4항은 매 전투에서 적의 2~6배 병력을 집중해 사방에서 포위할 것을 요구했고 [pva-053, EUSAK p.vii, A], 미 9군단은 지원군이 최소 6:1의 수적 우세 없이는 공격하지 않는다고 분석했다 [pva-052, IX Corps p.15, A].
+
+## pva-109 v=5 일 page=인쇄 p.49 / PDF p.63 grade=A est=False
+  factions/pva.md: 실제 공세 지속 한계는 5~7일이었다. 1951년 4월 22일 공세는 6일분 식량을 지급받고 5일간 이어졌고 [pva-109, IX Corps p.49, A], 5월 16일 공세는 개시 시점 잔여 식량 9일분에서 7일 
+
+## pva-150 v=54808 발 page=인쇄 p.83 / PDF p.37 grade=B est=False
+  conflicts.md: | pva-150 | 54808 발 | 10/5~15 중국군 총 54,808발. 10/6~7 10,980, 10
+  validation-cases.md: - 10월 5~15일 중국군 발사는 54,808발이다. 6~7일 10,980발, 8~9일 12,024발, 그 뒤 하루 3,430~5,768발이었다 [pva-150, 조남준 p.83, B] [pva-151, 조남준 p.83, B].
+  factions/pva.md: tion-cases.md](../validation-cases.md)에 정리했다 [pva-137, 조남준 p.65, B], [pva-139, 조남준 p.66, B], [pva-148, Hermes p.305, A], [pva-149, Hermes p.306, A], [pva-150, 조남준 p.83, B], [pva-151, 조남준 p.83, B], [pva-152, 조남준
+
+## pva-156 v=9567 명 page=인쇄 p.78 / PDF p.34 grade=B est=False
+  conflicts.md: | pva-156 | 9567 명 | 국군 9사단 전투상보 15,390, 미 9군단 보고 9,567 | S8 |
+  validation-cases.md: | 중국군 | 15,390명(국군 9사단 전투상보) / 9,567명(미 9군단) | [pva-156, 나종남 p.78, B] |
+  factions/pva.md: 19~9,300명)은 [conflicts.md](../conflicts.md)와 [validation-cases.md](../validation-cases.md)에 정리했다 [pva-154, Hermes p.306, A], [pva-155, 나종남 p.78, B], [pva-156, 나종남 p.78, B], [pva-157, 나종남 p.78, B], [pva-158, Her
+
+## pva-157 v=3412 명 page=인쇄 p.78 / PDF p.34 grade=B est=False
+  conflicts.md: | pva-157 | 3412 명 | 국군 9사단 3,412(전사 505, 부상 2,516, 실종 391). 9
+  validation-cases.md: | 국군 9사단 | 3,412명(전사 505, 부상 2,516, 실종 391). 9군단 보고 3,319명 | [pva-157, 나종남 p.78, B] |
+  factions/pva.md: d](../conflicts.md)와 [validation-cases.md](../validation-cases.md)에 정리했다 [pva-154, Hermes p.306, A], [pva-155, 나종남 p.78, B], [pva-156, 나종남 p.78, B], [pva-157, 나종남 p.78, B], [pva-158, Hermes p.306, A], [pva-159,
+
+## ija-005 v=3843 명 page=인쇄 p.22 / PDF p.31 grade=A est=False
+  unit-data.md: | 비용 | 24 | ija-005(A), ija-032(A) | 근거 없음 | M2에서 비용 계산식과 함께 정함 |
+  conflicts.md: | 일본 보병연대 3,843명, 야포연대 2,300명·36문 | TM-E 30-480과 일치 [ija-005, TM-E p.22, A] [ija-007, TM-E p.22, A] [ija-028, TM-
+  factions/ija.md: | 보병연대 (×3) | 각 3,843명 (3개 합 11,529 / 작전 9,000) | 3개 보병대대(3,297명) + 연대 직할 | [ija-005, TM p.22, A] [ija-006, TM p.28, A] |
+
+## ija-009 v=730 명 page=인쇄 p.39 / PDF p.48 grade=A est=False
+  unit-data.md: | 병력 | 700 | ija-009(A) | 수정 제안 730 | 수색(기병 개편) 부대 약 730명 |
+  factions/ija.md: | 수색연대 | 약 730명 | 본부 130, 승마 1(130), 승차 2(각 160), 장갑차 1(100), 트럭 1(100) | [ija-009, TM p.39, A] |
+
+## ija-029 v=4 문/중대 page=인쇄 p.37 / PDF p.46 grade=A est=False
+  unit-data.md: | 병력 | 450 | ija-029(A), ija-007(A) | 수정 제안 540(추정) | 중대 약 180명×3. 대대 본부 
+  factions/ija.md: 야포병연대는 75mm 야포 또는 산포 36문(3개 대대 × 3개 중대 × 4문, 중대 약 180명)에 마필 약 2,000필·소총 450정(신뢰도 중간)이었다 [ija-028, TM p.36, A], [ija-029, TM p.37, A], [ija-030, TM p.37, A].
+
+## ija-072 v=13890 m page=스탬프 0873 / PDF p.238 grade=A est=False
+  unit-data.md: | 사거리(헥스) | 23 | ija-076(A), ija-065(A), ija-072(A) | 유지 | 개조38식 11,550m → 23(추정). 95식 10,700m → 21, 
+  conflicts.md: | ija-072 | 13890 m | 13,890 m(尖鋭弾) | J90 | 스탬프 0873 / PDF p.2
+  factions/ija.md: | 90식 75mm 야포 | 최대 13,890m(첨예탄), 초속 683.3m/s, 방열 1,400kg, 방향사계 50° | 최대 15,000m(미군 미노획), 초속 2,230ft/s, 3,300lb, 10~12발/분 | [ija-072, JACAR J90 p.238, A], [ija-073, JACAR J90 p.238, A],
+
+## ija-079 v=11000 m page=스탬프 0892 / PDF p.257 grade=A est=False
+  unit-data.md: | 사거리(헥스) | 21 | ija-079(A), ija-051(A) | 수정 제안 22 | 일본 1호 장약 약 11,000m → 22(
+  conflicts.md: | ija-079 | 11000 m | 1호 장약 약 11,000 m(2호 7,900, 3호 4,560) | J
+  factions/ija.md: 5mm 유탄포 | 1호 장약 약 11,000m(2호 7,900, 3호 4,560), 첨예탄 15.67kg, 초속 약 465m/s | 최대 11,500yd(약 10,516m), 초속 1,790ft/s(약 546m/s), 6~8발/분, 4,250lb, 말 6필 견인 | [ija-079, JACAR J90 p.257, A], [ija-080, JACAR J90 p.257, A],
