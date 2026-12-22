@@ -79,8 +79,8 @@ async function eventsOf(withDefenderOnlyEvent: boolean) {
   const { clock, atk, def, matchId } = demoBattle(1);
   const all: Record<Side, BattleEvent[]> = { attacker: [], defender: [] };
   const cursor: Partial<Record<Side, string>> = {};
-  // 2.5초마다 폴링한다(사건 번호는 폴링 빈도와 무관하다). 명령을 보내는 30.5초와 끝 181초는 꼭 들른다
-  const times = [...Array.from({ length: 72 }, (_, i) => (i + 1) * 2500), 30_500, 181_000].sort((a, b) => a - b);
+  // 2.5초마다 폴링한다(사건 번호는 폴링 빈도와 무관하다). 명령을 보내는 30.5초는 꼭 들른다. 각본의 마지막 사건이 70분이라 80초에서 멈춘다
+  const times = [...Array.from({ length: 32 }, (_, i) => (i + 1) * 2500), 30_500].sort((a, b) => a - b);
   let last = 0;
   for (const ms of times) {
     clock.advance(ms - last);
