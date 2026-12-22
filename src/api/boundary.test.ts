@@ -33,7 +33,7 @@ test.each([...outside, "src/api/index.ts"])("%s may import @/api", async (file) 
 
 // 각본 대역은 테스트 전용이다. 운영 경로(방·시드·서버·재생기)는 WasmSim만 만든다 (#24 계획 7장 K2, #49).
 const production = ["src/api/fake/rooms.ts", "src/api/fake/seed.ts", "src/api/fake/battle.ts", "src/api/fake/wasmSim.ts", "src/api/index.ts", "src/api/replayPlayer.ts", "src/api/core/data.ts"];
-const doubles = ["@/api/fake/scripted", "./scripted", "@/api/fake/script", "./script", "@/api/fake/testkit", "@/api/fake/fromTruth", "./fromTruth"];
+const doubles = ["@/api/fake/scripted", "./scripted", "@/api/fake/script", "./script", "@/api/fake/testkit", "@/api/fake/fromTruth", "./fromTruth", "@/api/fake/fog", "./fog"];
 test.each(production.flatMap((file) => doubles.map((source) => [file, source])))("%s may not import %s", async (file, source) => {
   expect(await restrictedImports(file, source)).toHaveLength(1);
 });
