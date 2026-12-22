@@ -8,6 +8,8 @@ Never changes roles, default, active_profile, profiles or router. Only:
   - adds an adapters entry for every harness used by a role (profile or roles) that has none,
     copied from the shipped file when available, otherwise synthesised from the efforts in use
   - adds shipped adapters that the user file lacks entirely
+  - adds the shipped fallback block (MODEL-6) when the user file has none, with mode "ask":
+    its chains name the shipped models, so nothing switches automatically until you review them
   - updates version / requires_policy_version to the shipped values
 Prints one line per change; exit 0 (changed or not), 1 on read error.
 """
@@ -68,6 +70,19 @@ def main():
             adapters[h] = json.loads(json.dumps(ad))
             changes.append(f"added adapters.{h} (present in shipped defaults, absent in yours)")
 
+    if "fallback" not in user and ship.get("fallback"):
+        fb = json.loads(json.dumps(ship["fallback"]))
+        fb["mode"] = "ask"
+        rebuilt = {}
+        for k, v in user.items():
+            rebuilt[k] = v
+            if k == "profiles":
+                rebuilt["fallback"] = fb
+        rebuilt.setdefault("fallback", fb)
+        user.clear()
+        user.update(rebuilt)
+        changes.append("added fallback (MODEL-6) from shipped defaults with mode 'ask' — review fallback.roles, then set mode 'auto' if you want automatic switching")
+
     for k in ("version", "requires_policy_version"):
         if ship.get(k) and user.get(k) != ship.get(k):
             changes.append(f"{k}: {user.get(k)!r} -> {ship[k]!r}")
@@ -82,7 +97,7 @@ def main():
         bak = user_p.with_suffix(user_p.suffix + ".pre-migrate.bak")
         bak.write_text(user_p.read_text(encoding="utf-8"), encoding="utf-8")
         user_p.write_text(json.dumps(user, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"    models.json migrated (previous copy: {bak.name}); roles/default/profiles/router untouched")
+        print(f"    models.json migrated (previous copy: {bak.name}); roles/default/profiles/router/existing fallback untouched")
     return 0
 
 
