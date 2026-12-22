@@ -14,6 +14,7 @@ export class FakeServer implements Ctx {
   readonly notifier: Notifier;
   delaySec: number;
   readonly users = new Map<UserId, User>();
+  private readonly emailIds = new Map<string, UserId>(); // 소문자 이메일 → ID. 응답에 싣지 않는다
   readonly rooms = new Map<RoomId, RoomState>();
   readonly matches = new Map<MatchId, Match>();
   waiting: { userId: UserId; since: number }[] = [];
@@ -45,6 +46,14 @@ export class FakeServer implements Ctx {
       this.users.set(id, u);
     }
     return u;
+  }
+
+  // ID는 이메일과 무관한 발급 순번이다. 방 코드와 전투 시드가 밀리지 않게 nextSeq를 쓰지 않는다
+  emailUserId(email: string): UserId {
+    const key = email.toLowerCase();
+    const id = this.emailIds.get(key) ?? (`user-${this.emailIds.size + 1}` as UserId);
+    this.emailIds.set(key, id);
+    return id;
   }
 
   hasKey(userId: UserId, provider: Provider) {
