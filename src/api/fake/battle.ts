@@ -214,6 +214,7 @@ export function control(ctx: Ctx, m: Match, side: Side, userId: UserId, req: Con
     notifyBoth(ctx, m);
   } else if (req.kind === "setup" || req.kind === "manual") {
     if (req.kind === "setup") checkSetup(ctx, m, userId, req.setup);
+    else if (!Array.isArray(req.unitIds)) throw new ApiError("invalid_request");
     const own = new Set(m.sim!.all().units.filter((u) => u.side === side).map((u) => u.id));
     if (req.kind === "manual" && m.kind === "league") ack = { id: req.id, accepted: false, reason: "league_ai_only" };
     else if (req.kind === "manual" && !req.unitIds.every((id) => own.has(id))) ack = { id: req.id, accepted: false, reason: "not_your_unit" };
