@@ -1,12 +1,14 @@
 //! The decisions on what a side may know, from `src/engine/decisions.test.ts`.
 
 use super::kit::*;
-use crate::battle::{AiAct, AiOrder, Battle, Reject};
+use crate::ai::think;
+use crate::battle::{AiAct, AiOrder, AiReason, Battle, Reject};
 use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::hex::dist;
 use crate::probe::auto_setup;
 use crate::replay::Command;
+use crate::rng::Rng;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId, SIDES, UnitKind};
@@ -279,6 +281,35 @@ fn d1_builtin_recon_patrols_to_a_ghost() {
     steps(&mut b, 8); // u1 decides in minute 9.
     let patrol = b.take_ai_orders().into_iter().find(|o| o.unit == 0 && matches!(o.act, AiAct::Patrol(_)));
     assert_eq!(patrol.unwrap().act, AiAct::Patrol(hex(24, 6)));
+}
+
+/// ai.ts:58-59: a battery with a full load fires on a ghost in its reach in 12 of 100 decisions, wherever the enemy is now.
+#[test]
+fn d1_builtin_artillery_fires_on_a_ghost_in_reach() {
+    let mut b = mini(&[(Defender, "a76", 24, 20)], MANUAL);
+    let (near, far) = (hex(24, 10), hex(20, 12));
+    let ghosts = [hex(24, 19), near, hex(2, 2), far].map(|idx| Ghost { idx, t: 0 }); // One too close, one too far.
+    edit(&mut b, |s| s.ghosts[1] = ghosts.to_vec());
+    assert_eq!(b.s.seen[1], [0; 3]);
+    let start = b.s.clone();
+    let mut shots = [0; 2];
+    for seed in 1..=200 {
+        b.s = State { rng: Rng::from_seed(seed), ..start.clone() };
+        let mut want = b.s.clone();
+        let mut orders = vec![];
+        if want.rng.chance(Fx::ratio(12, 100)) {
+            let k = want.rng.below(2) as usize;
+            let idx = [near, far][k];
+            shots[k] += 1;
+            let (men, hit) = (Fx::ZERO, Default::default());
+            want.units[0].mission = Some(Mission { idx, delay: 6, left: 5, started: false, fpf: false, men, obs: false, hit });
+            orders.push(AiOrder { minute: 0, unit: 0, reason: AiReason::FireOnGhost, act: AiAct::Fire(idx) });
+        }
+        think(&b.env, &mut b.s, &mut b.out, 0);
+        assert_eq!(b.take_ai_orders(), orders, "seed {seed}");
+        assert!(b.s == want, "seed {seed}");
+    }
+    assert!(shots.iter().all(|&n| n > 0), "{shots:?}");
 }
 
 #[test]
