@@ -1,5 +1,6 @@
 //! The decision of one unit, by branch.
 
+use super::doctrine::Grade;
 use super::*;
 use crate::combat::estimate;
 use crate::orders::{fire_check, order_fire, order_patrol, order_stop};
@@ -113,9 +114,9 @@ fn ratio_needed(env: &Env, s: &State, unit: &Unit) -> Fx {
     let night_attack = env.data.doctrine[nation(env, s, unit.side).key as usize].night_attack;
     let side = if unit.side == Side::Attacker { THR_ATK } else { THR_DEF };
     let light = match (night_attack, s.night) {
-        (Some(2), true) => THR_NIGHT_STRONG,
-        (Some(2), false) => THR_DAY_STRONG,
-        (Some(0), true) => THR_NIGHT_WEAK,
+        (Some(Grade::High), true) => THR_NIGHT_STRONG,
+        (Some(Grade::High), false) => THR_DAY_STRONG,
+        (Some(Grade::Low), true) => THR_NIGHT_WEAK,
         _ => Fx::ONE,
     };
     (side * light - THR_WAIT.mul_int(unit.wait as i64)).max(THR_MIN)
