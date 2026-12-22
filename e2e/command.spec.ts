@@ -70,6 +70,19 @@ async function apply(form: Locator) {
   await expect(form.getByRole("button", { name: w.apply })).toBeDisabled();
 }
 
+// 지금부터 뜨는 알림의 글을 모두 적는다. 명령 패널의 조준 안내(role="status")는 알림이 아니다
+async function recordToasts(page: Page) {
+  const seen = await page.evaluateHandle(() => {
+    const texts: string[] = [];
+    new MutationObserver((records) => {
+      for (const el of records.flatMap((r) => [...r.addedNodes]))
+        if (el instanceof Element && el.matches('[role="status"]:not(aside *)')) texts.push(el.textContent ?? "");
+    }).observe(document.body, { childList: true, subtree: true });
+    return texts;
+  });
+  return () => seen.jsonValue();
+}
+
 async function closeWindow(page: Page) {
   await dialog(page).getByRole("button", { name: ko.ui.close }).click();
   await expect(dialog(page)).toBeHidden();
@@ -239,14 +252,16 @@ test("AI-3: in a league battle units can be picked and read, but there is no way
     await page.keyboard.press(key);
     await expect(map).toHaveAttribute("data-mode", "select");
   }
-  // 명령을 냈다면 바로 뜨는 알림이 없고, 서버가 받은 수동 지정도 없다
-  const toast = page.getByRole("status").filter({ hasText: t.toManualToast(3) });
+  // 명령을 냈다면 뜨는 알림(화면의 수동 지정이든 서버의 거부든)이 없고, 서버가 받은 수동 지정도 없다.
+  // 알림은 3초면 사라져 느린 화면에서는 확인할 때 이미 없을 수 있다: 뜬 것을 모두 적고, 끝에 배속 키의 알림 하나만 남았는지 본다
+  const toasts = await recordToasts(page);
   await page.keyboard.press("s");
   await page.waitForTimeout(500);
-  await expect(toast).toHaveCount(0);
   await map.locator("canvas").click({ button: "right" });
   await page.waitForTimeout(500);
-  await expect(toast).toHaveCount(0);
+  await page.keyboard.press("1");
+  await expect.poll(toasts, BUSY).toContain(t.fixedSpeed);
+  expect(await toasts()).toEqual([t.fixedSpeed]);
   await expect(selection.getByRole("heading", { name: t.many(3) })).toBeVisible();
   await expect(selection.getByText(t.aiCommand(t.setupModes.external))).toBeVisible();
   await page.keyboard.press("Escape");
