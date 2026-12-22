@@ -6,7 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # float_arithmetic catches operators only, so grep catches the types and the literal suffixes (1.5_f64, 1f32).
-# The wasm target lints the code as the browser gets it.
+# The wasm target lints the code as the browser gets it. That line is also the guard of the test data (`FIXED`): they do not
+# exist there, so product code that reaches for them, by whatever function, does not compile. The first line cannot tell,
+# because the tests of the core turn the data on for the whole workspace.
 cargo clippy -q --workspace --all-targets
 cargo clippy -q --workspace --target wasm32-unknown-unknown
 if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
@@ -17,11 +19,6 @@ fi
 # keeps the rest from passing it around. Allowed are its declaration in the data set, the two data files and the tests.
 if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | grep -vE '^crates/core/src/data(_fixed|_catalog)?\.rs:'; then
   echo "engines: doctrine named outside crates/core/src/ai" >&2
-  exit 1
-fi
-# The fixed data are for the tests of the core alone: what the product runs reads SHIPPED.
-if grep -rnE 'FIXED|data_fixed' crates/wasm/src crates/replay/src; then
-  echo "engines: the fixed test data named in the product" >&2
   exit 1
 fi
 

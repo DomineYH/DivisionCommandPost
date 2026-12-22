@@ -9,6 +9,7 @@ pub mod coef;
 pub mod combat;
 pub mod data;
 mod data_catalog;
+#[cfg(feature = "fixed")]
 mod data_fixed;
 pub mod decode;
 pub mod deploy;

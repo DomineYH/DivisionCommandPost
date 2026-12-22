@@ -7,6 +7,7 @@ use crate::types::{Nation, RawMap, Scenario, WxDef};
 /// `CATALOG` has the values of the research (`src/api/core/catalog-notes.json`).
 pub use crate::data_catalog::CATALOG;
 /// `FIXED` is for tests alone: its values never change, so a hash or a figure that moves there means a changed rule.
+#[cfg(feature = "fixed")]
 pub use crate::data_fixed::FIXED;
 
 /// What the game plays with: the WASM build, the replay binary and the fixed replays all take it from here.
