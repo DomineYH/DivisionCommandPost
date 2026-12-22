@@ -191,10 +191,56 @@ def check_models(routing, cfg, rep):
             rep.warning(f"advisor resolves to the same harness/model as {same} ({adv.get('harness')}/{adv.get('model')}): a consultation on their work is not a second opinion (ROLE-8) — give advisor a different model in models.json")
         else:
             rep.ok("advisor resolves to a different harness/model than planner and implementer (ROLE-8)")
+    check_fallback(models, cfg, prof_roles, _resolved, rep)
     router = models.get("router", {})
     if router.get("model"):
         rep.ok(f"router: {router.get('provider')} {router.get('model')} via {router.get('api_key_env')}")
     return models
+
+
+def check_fallback(models, cfg, prof_roles, resolved, rep):
+    """MODEL-6: every declared candidate must pass static preflight and be able to leave an exhausted harness."""
+    fb = models.get("fallback")
+    if not fb:
+        rep.warning("models.json has no fallback block: a role whose harness/model runs out of quota is BLOCKED until reset (MODEL-6)")
+        return
+    roles = cfg.get("roles", {})
+    chains = fb.get("roles", {}) or {}
+    adapters = models.get("adapters", {})
+    problems = 0
+    unknown = sorted(set(chains) - set(roles))
+    if unknown:
+        rep.warning(f"fallback.roles names roles not registered in the policy (ignored): {unknown}")
+    for rid, chain in chains.items():
+        if rid not in roles:
+            continue
+        prim = resolved(rid)
+        for i, c in enumerate(chain or [], 1):
+            h, m, e = c.get("harness"), c.get("model"), c.get("effort")
+            ad = adapters.get(h)
+            if not ad:
+                problems += 1
+                rep.warning(f"fallback.roles.{rid}[{i}]: harness '{h}' has no adapters entry; candidate cannot be preflighted (MODEL-3)")
+                continue
+            if e not in ad.get("efforts", []):
+                problems += 1
+                rep.error(f"fallback.roles.{rid}[{i}]: effort '{e}' not allowed by adapters.{h}.efforts {ad.get('efforts')} (MODEL-3, MODEL-6)")
+            if ad.get("models") and m not in ad["models"]:
+                problems += 1
+                rep.error(f"fallback.roles.{rid}[{i}]: model '{m}' not in adapters.{h}.models (MODEL-3, MODEL-6)")
+            if prim and {"harness": h, "model": m} == prim:
+                rep.warning(f"fallback.roles.{rid}[{i}] repeats the role's primary {h}/{m}; it is always skipped")
+        ph = prim.get("harness") if prim else None
+        if chain and ph and adapters.get(ph, {}).get("quota_scope", "harness") == "harness" and all(c.get("harness") == ph for c in chain):
+            problems += 1
+            rep.warning(f"fallback.roles.{rid}: every candidate is on '{ph}', the primary harness; a harness-wide quota limit leaves no usable candidate (MODEL-6)")
+    missing = sorted(r for r in roles if not chains.get(r))
+    if missing:
+        rep.warning(f"roles without a fallback chain (quota exhaustion -> BLOCKED): {missing}")
+    if fb.get("mode") == "auto" and fb.get("max_switches_per_order") == 0:
+        rep.warning("fallback.mode is auto but max_switches_per_order is 0: no switch can happen")
+    if not problems:
+        rep.ok(f"fallback (mode {fb.get('mode')}): {sum(len(c or []) for c in chains.values())} candidate(s) across {len(chains)} role(s) pass static preflight (MODEL-6)")
 
 
 def check_cross_refs(cfg, policy_md, rep):
@@ -425,7 +471,60 @@ def _iter_orders(items):
             yield f"[{i}]", (o if isinstance(o, dict) else None)
 
 
-def check_task_records(routing, rep, schema=None):
+WRITE_PURPOSES = {"implementation", "repair", "prototype"}
+DETACHED_PURPOSES = {"independent_review", "special_test"}
+HOST_PURPOSES = {"repository_evidence", "external_research", "planning", "technical_consultation", "post_deployment_check"}
+
+
+def _version_at_least(v, target):
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)", str(v or ""))
+    return bool(m) and tuple(map(int, m.groups())) >= target
+
+
+def check_work_location(name, t, orders, rep):
+    """ORDER-11 / ORDER-12 for one task record written under 2.5.9+. Returns (violations, group, tab)."""
+    bad = 0
+    branch_of, writer_paths, detached = {}, set(), []
+    tabs = set()
+    for label, o in orders:
+        purpose = o.get("purpose")
+        ws = o.get("workspace")
+        ws = ws if isinstance(ws, dict) else {}
+        loc, path, branch = ws.get("location"), ws.get("worktree_path"), ws.get("branch")
+        if o.get("herdr_tab_id"):
+            tabs.add(o["herdr_tab_id"])
+        if purpose in WRITE_PURPOSES:
+            if loc != "worktree" or not path or not branch:
+                bad += 1
+                rep.error(f"{name}: order {label} ({purpose}) writes product files but has no own worktree and branch in workspace (ORDER-11)")
+            else:
+                writer_paths.add(path)
+        elif purpose in DETACHED_PURPOSES:
+            if loc != "detached_worktree" or not path or not ws.get("commit"):
+                bad += 1
+                rep.error(f"{name}: order {label} ({purpose}) must run in a detached worktree at a fixed commit (ORDER-11)")
+            else:
+                detached.append((label, path))
+        elif purpose in HOST_PURPOSES and branch:
+            rep.warning(f"{name}: order {label} ({purpose}) is read-only but names branch '{branch}' (ORDER-11)")
+        if path and branch:
+            if branch_of.setdefault(path, branch) != branch:
+                bad += 1
+                rep.error(f"{name}: worktree {path} is used with branches '{branch_of[path]}' and '{branch}' (ORDER-11)")
+    for label, path in detached:
+        if path in writer_paths:
+            bad += 1
+            rep.error(f"{name}: order {label} reviews/tests inside a writer's worktree {path}; use a detached worktree (ORDER-11)")
+    rec_tab = t.get("herdr_tab_id")
+    if rec_tab:
+        tabs.add(rec_tab)
+    if len(tabs) > 1:
+        bad += 1
+        rep.error(f"{name}: orders of one task opened in several Herdr tabs {sorted(tabs)} (ORDER-12)")
+    return bad, (t.get("group_id") or t.get("task_id")), (next(iter(tabs)) if len(tabs) == 1 else None)
+
+
+def check_task_records(routing, rep, schema=None, models=None):
     """Surface EVID-7 / ORDER-9 violations in recorded tasks without ever crashing on a malformed record."""
     recs = sorted((routing / "tasks").glob("*.json"))
     if not recs:
@@ -440,6 +539,9 @@ def check_task_records(routing, rep, schema=None):
         except ImportError:
             pass
     violations = 0
+    fb_stats = {"records": 0, "switches": 0, "blocked": 0}
+    group_tabs = {}  # ORDER-12: group_id -> {tab: [record names]}
+    loc_checked = 0
     for r in recs:
         try:
             t = json.loads(r.read_text(encoding="utf-8"))
@@ -471,6 +573,29 @@ def check_task_records(routing, rep, schema=None):
                 if order.get("order_id") and order.get("launch_channel") != "herdr_pane":
                     violations += 1
                     rep.error(f"{r.name}: order {label} launched via {order.get('launch_channel')!r}, not herdr_pane (ORDER-9)")
+            if _version_at_least(t.get("policy_version"), (2, 5, 9)):
+                loc_checked += 1
+                good_orders = [(lb, o) for lb, o in _iter_orders(items) if o is not None]
+                v, grp, tab = check_work_location(r.name, t, good_orders, rep)
+                violations += v
+                if grp and tab:
+                    group_tabs.setdefault(grp, {}).setdefault(tab, []).append(r.name)
+            # MODEL-6: an automatic switch may only land on a declared candidate
+            chains = ((models or {}).get("fallback") or {}).get("roles", {})
+            for i, fbk in enumerate(t.get("model_fallbacks") or []):
+                if not isinstance(fbk, dict):
+                    continue
+                fb_stats["switches"] += 1
+                to = fbk.get("to")
+                if fbk.get("decided_by") == "host" and isinstance(to, dict):
+                    declared = [{k: c.get(k) for k in ("harness", "model", "effort")} for c in chains.get(fbk.get("role_id"), [])]
+                    if {k: to.get(k) for k in ("harness", "model", "effort")} not in declared:
+                        violations += 1
+                        rep.error(f"{r.name}: model_fallbacks[{i}] switched {fbk.get('role_id')} to undeclared {to.get('harness')}/{to.get('model')}/{to.get('effort')} without a user decision (MODEL-3, MODEL-6)")
+                elif to is None:
+                    fb_stats["blocked"] += 1
+            if t.get("model_fallbacks"):
+                fb_stats["records"] += 1
             ce = t.get("consultations_evaluated")
             pv = re.match(r"(\d+)\.(\d+)\.(\d+)", str(t.get("policy_version") or ""))
             if ce is not None or (pv and tuple(map(int, pv.groups())) >= (2, 5, 6)):
@@ -505,8 +630,16 @@ def check_task_records(routing, rep, schema=None):
         except Exception as e:  # never crash the whole verification on one bad record
             violations += 1
             rep.error(f"{r.name}: could not audit record ({type(e).__name__}: {e})")
+    for grp, tabs in group_tabs.items():
+        if len(tabs) > 1:
+            violations += 1
+            rep.error(f"group {grp}: tasks opened in different Herdr tabs {sorted(tabs)} (ORDER-12)")
     if not violations:
         rep.ok(f"{len(recs)} task record(s): schema-conformant; every fired evidence/advisor trigger has an order or a skip record; all issued orders use herdr_pane")
+    if loc_checked:
+        rep.ok(f"work location / Herdr tabs audited in {loc_checked} record(s) written under v2.5.9+ (ORDER-11, ORDER-12)")
+    if fb_stats["switches"]:
+        rep.ok(f"quota fallback: {fb_stats['switches']} switch record(s) in {fb_stats['records']} task(s), {fb_stats['blocked']} ending BLOCKED with no candidate (MODEL-6)")
     # advisor usage (ROLE-9): make "is the advisor ever used?" answerable from the records
     a = adv_stats
     line = f"advisor usage: {a['evaluated']}/{a['records']} record(s) written under v2.5.6+ evaluated triggers, {a['fired']} with a trigger fired, {a['issued']} consultation order(s) issued, {a['skipped']} with a recorded skip"
@@ -694,15 +827,15 @@ def main():
 
     print("[2/9] schema")
     check_schema(cfg, schema, rep)
-    print("[3/9] models (MODEL-1/3/5)")
+    print("[3/9] models (MODEL-1/3/5/6)")
     models = check_models(routing, cfg, rep)
     print("[4/9] cross references")
     check_cross_refs(cfg, policy_md, rep)
     check_playbooks(routing, cfg, policy_md, rep, schema)
     print("[5/9] agent instructions")
     check_agent_block(project, rep)
-    print("[6/9] task records and reports (EVID-7 / ORDER-9 / ROLE-9 / QUAL-9)")
-    check_task_records(routing, rep, schema)
+    print("[6/9] task records and reports (EVID-7 / ORDER-9 / ORDER-11 / ORDER-12 / ROLE-9 / QUAL-9 / MODEL-6)")
+    check_task_records(routing, rep, schema, models)
     check_reports(routing, rep, schema)
     print("[7/9] ORDER-9 guard hook")
     check_hook(project, routing, rep)

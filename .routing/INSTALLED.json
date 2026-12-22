@@ -1,10 +1,10 @@
 {
-  "policy_version": "2.5.7-draft",
+  "policy_version": "2.5.9-draft",
   "source": "https://github.com/DomineYH/jev_task_routing.git",
-  "source_revision": "9122ccf",
-  "installed_at": "2026-12-09T13:35:09+00:00",
+  "source_revision": "84c01aa",
+  "installed_at": "2026-12-12T03:39:10+00:00",
   "shadow_mode": true,
-  "hook_scope": "none",
+  "hook_scope": "user",
   "playbooks_sha256": {
     "bug_fix": "b647783747db72dc8b4a5a23a7d137928bbd7767e500d31f8a6d4c253ad676ab",
     "feature": "628ab04a509bce9ede30cf3a3ba782866df5a18735a6520c681c62359df4d9a4",

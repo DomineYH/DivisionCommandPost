@@ -1,6 +1,6 @@
 {
   "$schema": "./jev_task_routing.schema.json",
-  "version": "2.5.7-draft",
+  "version": "2.5.9-draft",
   "policy_doc": "ROUTING_POLICY.md",
   "purpose": "Route development work through the smallest adequate workflow using Jev for semantic classification, the current host coordinator for all task authority, and bounded worker assignments for execution.",
   "nature": "policy configuration; not a runtime enforcement implementation (see ENF-* in policy_doc)",
@@ -34,7 +34,9 @@
       "2.5.6: advisor gets positive triggers ADV-1..5, order defaults, an output contract, a mandatory skip record and task_record.consultations_evaluated (ROLE-8, ROLE-9, ORDER-10); needs_specialist becomes a consultation trigger; review and consultation orders may name one report path under .routing/evidence/",
       "2.5.6: new code_quality and playbooks sections (QUAL-1..11), templates.worker_report and templates.review_report, work_order.playbook_ref/design_note_ref, task_record.playbook_id/design_note; stage summaries updated; no new stage, role or Jev question",
       "2.5.3: document precedence (AUTH-7), host never writes product code (AUTH-1), delegation.liveness with heartbeat/exit-without-report handling (ORDER-8), independence wording 'different model preferred, not sufficient' (ROLE-7), minimal-worker rule scoped to implementation workers (WF-2)",
-      "2.5.7: playbook steps, report evidence and notes move to playbooks/<id>.md (Markdown + frontmatter), installed to .routing/playbooks/; playbooks.catalog keeps only id -> path; task_record gains playbook_sha256; modifiers gain five checks from the former per-type notes; no stage, role, workflow, threshold or Jev question changed"
+      "2.5.7: playbook steps, report evidence and notes move to playbooks/<id>.md (Markdown + frontmatter), installed to .routing/playbooks/; playbooks.catalog keeps only id -> path; task_record gains playbook_sha256; modifiers gain five checks from the former per-type notes; no stage, role, workflow, threshold or Jev question changed",
+      "2.5.9: work location (ORDER-11) and Herdr pane grouping (ORDER-12): delegation.work_location and delegation.herdr_layout; work_order.workspace becomes an object and gains herdr_tab_id; task_record gains group_id and herdr_tab_id; enums.work_location; no stage, role, workflow, threshold, model setting or Jev question changed",
+      "2.5.8: quota fallback (MODEL-6): models.json gains fallback chains per role and adapters.*.quota_scope; model_routing.fallback states signals, skip rules, relaunch and records; task_record gains quota_exhaustions and model_fallbacks; no stage, role, workflow, threshold or Jev question changed"
     ]
   },
   "precedence": {
@@ -98,11 +100,58 @@
     "on_incompatible_adapter_combination": "BLOCKED",
     "preserve_strings_verbatim": true,
     "record_source_per_field": true,
+    "fallback": {
+      "settings": "models.json#/fallback",
+      "trigger": "quota_exhausted",
+      "quota_signals": [
+        "the worker pane shows a usage-limit / quota-exceeded / rate-limit message from the harness or provider",
+        "the harness exits or a provider call fails with a quota or usage-limit error (e.g. HTTP 429 with a quota reason)"
+      ],
+      "not_quota_signals": [
+        "slowness or a heartbeat timeout without a quota message (ORDER-8)",
+        "static or launch preflight failure (MODEL-3)",
+        "missing tool in the worker session (EVID-7)",
+        "authentication or permission error",
+        "failing check or test"
+      ],
+      "confirm_in": "the pane output or the harness exit itself; a worker's narrative alone is not confirmation",
+      "exhaustion_scope": "adapters.<harness>.quota_scope: harness (default) or model",
+      "exhaustion_lasts": "until the reported reset time, else until the task ends",
+      "skip_candidate_when": [
+        "its harness (scope harness) or harness+model (scope model) is recorded in task_record.quota_exhaustions",
+        "it fails static preflight against adapters (MODEL-3)",
+        "it equals the settings that just failed",
+        "role is task-verifier or advisor and it matches the harness+model that authored the work under review, while another usable candidate remains (ROLE-7)"
+      ],
+      "modes": {
+        "auto": "relaunch on the first usable candidate; name the switch in the next report to the user",
+        "ask": "present the usable candidates to the user and wait",
+        "off": "mark the order BLOCKED"
+      },
+      "prompt_override_roles": "ask",
+      "relaunch": {
+        "channel": "new herdr_pane (ORDER-9)",
+        "order_revision": "+1 (ORDER-6); objective, scope, testing_mode and playbook unchanged",
+        "implementer_resume_from": "last committed unit (QUAL-4); uncommitted changes of the exhausted pane are recorded for diagnosis, never accepted",
+        "other_roles": "restart the order from the beginning"
+      },
+      "on_all_candidates_exhausted": "BLOCKED with reason quota_exhausted; report the earliest known reset time to the user; never do the role's work in the host or a subagent (AUTH-1, ORDER-9)",
+      "budgets": "a switch consumes neither repair cycles (VER-11) nor Jev calls (CLS-11)",
+      "next_order": "re-resolve by MODEL-1; primary settings again unless still recorded exhausted",
+      "record": [
+        "task_record.quota_exhaustions",
+        "task_record.model_fallbacks"
+      ],
+      "rule_refs": [
+        "MODEL-6"
+      ]
+    },
     "rule_refs": [
       "MODEL-1",
       "MODEL-2",
       "MODEL-3",
-      "MODEL-5"
+      "MODEL-5",
+      "MODEL-6"
     ]
   },
   "models_file": "models.json",
@@ -350,12 +399,110 @@
       ],
       "minimal_implementation_workers": "one implementer per independently movable piece; never fewer reviewers than the workflow requires (WF-2, WF-3)"
     },
+    "work_location": {
+      "worktree_root": "~/.herdr/worktrees",
+      "worktree_path": "<worktree_root>/<repo>/<branch>; detached: <worktree_root>/<repo>/<order_id>",
+      "create_with": "git worktree add (never herdr worktree create: it opens a separate workspace, ORDER-12)",
+      "by_purpose": {
+        "repository_evidence": {
+          "location": "host_checkout",
+          "branch": null
+        },
+        "external_research": {
+          "location": "host_checkout",
+          "branch": null
+        },
+        "planning": {
+          "location": "host_checkout",
+          "branch": null
+        },
+        "technical_consultation": {
+          "location": "host_checkout",
+          "branch": null
+        },
+        "post_deployment_check": {
+          "location": "host_checkout",
+          "branch": null
+        },
+        "implementation": {
+          "location": "worktree",
+          "branch": "jev/<task_id>-<slug>",
+          "base": "latest default branch",
+          "parallel_streams": "one worktree each, branch jev/<task_id>--<stream>"
+        },
+        "repair": {
+          "location": "worktree",
+          "branch": "same as the order it repairs",
+          "note": "same worktree, only after the previous pane has stopped"
+        },
+        "prototype": {
+          "location": "worktree",
+          "branch": "proto/<task_id>-<slug>",
+          "base": "latest default branch",
+          "note": "never merged; deleted after the decision (WF-4)"
+        },
+        "independent_review": {
+          "location": "detached_worktree",
+          "commit": "the reviewed commit",
+          "note": "never the implementer's worktree"
+        },
+        "special_test": {
+          "location": "detached_worktree",
+          "commit": "the candidate commit"
+        }
+      },
+      "emergency": {
+        "branch": "hotfix/<task_id>-<slug>",
+        "base": "the actually deployed revision (WF-5)"
+      },
+      "quota_relaunch": "same worktree and branch as the stopped order (MODEL-6)",
+      "report_paths": "evidence/review/consultation reports stay in the host checkout's .routing/evidence/; give the worker the absolute path",
+      "integration": {
+        "single_stream": "the stream branch is the integration branch",
+        "several_streams": "host merges accepted stream branches in an integration worktree on jev/<task_id> and reruns current-head checks (VER-10)"
+      },
+      "cleanup": {
+        "worktree": "remove after acceptance and merge, or abandonment; never while it has uncommitted changes — list it in the closing report",
+        "branch": "keep until merged; delete prototype branches after the decision",
+        "authorization": "local worktrees and branches need none; push, PR, merge and remote branch deletion need explicit authorization (AUTH-4)"
+      },
+      "record": "work_order.workspace {location, worktree_path, branch, base_ref, commit}",
+      "rule_refs": [
+        "ORDER-11",
+        "SAFE-4",
+        "AUTH-1",
+        "AUTH-4"
+      ]
+    },
+    "herdr_layout": {
+      "workspace": "one per repository",
+      "host_tab": "the host keeps its own tab; no worker pane opens there",
+      "group": "task_id by default; several tasks share a group only when the user says so (task_record.group_id)",
+      "tab_per_group": "every order of a group opens its pane in that group's tab, and no other",
+      "first_order": "herdr tab create --workspace <ws> --cwd <work location> --label \"<group_id> <short title>\" --no-focus  (root pane = the worker)",
+      "later_orders": "herdr pane split <a pane in the group tab> --direction right --cwd <work location> --no-focus",
+      "crowded_tab": "close panes whose results were collected; never open a second tab for the same group",
+      "pane_reuse": "ROLE-7: never for reviewing that pane's own output",
+      "record": [
+        "work_order.herdr_tab_id (at issuance)",
+        "work_order.pane_id (after launch)",
+        "task_record.group_id",
+        "task_record.herdr_tab_id"
+      ],
+      "close_tab": "when the group is accepted and cleaned up",
+      "rule_refs": [
+        "ORDER-9",
+        "ORDER-12"
+      ]
+    },
     "rule_refs": [
       "AUTH-2",
       "AUTH-3",
       "ORDER-1",
       "ORDER-8",
       "ORDER-9",
+      "ORDER-11",
+      "ORDER-12",
       "Q-1"
     ]
   },
@@ -385,7 +532,9 @@
       "decision_question": "required for advisor",
       "playbook_ref": "required for implementation/repair/prototype orders when playbooks.select names a playbook; null otherwise (QUAL-1)",
       "design_note_ref": "required for implementation orders when code_quality.design_note.required_when holds (QUAL-2)",
-      "pane_id": "null at issuance; the host fills the Herdr pane id immediately after launch (ORDER-9)"
+      "pane_id": "null at issuance; the host fills the Herdr pane id immediately after launch (ORDER-9)",
+      "workspace": "object {location, worktree_path, branch, base_ref, commit} per delegation.work_location (ORDER-11); null only in records written before 2.5.9",
+      "herdr_tab_id": "the group's tab, set at issuance (ORDER-12)"
     },
     "empty_semantics": {
       "write_scope": "no target writes",
@@ -399,6 +548,8 @@
       "ORDER-5",
       "ORDER-9",
       "ORDER-10",
+      "ORDER-11",
+      "ORDER-12",
       "QUAL-1",
       "QUAL-2"
     ]
@@ -1993,6 +2144,11 @@
     "launch_channel": [
       "herdr_pane"
     ],
+    "work_location": [
+      "host_checkout",
+      "worktree",
+      "detached_worktree"
+    ],
     "evidence_label": [
       "newly_executed",
       "reused",
@@ -2127,7 +2283,13 @@
       "objective": "",
       "acceptance_criteria": [],
       "input_refs": [],
-      "workspace": null,
+      "workspace": {
+        "location": null,
+        "worktree_path": null,
+        "branch": null,
+        "base_ref": null,
+        "commit": null
+      },
       "input_version": null,
       "read_scope": [],
       "write_scope": [],
@@ -2141,6 +2303,7 @@
       "report_to": "current_host_session",
       "decision_question": null,
       "launch_channel": "herdr_pane",
+      "herdr_tab_id": null,
       "pane_id": null,
       "playbook_ref": null,
       "design_note_ref": null
@@ -2160,7 +2323,7 @@
       "task_id": null,
       "revision": null,
       "state_digest": null,
-      "policy_version": "2.5.7-draft",
+      "policy_version": "2.5.9-draft",
       "router_requested_model": null,
       "router_actual_model": null,
       "status": null,
@@ -2218,7 +2381,11 @@
         "advisor_triggers": [],
         "issued": [],
         "skipped": []
-      }
+      },
+      "quota_exhaustions": [],
+      "model_fallbacks": [],
+      "group_id": null,
+      "herdr_tab_id": null
     },
     "worker_report": {
       "task_id": null,
