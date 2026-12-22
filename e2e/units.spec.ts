@@ -6,14 +6,21 @@ type StatKey = keyof typeof t.stats;
 
 // 기대값은 조사 기록(docs/research/data/*.records.json)의 등급·출처·쪽이다. 린트가 화면 밖에서도 @/api/core import를 막아 여기 적는다.
 const FACTIONS = ["국군", "북한군", "중국군", "일본군"];
-const ROK_003 = { grade: "A", cite: "Roy E. Appleman, South to the Naktong, North to the Yalu", page: "인쇄 p.15 (Table 1) / PDF p.43" };
+const ROK_003 = { grade: "A", cite: "Roy E. Appleman, South to the Naktong, North to the Yalu (June-November 1950), U.S. Army in the Korean War, Office of the Chief of Military History, 1961 (govinfo 수록 PDF, 852쪽)", page: "인쇄 p.15 (Table 1) / PDF p.43" };
 const KPA_059 = { grade: "A", cite: "History of the North Korean Army", page: "Appendix I, p.31 / PDF p.185" };
+const KPA_064 = { grade: "A", cite: "History of the North Korean Army", page: "Appendix I, p.27 / PDF p.181" };
+const KPA_005 = { grade: "A", cite: "South to the Naktong, North to the Yalu", page: "인쇄 p.11 / PDF p.39" };
+const KPA_051 = { grade: "A", cite: "History of the North Korean Army", page: "Chart 4c, 4a / PDF p.118, 116" };
 const PVA_039 = { grade: "C", cite: 'Wikipedia, "76 mm divisional gun M1942 (ZiS-3)"', page: "웹: Specifications(infobox)" };
+// pva-011~016·019의 일곱 기록이 모두 이 쪽을 가리킨다
+const PVA_011 = { grade: "A", cite: "HQ IX Corps, Office of AC of S G-2, Enemy Tactics, Techniques, and Doctrine, 1951년 9월 14일", page: "차트 No.3 (쪽번호 없음) / PDF p.7" };
 const PVA_009 = { grade: "C", cite: 'Wikipedia, "People\'s Volunteer Army"', page: "웹: Organization 절" };
 const CITED: { name: string; unit: string; key: StatKey; estimated: boolean; sources: (typeof ROK_003)[] }[] = [
   { name: "an estimated value shows its source, grade and the estimate mark", unit: "rok-reg", key: "strength", estimated: true, sources: [ROK_003] },
   { name: "one value shows several sources with grades", unit: "pva-a76", key: "range", estimated: false, sources: [KPA_059, PVA_039] },
   { name: "a value with C sources only shows no other grade", unit: "pva-reg", key: "strength", estimated: false, sources: [PVA_009] },
+  { name: "records that point at the same page show one source line", unit: "pva-reg", key: "softAttack", estimated: true, sources: [PVA_011] },
+  { name: "one source cited at different pages keeps a line for each page", unit: "kpa-at", key: "hardAttack", estimated: false, sources: [KPA_064, KPA_005, KPA_051] },
 ];
 const UNSOURCED = { unit: "rok-reg", key: "softAttack" as StatKey };
 
@@ -46,12 +53,7 @@ for (const { name, unit, key, estimated, sources } of CITED) {
     await page.goto(`/units?unit=${unit}`);
     const row = statRow(page, key);
     const items = row.getByRole("listitem");
-    await expect(items).toHaveCount(sources.length);
-    for (const [i, c] of sources.entries()) {
-      await expect(items.nth(i)).toContainText(c.cite);
-      await expect(items.nth(i)).toContainText(c.page);
-    }
-    await expect(row.getByText(/^[ABC]$/)).toHaveText(sources.map((c) => c.grade));
+    await expect(items).toHaveText(sources.map((c) => `${c.grade} ${c.cite}, ${c.page}`));
     await expect(row.getByText(t.estimated, { exact: true })).toHaveCount(estimated ? 1 : 0);
     await expect(row).not.toContainText(t.unsourced);
   });
