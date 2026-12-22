@@ -1,6 +1,6 @@
 // 경기 종류별 지휘 방식 규칙(#43): 편성과 전투 중 변경의 표, 꼴이 틀린 설정, 리그전에서 사람의 수동 지정·부대 명령.
 import { expect, test, vi } from "vitest";
-import type { BattleSync, Command, CommandId, GameApi, MatchId, MatchKind, Side, SideCommandSetup } from "@/api/types";
+import type { BattleSync, Command, CommandId, GameApi, MatchId, MatchKind, Side, SideCommandSetup, UnitId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { catalog, DEFAULT_MAP } from "@/api/fake/data";
 import { seedDemoMatch } from "@/api/fake/seed";
@@ -138,4 +138,15 @@ test.each(["practice", "friendly"] as const)("%s: units can still be taken into 
     clock.advance(1000);
     expect((await view(seat)).myUnits.find((x) => x.id === u.id)!.manual).toBe(true);
   }
+});
+
+test.each(KINDS)("malformed unitIds, %s: a manual request without a list of units is refused as invalid_request and changes nothing", async (kind) => {
+  const { clock, matchId, view, seats } = await battle(kind);
+  for (const seat of seats) {
+    const units = (await view(seat)).myUnits;
+    for (const unitIds of [undefined, null, units[0].id, { length: 1 }] as unknown as UnitId[][])
+      expect([unitIds, await fail(seat.api.control(matchId, { id: id(), kind: "manual", unitIds, manual: true, as: seat.as }))]).toEqual([unitIds, "invalid_request"]);
+  }
+  clock.advance(2000);
+  for (const seat of seats) expect((await view(seat)).myUnits.filter((u) => u.manual)).toEqual([]);
 });
