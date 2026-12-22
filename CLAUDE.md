@@ -44,7 +44,7 @@ Host role, precedence, Herdr-pane launch and waiting rules are in the task-routi
 
 ### Checks
 
-검사 명령의 기준은 `.routing/repo_checks.json` 하나다. 그 파일에 적힌 검사가 모두 통과해야 변경이 끝난 것이다. 지금은 비어 있다. CI·`package.json`·다섯 검사(typecheck, lint, test, engines, e2e)는 「M1: 앱 뼈대와 다섯 검사」(#22)가 만들고, 그때 이 파일을 채운다.
+검사 명령의 기준은 `.routing/repo_checks.json` 하나다. 그 파일에 적힌 검사(typecheck, lint, test, engines, e2e)가 모두 통과해야 변경이 끝난 것이다.
 
 # Code Quality
 
