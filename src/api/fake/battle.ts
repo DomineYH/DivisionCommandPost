@@ -178,9 +178,19 @@ export function acceptCommands(ctx: Ctx, m: Match, side: Side, commands: Command
   return acks;
 }
 
+const MODES = ["manual", "builtin", "external"];
+const INTERVALS = [15, 30, 60];
+
+// 편성과 전투 중 변경이 함께 쓴다. 리그전은 편성 때 정한 설정이 전투 내내 간다(AA-2)
 export function checkSetup(ctx: Ctx, m: Match, userId: UserId, setup: SideCommandSetup) {
-  if (setup.mode !== "external") return;
+  if (!MODES.includes(setup?.mode) || (setup.mode === "external" && !INTERVALS.includes(setup.intervalMin))) throw new ApiError("invalid_request");
+  if (m.kind === "league" && m.phase === "battle") throw new ApiError("forbidden");
+  if (setup.mode !== "external") {
+    if (m.kind === "league" || m.kind === "practice") throw new ApiError("invalid_request");
+    return;
+  }
   if (m.kind === "ranked") throw new ApiError("external_ai_not_allowed");
+  if (m.kind === "league" && setup.intervalMin !== 30) throw new ApiError("invalid_request");
   if (!ctx.hasKey(userId, setup.provider)) throw new ApiError("key_missing");
 }
 
