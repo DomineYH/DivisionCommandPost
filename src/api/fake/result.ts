@@ -1,0 +1,24 @@
+import type { EndReason, MatchKind, MatchResult, Side, Verdict } from "@/api/types";
+import type { AllView } from "@/api/fake/sim";
+
+const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
+const BOARD: Partial<Record<MatchKind, "pvp" | "ai_league" | "vs_builtin">> = { ranked: "pvp", league: "ai_league", solo: "vs_builtin" };
+
+// 끝난 전투의 결과. 끝난 뒤에는 양측이 공개되므로 손실을 양쪽 다 준다.
+export function matchResult(all: AllView, side: Side, reason: EndReason, kind: MatchKind, resigned: Side | null): MatchResult {
+  const mine = all.score[side], enemy = all.score[other(side)];
+  const diff = mine.objectives + mine.enemyLosses - enemy.objectives - enemy.enemyLosses;
+  const verdict: Verdict = resigned
+    ? resigned === side ? "loss" : "win"
+    : diff >= 7 ? "decisive_win" : diff >= 2 ? "win" : diff > -2 ? "draw" : diff > -7 ? "loss" : "decisive_loss";
+  const board = BOARD[kind];
+  return {
+    verdict,
+    endReason: reason,
+    score: { mine, enemy },
+    losses: { mine: all.losses[side], enemy: all.losses[other(side)] },
+    standing: board
+      ? { board, pointsGained: verdict.endsWith("win") ? 3 : verdict === "draw" ? 1 : 0, rankBefore: null, rankAfter: null, counted: true }
+      : null,
+  };
+}
