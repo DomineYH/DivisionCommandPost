@@ -1,12 +1,14 @@
 //! The decisions on what a side may know, from `src/engine/decisions.test.ts`.
 
 use super::kit::*;
-use crate::battle::{AiAct, AiOrder, Battle, Reject};
+use crate::ai::think;
+use crate::battle::{AiAct, AiOrder, AiReason, Battle, Reject};
 use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::hex::dist;
-use crate::probe::auto_setup;
+use crate::probe::Matchup;
 use crate::replay::Command;
+use crate::rng::Rng;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId, SIDES, UnitKind};
@@ -122,7 +124,7 @@ fn d2_attack_goes_toward_not_to_the_real_position() {
     steps(&mut b, 20); // A hex takes some 13 minutes.
     let u = &b.s.units[0];
     assert!(matches!(u.order, Some(Order::Attack { tid: 1, toward, .. }) if toward == hex(24, 11)), "{:?}", u.order);
-    assert!(dist(b.map(), u.idx.unwrap() as usize, hex(24, 11) as usize) <= 1);
+    assert!(dist(b.map(), u.idx.unwrap(), hex(24, 11)) <= 1);
 }
 
 #[test]
@@ -281,6 +283,35 @@ fn d1_builtin_recon_patrols_to_a_ghost() {
     assert_eq!(patrol.unwrap().act, AiAct::Patrol(hex(24, 6)));
 }
 
+/// ai.ts:58-59: a battery with a full load fires on a ghost in its reach in 12 of 100 decisions, wherever the enemy is now.
+#[test]
+fn d1_builtin_artillery_fires_on_a_ghost_in_reach() {
+    let mut b = mini(&[(Defender, "a76", 24, 20)], MANUAL);
+    let (near, far) = (hex(24, 10), hex(20, 12));
+    let ghosts = [hex(24, 19), near, hex(2, 2), far].map(|idx| Ghost { idx, t: 0 }); // One too close, one too far.
+    edit(&mut b, |s| s.ghosts[1] = ghosts.to_vec());
+    assert_eq!(b.s.seen[1], [0; 3]);
+    let start = b.s.clone();
+    let mut shots = [0; 2];
+    for seed in 1..=200 {
+        b.s = State { rng: Rng::from_seed(seed), ..start.clone() };
+        let mut want = b.s.clone();
+        let mut orders = vec![];
+        if want.rng.chance(Fx::ratio(12, 100)) {
+            let k = want.rng.below(2) as usize;
+            let idx = [near, far][k];
+            shots[k] += 1;
+            let (men, hit) = (Fx::ZERO, Default::default());
+            want.units[0].mission = Some(Mission { idx, delay: 6, left: 5, started: false, fpf: false, men, obs: false, hit });
+            orders.push(AiOrder { minute: 0, unit: 0, reason: AiReason::FireOnGhost, act: AiAct::Fire(idx) });
+        }
+        think(&b.env, &mut b.s, &mut b.out, 0);
+        assert_eq!(b.take_ai_orders(), orders, "seed {seed}");
+        assert!(b.s == want, "seed {seed}");
+    }
+    assert!(shots.iter().all(|&n| n > 0), "{shots:?}");
+}
+
 #[test]
 fn d2_builtin_attack_follows_the_ledger_and_falls_back_to_a_move() {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 12)], ATTACKER_BUILTIN);
@@ -327,7 +358,8 @@ fn c2_unidentified_contacts_differ_only_by_branch() {
 fn d5_each_side_picks_its_commander() {
     // Half an hour. Returns the orders of the AI.
     let run = |commanders, manual: &[&str]| {
-        let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders);
+        let nations = [NationId::Rok, NationId::Kpa];
+        let setup = Matchup { map: MapId::Dabu, nations, seed: 12345, commanders }.auto(&FIXED, 100);
         let mut b = Battle::new(&FIXED, &setup).unwrap();
         manual.iter().for_each(|id| b.set_manual(id, true));
         steps(&mut b, 30);

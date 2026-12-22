@@ -128,8 +128,8 @@ function notes(d, cells, traits, doctrine) {
     return { text: line, records: c.records };
   });
   const factions = Object.fromEntries(NATIONS.map((k) => {
-    // 이름에 "1951~"처럼 시기가 붙은 부대는 변화 시점 부대다
-    const units = d.nations[k].items.map((it) => [it.id, { from: it.n.match(/(\d{4})[^·()]*~/)?.[1] ?? null, ...byStat(cells, `${k}/${it.id}`) }]);
+    // from: 그해부터 있는 변화 시점 부대
+    const units = d.nations[k].items.map((it) => [it.id, { from: it.from ?? null, ...byStat(cells, `${k}/${it.id}`) }]);
     return [k, {
       periods: [{ id: "baseline", label: text.periods[k], units: Object.fromEntries(units) }],
       traits: byStat(traits, k), doctrine: { ...byStat(doctrine, k), guidance: guidance(k) },

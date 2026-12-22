@@ -5,6 +5,7 @@ use rules_core::data::SHIPPED;
 use rules_core::deploy;
 use rules_core::fx::Fx;
 use rules_core::hex::{self, Map, prep_map};
+use rules_core::state::Hex;
 use rules_core::types::{Nation, UnitItem};
 use rules_core::view::{OwnOrder, deploy_view};
 use rules_replay::{MAPS, NATIONS};
@@ -24,8 +25,8 @@ pub fn nation(name: &str) -> Result<&'static Nation, Fail> {
     Ok(&SHIPPED.nations[find(&NATIONS, name, "nation")? as usize])
 }
 
-fn hex_of(m: &Map, i: i32) -> Result<usize, Fail> {
-    usize::try_from(i).ok().filter(|&i| i < m.n()).ok_or("hex")
+fn hex_of(m: &Map, i: i32) -> Result<Hex, Fail> {
+    Hex::try_from(i).ok().filter(|&i| (i as usize) < m.n()).ok_or("hex")
 }
 
 /// In hundredths, which `tests/data.rs` holds to be exact.

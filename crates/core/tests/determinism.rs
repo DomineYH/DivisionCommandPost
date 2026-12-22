@@ -6,7 +6,7 @@ use rules_core::canon::Canon;
 use rules_core::data::FIXED;
 use rules_core::decode::decode;
 use rules_core::fx::Fx;
-use rules_core::probe::auto_setup;
+use rules_core::probe::Matchup;
 use rules_core::replay::{Command, Input, TimedInput};
 use rules_core::state::{Commander, Hex, Order, Unit};
 use rules_core::types::{MapId, NationId, SIDES, Side};
@@ -21,7 +21,7 @@ fn at(q: u16, r: u16) -> Hex {
 }
 
 fn setup(seed: u32, commanders: [Commander; 2]) -> Setup {
-    auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], seed, 100, commanders)
+    Matchup { map: MapId::Baek, nations: [NationId::Rok, NationId::Pva], seed, commanders }.auto(&FIXED, 100)
 }
 
 fn battle(seed: u32) -> Battle {
@@ -204,7 +204,8 @@ fn d7_a_restored_battle_goes_on_like_the_one_that_was_saved() {
 fn d4_d8_whole_battles_are_restored_every_hour_and_end() {
     use NationId::{Kpa, Pva, Rok};
     for (map, nations) in [(MapId::Dabu, [Rok, Kpa]), (MapId::Baek, [Rok, Pva]), (MapId::Hoeng, [Pva, Rok])] {
-        let mut b = Battle::new(&FIXED, &auto_setup(map, nations, 12345, 100, [Builtin; 2])).unwrap();
+        let setup = Matchup { map, nations, seed: 12345, commanders: [Builtin; 2] }.auto(&FIXED, 100);
+        let mut b = Battle::new(&FIXED, &setup).unwrap();
         for minute in [0, 37].into_iter().chain((60..2160).step_by(60)).chain([2159, 2160]) {
             play(&mut b, &[], minute);
             assert_eq!(b.ended(), (minute == 2160).then_some(EndReason::Time));

@@ -103,6 +103,6 @@ fn an_observed_enemy_in_the_way_is_no_ambush() {
 #[should_panic(expected = "step ticks exceed i32")]
 fn a_step_of_too_many_ticks_panics() {
     let b = blocked(march());
-    let cost = hex_minutes(&b.env, &b.s, &b.s.units[0], hex(HERE.0, HERE.1) as usize, hex(THERE.0, THERE.1) as usize);
+    let cost = hex_minutes(&b.env, &b.s, &b.s.units[0], hex(HERE.0, HERE.1), hex(THERE.0, THERE.1));
     cost.unwrap().ticks(1 << 40);
 }

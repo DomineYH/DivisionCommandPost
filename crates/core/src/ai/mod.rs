@@ -48,15 +48,15 @@ pub fn assign(env: &Env, s: &mut State, side: Side) {
             continue;
         }
         let here = at(unit);
-        let on_own = (0..sent.len()).any(|k| m.obj_idx[k] as usize == here && s.obj_owner[k] == side);
+        let on_own = (0..sent.len()).any(|k| m.obj_idx[k] == here && s.obj_owner[k] == side);
         if on_own && !moving(unit) {
             targets[u as usize] = unit.idx;
             continue;
         }
-        let reachable = |k: usize| it.mv == Mobility::Foot || passable(m, it, m.obj_idx[k] as usize);
+        let reachable = |k: usize| it.mv == Mobility::Foot || passable(m, it, m.obj_idx[k]);
         let open = (0..sent.len()).filter(|&k| s.obj_owner[k] != side && reachable(k));
         let worth = |&k: &usize| {
-            m.raw.objs[k].vp * ASSIGN_VP - dist(m, here, m.obj_idx[k] as usize) * ASSIGN_DIST - sent[k] * ASSIGN_CNT
+            m.raw.objs[k].vp * ASSIGN_VP - dist(m, here, m.obj_idx[k]) * ASSIGN_DIST - sent[k] * ASSIGN_CNT
         };
         targets[u as usize] = if let Some(k) = best_by(open, worth) {
             sent[k] += 1;
@@ -75,18 +75,18 @@ fn note(s: &State, out: &mut Out, unit: UnitIx, reason: AiReason, act: AiAct) {
 }
 
 /// The first of the nearest hexes, and its distance.
-fn nearest(m: &Map, from: usize, hexes: impl Iterator<Item = Hex>) -> Option<(Hex, i32)> {
-    let away = hexes.map(|i| (i, dist(m, from, i as usize)));
+fn nearest(m: &Map, from: Hex, hexes: impl Iterator<Item = Hex>) -> Option<(Hex, i32)> {
+    let away = hexes.map(|i| (i, dist(m, from, i)));
     best_by(away, |&(_, d)| Reverse(d))
 }
 
 /// The hex nearest to `i` where the unit can stand and no other unit of its side does.
-fn free_near(env: &Env, s: &State, u: UnitIx, i: usize) -> Option<Hex> {
+fn free_near(env: &Env, s: &State, u: UnitIx, i: Hex) -> Option<Hex> {
     let (m, unit) = (&env.map, &s.units[u as usize]);
     let it = item(env, s, unit);
-    let taken = |j: usize| own(s, unit.side).any(|(o, x)| o != u && !moving(x) && at(x) == j);
-    let free = |j: usize| dist(m, i, j) <= FREE_NEAR && m.ter[j] < 3 && passable(m, it, j) && !taken(j);
-    nearest(m, i, (0..m.n()).filter(|&j| free(j)).map(|j| j as Hex)).map(|(j, _)| j)
+    let taken = |j: Hex| own(s, unit.side).any(|(o, x)| o != u && !moving(x) && at(x) == j);
+    let free = |&j: &Hex| dist(m, i, j) <= FREE_NEAR && m.ter[j as usize].is_land() && passable(m, it, j) && !taken(j);
+    nearest(m, i, m.hexes().filter(free)).map(|(j, _)| j)
 }
 
 /// An identified contact as the AI pictures it (O1): the first item of its branch in the enemy's nation, at about its
@@ -96,7 +96,7 @@ fn seen_as(env: &Env, s: &State, side: Side, e: UnitIx) -> Option<Defender> {
     let x = c.ident.as_ref()?;
     let item = nation(env, s, side.foe()).items.iter().find(|it| it.t == x.br)?;
     let str = Fx::ratio(x.ap as i64 * 100, item.men as i64).min(Fx::from_int(100));
-    Some(Defender { item, idx: c.idx as usize, str, org: SEEN_ORG, ent: if x.en { SEEN_ENT } else { 0 } })
+    Some(Defender { item, idx: c.idx, str, org: SEEN_ORG, ent: if x.en { SEEN_ENT } else { 0 } })
 }
 
 fn move_to(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, reason: AiReason, to: Hex) {

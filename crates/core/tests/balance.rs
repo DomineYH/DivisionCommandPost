@@ -5,7 +5,7 @@ mod batch;
 
 use batch::{CREDITS, Game, Job, Results, run, verdicts};
 use rules_core::data::SHIPPED;
-use rules_core::probe::auto_setup_of;
+use rules_core::probe::Matchup;
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId};
 
@@ -26,7 +26,8 @@ fn the_same_seeds_give_the_same_games_on_any_number_of_threads() {
 fn with_the_usual_credits_the_setup_is_the_one_of_the_core() {
     let nations = [NationId::Pva, NationId::Rok];
     let setup = Job { map: MapId::Baek, nations, credits: CREDITS, seed: 5 }.setup(SHIPPED);
-    assert!(setup == auto_setup_of(SHIPPED, MapId::Baek, nations, 5, CREDITS.defender, [Commander::Builtin; 2]));
+    let matchup = Matchup { map: MapId::Baek, nations, seed: 5, commanders: [Commander::Builtin; 2] };
+    assert!(setup == matchup.auto(SHIPPED, CREDITS.defender));
 }
 
 #[test]

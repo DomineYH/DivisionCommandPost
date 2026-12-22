@@ -6,7 +6,7 @@ use crate::coef::*;
 use crate::fx::{Fx, round_div};
 use crate::hex::{dist, los};
 use crate::state::{Ghost, Hex, Ident, Mem, State, Unit, UnitIx};
-use crate::types::{Mobility, SIDES, Side, UnitKind};
+use crate::types::{Mobility, SIDES, Side, Terrain, UnitKind};
 use crate::units::{at, item, men, moving, nation, own};
 
 /// Spotting range of a unit in the present light and weather, in hexes.
@@ -17,21 +17,21 @@ pub fn base_range(env: &Env, s: &State, o: &Unit) -> i32 {
 }
 
 fn conceal(env: &Env, s: &State, e: &Unit) -> i32 {
-    let (m, i) = (&env.map, at(e));
+    let (m, i) = (&env.map, at(e) as usize);
     let dug_in = e.ent >= CONCEAL_ENT && !moving(e);
-    (m.ter[i] == 2) as i32 + (m.town[i] != 0) as i32 + nation(env, s, e.side).stealth + dug_in as i32
+    (m.ter[i] == Terrain::Mountain) as i32 + (m.town[i] != 0) as i32 + nation(env, s, e.side).stealth + dug_in as i32
 }
 
 fn expose(env: &Env, s: &State, e: &Unit) -> i32 {
     let mv = moving(e);
     let fired = if s.t - e.fired_at <= EXPOSE_FIRED_MIN * TICKS_PER_MIN { EXPOSE_FIRED } else { 0 };
-    fired + (mv && env.map.ter[at(e)] == 0) as i32 + (mv && item(env, s, e).mv != Mobility::Foot) as i32
+    fired + (mv && env.map.ter[at(e) as usize] == Terrain::Plain) as i32 + (mv && item(env, s, e).mv != Mobility::Foot) as i32
 }
 
 /// Hexes of range gained by looking down from `from` to `to`.
-fn height(env: &Env, from: usize, to: usize) -> i32 {
+fn height(env: &Env, from: Hex, to: Hex) -> i32 {
     let el = env.map.raw.el;
-    (el[from] as i32 - el[to] as i32).div_euclid(HEIGHT_STEP_M).clamp(0, HEIGHT_MAX)
+    (el[from as usize] as i32 - el[to as usize] as i32).div_euclid(HEIGHT_STEP_M).clamp(0, HEIGHT_MAX)
 }
 
 /// Observes anew for both sides: visible hexes, contacts and ghosts.
@@ -80,12 +80,12 @@ fn visible(env: &Env, s: &State, side: Side) -> Vec<bool> {
         let reach = range + HEIGHT_MAX;
         for r in (r - reach).max(0)..=(r + reach).min(m.raw.rows - 1) {
             for q in (q - reach).max(0)..=(q + reach).min(m.raw.cols - 1) {
-                let j = (r * m.raw.cols + q) as usize;
-                if vis[j] {
+                let j = (r * m.raw.cols + q) as Hex;
+                if vis[j as usize] {
                     continue;
                 }
                 let d = dist(m, here, j);
-                vis[j] = d <= 1 || d <= range + height(env, here, j) && los(m, here, j);
+                vis[j as usize] = d <= 1 || d <= range + height(env, here, j) && los(m, here, j);
             }
         }
     }
@@ -128,7 +128,7 @@ fn snap(env: &Env, s: &State, e: &Unit, lv: u8) -> Mem {
         en: e.ent >= CONCEAL_ENT,
         mv: moving(e),
     });
-    Mem { idx: at(e) as Hex, t: s.t, ident }
+    Mem { idx: at(e), t: s.t, ident }
 }
 
 /// `side` runs into the enemy unit `e`: it is identified at once and stays so for a few minutes.

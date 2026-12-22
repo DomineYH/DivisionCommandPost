@@ -5,7 +5,8 @@ use crate::canon::canon_struct;
 use crate::coef::*;
 use crate::fx::round_div;
 use crate::hex::{Map, dist, ix, ix2};
-use crate::types::{Mobility, Nation, Objective, Side, UnitItem, UnitKind};
+use crate::state::Hex;
+use crate::types::{Mobility, Nation, Objective, Side, Terrain, UnitItem, UnitKind};
 
 /// How many of each item the built-in AI buys, in the order of `n.items`.
 pub fn ai_pick(n: &Nation, credits: i32) -> Vec<u8> {
@@ -64,19 +65,19 @@ pub fn zone(m: &Map, side: Side) -> (i32, i32) {
     }
 }
 
-pub fn passable(m: &Map, t: &UnitItem, i: usize) -> bool {
-    let (road, foot) = (m.rd[i] != 0, t.mv == Mobility::Foot);
-    match m.ter[i] {
-        4 => false,
-        2 | 3 => road || foot,
-        _ => true,
+pub fn passable(m: &Map, t: &UnitItem, i: Hex) -> bool {
+    let (road, foot) = (m.rd[i as usize] != 0, t.mv == Mobility::Foot);
+    match m.ter[i as usize] {
+        Terrain::Sea => false,
+        Terrain::Mountain | Terrain::River => road || foot,
+        Terrain::Plain | Terrain::Hill => true,
     }
 }
 
 /// `occ` is nonzero where a unit already stands.
-pub fn can_place(m: &Map, side: Side, t: &UnitItem, i: usize, occ: &[u8]) -> bool {
+pub fn can_place(m: &Map, side: Side, t: &UnitItem, i: Hex, occ: &[u8]) -> bool {
     let (first, last) = zone(m, side);
-    (first..=last).contains(&m.row(i)) && occ[i] == 0 && m.ter[i] < 3 && passable(m, t, i)
+    (first..=last).contains(&m.row(i)) && occ[i as usize] == 0 && m.ter[i as usize].is_land() && passable(m, t, i)
 }
 
 /// The best of `items` by `score`; the first one wins a tie.
@@ -96,10 +97,10 @@ struct Deployment<'a> {
     side: Side,
     items: &'a [&'a UnitItem],
     /// Objectives with their hexes, most valuable first.
-    objs: Vec<(&'static Objective, usize)>,
+    objs: Vec<(&'static Objective, Hex)>,
     /// Column of the objectives' center of value.
     cq: i32,
-    at: Vec<Option<usize>>,
+    at: Vec<Option<Hex>>,
     occ: Vec<u8>,
 }
 
@@ -119,24 +120,24 @@ impl Deployment<'_> {
     }
 
     /// Puts unit `u` on the placeable hex nearest to `i`. Guns and vehicles count a mountain as half a hex farther.
-    fn put(&mut self, u: usize, i: usize) {
+    fn put(&mut self, u: usize, i: Hex) {
         let (m, t) = (self.m, self.items[u]);
-        let dist2 = |j: &usize| {
-            let rough = m.ter[*j] == 2 && t.t != UnitKind::Inf && t.t != UnitKind::Rec;
+        let dist2 = |j: &Hex| {
+            let rough = m.ter[*j as usize] == Terrain::Mountain && t.t != UnitKind::Inf && t.t != UnitKind::Rec;
             2 * dist(m, i, *j) + rough as i32
         };
-        let free = (0..m.n()).filter(|&j| can_place(m, self.side, t, j, &self.occ));
+        let free = m.hexes().filter(|&j| can_place(m, self.side, t, j, &self.occ));
         if let Some(j) = best_by(free, |j| -dist2(j)) {
             self.at[u] = Some(j);
-            self.occ[j] = 1;
+            self.occ[j as usize] = 1;
         }
     }
 
     /// The road hex of the zone nearest to `i` if it is within `radius`, else `i`.
-    fn road_near(&self, i: usize, radius: i32) -> usize {
+    fn road_near(&self, i: Hex, radius: i32) -> Hex {
         let m = self.m;
         let (first, last) = zone(m, self.side);
-        let roads = (0..m.n()).filter(|&j| m.rd[j] != 0 && m.ter[j] < 3 && (first..=last).contains(&m.row(j)));
+        let roads = m.hexes().filter(|&j| m.rd[j as usize] != 0 && m.ter[j as usize].is_land() && (first..=last).contains(&m.row(j)));
         best_by(roads, |&j| -dist(m, i, j)).filter(|&j| dist(m, i, j) <= radius).unwrap_or(i)
     }
 
@@ -144,7 +145,7 @@ impl Deployment<'_> {
     fn defend(&mut self) {
         let m = self.m;
         let (cols, (first, last)) = (m.raw.cols, zone(m, self.side));
-        let open = |occ: &[u8], j: usize| occ[j] == 0 && m.ter[j] < 3;
+        let open = |occ: &[u8], j: Hex| occ[j as usize] == 0 && m.ter[j as usize].is_land();
         let top = self.obj(0);
         let objs = self.objs.clone();
         let mut line = self.line().into_iter().enumerate().peekable();
@@ -161,10 +162,10 @@ impl Deployment<'_> {
             if line.peek().is_none() {
                 break;
             }
-            let heights = (0..m.n()).filter(|&j| {
+            let heights = m.hexes().filter(|&j| {
                 (HEIGHT_NEAR..=HEIGHT_FAR).contains(&dist(m, idx, j)) && m.row(j) < o.r && m.row(j) >= first && open(&self.occ, j)
             });
-            if let Some(j) = best_by(heights, |&j| m.raw.el[j])
+            if let Some(j) = best_by(heights, |&j| m.raw.el[j as usize])
                 && let Some((_, u)) = line.next()
             {
                 self.put(u, j);
@@ -179,12 +180,12 @@ impl Deployment<'_> {
             }
             let c = round_div(((2 * band + 1) * cols) as i64, (2 * bands) as i64) as i32;
             let front = (first..=first + BAND_ROWS)
-                .flat_map(|r| (0.max(c - BAND_COLS)..=(cols - 1).min(c + BAND_COLS)).map(move |q| (r * cols + q) as usize));
+                .flat_map(|r| (0.max(c - BAND_COLS)..=(cols - 1).min(c + BAND_COLS)).map(move |q| (r * cols + q) as Hex));
             let spot = best_by(front.filter(|&j| open(&self.occ, j)), |&j| {
-                let cover = if m.ter[j] != 0 { FRONT_COVER } else { 0 };
-                let road = if m.nb[j].iter().any(|&nb| m.rd[nb as usize] != 0) { FRONT_ROAD } else { 0 };
+                let cover = if m.ter[j as usize] != Terrain::Plain { FRONT_COVER } else { 0 };
+                let road = if m.nb[j as usize].iter().any(|&nb| m.rd[nb as usize] != 0) { FRONT_ROAD } else { 0 };
                 let crowd = self.at.iter().flatten().filter(|&&p| dist(m, p, j) < CROWD_DIST).count() as i32;
-                m.raw.el[j] as i32 + cover + road - FRONT_CROWD * crowd
+                m.raw.el[j as usize] as i32 + cover + road - FRONT_CROWD * crowd
             });
             if let Some(j) = spot
                 && let Some((_, u)) = line.next()
@@ -211,8 +212,8 @@ impl Deployment<'_> {
         for (i, &u) in scouts.iter().enumerate() {
             let c = round_div((2 * i as i64 + 1) * cols as i64, 2 * scouts.len() as i64) as i32;
             let edge = (0.max(c - DEF_REC_COLS)..=(cols - 1).min(c + DEF_REC_COLS))
-                .flat_map(|q| (first..=first + DEF_REC_ROWS).map(move |r| (r * cols + q) as usize));
-            let high = best_by(edge.filter(|&j| open(&self.occ, j)), |&j| m.raw.el[j]);
+                .flat_map(|q| (first..=first + DEF_REC_ROWS).map(move |r| (r * cols + q) as Hex));
+            let high = best_by(edge.filter(|&j| open(&self.occ, j)), |&j| m.raw.el[j as usize]);
             self.put(u, high.unwrap_or(ix(m, c, first)));
         }
         for (i, u) in self.by(UnitKind::Arm).into_iter().enumerate() {
@@ -264,7 +265,7 @@ impl Deployment<'_> {
 
 /// A hex for each item, or -1 when there was no room.
 pub fn auto_deploy(m: &Map, side: Side, items: &[&UnitItem]) -> Vec<i32> {
-    let mut objs: Vec<_> = m.raw.objs.iter().zip(m.obj_idx.iter().map(|&i| i as usize)).collect();
+    let mut objs: Vec<_> = m.raw.objs.iter().zip(m.obj_idx.iter().copied()).collect();
     objs.sort_by_key(|(o, _)| -o.vp);
     let weight = |f: fn(&Objective) -> i32| objs.iter().map(|(o, _)| f(o) as i64).sum();
     let cq = round_div(weight(|o| o.q * o.vp), weight(|o| o.vp)) as i32;
@@ -273,5 +274,5 @@ pub fn auto_deploy(m: &Map, side: Side, items: &[&UnitItem]) -> Vec<i32> {
         Side::Attacker => d.attack(),
         Side::Defender => d.defend(),
     }
-    d.at.iter().map(|i| i.map_or(-1, |i| i as i32)).collect()
+    d.at.iter().map(|i| i.map_or(-1, i32::from)).collect()
 }

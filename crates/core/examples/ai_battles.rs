@@ -9,7 +9,7 @@
 use rules_core::battle::{Battle, Event};
 use rules_core::data::FIXED;
 use rules_core::fx::Fx;
-use rules_core::probe::auto_setup;
+use rules_core::probe::Matchup;
 use rules_core::state::{Commander, Order, State};
 use rules_core::types::{MapId, NationId};
 use std::fmt::Debug;
@@ -32,7 +32,7 @@ fn main() {
     let map_id = named(&[MapId::Dabu, MapId::Baek, MapId::Hoeng], map);
     let int = |x: &str| x.parse::<u32>().expect("a number");
     for seed in int(first)..=int(last) {
-        let setup = auto_setup(map_id, nations, seed, int(credits) as i32, [Commander::Builtin; 2]);
+        let setup = Matchup { map: map_id, nations, seed, commanders: [Commander::Builtin; 2] }.auto(&FIXED, int(credits) as i32);
         let started = Instant::now();
         let mut b = Battle::new(&FIXED, &setup).expect("a legal setup");
         if trace {

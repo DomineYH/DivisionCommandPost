@@ -1,5 +1,6 @@
 //! The decision of one unit, by branch.
 
+use super::doctrine::Grade;
 use super::*;
 use crate::combat::estimate;
 use crate::orders::{fire_check, order_fire, order_patrol, order_stop};
@@ -49,7 +50,7 @@ fn artillery(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat)
         {
             let behind = ART_BEHIND_MAX.min(it.rng / ART_BEHIND_DIV);
             let to = free_near(env, s, u, ix(m, m.col(front), m.row(front) - behind));
-            if let Some(to) = to.filter(|&to| dist(m, to as usize, here) > ART_MOVE_MIN) {
+            if let Some(to) = to.filter(|&to| dist(m, to, here) > ART_MOVE_MIN) {
                 return move_to(env, s, out, u, AiReason::AdvanceArtillery, to);
             }
         }
@@ -96,12 +97,12 @@ fn reconnaissance(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Th
     if s.units[u as usize].patrol.is_some() {
         return;
     }
-    let in_range = |i: &Hex| (1..=REC_PATROL).contains(&dist(m, here, *i as usize));
+    let in_range = |i: &Hex| (1..=REC_PATROL).contains(&dist(m, here, *i));
     let ghost = s.ghosts[side as usize].iter().map(|x| x.idx).find(in_range);
     let known = ghost.or_else(|| nearest(m, here, open.into_iter().filter(in_range)).map(|(i, _)| i));
     let to = known.unwrap_or_else(|| {
         let q = m.col(here) + s.rng.below(REC_SCATTER) as i32 - REC_SCATTER_BACK;
-        ix(m, q, m.row(here) + if atk { REC_AHEAD } else { -REC_AHEAD }) as Hex
+        ix(m, q, m.row(here) + if atk { REC_AHEAD } else { -REC_AHEAD })
     });
     if order_patrol(env, s, u, to) {
         note(s, out, u, AiReason::Patrol, AiAct::Patrol(to));
@@ -113,9 +114,9 @@ fn ratio_needed(env: &Env, s: &State, unit: &Unit) -> Fx {
     let night_attack = env.data.doctrine[nation(env, s, unit.side).key as usize].night_attack;
     let side = if unit.side == Side::Attacker { THR_ATK } else { THR_DEF };
     let light = match (night_attack, s.night) {
-        (Some(2), true) => THR_NIGHT_STRONG,
-        (Some(2), false) => THR_DAY_STRONG,
-        (Some(0), true) => THR_NIGHT_WEAK,
+        (Some(Grade::High), true) => THR_NIGHT_STRONG,
+        (Some(Grade::High), false) => THR_DAY_STRONG,
+        (Some(Grade::Low), true) => THR_NIGHT_WEAK,
         _ => Fx::ONE,
     };
     (side * light - THR_WAIT.mul_int(unit.wait as i64)).max(THR_MIN)
@@ -128,9 +129,9 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
     let (side, here, mv, post) = (unit.side, at(unit), moving(unit), unit.post);
     let atk = side == Side::Attacker;
     let needed = ratio_needed(env, s, unit);
-    let on_objective = |i: usize| m.obj_idx.iter().any(|&o| o as usize == i);
+    let on_objective = |i: Hex| m.obj_idx.contains(&i);
     // Contacts in the next hex are always identified.
-    let beside = |(_, c): &(UnitIx, &Mem)| c.ident.is_some() && dist(m, here, c.idx as usize) == 1;
+    let beside = |(_, c): &(UnitIx, &Mem)| c.ident.is_some() && dist(m, here, c.idx) == 1;
     let adjacent: Vec<UnitIx> = contacts(s, side).filter(beside).map(|(e, _)| e).collect();
 
     if let Some(Order::Attack { tid, .. }) = unit.order {
@@ -149,7 +150,7 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
     {
         if !mv {
             match post {
-                Some(post) if !atk && dist(m, post as usize, enemy as usize) > WITHDRAW_DIST => {
+                Some(post) if !atk && dist(m, post, enemy) > WITHDRAW_DIST => {
                     move_to(env, s, out, u, AiReason::Withdraw, post);
                 }
                 _ => fall_back(env, s, out, u, AiReason::Withdraw, WITHDRAW_ROWS),
@@ -158,12 +159,12 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
         return;
     }
     if kind == UnitKind::At {
-        let lead = nearest(m, here, branch(env, s, side, UnitKind::Inf).map(|(_, x)| at(x) as Hex));
+        let lead = nearest(m, here, branch(env, s, side, UnitKind::Inf).map(|(_, x)| at(x)));
         if let Some((lead, d)) = lead
             && atk
             && !mv
             && d > AT_FOLLOW
-            && let Some(to) = free_near(env, s, u, lead as usize)
+            && let Some(to) = free_near(env, s, u, lead)
         {
             move_to(env, s, out, u, AiReason::FollowInfantry, to);
         }
@@ -193,7 +194,7 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
     }
 
     let unit = &s.units[u as usize];
-    let target = s.ai_tgt[side as usize][u as usize].filter(|&to| to as usize != here);
+    let target = s.ai_tgt[side as usize][u as usize].filter(|&to| to != here);
     if atk {
         if let Some(to) = target
             && (adjacent.is_empty() || unit.wait >= WAIT_PUSH)
@@ -203,7 +204,7 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
         return;
     }
     let on_post = unit.idx == post && !mv;
-    let lost = target.filter(|&to| Some(to) != post && unit.org > RETAKE_ORG && dist(m, here, to as usize) <= RETAKE_DIST);
+    let lost = target.filter(|&to| Some(to) != post && unit.org > RETAKE_ORG && dist(m, here, to) <= RETAKE_DIST);
     if let Some(to) = lost.filter(|_| !(on_post && on_objective(here))) {
         go_to(env, s, out, u, AiReason::RetakeObjective, to);
     } else if let Some(post) = post
@@ -222,7 +223,7 @@ mod tests {
     use crate::ai::Doctrine;
     use crate::battle::Battle;
     use crate::data::{DataSet, FIXED};
-    use crate::probe::auto_setup;
+    use crate::probe::Matchup;
     use crate::types::{MapId, NationId, SIDES};
 
     /// The formula of ai.ts:53, which reads the night factor of the nation.
@@ -240,7 +241,8 @@ mod tests {
 
     /// `ratio_needed` of a unit of either side in every case: side, dark, wait.
     fn needed(data: &'static DataSet, n: NationId) -> Vec<((Side, bool, i32), Fx)> {
-        let mut b = Battle::new(data, &auto_setup(MapId::Dabu, [n; 2], 1, 100, [Commander::Manual; 2])).unwrap();
+        let matchup = Matchup { map: MapId::Dabu, nations: [n; 2], seed: 1, commanders: [Commander::Manual; 2] };
+        let mut b = Battle::new(data, &matchup.auto(&FIXED, 100)).unwrap();
         let mut out = Vec::new();
         for side in SIDES {
             let u = b.s.units.iter().position(|u| u.side == side).unwrap();

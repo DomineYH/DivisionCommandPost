@@ -3,7 +3,7 @@
 use crate::battle::{Battle, Out, Setup, SideSetup, UnitSetup};
 use crate::canon::Canon;
 use crate::data::FIXED;
-use crate::probe::deployed;
+use crate::probe::Matchup;
 use crate::replay::Command;
 use crate::state::*;
 use crate::types::{MapId, NationId, Side, WxKind};
@@ -65,7 +65,7 @@ pub fn dabu(commanders: [Commander; 2]) -> Setup {
         };
         FIXED.nations[n as usize].items.iter().map(|it| count(it.id)).collect()
     };
-    deployed(MapId::Dabu, nations, 1, [buy(nations[0], "m3"), buy(nations[1], "a76")], commanders)
+    Matchup { map: MapId::Dabu, nations, seed: 1, commanders }.deployed(&FIXED, [buy(nations[0], "m3"), buy(nations[1], "a76")])
 }
 
 /// Changes the state and forgets what has been reported so far.

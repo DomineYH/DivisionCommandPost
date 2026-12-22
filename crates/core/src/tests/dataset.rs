@@ -8,6 +8,7 @@ use crate::data::{CATALOG, DataSet, FIXED};
 use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::Fx;
 use crate::hex::prep_map;
+use crate::state::Hex;
 use crate::types::{Nation, SIDES, UnitItem, UnitKind};
 use serde_json::Value;
 
@@ -89,9 +90,9 @@ fn every_unit_finds_a_legal_hex_on_every_map() {
                     let mut occ = vec![0; m.n()];
                     for (t, at) in items.iter().zip(auto_deploy(&m, side, &items)) {
                         let label = format!("{label} {:?} {:?} {side:?} {credits} {}", m.raw.id, n.key, t.id);
-                        let i = usize::try_from(at).expect(&label);
+                        let i = Hex::try_from(at).expect(&label);
                         assert!(can_place(&m, side, t, i, &occ), "{label}");
-                        occ[i] = 1;
+                        occ[i as usize] = 1;
                     }
                 }
             }

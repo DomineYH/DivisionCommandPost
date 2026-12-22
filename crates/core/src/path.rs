@@ -4,7 +4,7 @@ use crate::battle::Env;
 use crate::coef::*;
 use crate::fx::Fx;
 use crate::state::{Hex, State, Unit, UnitIx};
-use crate::types::{Mobility, WxKind};
+use crate::types::{Mobility, Terrain, WxKind};
 use crate::units::{item, nation};
 
 /// Minutes of one step as an exact fraction. Rounding happens once, after the multiplier (ADR 0001, decision 1).
@@ -30,15 +30,16 @@ fn centi(x: Fx) -> i64 {
 }
 
 /// The cost of stepping from one hex to a neighbor, or `None` if the unit cannot.
-pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: usize, to: usize) -> Option<Cost> {
+pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: Hex, to: Hex) -> Option<Cost> {
+    let (from, to) = (from as usize, to as usize);
     let (m, it, nat) = (&env.map, item(env, s, u), nation(env, s, u.side));
-    let (ter, mv, k) = (m.ter[to] as usize, it.mv, s.wx.k);
+    let (ter, mv, k) = (m.ter[to], it.mv, s.wx.k);
     let foot = mv == Mobility::Foot;
     let road = m.rd[to] != 0 && m.rd[from] != 0;
-    if ter == 4 {
+    if ter == Terrain::Sea {
         return None;
     }
-    if ter == 3 && !road {
+    if ter == Terrain::River && !road {
         return foot.then_some(Cost { num: RIVER_FOOT_MIN as i128, den: 1 });
     }
     let snow = k == WxKind::Snow || env.scn().snow;
@@ -53,7 +54,7 @@ pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: usize, to: usize) -> Op
         let night = if nat.nmove { 100 } else { ROAD_NIGHT };
         [centi(it.vr), 100, by_rain([ROAD_RAIN, ROAD_STORM]), when(snow, ROAD_SNOW), when(s.night, night)]
     } else {
-        let ground = if foot && ter == 2 { centi(nat.mtnf) } else { OFF_TER[mv as usize][ter] };
+        let ground = if foot && ter == Terrain::Mountain { centi(nat.mtnf) } else { OFF_TER[mv as usize][ter as usize] };
         let wheel = mv == Mobility::Truck || mv == Mobility::Horse;
         let on_snow = if wheel { OFF_SNOW_WHEEL } else { OFF_SNOW };
         let night = if nat.nmove { OFF_NIGHT_NMOVE } else { OFF_NIGHT };
@@ -76,17 +77,17 @@ pub fn hex_minutes(env: &Env, s: &State, u: &Unit, from: usize, to: usize) -> Op
 }
 
 /// Where a path of the unit begins: a step under way is finished first.
-pub fn start_of(u: &Unit) -> usize {
-    u.next.or(u.idx).expect("a living unit stands on a hex") as usize
+pub fn start_of(u: &Unit) -> Hex {
+    u.next.or(u.idx).expect("a living unit stands on a hex")
 }
 
 /// Binary heap on the cost alone. Equal costs leave in the order of the TypeScript engine's heap, which decides between
 /// paths of the same cost (ADR 0001, decision 5).
 #[derive(Default)]
-struct Heap(Vec<(Fx, usize)>);
+struct Heap(Vec<(Fx, Hex)>);
 
 impl Heap {
-    fn push(&mut self, x: (Fx, usize)) {
+    fn push(&mut self, x: (Fx, Hex)) {
         let h = &mut self.0;
         let mut i = h.len();
         h.push(x);
@@ -100,7 +101,7 @@ impl Heap {
         }
     }
 
-    fn pop(&mut self) -> Option<(Fx, usize)> {
+    fn pop(&mut self) -> Option<(Fx, Hex)> {
         let h = &mut self.0;
         if h.is_empty() {
             return None;
@@ -127,15 +128,15 @@ impl Heap {
 /// double. `to_enemy` opens `dest` and stops the path just before it.
 pub fn path_to(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool) -> Option<Vec<Hex>> {
     let (m, unit) = (&env.map, &s.units[u as usize]);
-    let (start, dest) = (start_of(unit), dest as usize);
+    let start = start_of(unit);
     let (mut blocked, mut near) = (vec![false; m.n()], vec![false; m.n()]);
     for (_, c) in s.mem[unit.side as usize].iter() {
         blocked[c.idx as usize] = true;
         m.nb[c.idx as usize].iter().for_each(|&j| near[j as usize] = true);
     }
     if to_enemy {
-        blocked[dest] = false;
-    } else if blocked[dest] {
+        blocked[dest as usize] = false;
+    } else if blocked[dest as usize] {
         return None;
     }
     if start == dest {
@@ -144,35 +145,34 @@ pub fn path_to(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool) -> Op
     let mut best: Vec<Option<Fx>> = vec![None; m.n()];
     let mut prev = vec![start; m.n()];
     let mut heap = Heap::default();
-    best[start] = Some(Fx::ZERO);
+    best[start as usize] = Some(Fx::ZERO);
     heap.push((Fx::ZERO, start));
     while let Some((d, i)) = heap.pop() {
-        if best[i].is_some_and(|b| d > b) {
+        if best[i as usize].is_some_and(|b| d > b) {
             continue;
         }
         if i == dest {
             break;
         }
-        for &j in &m.nb[i] {
-            let j = j as usize;
-            if blocked[j] {
+        for &j in &m.nb[i as usize] {
+            if blocked[j as usize] {
                 continue;
             }
             let Some(cost) = hex_minutes(env, s, unit, i, j) else { continue };
-            let total = d + cost.minutes(if near[j] && j != dest { CONTACT_MULT } else { 1 });
-            if best[j].is_none_or(|b| total < b) {
-                best[j] = Some(total);
-                prev[j] = i;
+            let total = d + cost.minutes(if near[j as usize] && j != dest { CONTACT_MULT } else { 1 });
+            if best[j as usize].is_none_or(|b| total < b) {
+                best[j as usize] = Some(total);
+                prev[j as usize] = i;
                 heap.push((total, j));
             }
         }
     }
-    best[dest]?;
+    best[dest as usize]?;
     let mut path = Vec::new();
     let mut i = dest;
     while i != start {
-        path.push(i as Hex);
-        i = prev[i];
+        path.push(i);
+        i = prev[i as usize];
     }
     path.reverse();
     if to_enemy {

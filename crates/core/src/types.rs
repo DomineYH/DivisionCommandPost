@@ -30,6 +30,14 @@ canon_enum! {
         At = 6,
         Hq = 7,
     }
+    /// The digits of `RawMap::ter`.
+    pub enum Terrain {
+        Plain = 0,
+        Hill = 1,
+        Mountain = 2,
+        River = 3,
+        Sea = 4,
+    }
     pub enum Mobility {
         Foot = 0,
         Truck = 1,
@@ -55,6 +63,12 @@ impl Side {
             Side::Attacker => Side::Defender,
             Side::Defender => Side::Attacker,
         }
+    }
+}
+
+impl Terrain {
+    pub fn is_land(self) -> bool {
+        !matches!(self, Terrain::River | Terrain::Sea)
     }
 }
 

@@ -56,7 +56,7 @@ pub fn can_assault(t: UnitKind) -> bool {
 
 /// Goes up to the hex before `to`.
 pub fn plan_attack(env: &Env, s: &mut State, u: UnitIx, to: Hex) -> bool {
-    if dist(&env.map, start_of(&s.units[u as usize]), to as usize) <= 1 {
+    if dist(&env.map, start_of(&s.units[u as usize]), to) <= 1 {
         s.units[u as usize].path.clear();
         return true;
     }
@@ -106,7 +106,7 @@ pub fn fire_check(env: &Env, s: &State, unit: &Unit, i: Hex) -> Option<Reject> {
     }
     // A unit that was never deployed has no hex to fire from.
     let Some(from) = unit.idx else { return Some(Reject::Dead) };
-    let d = dist(&env.map, from as usize, i as usize);
+    let d = dist(&env.map, from, i);
     if d > it.rng {
         return Some(Reject::OutOfRange);
     }
@@ -140,7 +140,7 @@ pub fn patrol_range(it: &UnitItem) -> i32 {
 }
 
 pub fn can_patrol(env: &Env, s: &State, unit: &Unit, i: Hex) -> bool {
-    unit.alive && unit.patrol.is_none() && (1..=patrol_range(item(env, s, unit))).contains(&dist(&env.map, at(unit), i as usize))
+    unit.alive && unit.patrol.is_none() && (1..=patrol_range(item(env, s, unit))).contains(&dist(&env.map, at(unit), i))
 }
 
 pub fn order_patrol(env: &Env, s: &mut State, u: UnitIx, i: Hex) -> bool {
@@ -149,7 +149,7 @@ pub fn order_patrol(env: &Env, s: &mut State, u: UnitIx, i: Hex) -> bool {
         return false;
     }
     let from = at(unit);
-    let eta = s.t + dist(&env.map, from, i as usize) * PATROL_MIN_PER_HEX * TICKS_PER_MIN;
-    s.units[u as usize].patrol = Some(Patrol { idx: i, from: from as Hex, t0: s.t, eta });
+    let eta = s.t + dist(&env.map, from, i) * PATROL_MIN_PER_HEX * TICKS_PER_MIN;
+    s.units[u as usize].patrol = Some(Patrol { idx: i, from, t0: s.t, eta });
     true
 }

@@ -10,7 +10,7 @@ type Rec = {
 // read: 기록의 value.number를 읽는다. 아니면 quote 안의 number나 text를 쓴다.
 type Ref = { record: string; read?: "value"; number?: number; text?: string; quote?: string; as?: string; also?: string[]; note?: string; estimated?: boolean };
 type Input = Ref | { undecided: [Ref, Ref] };
-type Item = { id: string; n: string; t: string; cnt: number } & Record<string, number | string>;
+type Item = { id: string; n: string; from?: string; t: string; cnt: number } & Record<string, number | string>;
 // level 없이 note만 있으면 "미정"이다. number는 등급 대신 기록의 수를 쓰는 매개변수용.
 type Grade = { level?: number; number?: number; note?: string; evidence: { record: string; quote: string }[] };
 type Nation = { name: string; items: Item[] } & Record<string, unknown>;
@@ -182,7 +182,7 @@ const merge = (parts: Source[]): Source => {
 // second: 이 자리(`부대.입력`)의 미정 입력만 둘째 값으로 바꾼다
 function unitCells(d: Data, nation: string, item: Item, second?: string): Cell[] {
   const key = `${nation}/${item.id}`, x: Record<string, number> = { cnt: item.cnt }, text: Record<string, string> = {}, from: Record<string, Source> = {};
-  const baselineUnit = !item.n.includes("~"); // 이름에 "1951~"처럼 시기가 붙은 부대는 변화 시점 부대다
+  const baselineUnit = !item.from; // from: 그해부터 있는 변화 시점 부대
   for (const [name, input] of Object.entries(d.inputs.units[key] ?? {})) {
     const ref = "undecided" in input ? input.undecided[second === `${key}.${name}` ? 1 : 0] : input, as = ref.as ?? name, v = read(d.records, ref), r = d.records[ref.record];
     if (!INPUT_NAMES.has(as)) throw new Error(`${key}: 식이 쓰지 않는 입력 이름 ${as}`);
