@@ -124,7 +124,7 @@ fn d2_attack_goes_toward_not_to_the_real_position() {
     steps(&mut b, 20); // A hex takes some 13 minutes.
     let u = &b.s.units[0];
     assert!(matches!(u.order, Some(Order::Attack { tid: 1, toward, .. }) if toward == hex(24, 11)), "{:?}", u.order);
-    assert!(dist(b.map(), u.idx.unwrap() as usize, hex(24, 11) as usize) <= 1);
+    assert!(dist(b.map(), u.idx.unwrap(), hex(24, 11)) <= 1);
 }
 
 #[test]

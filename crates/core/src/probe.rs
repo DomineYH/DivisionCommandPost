@@ -9,7 +9,7 @@ use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
 use crate::rng::Rng;
-use crate::state::Commander;
+use crate::state::{Commander, Hex};
 use crate::types::{MapId, Mobility, NationId, SIDES, Side, UnitItem};
 use crate::weather::gen_weather;
 
@@ -147,7 +147,7 @@ fn hex(m: &Map) -> Vec<u8> {
     let mut out = bytes(m);
     let mut rng = Rng::from_seed(99);
     for _ in 0..3000 {
-        let (a, b) = (rng.below(m.n() as u32) as usize, rng.below(m.n() as u32) as usize);
+        let (a, b) = (rng.below(m.n() as u32) as Hex, rng.below(m.n() as u32) as Hex);
         (dist(m, a, b), los(m, a, b)).put(&mut out);
     }
     out
@@ -185,7 +185,7 @@ fn deploy(data: &DataSet, maps: &[Map]) -> Vec<u8> {
         let t = data.nations.iter().flat_map(|n| n.items).find(|t| t.mv == mv).expect("every mobility is in use");
         for m in maps {
             let free = vec![0; m.n()];
-            SIDES.map(|side| (0..m.n()).map(|i| can_place(m, side, t, i, &free)).collect::<Vec<_>>()).put(&mut out);
+            SIDES.map(|side| m.hexes().map(|i| can_place(m, side, t, i, &free)).collect::<Vec<_>>()).put(&mut out);
         }
     }
     out

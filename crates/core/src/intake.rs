@@ -38,7 +38,7 @@ impl Battle {
                 if !me.alive || !can_assault(item(env, s, me).t) || s.units[e as usize].side == side {
                     return Some(Reject::CannotAttack);
                 }
-                let near = dist(&env.map, start_of(me), *toward as usize) <= 1;
+                let near = dist(&env.map, start_of(me), *toward) <= 1;
                 (!near && path_to(env, s, u, *toward, true).is_none()).then_some(Reject::NoPath)
             }
             Command::Fire { to } => fire_check(env, s, me, *to),

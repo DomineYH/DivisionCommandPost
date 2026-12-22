@@ -1,7 +1,9 @@
 //! Battle map preparation, distance, line of sight, clamped coordinates.
 
 use crate::canon::canon_struct;
+use crate::state::Hex;
 use crate::types::{RawMap, Terrain};
+use std::ops::Range;
 
 canon_struct! {
     /// A map ready for the rules. Hex `i` is column `i % cols`, row `i / cols`.
@@ -26,14 +28,17 @@ impl Map {
     pub fn n(&self) -> usize {
         self.raw.el.len()
     }
-    /// The hex at column `q`, row `r`, if it is on the map.
-    pub fn at(&self, q: i32, r: i32) -> Option<usize> {
-        ((0..self.raw.cols).contains(&q) && (0..self.raw.rows).contains(&r)).then(|| (r * self.raw.cols + q) as usize)
+    pub fn hexes(&self) -> Range<Hex> {
+        0..self.n() as Hex
     }
-    pub fn col(&self, i: usize) -> i32 {
+    /// The hex at column `q`, row `r`, if it is on the map.
+    pub fn at(&self, q: i32, r: i32) -> Option<Hex> {
+        ((0..self.raw.cols).contains(&q) && (0..self.raw.rows).contains(&r)).then(|| (r * self.raw.cols + q) as Hex)
+    }
+    pub fn col(&self, i: Hex) -> i32 {
         i as i32 % self.raw.cols
     }
-    pub fn row(&self, i: usize) -> i32 {
+    pub fn row(&self, i: Hex) -> i32 {
         i as i32 / self.raw.cols
     }
 }
@@ -70,26 +75,27 @@ pub fn prep_map(raw: &'static RawMap) -> Map {
             m.cx.push((q - r / 2) as i16);
             m.cz.push(r as i16);
             let around = if r % 2 == 1 { ODD } else { EVEN };
-            let nb = around.iter().filter_map(|(dq, dr)| m.at(q + dq, r + dr)).map(|j| j as u16).collect();
+            let nb = around.iter().filter_map(|(dq, dr)| m.at(q + dq, r + dr)).collect();
             m.nb.push(nb);
         }
     }
     m
 }
 
-pub fn dist(m: &Map, a: usize, b: usize) -> i32 {
+pub fn dist(m: &Map, a: Hex, b: Hex) -> i32 {
+    let (a, b) = (a as usize, b as usize);
     let (dx, dz) = (m.cx[a] as i32 - m.cx[b] as i32, m.cz[a] as i32 - m.cz[b] as i32);
     dx.abs().max(dz.abs()).max((dx + dz).abs())
 }
 
 /// Line of sight, in exact rational arithmetic over the common denominator `K * N` (ADR 0001, decision 6).
-pub fn los(m: &Map, a: usize, b: usize) -> bool {
+pub fn los(m: &Map, a: Hex, b: Hex) -> bool {
     const K: i64 = 1_000_000;
     if a == b {
         return true;
     }
-    let (a, b) = (a.min(b), a.max(b));
     let n = dist(m, a, b) as i64;
+    let (a, b) = (a.min(b) as usize, a.max(b) as usize);
     let den = K * n;
     let (ea, eb) = (m.raw.el[a] as i64, m.raw.el[b] as i64);
     for i in 1..n {
@@ -105,7 +111,7 @@ pub fn los(m: &Map, a: usize, b: usize) -> bool {
             rz = -rx - ry;
         }
         let Some(j) = m.at((rx + rz.div_euclid(2)) as i32, rz as i32) else { continue };
-        if m.raw.el[j] as i64 * n > (ea + 8) * n + (eb - ea) * i + 10 * n {
+        if m.raw.el[j as usize] as i64 * n > (ea + 8) * n + (eb - ea) * i + 10 * n {
             return false;
         }
     }
@@ -113,11 +119,11 @@ pub fn los(m: &Map, a: usize, b: usize) -> bool {
 }
 
 /// The hex at column `q`, row `r`, each clamped to the map.
-pub fn ix(m: &Map, q: i32, r: i32) -> usize {
-    (r.clamp(0, m.raw.rows - 1) * m.raw.cols + q.clamp(0, m.raw.cols - 1)) as usize
+pub fn ix(m: &Map, q: i32, r: i32) -> Hex {
+    (r.clamp(0, m.raw.rows - 1) * m.raw.cols + q.clamp(0, m.raw.cols - 1)) as Hex
 }
 
 /// `ix` for a column given in half hexes; half a column rounds up.
-pub fn ix2(m: &Map, q2: i32, r: i32) -> usize {
+pub fn ix2(m: &Map, q2: i32, r: i32) -> Hex {
     ix(m, (q2 + 1).div_euclid(2), r)
 }

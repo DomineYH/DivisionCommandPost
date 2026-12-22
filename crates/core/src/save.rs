@@ -72,7 +72,7 @@ fn validate(env: &Env, s: &State) -> Result<(), &'static str> {
     let (hexes, units) = (env.map.n(), s.units.len());
     ensure(units <= UnitIx::MAX as usize, "units")?;
     ensure(s.obj_owner.len() == env.map.obj_idx.len(), "obj_owner")?;
-    ensure(s.weather.len() == WEATHER_TURNS, "weather")?;
+    ensure(s.weather.len() == WEATHER_TURNS as usize, "weather")?;
     ensure((0..=DUR_MIN).contains(&s.minute), "minute")?;
     ensure(s.t == s.minute * TICKS_PER_MIN, "t")?;
     ensure(s.minute < DUR_MIN || s.phase == Phase::End, "phase")?;

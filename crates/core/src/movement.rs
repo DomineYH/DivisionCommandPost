@@ -47,7 +47,7 @@ fn begin_step(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
         unit.order.take_if(|o| matches!(o, Order::Move { .. }));
         return false;
     }
-    let Some(cost) = hex_minutes(env, s, unit, at(unit), to as usize) else {
+    let Some(cost) = hex_minutes(env, s, unit, at(unit), to) else {
         let unit = &mut s.units[u as usize];
         unit.path.clear();
         unit.order = None;

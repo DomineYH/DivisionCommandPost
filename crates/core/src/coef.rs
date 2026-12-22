@@ -297,7 +297,7 @@ pub const WAIT_PUSH: i32 = 3;
 // Battle (battle.ts, units.ts).
 /// Length of a battle (:16) and its three-hour weather turns (:47).
 pub const DUR_MIN: i32 = 2160;
-pub const WEATHER_TURNS: usize = 13;
+pub const WEATHER_TURNS: i32 = 13;
 /// Ticks of things that have not happened yet (:55).
 pub const NEVER: i32 = -99 * TICKS_PER_MIN;
 pub const NOT_SEEN: i32 = -TICKS_PER_MIN;

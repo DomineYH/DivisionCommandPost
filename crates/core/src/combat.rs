@@ -15,7 +15,7 @@ use crate::vision::spot_now;
 /// The target of an attack: a unit itself, or what the ledger tells the built-in AI about it.
 pub struct Defender {
     pub item: &'static UnitItem,
-    pub idx: usize,
+    pub idx: Hex,
     pub str: Fx,
     pub org: Fx,
     pub ent: i32,
@@ -40,7 +40,8 @@ fn effect(str: Fx, org: Fx) -> Fx {
 
 pub fn estimate(env: &Env, s: &State, a: UnitIx, d: &Defender) -> Estimate {
     let (m, unit) = (&env.map, &s.units[a as usize]);
-    let (it, from, ter) = (item(env, s, unit), at(unit), m.ter[d.idx]);
+    let (it, from, to) = (item(env, s, unit), at(unit) as usize, d.idx as usize);
+    let ter = m.ter[to];
     let mut attack = match d.item.arm {
         0 => it.sa,
         2 => it.ha * VS_HEAVY_ARMOR,
@@ -55,7 +56,7 @@ pub fn estimate(env: &Env, s: &State, a: UnitIx, d: &Defender) -> Estimate {
     if it.arm > 0 && ter != Terrain::Plain {
         attack = attack * ARMOR_INTO_ROUGH;
     }
-    if m.raw.el[d.idx] as i32 - m.raw.el[from] as i32 > UPHILL_M {
+    if m.raw.el[to] as i32 - m.raw.el[from] as i32 > UPHILL_M {
         attack = attack * ATK_UPHILL;
     }
     if m.ter[from] == Terrain::River {
@@ -65,7 +66,7 @@ pub fn estimate(env: &Env, s: &State, a: UnitIx, d: &Defender) -> Estimate {
     let support = own(s, unit.side).filter(beside).count() as i64;
     attack = attack * (Fx::ONE + SUPPORT_EACH.mul_int(support.min(SUPPORT_MAX)));
 
-    let ground = DEF_TER[ter as usize] + if m.town[d.idx] != 0 { DEF_TOWN } else { Fx::ZERO };
+    let ground = DEF_TER[ter as usize] + if m.town[to] != 0 { DEF_TOWN } else { Fx::ZERO };
     let dug_in = Fx::ONE + DEF_ENT.mul_int((d.ent / ENT_LEVEL) as i64);
     let mut defense = d.item.df * effect(d.str, d.org) * ground * dug_in;
     if it.arm > 0 && d.item.arm == 0 {
@@ -82,23 +83,22 @@ fn retreat(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
     let unit = &s.units[u as usize];
     let (side, here, it) = (unit.side, at(unit), item(env, s, unit));
     let mut best: Option<(Fx, Hex)> = None;
-    for &to in &m.nb[here] {
-        let j = to as usize;
-        if !m.ter[j].is_land() || !passable(m, it, j) || hex_minutes(env, s, &s.units[u as usize], here, j).is_none() {
+    for &to in &m.nb[here as usize] {
+        if !m.ter[to as usize].is_land() || !passable(m, it, to) || hex_minutes(env, s, &s.units[u as usize], here, to).is_none() {
             continue;
         }
-        if own(s, side.foe()).any(|(_, e)| at(e) == j) {
+        if own(s, side.foe()).any(|(_, e)| at(e) == to) {
             continue;
         }
         let (mut nearest, mut adjacent) = (RETREAT_FAR, 0);
         for (_, c) in s.mem[side as usize].iter() {
-            let d = dist(m, j, c.idx as usize);
+            let d = dist(m, to, c.idx);
             nearest = nearest.min(d);
             adjacent += (d == 1) as i32;
         }
         let rows_back = match side {
-            Side::Attacker => m.row(here) - m.row(j),
-            Side::Defender => m.row(j) - m.row(here),
+            Side::Attacker => m.row(here) - m.row(to),
+            Side::Defender => m.row(to) - m.row(here),
         };
         let known = Fx::from_int(nearest * RETREAT_DIST - adjacent * RETREAT_ADJ);
         let score = known + s.rng.unit() + RETREAT_ROW.mul_int(rows_back as i64);
@@ -128,7 +128,7 @@ fn retreat(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
 fn seize(env: &Env, s: &mut State, a: UnitIx, to: Hex) {
     let unit = &s.units[a as usize];
     let advances = unit.alive && maneuver(item(env, s, unit).t);
-    let open = advances && hex_minutes(env, s, unit, at(unit), to as usize).is_some();
+    let open = advances && hex_minutes(env, s, unit, at(unit), to).is_some();
     let unit = &mut s.units[a as usize];
     unit.order = open.then_some(Order::Move { dest: to });
     if open {
@@ -152,7 +152,7 @@ fn attacker_losses(r: Fx) -> (Fx, Fx) {
 /// One minute of the assault of `a` on the adjacent unit `d`.
 fn assault(env: &Env, s: &mut State, out: &mut Out, a: UnitIx, d: UnitIx) {
     let target = &s.units[d as usize];
-    let (side, from) = (target.side, at(target) as Hex);
+    let (side, from) = (target.side, at(target));
     let r = estimate(env, s, a, &Defender::unit(env, s, target)).r;
     let k = (ASSAULT_K + s.rng.unit() * ASSAULT_K_SPREAD).div_int(MIN_PER_HOUR);
     if let Some(Order::Attack { on: on @ false, .. }) = &mut s.units[a as usize].order {
@@ -160,7 +160,7 @@ fn assault(env: &Env, s: &mut State, out: &mut Out, a: UnitIx, d: UnitIx) {
         out.events.push(Event::Assault { unit: a, target: d, idx: from });
     }
     // Final protective fire on the assault by one battery of the defender.
-    let formation = at(&s.units[a as usize]) as Hex;
+    let formation = at(&s.units[a as usize]);
     let ready = |(_, p): &(UnitIx, &Unit)| {
         p.mission.is_none() && s.t - p.fpf_at >= FPF_EVERY_MIN * TICKS_PER_MIN && fire_check(env, s, p, formation).is_none()
     };

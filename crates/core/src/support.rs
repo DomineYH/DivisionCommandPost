@@ -28,7 +28,7 @@ fn pick_target(env: &Env, s: &State, unit: &Unit) -> Option<Hex> {
             };
             kind * (Fx::ONE - TGT_ENT.mul_int(if x.en { TGT_ENT_LEVELS } else { 0 })) * when(x.mv, TGT_MOVING)
         });
-        let beside = own(s, unit.side).any(|(_, o)| dist(&env.map, at(o), c.idx as usize) == 1);
+        let beside = own(s, unit.side).any(|(_, o)| dist(&env.map, at(o), c.idx) == 1);
         let worth = kind * when(beside, TGT_ADJ) * when(env.map.obj_idx.contains(&c.idx), TGT_OBJ);
         (worth, c.idx)
     });
@@ -125,7 +125,7 @@ fn fire(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, mut ms: Mission) -> 
 
 /// The share of a shell's effect that reaches the unit.
 fn cover(env: &Env, s: &State, e: &Unit) -> Fx {
-    let (m, i) = (&env.map, at(e));
+    let (m, i) = (&env.map, at(e) as usize);
     let dug_in = Fx::ONE - COVER_ENT.mul_int((e.ent / ENT_LEVEL) as i64);
     let ground = COVER_TER[m.ter[i] as usize] * when(m.town[i] != 0, COVER_TOWN);
     ground * dug_in * when(item(env, s, e).arm > 0, COVER_ARMOR) * when(moving(e), COVER_MOVING)
@@ -142,7 +142,7 @@ pub fn patrol_tick(env: &Env, s: &mut State) {
         let foe = unit.side.foe();
         let rec = item(env, s, &s.units[u as usize]).t == UnitKind::Rec;
         let (radius, base) = if rec { (PATROL_RADIUS_REC, PATROL_P_REC) } else { (PATROL_RADIUS, PATROL_P) };
-        let searched = |(e, x): (UnitIx, &Unit)| Some((e, dist(&env.map, at(x), p.idx as usize))).filter(|(_, d)| *d <= radius);
+        let searched = |(e, x): (UnitIx, &Unit)| Some((e, dist(&env.map, at(x), p.idx))).filter(|(_, d)| *d <= radius);
         let near: Vec<(UnitIx, i32)> = own(s, foe).filter_map(searched).collect();
         let mut found = false;
         for (e, d) in near {
@@ -171,7 +171,7 @@ pub fn recover_tick(env: &Env, s: &mut State) {
     let harsh = s.wx.temp <= HARSH_COLD || s.wx.temp >= HARSH_HOT;
     for side in SIDES {
         let hq = branch(env, s, side, UnitKind::Hq).next().map(|(_, u)| at(u));
-        let engineers: Vec<usize> = branch(env, s, side, UnitKind::Eng).map(|(_, u)| at(u)).collect();
+        let engineers: Vec<Hex> = branch(env, s, side, UnitKind::Eng).map(|(_, u)| at(u)).collect();
         let nation = nation(env, s, side);
         for unit in s.units.iter_mut().filter(|u| u.alive && u.side == side) {
             let (it, here) = (&nation.items[unit.item as usize], at(unit));

@@ -20,14 +20,14 @@ const DAY_CURVE: [Fx; 8] = [
 ];
 
 /// One entry per three-hour turn from 06:00. The order of the draws is part of the rules.
-pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: usize) -> Vec<Wx> {
+pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: i32) -> Vec<Wx> {
     let c = &scn.clim;
     let mut wet = false;
     (0..turns)
         .map(|i| {
-            let slot = (START_HOUR as usize / 3 + i) % 8;
+            let slot = (START_HOUR / 3 + i) % 8;
             let h = slot as u8 * 3;
-            let mut temp = Fx::from_int(c.lo) + DAY_CURVE[slot].mul_int((c.hi - c.lo) as i64) + (rng.unit() - Fx::HALF).mul_int(TEMP_SPREAD);
+            let mut temp = Fx::from_int(c.lo) + DAY_CURVE[slot as usize].mul_int((c.hi - c.lo) as i64) + (rng.unit() - Fx::HALF).mul_int(TEMP_SPREAD);
             wet = rng.chance(if wet { c.keep } else { c.wet });
             let k = if wet {
                 temp -= WET_COOLING;

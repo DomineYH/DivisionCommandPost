@@ -4,7 +4,7 @@ use crate::battle::{Env, Event, Out};
 use crate::coef::*;
 use crate::fx::{Fx, round_div};
 use crate::hex::dist;
-use crate::state::{State, Unit, UnitIx};
+use crate::state::{Hex, State, Unit, UnitIx};
 use crate::types::{Nation, Side, UnitItem, UnitKind};
 
 pub fn nation(env: &Env, s: &State, side: Side) -> &'static Nation {
@@ -31,8 +31,8 @@ pub fn branch<'a>(env: &Env, s: &'a State, side: Side, t: UnitKind) -> impl Iter
 }
 
 /// The hex of a unit in the battle.
-pub fn at(u: &Unit) -> usize {
-    u.idx.expect("a living unit stands on a hex") as usize
+pub fn at(u: &Unit) -> Hex {
+    u.idx.expect("a living unit stands on a hex")
 }
 
 pub fn moving(u: &Unit) -> bool {

@@ -7,6 +7,7 @@ use rules_core::data::SHIPPED;
 use rules_core::deploy;
 use rules_core::fx::{Fx, round_div};
 use rules_core::hex::{self, prep_map};
+use rules_core::state::Hex;
 use rules_core::types::{MapId, NationId, Side};
 use rules_wasm::data::*;
 use rules_wasm::names::narrow;
@@ -109,7 +110,7 @@ fn places_and_distances_are_those_of_the_core() {
                 let items = SHIPPED.nations.iter().find(|n| n.key == key).unwrap().items;
                 for (it, k) in items.iter().zip(0..) {
                     for i in hexes() {
-                        let want = deploy::can_place(&m, side, it, i as usize, &occ);
+                        let want = deploy::can_place(&m, side, it, i as Hex, &occ);
                         assert_eq!(can_place(map, name, nation, k, i, &occ), Ok(want), "{map} {name} {nation} {} {i}", it.id);
                     }
                 }
@@ -117,7 +118,7 @@ fn places_and_distances_are_those_of_the_core() {
         }
         for a in hexes() {
             for b in hexes() {
-                assert_eq!(dist(map, a, b), Ok(hex::dist(&m, a as usize, b as usize)), "{map} {a} {b}");
+                assert_eq!(dist(map, a, b), Ok(hex::dist(&m, a as Hex, b as Hex)), "{map} {a} {b}");
             }
         }
     }

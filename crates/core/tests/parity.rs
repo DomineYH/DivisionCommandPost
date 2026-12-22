@@ -155,15 +155,15 @@ fn distances() {
         let m = prep_map(raw);
         assert_eq!(rows(&f["pairs"]).len(), 3000);
         for p in rows(&f["pairs"]) {
-            assert_eq!(dist(&m, int(&p[0]) as usize, int(&p[1]) as usize) as i64, int(&p[2]), "{} {p}", f["id"]);
+            assert_eq!(dist(&m, int(&p[0]) as Hex, int(&p[1]) as Hex) as i64, int(&p[2]), "{} {p}", f["id"]);
         }
     }
 }
 
 /// Does the line pass exactly through the middle of a hex side: cube rounding errors `dx = dz > dy` at some step?
-fn has_tie(m: &Map, a: usize, b: usize) -> bool {
-    let (a, b) = (a.min(b), a.max(b));
+fn has_tie(m: &Map, a: Hex, b: Hex) -> bool {
     let n = dist(m, a, b) as i64;
+    let (a, b) = (a.min(b) as usize, a.max(b) as usize);
     let den = 1_000_000 * n;
     (1..n).any(|i| {
         let at = |c: &[i16]| (c[a] as i64 * 1_000_000 + 1) * (n - i) + c[b] as i64 * 1_000_000 * i;
@@ -183,7 +183,7 @@ fn line_of_sight_differs_only_on_ties() {
         let m = prep_map(raw);
         let (mut off, mut ties) = (0, 0);
         for p in rows(&f["pairs"]) {
-            let (a, b) = (int(&p[0]) as usize, int(&p[1]) as usize);
+            let (a, b) = (int(&p[0]) as Hex, int(&p[1]) as Hex);
             let tie = has_tie(&m, a, b);
             ties += tie as usize;
             if los(&m, a, b) != (int(&p[3]) == 1) {
@@ -262,10 +262,10 @@ fn placeable_hexes() {
         let m = prep_map(&FIXED.maps[map_id(&f["map"])]);
         let t = FIXED.nations.iter().flat_map(|n| n.items).find(|t| key(t.mv) == f["mv"]).unwrap();
         let free = vec![0; m.n()];
-        let cells = bits((0..m.n()).map(|i| can_place(&m, side(&f["side"]), t, i, &free)));
+        let cells = bits(m.hexes().map(|i| can_place(&m, side(&f["side"]), t, i, &free)));
         assert_eq!(cells, f["cells"], "{} {} {}", f["map"], f["side"], f["mv"]);
         let taken = vec![1; m.n()];
-        assert!((0..m.n()).all(|i| !can_place(&m, side(&f["side"]), t, i, &taken)));
+        assert!(m.hexes().all(|i| !can_place(&m, side(&f["side"]), t, i, &taken)));
     }
 }
 
@@ -295,7 +295,7 @@ fn step_costs() {
         let s = &mut states[map_id(&row[0])][nation(&row[1]).key as usize];
         (s.wx.k, s.night) = (wx_kind(&row[3]), int(&row[4]) == 1);
         let (from, to) = (int(&row[5]) as usize, int(&row[6]) as usize);
-        let cost = hex_minutes(env, s, &s.units[int(&row[2]) as usize], from, to);
+        let cost = hex_minutes(env, s, &s.units[int(&row[2]) as usize], from as Hex, to as Hex);
         assert_eq!(cost.is_none(), row[7].is_null(), "{row}");
         let road = env.map.rd[from] != 0 && env.map.rd[to] != 0;
         on_road += road as i32;
@@ -357,7 +357,7 @@ fn force_ratios() {
         s.units = vec![Unit { str: quarters(&a[3]), org: quarters(&a[4]), ..unit(&a[1], &a[2]) }];
         s.units.extend(friends.iter().map(|x| unit(&x[0], &x[1])));
         let item = &nation(&d[0]).items[int(&d[1]) as usize];
-        let target = Defender { item, idx: int(&d[2]) as usize, str: quarters(&d[3]), org: quarters(&d[4]), ent: int(&d[5]) as i32 };
+        let target = Defender { item, idx: int(&d[2]) as Hex, str: quarters(&d[3]), org: quarters(&d[4]), ent: int(&d[5]) as i32 };
         let e = estimate(env, s, 0, &target);
         for (got, want) in [(e.a, &row[6]), (e.d, &row[7]), (e.r, &row[8])] {
             let off = ((got.raw() << 8) - int(want)).abs();
@@ -367,7 +367,7 @@ fn force_ratios() {
             worst = worst.max(off);
         }
         armor += (nation(&a[0]).items[int(&a[1]) as usize].arm > 0) as i32;
-        town += (env.map.town[target.idx] != 0) as i32;
+        town += (env.map.town[target.idx as usize] != 0) as i32;
         river += (env.map.ter[int(&a[2]) as usize] == Terrain::River) as i32;
         crowded += (friends.len() > 3) as i32;
     }
