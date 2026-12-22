@@ -509,7 +509,6 @@ export const ko = {
     notApplicable: "해당 없음",
     estimated: "추정",
     unsourced: "출처 미확인",
-    pageSuffix: "쪽",
     gradesTitle: "신뢰 등급",
     grades: { A: "공간사·1차 문서", B: "학술 연구", C: "2차 정리·백과" },
     estimatedNote: "추정: 자료의 수치를 그대로 쓰지 않고 계산하거나 미루어 정한 값. 신뢰 등급과 따로 붙는다.",
