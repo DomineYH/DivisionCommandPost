@@ -6,7 +6,7 @@ use crate::battle::{AiAct, AiOrder, AiReason, Battle, Reject};
 use crate::data::FIXED;
 use crate::fx::Fx;
 use crate::hex::dist;
-use crate::probe::auto_setup;
+use crate::probe::Matchup;
 use crate::replay::Command;
 use crate::rng::Rng;
 use crate::state::*;
@@ -358,7 +358,8 @@ fn c2_unidentified_contacts_differ_only_by_branch() {
 fn d5_each_side_picks_its_commander() {
     // Half an hour. Returns the orders of the AI.
     let run = |commanders, manual: &[&str]| {
-        let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, commanders);
+        let nations = [NationId::Rok, NationId::Kpa];
+        let setup = Matchup { map: MapId::Dabu, nations, seed: 12345, commanders }.auto(&FIXED, 100);
         let mut b = Battle::new(&FIXED, &setup).unwrap();
         manual.iter().for_each(|id| b.set_manual(id, true));
         steps(&mut b, 30);

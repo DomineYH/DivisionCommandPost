@@ -223,7 +223,7 @@ mod tests {
     use crate::ai::Doctrine;
     use crate::battle::Battle;
     use crate::data::{DataSet, FIXED};
-    use crate::probe::auto_setup;
+    use crate::probe::Matchup;
     use crate::types::{MapId, NationId, SIDES};
 
     /// The formula of ai.ts:53, which reads the night factor of the nation.
@@ -241,7 +241,8 @@ mod tests {
 
     /// `ratio_needed` of a unit of either side in every case: side, dark, wait.
     fn needed(data: &'static DataSet, n: NationId) -> Vec<((Side, bool, i32), Fx)> {
-        let mut b = Battle::new(data, &auto_setup(MapId::Dabu, [n; 2], 1, 100, [Commander::Manual; 2])).unwrap();
+        let matchup = Matchup { map: MapId::Dabu, nations: [n; 2], seed: 1, commanders: [Commander::Manual; 2] };
+        let mut b = Battle::new(data, &matchup.auto(&FIXED, 100)).unwrap();
         let mut out = Vec::new();
         for side in SIDES {
             let u = b.s.units.iter().position(|u| u.side == side).unwrap();

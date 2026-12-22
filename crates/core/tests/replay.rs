@@ -3,14 +3,15 @@
 use rules_core::battle::{Battle, EndReason, Setup};
 use rules_core::data::FIXED;
 use rules_core::decode::DecodeError;
-use rules_core::probe::auto_setup;
+use rules_core::probe::Matchup;
 use rules_core::replay::{Command, Input, ReplayError, TimedInput, replay_bytes, replay_end_hash, replay_end_hash_from_bytes};
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, Side};
 
 /// `u11` is a battery that the side's AI commands.
 fn setup() -> Setup {
-    auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 7, 100, [Commander::Builtin; 2])
+    let nations = [NationId::Rok, NationId::Pva];
+    Matchup { map: MapId::Baek, nations, seed: 7, commanders: [Commander::Builtin; 2] }.auto(&FIXED, 100)
 }
 
 /// The attacker alone: the battle ends in its first minute.

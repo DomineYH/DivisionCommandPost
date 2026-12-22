@@ -1,17 +1,21 @@
 //! Orders from outside, from `src/engine/battle.test.ts`: why they are refused, and that refusals change nothing.
 
 use super::kit::{MANUAL, hex as at, mini, steps};
-use crate::battle::{AiReason, Battle, Event, OffMap, Reject};
+use crate::battle::{AiReason, Battle, Event, OffMap, Reject, Setup};
 use crate::data::FIXED;
 use crate::orders::order_fire;
-use crate::probe::auto_setup;
+use crate::probe::Matchup;
 use crate::replay::{Command, Input};
 use crate::state::Commander;
 use crate::types::Side::{Attacker, Defender};
 use crate::types::{MapId, NationId};
 
+fn setup() -> Setup {
+    Matchup { map: MapId::Baek, nations: [NationId::Rok, NationId::Pva], seed: 7, commanders: MANUAL }.auto(&FIXED, 100)
+}
+
 fn battle() -> Battle {
-    Battle::new(&FIXED, &auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 7, 100, MANUAL)).unwrap()
+    Battle::new(&FIXED, &setup()).unwrap()
 }
 
 #[test]
@@ -103,7 +107,7 @@ fn hexes_off_the_map_are_errors() {
 
 #[test]
 fn a_unit_that_found_no_room_takes_no_part() {
-    let mut setup = auto_setup(MapId::Baek, [NationId::Rok, NationId::Pva], 7, 100, MANUAL);
+    let mut setup = setup();
     let (inf, gun) = (1, 10);
     setup.units[inf].idx = None;
     setup.units[gun].idx = None;
@@ -120,7 +124,8 @@ fn a_unit_that_found_no_room_takes_no_part() {
 
 #[test]
 fn ai_orders_are_taken_once_and_taking_keeps_the_hash() {
-    let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 1, 100, [Commander::Builtin; 2]);
+    let nations = [NationId::Rok, NationId::Kpa];
+    let setup = Matchup { map: MapId::Dabu, nations, seed: 1, commanders: [Commander::Builtin; 2] }.auto(&FIXED, 100);
     let [mut a, mut b] = [(); 2].map(|_| Battle::new(&FIXED, &setup).unwrap());
     let mut taken = Vec::new();
     for _ in 0..30 {

@@ -5,7 +5,7 @@ use super::kit::*;
 use crate::ai::Doctrine;
 use crate::battle::{Battle, Event, Reject};
 use crate::data::{DataSet, FIXED};
-use crate::probe::auto_setup;
+use crate::probe::Matchup;
 use crate::replay::Command;
 use crate::state::Commander;
 use crate::types::Side::{Attacker, Defender};
@@ -52,7 +52,8 @@ struct Pair {
 /// The same battle under both doctrines. After every minute the states are compared as bytes, without the head, which has
 /// the hash of the data. With `manual`, every unit is taken out of the hands of its commander.
 fn play(commander: Commander, manual: bool) -> Pair {
-    let setup = auto_setup(MapId::Dabu, [NationId::Rok, NationId::Kpa], 12345, 100, [commander; 2]);
+    let nations = [NationId::Rok, NationId::Kpa];
+    let setup = Matchup { map: MapId::Dabu, nations, seed: 12345, commanders: [commander; 2] }.auto(&FIXED, 100);
     let [mut a, mut b] = [&FIXED, &OTHER].map(|data| Battle::new(data, &setup).unwrap());
     assert_ne!(a.hash(), b.hash());
     if manual {

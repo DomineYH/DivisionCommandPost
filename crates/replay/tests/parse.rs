@@ -1,7 +1,7 @@
 //! Replay files: what they become for the core, and which are refused. Cases from `src/api/replay.test.ts`.
 
 use rules_core::data::SHIPPED;
-use rules_core::probe::auto_setup_of;
+use rules_core::probe::Matchup;
 use rules_core::replay::{Command, Input, replay_end_hash};
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, Side};
@@ -47,7 +47,8 @@ fn the_recorded_reason_of_the_end_is_kept() {
 #[test]
 fn the_setup_is_the_one_the_core_makes_itself() {
     let r = parse(SHIPPED, BAEK).unwrap();
-    let mut want = auto_setup_of(SHIPPED, MapId::Baek, [NationId::Rok, NationId::Pva], 12345, 100, [Commander::Builtin; 2]);
+    let nations = [NationId::Rok, NationId::Pva];
+    let mut want = Matchup { map: MapId::Baek, nations, seed: 12345, commanders: [Commander::Builtin; 2] }.auto(SHIPPED, 100);
     let mut count = [0; 2];
     for u in &mut want.units {
         count[u.side as usize] += 1;

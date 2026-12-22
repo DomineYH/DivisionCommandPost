@@ -3,7 +3,7 @@
 
 use rules_core::battle::{Battle, EndReason, Event, Setup};
 use rules_core::data::DataSet;
-use rules_core::probe::{attacker_credits, bought_setup_of};
+use rules_core::probe::{Matchup, attacker_credits};
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, SIDES, Side};
 use std::fmt;
@@ -32,8 +32,8 @@ pub struct Job {
 
 impl Job {
     pub fn setup(&self, data: &DataSet) -> Setup {
-        let Credits { attacker, defender } = self.credits;
-        bought_setup_of(data, self.map, self.nations, self.seed, [attacker, defender], [Commander::Builtin; 2])
+        let Job { map, nations, credits, seed } = *self;
+        Matchup { map, nations, seed, commanders: [Commander::Builtin; 2] }.bought(data, [credits.attacker, credits.defender])
     }
 }
 
