@@ -223,6 +223,49 @@ test("AA-2·AA-4: the league setup is read-only, with this battle's calls and to
   await expect(mine.getByText(/^이번 전투 호출 [1-9]\d* \/ 72회 · 토큰 [\d,]+ \/ 400,000$/)).toBeVisible();
 });
 
+// 리그전은 AI끼리의 전투다: 부대를 골라 볼 수만 있고, 명령 버튼·단축키·지도 우클릭·수동 지정이 없다(#43)
+test("AI-3: in a league battle units can be picked and read, but there is no way to order them or take them into manual", async ({ page }) => {
+  await open(page, "/battle?match=league");
+  const panel = page.getByRole("complementary", { name: t.panel });
+  const map = page.getByRole("img", { name: ko.map.label });
+  const selection = panel.getByRole("region", { name: t.selection });
+  await panel.getByRole("group", { name: t.groups }).getByRole("button", { name: "제11연대", exact: true }).click();
+  await expect(selection.getByRole("heading", { name: t.many(3) })).toBeVisible();
+  await expect(selection.getByText(t.aiCommand(t.setupModes.external))).toBeVisible();
+
+  await expect(panel.getByRole("region", { name: t.commands, exact: true })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: t.toManual, exact: true })).toHaveCount(0);
+  for (const key of ["m", "a", "f", "r"]) {
+    await page.keyboard.press(key);
+    await expect(map).toHaveAttribute("data-mode", "select");
+  }
+  // 명령을 냈다면 바로 뜨는 알림이 없고, 서버가 받은 수동 지정도 없다
+  const toast = page.getByRole("status").filter({ hasText: t.toManualToast(3) });
+  await page.keyboard.press("s");
+  await page.waitForTimeout(500);
+  await expect(toast).toHaveCount(0);
+  await map.locator("canvas").click({ button: "right" });
+  await page.waitForTimeout(500);
+  await expect(toast).toHaveCount(0);
+  await expect(selection.getByRole("heading", { name: t.many(3) })).toBeVisible();
+  await expect(selection.getByText(t.aiCommand(t.setupModes.external))).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(selection.getByText(t.leagueHelp)).toBeVisible();
+});
+
+for (const match of ["versus", "practice"])
+  test(`AI-3: the ${match} battle keeps the order buttons, the shortcuts and manual`, async ({ page }) => {
+    await open(page, `/battle?match=${match}`);
+    const panel = page.getByRole("complementary", { name: t.panel });
+    await panel.getByRole("group", { name: t.groups }).getByRole("button", { name: "제11연대", exact: true }).click();
+    await expect(panel.getByRole("region", { name: t.commands, exact: true }).getByRole("button")).toHaveCount(5);
+    await page.keyboard.press("m");
+    await expect(page.getByRole("img", { name: ko.map.label })).toHaveAttribute("data-mode", "move");
+    await page.keyboard.press("Escape");
+    await panel.getByRole("button", { name: t.toManual, exact: true }).click();
+    await expect(panel.getByText(t.manualMark, { exact: true })).toBeVisible(BUSY);
+  });
+
 test("solo: the window pauses the battle while open and closing restores the pace; an already paused battle stays paused", async ({ page }) => {
   await open(page, "/battle");
   const pause = status(page).locator(`button[aria-label="${t.pause}"]`); // 창이 열리면 바깥은 inert라 역할로 찾지 않는다

@@ -24,7 +24,7 @@ type Props = {
   onClose: () => void;
   onSelect: (ids: UnitId[]) => void;
   onFocus: (hex: Hex) => void;
-  onManual: (ids: UnitId[], manual: boolean) => void;
+  onManual?: (ids: UnitId[], manual: boolean) => void; // 없으면 수동 지정을 할 수 없는 전투(리그전)
   onPace: (p: PaceChange) => void;
 };
 
@@ -159,8 +159,8 @@ function Body({ sync, selection, s, sort, onSort, onSelect, onFocus, onManual }:
           ))}
         </div>
         <span className={styles.dim}>{t.picked(picked.length)}</span>
-        {ai && toManual.length > 0 && <Button onClick={() => onManual(toManual.map((u) => u.id), true)}>{b.toManual}</Button>}
-        {ai && toAi.length > 0 && <Button onClick={() => onManual(toAi.map((u) => u.id), false)}>{b.toAi(ai)}</Button>}
+        {ai && onManual && toManual.length > 0 && <Button onClick={() => onManual(toManual.map((u) => u.id), true)}>{b.toManual}</Button>}
+        {ai && onManual && toAi.length > 0 && <Button onClick={() => onManual(toAi.map((u) => u.id), false)}>{b.toAi(ai)}</Button>}
       </div>
       <table aria-label={t.table} className={styles.roster}>
         <thead>
@@ -243,14 +243,16 @@ function Command({ unit, ai, onManual }: { unit: OwnUnit; ai: string | null; onM
   return (
     <span className={styles.row}>
       <Badge tone={unit.manual ? "neutral" : "success"}>{unit.manual ? b.manualMark : ai}</Badge>
-      <Button
-        onClick={(e) => {
-          e.stopPropagation();
-          onManual([unit.id], !unit.manual);
-        }}
-      >
-        {unit.manual ? b.toAi(ai) : b.toManual}
-      </Button>
+      {onManual && (
+        <Button
+          onClick={(e) => {
+            e.stopPropagation();
+            onManual([unit.id], !unit.manual);
+          }}
+        >
+          {unit.manual ? b.toAi(ai) : b.toManual}
+        </Button>
+      )}
     </span>
   );
 }

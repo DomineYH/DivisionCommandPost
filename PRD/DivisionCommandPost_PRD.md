@@ -97,7 +97,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | 정찰 | 정찰 부대와 정찰대 파견으로 적을 식별한다 | 확정 |
 | 부대 표시 | 군대부호 형태의 부대 표지를 유지하고, 병력·병과·사기를 표지 옆에 표시한다 | 확정 |
 | 부대 현황 창 | 아군 전 부대를 한 창에서 보고, 정렬하고, 선택하고, 수동·자동을 바꾼다 | 확정 |
-| 지휘 방식 | 양 진영이 각자 수동, 내장 AI, 외부 AI 중 하나를 편성 화면에서 고른다. 내장 AI나 외부 AI로 지휘해도 특정 부대는 수동 지정으로 뺄 수 있다 | 확정 [#9](https://github.com/DomineYH/DivisionCommandPost/issues/9) [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
+| 지휘 방식 | 양 진영이 각자 수동, 내장 AI, 외부 AI 중 하나를 편성 화면에서 고른다. 내장 AI나 외부 AI로 지휘해도 특정 부대는 수동 지정으로 뺄 수 있다. 리그전은 예외다: 전투 중에는 지휘 방식을 바꾸지 못하고, 수동 지정과 사람의 부대 명령도 없다 | 확정 [#9](https://github.com/DomineYH/DivisionCommandPost/issues/9) [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) [#43](https://github.com/DomineYH/DivisionCommandPost/issues/43) |
 | 교리 | 진영의 교리 프로필(5장)은 내장 AI의 행동 가중치와 외부 AI 지침문에만 반영한다. 플레이어에게 강제하지 않는다 | 확정 [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
 | 승패 | 점수 = 점유한 목표 지점의 점수 합 + ⌊상대 손실 병력/800⌋. 점수 차로 승·무·패를 가르고, 점수 차 −1~+1은 무승부다(데모 규칙 유지) | 확정 [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
 
@@ -247,7 +247,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | --- | --- | --- |
 | AI-1 | 양 진영이 각자 지휘 방식을 수동, 내장 AI, 외부 AI 중에서 고른다 | P0 |
 | AI-2 | 외부 AI는 제공사(첫 출시는 Anthropic, Google), 모델, effort(네 단계로 표시)를 고른다. 사용자 본인 키로 호출한다 [#16](https://github.com/DomineYH/DivisionCommandPost/issues/16) | P0 |
-| AI-3 | 자동 지휘 중에도 특정 부대를 수동으로 빼서 직접 명령한다. 다시 자동으로 돌릴 수 있다 | P0 |
+| AI-3 | 자동 지휘 중에도 특정 부대를 수동으로 빼서 직접 명령한다. 다시 자동으로 돌릴 수 있다. 리그전에서는 할 수 없다: 순위가 AI 모델의 성적만 나타내야 한다 [#43](https://github.com/DomineYH/DivisionCommandPost/issues/43) | P0 |
 | AI-4 | AI가 내린 명령과 그 이유를 기록으로 본다 | P1 |
 | AI-5 | 외부 AI 호출이 실패하거나 늦으면 그 주기만 내장 AI가 대신한다 | P0 |
 | AI-6 | 외부 AI에게는 그 진영이 볼 수 있는 정보만 준다 | P0 |

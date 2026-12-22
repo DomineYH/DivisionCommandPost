@@ -35,13 +35,15 @@ type Props = {
   mode: MapMode;
   note: string | null;
   queue: Queue;
-  onOrder: (kind: OrderKind) => void;
-  onManual: (ids: UnitId[], manual: boolean) => void;
+  // 없으면 사람이 명령할 수 없는 전투(리그전)
+  onOrder?: (kind: OrderKind) => void;
+  onManual?: (ids: UnitId[], manual: boolean) => void;
   onSelect: (ids: UnitId[], add: boolean) => void;
   onFocus: (hex: Hex) => void;
 };
 
 export function SidePanel(p: Props) {
+  const { onOrder } = p;
   const nameOf = (id: string) => p.sync.myUnits.find((u) => u.id === id)?.name ?? "";
   return (
     <aside aria-label={t.panel} className={styles.panel}>
@@ -49,24 +51,26 @@ export function SidePanel(p: Props) {
         <Selection {...p} />
         <Groups units={p.sync.myUnits.filter((u) => u.status !== "destroyed")} onSelect={p.onSelect} />
       </Section>
-      <Section title={t.commands}>
-        <div className={styles.orders}>
-          {ORDERS.map((k) => (
-            <Button
-              key={k}
-              variant={p.mode === k ? "primary" : "secondary"}
-              aria-pressed={p.mode === k}
-              aria-keyshortcuts={t.keys[k]}
-              data-blocked={p.selected.length > 0 && ableFor(p.selected, k).length === 0}
-              onClick={() => p.onOrder(k)}
-            >
-              {ko.map.command[k]} <kbd>{t.keys[k]}</kbd>
-            </Button>
-          ))}
-        </div>
-        {p.mode !== "select" && <p role="status" className={styles.aim}>{t.aim[p.mode]}</p>}
-        {p.note && <p role="alert" className={styles.note}>{p.note}</p>}
-      </Section>
+      {onOrder && (
+        <Section title={t.commands}>
+          <div className={styles.orders}>
+            {ORDERS.map((k) => (
+              <Button
+                key={k}
+                variant={p.mode === k ? "primary" : "secondary"}
+                aria-pressed={p.mode === k}
+                aria-keyshortcuts={t.keys[k]}
+                data-blocked={p.selected.length > 0 && ableFor(p.selected, k).length === 0}
+                onClick={() => onOrder(k)}
+              >
+                {ko.map.command[k]} <kbd>{t.keys[k]}</kbd>
+              </Button>
+            ))}
+          </div>
+          {p.mode !== "select" && <p role="status" className={styles.aim}>{t.aim[p.mode]}</p>}
+          {p.note && <p role="alert" className={styles.note}>{p.note}</p>}
+        </Section>
+      )}
       <Section title={t.pending} aside={String(p.queue.count)}>
         {p.queue.count === 0 ? (
           <p className={styles.dim}>{t.noPending}</p>
@@ -132,7 +136,7 @@ function PendingRow({ label, at, dueAt }: { label: string; at: number; dueAt: nu
   );
 }
 
-function Selection({ sync, unitTypes, selected, contact, onManual, onSelect }: Props) {
+function Selection({ sync, unitTypes, selected, contact, onOrder, onManual, onSelect }: Props) {
   const ai = sync.command.setup.mode !== "manual" ? t.setupModes[sync.command.setup.mode] : null;
   if (contact)
     return (
@@ -148,22 +152,22 @@ function Selection({ sync, unitTypes, selected, contact, onManual, onSelect }: P
             {ko.map.unidentified} — {t.unidentifiedHelp}
           </p>
         )}
-        <p className={styles.dim}>{t.enemyHelp}</p>
+        {onOrder && <p className={styles.dim}>{t.enemyHelp}</p>}
       </>
     );
   if (!selected.length)
     return (
       <>
         <h3>{t.noneTitle}</h3>
-        <p className={styles.dim}>{t.noneHelp}</p>
+        <p className={styles.dim}>{onOrder ? t.noneHelp : t.leagueHelp}</p>
       </>
     );
   const toAi = selected.filter((u) => u.manual), toManual = selected.filter((u) => !u.manual);
   const command = ai && (
     <div className={styles.row}>
       <Badge tone={toManual.length ? "success" : "neutral"}>{toManual.length ? t.aiCommand(ai) : t.manualMark}</Badge>
-      {toManual.length > 0 && <Button onClick={() => onManual(toManual.map((u) => u.id), true)}>{t.toManual}</Button>}
-      {toAi.length > 0 && <Button onClick={() => onManual(toAi.map((u) => u.id), false)}>{t.toAi(ai)}</Button>}
+      {onManual && toManual.length > 0 && <Button onClick={() => onManual(toManual.map((u) => u.id), true)}>{t.toManual}</Button>}
+      {onManual && toAi.length > 0 && <Button onClick={() => onManual(toAi.map((u) => u.id), false)}>{t.toAi(ai)}</Button>}
     </div>
   );
   if (selected.length > 1) {

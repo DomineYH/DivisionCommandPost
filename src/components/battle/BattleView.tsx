@@ -149,6 +149,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   const [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const queue = queueOf(outbox, sync.pending);
+  const league = sync.kind === "league"; // 리그전은 AI끼리의 전투다: 사람은 부대를 골라 보기만 한다
   const [setups] = useState(() => createSetupBox(newId)); // 창·탭이 닫혀도 응답 못 받은 적용 명령을 지킨다
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
 
@@ -212,7 +213,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
       }
       if (k in KEY_SPEEDS) return pace({ speed: KEY_SPEEDS[k], paused: false });
       if (k === "u") return setDrawer((d) => !d);
-      if (k in KEY_ORDERS) order(KEY_ORDERS[k]);
+      if (!league && k in KEY_ORDERS) order(KEY_ORDERS[k]);
     };
   });
 
@@ -254,7 +255,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
               }}
               onContextMenu={(x) => {
                 if (mode !== "select") setMode("select");
-                else if (selected.length) issue(x.contactId ? "attack" : "move", x);
+                else if (!league && selected.length) issue(x.contactId ? "attack" : "move", x);
               }}
             />
             <div className={styles.hud}>
@@ -283,7 +284,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
                   setSelection(ids);
                 }}
                 onFocus={(hex) => setFocus({ hex })}
-                onManual={manual}
+                onManual={league ? undefined : manual}
                 onPace={pace}
               />
             </div>
@@ -299,8 +300,8 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
           mode={mode}
           note={note}
           queue={queue}
-          onOrder={order}
-          onManual={manual}
+          onOrder={league ? undefined : order}
+          onManual={league ? undefined : manual}
           onSelect={(ids, add) => {
             setContactId(null);
             setSelection((s) => (add ? [...new Set([...s, ...ids])] : ids));
