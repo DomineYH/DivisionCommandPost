@@ -165,6 +165,7 @@ type SyncBase = {
 
 export type LoadoutSync = SyncBase & {
   phase: "loadout";
+  remainingMs: number | null; // 양측에 같이 흐르는 편성 제한 시간. 넘기면 경기가 무효로 끝난다. 혼자 하는 경기(solo, practice)는 제한이 없어 null
   credits: number; // 공격측은 1.3배가 이미 곱해진 값
   submitted: boolean;
   opponentSubmitted: boolean;
@@ -472,8 +473,8 @@ export interface GameApi {
   submitDeploy(matchId: MatchId, req: DeployRequest): Promise<void>;
   sync(matchId: MatchId, req?: SyncRequest): Promise<SyncResponse>;
   control(matchId: MatchId, req: ControlRequest): Promise<CommandAck>;
-  resign(matchId: MatchId): Promise<void>;
-  replay(matchId: MatchId): Promise<Replay>; // 자료만. 재생기는 #24에서 정한다
+  resign(matchId: MatchId): Promise<void>; // 편성 단계: 누구의 패배도 아닌 무효. 배치 단계: wrong_phase. 전투 단계: 부른 쪽 패배
+  replay(matchId: MatchId): Promise<Replay>; // 자료만. 재생기는 #24에서 정한다. 전투 없이 무효로 끝난 경기는 match_ended
   aiLog(matchId: MatchId): Promise<AiLog>;
 
   // 공개 읽기 (실제: Supabase 직접 읽기)

@@ -141,12 +141,14 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
     resign(matchId) {
       const { m, side } = matchFor(matchId);
       if (m.phase === "ended") throw new ApiError("match_ended");
+      if (m.phase === "loadout") return finish(srv, m, "void", null);
       if (m.phase !== "battle") throw new ApiError("wrong_phase");
       finish(srv, m, "resign", side);
     },
     replay(matchId): Replay {
       const { m } = matchFor(matchId);
       if (m.phase !== "ended") throw new ApiError("replay_not_ready");
+      if (!m.sim) throw new ApiError("match_ended"); // 전투 없이 끝난 경기는 기록이 없다
       const side = (s: Side) => ({
         displayName: m.sides[s].displayName,
         faction: m.sides[s].faction!,
@@ -154,7 +156,7 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         deployment: m.deployment[s],
       });
       // 코어의 전투만 재생 입력·해시를 남긴다. 각본 대역(테스트)의 기록은 판이 달라 openReplay가 열지 않는다
-      const { rule, data } = m.sim!.versions;
+      const { rule, data } = m.sim.versions;
       return {
         matchId: m.id,
         ruleVersion: rule,
@@ -164,11 +166,11 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         season: m.season,
         sides: { attacker: side("attacker"), defender: side("defender") },
         commands: m.replay.map((c) => structuredClone(c)),
-        duration: m.sim?.time ?? 0,
+        duration: m.sim.time,
         end: { reason: m.end!.reason, by: m.end!.resigned },
         commanders: m.commanders ?? { attacker: m.sides.attacker.setup.mode, defender: m.sides.defender.setup.mode },
-        inputs: m.sim?.inputs() ?? [],
-        endHash: m.sim?.hash() ?? "",
+        inputs: m.sim.inputs(),
+        endHash: m.sim.hash(),
       };
     },
     aiLog(matchId) {

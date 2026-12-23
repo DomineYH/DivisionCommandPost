@@ -22,7 +22,7 @@ import type {
 import { autoDeploy, canPlace, dist } from "@/api/core";
 import { deployUnits } from "@/api/core/data";
 import { ApiError } from "@/api/errors";
-import { DEPLOY_MS, SIDES, checkSetup, creditsFor, notifyBoth, startBattle } from "@/api/fake/battle";
+import { DEPLOY_MS, ONE_PLAYER, SIDES, checkSetup, creditsFor, finish, loadoutLeft, notifyBoth, startBattle } from "@/api/fake/battle";
 import { aiLoadout, catalog, DEFAULT_MAP, deployZone, itemIndex, mapOf, typeOf } from "@/api/fake/data";
 import { newAi } from "@/api/fake/commander";
 import type { Match, RoomState } from "@/api/fake/model";
@@ -31,7 +31,6 @@ import { WasmSim } from "@/api/fake/wasmSim";
 
 // 전투 전 경로: 방, 자동 매칭, 편성, 배치.
 const KINDS: MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
-const ONE_PLAYER: MatchKind[] = ["solo", "practice"];
 const AI_FACTION: FactionId = "kpa";
 
 export function createMatch(
@@ -55,6 +54,7 @@ export function createMatch(
     mapId: spec.mapId,
     season: spec.season,
     credits: spec.credits,
+    createdAt: srv.clock.now(),
     phase: "loadout",
     sides: { attacker: side(spec.players.attacker), defender: side(spec.players.defender) },
     deploy: null,
@@ -249,6 +249,11 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
   Object.assign(m.sides[side], { faction: req.faction, loadout: req.units.map((l) => ({ ...l })), setup: req.command });
   if (SIDES.every((s) => m.sides[s].loadout)) toDeploy(srv, m, srv.clock.now());
   notifyBoth(srv, m);
+}
+
+// 양측이 제한 시간 안에 내지 않으면 무효다. 누가 내지 않았는지는 따지지 않는다
+export function loadoutTimeout(srv: FakeServer, m: Match, now: number) {
+  if (m.phase === "loadout" && loadoutLeft(m, now) === 0) finish(srv, m, "void", null);
 }
 
 // ── 배치: 방어측 먼저, 진영당 현실 5분. 빠진 부대는 서버가 코어의 자동 배치로 놓는다 ──
