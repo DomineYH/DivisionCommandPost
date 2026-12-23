@@ -20,14 +20,18 @@ function orUnavailable<T>(call: () => T): T {
 export function replayPlayer(r: Replay): ReplayPlayer {
   const core = orUnavailable(() => CoreReplay.open(JSON.stringify(r)));
   const duration = core.duration();
+  let endCheck: ReturnType<ReplayPlayer["endCheck"]> = "unknown";
   return {
     duration,
     frame(at, view) {
       // WASM에 넘기면 i32로 감기므로(2 ** 32 → 0) 그 전에 제한한다. NaN은 0분
       const minute = Math.max(0, Math.min(duration, Math.floor(at) || 0));
       const f: CoreFrame = JSON.parse(orUnavailable(() => core.frame(minute, view)));
+      // hash()는 끝까지 걷는다. 이미 끝에 있을 때만 부른다
+      if (minute === duration && endCheck === "unknown") endCheck = core.hash() === r.endHash ? "same" : "different";
       return { ...f, units: f.units.map(toBattleUnit) };
     },
     hash: () => orUnavailable(() => core.hash()),
+    endCheck: () => endCheck,
   };
 }

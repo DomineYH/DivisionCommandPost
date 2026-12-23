@@ -65,6 +65,7 @@ for (const delaySec of [0, 1] as const)
     // 실전의 끝 상태와 재생의 끝 프레임이 같다
     const last = player.frame(replay.duration, "all");
     expect(last.ended).toBe("resign");
+    expect(player.endCheck()).toBe("same");
     const live = sim.all().units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type]);
     expect(last.units.map((u) => [u.id, u.hex, u.strength, u.status, u.order.type === "attack" ? "attack" : u.order.type])).toEqual(live);
   });
@@ -134,6 +135,31 @@ test("C7: one fixed record of this version opens and replays to its expected end
   expect(player.hash()).toBe(replay.endHash);
 });
 
+test("#78: the end check is unknown until the end frame is read, then stays, and a different end hash stops nothing", async () => {
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const cases = [[replay.endHash, "same"], ["0".repeat(64), "different"], ["", "different"], ["아무 글자", "different"]] as const;
+  const played: ReplayFrame[][] = [];
+  for (const [endHash, result] of cases) {
+    const player = await openReplay({ ...replay, endHash });
+    expect(player.endCheck()).toBe("unknown");
+    player.frame(89, "all");
+    expect(player.endCheck()).toBe("unknown");
+    const end = player.frame(90, "attacker");
+    expect(player.endCheck()).toBe(result);
+    played.push([end, player.frame(10, "all"), player.frame(90, "all")]);
+    expect(player.endCheck()).toBe(result);
+    player.frame(10, "all");
+    expect(player.endCheck()).toBe(result);
+  }
+  for (const frames of played) expect(frames).toEqual(played[0]);
+});
+
+test("#78: a record without an end hash is refused", async () => {
+  const replay: Partial<Replay> = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  delete replay.endHash;
+  expect(await reject(openReplay(replay as Replay))).toEqual(["unavailable", "field"]);
+});
+
 test("seeking outside the record or between minutes stops at a whole minute of the record", async () => {
   const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
   const player = await openReplay(replay);
@@ -157,6 +183,9 @@ test("a record that goes on after its battle has ended plays up to the end and i
   // 양측이 부대를 놓지 않은 판은 첫 분에 끝난다
   for (const side of [replay.sides.attacker, replay.sides.defender]) side.deployment = [];
   const player = await openReplay({ ...replay, inputs: [] });
+  // 이 기록은 끝까지 걸으면 거부된다. 열리고 대조 결과를 읽을 수 있으니 여기까지 걷지 않았다(#78)
+  expect(player.endCheck()).toBe("unknown");
   expect(player.frame(1, "all").at).toBe(1);
   for (const call of [() => player.frame(2, "all"), () => player.hash()]) expect(call).toThrow(expect.objectContaining({ code: "unavailable", detail: "ended" }));
+  expect(player.endCheck()).toBe("unknown");
 });

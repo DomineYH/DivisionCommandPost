@@ -293,7 +293,9 @@ export type ReplayFrame = {
 export interface ReplayPlayer {
   readonly duration: GameMinute;
   frame(at: GameMinute, view: ReplayView): ReplayFrame; // 동기. 뒤로 가면 가까운 저장점에서 다시 돈다
-  hash(): string; // 끝 상태 해시. Replay.endHash와 같아야 하지만 재생기가 스스로 대조하지는 않는다(후속 #60)
+  hash(): string; // 끝 상태 해시. 끝까지 걷는다
+  // 끝 상태 해시와 Replay.endHash의 대조. 끝 프레임(at = duration)을 읽기 전에는 unknown이고, 읽은 뒤에는 되감아도 결과가 남는다. 걷지 않는다
+  endCheck(): "unknown" | "same" | "different";
 }
 
 // ── 외부 AI 기록 (본인 진영) ──
