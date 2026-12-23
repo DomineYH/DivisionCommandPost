@@ -57,7 +57,7 @@ for (const delaySec of [0, 1] as const)
     expect(attacked).toBe(true); // 방어측 사람이 접촉 번호로 공격 명령을 냈다
     const kinds = new Set(replay.inputs.map((x) => x.kind));
     expect([...kinds].sort()).toEqual(expect.arrayContaining(["commander", "manual", "order"]));
-    expect(replay).toMatchObject({ ruleVersion: "core-2", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
+    expect(replay).toMatchObject({ ruleVersion: "core-3", end: { reason: "resign", by: "defender" }, commanders: { attacker: "external", defender: "builtin" } });
     expect(replay.duration).toBe(sim.time);
     expect(replay.endHash).toBe(sim.hash());
     const player = await openReplay(replay);
@@ -72,7 +72,7 @@ for (const delaySec of [0, 1] as const)
 
 // engines 검사가 네이티브와 WASM에서 끝 해시를 맞추는 실전 기록. 규칙·자료가 바뀌면 `npm run data`가 다시 쓴다(UPDATE_CORE_FIXTURES=1)
 test("the fixed record of a served battle is what the fake server gives out, human orders and an aim included", async () => {
-  const file = "crates/replay/fixtures/replay-served-core-2.json", { replay } = await liveBattle(1, 150);
+  const file = "crates/replay/fixtures/replay-served-core-3.json", { replay } = await liveBattle(1, 150);
   if (process.env.UPDATE_CORE_FIXTURES) writeFileSync(file, JSON.stringify(replay, null, 2) + "\n");
   expect(replay).toEqual(JSON.parse(readFileSync(file, "utf8")));
   const human = replay.commands.filter((c) => c.issuer === "human").map((c) => c.command.type);
@@ -128,15 +128,15 @@ test("C7: a record from another rule or data version is refused: the TypeScript 
 
 test("C7: one fixed record of this version opens and replays to its expected end hash", async () => {
   // 고정 기록(다부동, 시드 3, 90분 공격측 기권)은 engines 검사의 것 하나다. 규칙·자료가 바뀌면 그 기록을 새로 만든다
-  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
-  expect(replay).toMatchObject({ ruleVersion: "core-2", duration: 90, end: { reason: "resign" } });
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-3.json", "utf8"));
+  expect(replay).toMatchObject({ ruleVersion: "core-3", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("c17d9e42f3f00f266c363c14b7805dc2cc582c5286a7c188826115a6ce616245");
+  expect(player.hash()).toBe("6c8d7a82573124aafa9a94d9c7704acd451451f0cc3e1c689c2f3cf20abac3f2");
   expect(player.hash()).toBe(replay.endHash);
 });
 
 test("#78: the end check is unknown until the end frame is read, then stays, and a different end hash stops nothing", async () => {
-  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-3.json", "utf8"));
   const cases = [[replay.endHash, "same"], ["0".repeat(64), "different"], ["", "different"], ["아무 글자", "different"]] as const;
   const played: ReplayFrame[][] = [];
   for (const [endHash, result] of cases) {
@@ -155,13 +155,13 @@ test("#78: the end check is unknown until the end frame is read, then stays, and
 });
 
 test("#78: a record without an end hash is refused", async () => {
-  const replay: Partial<Replay> = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const replay: Partial<Replay> = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-3.json", "utf8"));
   delete replay.endHash;
   expect(await reject(openReplay(replay as Replay))).toEqual(["unavailable", "field"]);
 });
 
 test("seeking outside the record or between minutes stops at a whole minute of the record", async () => {
-  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-2.json", "utf8"));
+  const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-3.json", "utf8"));
   const player = await openReplay(replay);
   // WASM 경계의 i32 변환은 2 ** 32를 0으로, 5 - 2 ** 32를 5로 감는다
   const seeks = [[2 ** 32, 90], [Infinity, 90], [91, 90], [5 - 2 ** 32, 0], [-1, 0], [-0.5, 0], [NaN, 0], [59.9, 59]];

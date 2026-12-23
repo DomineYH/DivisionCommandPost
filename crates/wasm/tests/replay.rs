@@ -9,9 +9,9 @@ use rules_core::types::SIDES;
 use rules_wasm::replay::Replay;
 use serde_json::{Value, json};
 
-const DABU: &str = include_str!("../../replay/fixtures/replay-dabu-core-2.json");
-const BAEK: &str = include_str!("../../replay/fixtures/replay-baek-core-2.json");
-const ORDERS: &str = include_str!("../../replay/fixtures/replay-orders-core-2.json");
+const DABU: &str = include_str!("../../replay/fixtures/replay-dabu-core-3.json");
+const BAEK: &str = include_str!("../../replay/fixtures/replay-baek-core-3.json");
+const ORDERS: &str = include_str!("../../replay/fixtures/replay-orders-core-3.json");
 const VIEWS: [&str; 3] = ["attacker", "defender", "all"];
 
 fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, &'static str> {
@@ -141,7 +141,7 @@ fn inputs_are_taken_once_also_in_the_minute_of_a_saved_state() {
 #[test]
 fn records_that_cannot_be_played_are_refused_when_opened() {
     let refused = |change: &dyn Fn(&mut Value)| with(change).err();
-    for version in ["demo-engine-1", "core-1", "fake-script-1"] {
+    for version in ["demo-engine-1", "core-1", "core-2", "fake-script-1"] {
         assert_eq!(refused(&|r| r["ruleVersion"] = json!(version)), Some("version"), "{version}");
     }
     assert_eq!(refused(&|r| r["dataVersion"] = json!("demo-data-1")), Some("version"));

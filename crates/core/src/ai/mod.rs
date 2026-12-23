@@ -2,6 +2,7 @@
 //! the ledger of contacts and the ghosts. It never reads the enemy's units.
 
 mod doctrine;
+mod infiltrate;
 mod think;
 
 use crate::battle::{AiAct, AiOrder, AiReason, Env, Out};
@@ -55,8 +56,11 @@ pub fn assign(env: &Env, s: &mut State, side: Side) {
         }
         let reachable = |k: usize| it.mv == Mobility::Foot || passable(m, it, m.obj_idx[k]);
         let open = (0..sent.len()).filter(|&k| s.obj_owner[k] != side && reachable(k));
+        // The attacker comes from row 0, so the row of an objective is how deep it lies.
+        let deep = infiltrate::infiltrates(env, s, u);
         let worth = |&k: &usize| {
-            m.raw.objs[k].vp * ASSIGN_VP - dist(m, here, m.obj_idx[k]) * ASSIGN_DIST - sent[k] * ASSIGN_CNT
+            let way = if deep { m.row(m.obj_idx[k]) } else { -dist(m, here, m.obj_idx[k]) };
+            m.raw.objs[k].vp * ASSIGN_VP + way * ASSIGN_DIST - sent[k] * ASSIGN_CNT
         };
         targets[u as usize] = if let Some(k) = best_by(open, worth) {
             sent[k] += 1;

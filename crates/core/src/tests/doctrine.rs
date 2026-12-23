@@ -3,13 +3,13 @@
 
 use super::kit::*;
 use crate::ai::Doctrine;
-use crate::battle::{Battle, Event, Reject};
+use crate::battle::{AiReason, Battle, Event, Reject};
 use crate::data::{DataSet, FIXED};
 use crate::probe::Matchup;
 use crate::replay::Command;
 use crate::state::Commander;
 use crate::types::Side::{Attacker, Defender};
-use crate::types::{MapId, NationId, Side};
+use crate::types::{MapId, NationId, SIDES, Side};
 
 /// `FIXED` with another doctrine in every field, its nations being the same.
 static OTHER: DataSet = DataSet { doctrine: &[HIGH; 4], ..FIXED };
@@ -57,7 +57,11 @@ fn play(commander: Commander, manual: bool) -> Pair {
     let [mut a, mut b] = [&FIXED, &OTHER].map(|data| Battle::new(data, &setup).unwrap());
     assert_ne!(a.hash(), b.hash());
     if manual {
-        setup.units.iter().for_each(|u| [&mut a, &mut b].into_iter().for_each(|x| x.set_manual(&u.id, true)));
+        for x in [&mut a, &mut b] {
+            setup.units.iter().for_each(|u| x.set_manual(&u.id, true));
+            // The AI assigned targets when the battle was made. Now it has no unit to assign one to.
+            SIDES.into_iter().for_each(|side| x.set_commander(side, commander));
+        }
     }
     let mut pair = Pair { differ: None, replies: Vec::new(), events: Vec::new() };
     for minute in 0..960 {
@@ -109,4 +113,43 @@ fn units_under_manual_command_of_the_built_in_ai_meet_the_same_battle_under_any_
 #[test]
 fn the_built_in_ai_fights_otherwise_under_another_doctrine() {
     assert!(play(Commander::Builtin, false).differ.is_some());
+}
+
+/// `FIXED` with nothing found of any nation but how the attacker (ROK) and the defender (KPA) infiltrate.
+macro_rules! infiltration {
+    ($attacker:expr, $defender:expr) => {{
+        const NONE: Doctrine = Doctrine::new(None, None, None, None, None, None);
+        const ROK: Doctrine = Doctrine::new(None, $attacker, None, None, None, None);
+        const KPA: Doctrine = Doctrine::new(None, $defender, None, None, None, None);
+        static DATA: DataSet = DataSet { doctrine: &[ROK, KPA, NONE, NONE], ..FIXED };
+        &DATA
+    }};
+}
+pub(super) static INFILTRATING: &DataSet = infiltration!(Some(2), None);
+
+/// Ten hours between two built-in AIs, once without a finding and once under `data`: whether the states ever differ, and
+/// how often each battle has the reason to infiltrate.
+fn beside_no_finding(data: &'static DataSet) -> (bool, [usize; 2]) {
+    let setup = Matchup { map: MapId::Dabu, nations: [NationId::Rok, NationId::Kpa], seed: 12345, commanders: [Commander::Builtin; 2] };
+    let setup = setup.auto(&FIXED, 100);
+    let mut pair = [infiltration!(None, None), data].map(|data| Battle::new(data, &setup).unwrap());
+    let mut differ = pair[0].s != pair[1].s;
+    for _ in 0..600 {
+        pair.iter_mut().for_each(Battle::step);
+        differ |= pair[0].s != pair[1].s;
+    }
+    (differ, pair.map(|mut b| b.take_ai_orders().iter().filter(|o| o.reason == AiReason::Infiltrate).count()))
+}
+
+#[test]
+fn an_attacker_of_the_high_grade_infiltrates() {
+    let (differ, [without, with]) = beside_no_finding(INFILTRATING);
+    assert!(differ && without == 0 && with > 0, "{differ} {without} {with}");
+}
+
+#[test]
+fn a_lower_grade_or_a_defender_of_the_high_grade_fights_as_without_a_finding() {
+    for data in [infiltration!(Some(0), None), infiltration!(Some(1), None), infiltration!(None, Some(2))] {
+        assert_eq!(beside_no_finding(data), (false, [0, 0]));
+    }
 }

@@ -1,0 +1,80 @@
+//! Infiltration: under a doctrine of the high grade the first battalion of an attacking infantry regiment fights at the
+//! front, and the others go past the enemy to the objectives in the rear.
+
+use super::doctrine::Grade;
+use super::*;
+use crate::path::{path_around, start_of};
+
+/// By the order of the units, not of those still alive: the others do not take the place of a first battalion that is lost.
+pub fn infiltrates(env: &Env, s: &State, u: UnitIx) -> bool {
+    let unit = &s.units[u as usize];
+    unit.side == Side::Attacker
+        && env.data.doctrine[nation(env, s, unit.side).key as usize].infiltration == Some(Grade::High)
+        && item(env, s, unit).t == UnitKind::Inf
+        && s.units[..u as usize].iter().any(|x| x.side == unit.side && x.grp == unit.grp)
+}
+
+/// Goes to `to`, or up to it if the ledger has a contact there. The way of the unit stands unless a contact touches it.
+/// False if there is no way around.
+pub fn go_around(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, to: Hex) -> bool {
+    let m = &env.map;
+    let unit = &s.units[u as usize];
+    let known: Vec<Hex> = contacts(s, unit.side).map(|(_, c)| c.idx).collect();
+    let held = known.contains(&to);
+    let there = |i: Hex| i == to || held && dist(m, i, to) == 1;
+    let touched = |i: Hex| known.iter().any(|&c| c != to && dist(m, i, c) <= 1);
+    let start = start_of(unit);
+    // Arrival comes first: the old way may go on along the enemy.
+    let path = if there(start) {
+        Vec::new()
+    } else if unit.path.last().is_some_and(|&i| there(i)) && !unit.path.iter().any(|&i| touched(i)) {
+        return true;
+    } else if let Some(path) = path_around(env, s, u, to, held) {
+        path
+    } else {
+        return false;
+    };
+    let dest = path.last().copied();
+    let unit = &mut s.units[u as usize];
+    unit.order = dest.map(|dest| Order::Move { dest });
+    if path != unit.path {
+        unit.path = path;
+        note(s, out, u, AiReason::Infiltrate, AiAct::Move(dest.unwrap_or(start)));
+    }
+    true
+}
+
+/// Whether the march of the unit ends on `to` or, if the ledger has a contact there, beside it, with nothing left to go
+/// once the step under way does.
+pub fn ends_right(env: &Env, s: &State, u: UnitIx, to: Hex) -> bool {
+    let unit = &s.units[u as usize];
+    let held = contacts(s, unit.side).any(|(_, c)| c.idx == to);
+    let there = |i: Hex| i == to || held && dist(&env.map, i, to) == 1;
+    let start = start_of(unit);
+    match unit.path.last() {
+        None => there(start) && unit.order.is_none(),
+        Some(&dest) => there(dest) && !there(start) && unit.order == Some(Order::Move { dest }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::battle::Battle;
+    use crate::data::SHIPPED;
+    use crate::probe::Matchup;
+    use crate::types::{MapId, NationId};
+
+    /// `think` asserts it at every decision to infiltrate, in debug builds only.
+    #[test]
+    fn a_march_past_the_enemy_ends_on_the_objective_or_beside_the_enemy_on_it() {
+        assert!(cfg!(debug_assertions));
+        for attacker in [NationId::Kpa, NationId::Pva, NationId::Ija] {
+            let nations = [attacker, NationId::Kpa];
+            let matchup = Matchup { map: MapId::Baek, nations, seed: 0, commanders: [Commander::Builtin; 2] };
+            let mut b = Battle::new(SHIPPED, &matchup.auto(SHIPPED, 100)).unwrap();
+            (0..480).for_each(|_| b.step());
+            assert!(b.take_ai_orders().iter().any(|o| o.reason == AiReason::Infiltrate), "{attacker:?}");
+        }
+    }
+}

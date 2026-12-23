@@ -30,5 +30,5 @@ test("an ended battle's record is the core's: its rule version and its 64-digit 
   await page.goto("/replay?match=past-1");
   await expect(page.locator("output").filter({ hasText: ko.replay.clock(0, 180) })).toBeVisible();
   const record = JSON.parse((await page.locator("html").getAttribute("data-record"))!);
-  expect(record).toMatchObject({ matchId: "past-1", ruleVersion: "core-2", duration: 180, endHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+  expect(record).toMatchObject({ matchId: "past-1", ruleVersion: "core-3", duration: 180, endHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
 });

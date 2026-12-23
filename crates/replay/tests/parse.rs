@@ -8,8 +8,8 @@ use rules_core::types::{MapId, NationId, Side};
 use rules_replay::{ParseError, Replay, parse};
 use serde_json::{Value, json};
 
-const DABU: &str = include_str!("../fixtures/replay-dabu-core-2.json");
-const BAEK: &str = include_str!("../fixtures/replay-baek-core-2.json");
+const DABU: &str = include_str!("../fixtures/replay-dabu-core-3.json");
+const BAEK: &str = include_str!("../fixtures/replay-baek-core-3.json");
 
 /// The shorter fixed replay with one change.
 fn with(change: impl FnOnce(&mut Value)) -> Result<Replay, ParseError> {

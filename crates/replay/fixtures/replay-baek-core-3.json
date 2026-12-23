@@ -9,11 +9,11 @@
     "by": null,
     "reason": "time"
   },
-  "endHash": "17f8e0398212070975de2340d102c42a1c13d6e977b4c68538b4df4a2b1389a8",
+  "endHash": "312ecd730ff128169b8e56b61306fb6528357cd602a65dd367f143b5e4e7a6ad",
   "inputs": [],
   "mapId": "baek",
   "matchId": "match-baek-36h",
-  "ruleVersion": "core-2",
+  "ruleVersion": "core-3",
   "season": "autumn",
   "seed": 12345,
   "sides": {

@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 test("the setup file loads the WASM build: its versions are those of the rules core", () => {
-  expect(versions()).toEqual({ rule: "core-2", data: expect.stringMatching(/^[0-9a-f]{64}$/), stateFormat: 2 });
+  expect(versions()).toEqual({ rule: "core-3", data: expect.stringMatching(/^[0-9a-f]{64}$/), stateFormat: 2 });
 });
 
 // 아직 싣지 않은 글루를 새로 얻는다. 나머지는 실제 글루 그대로다
@@ -30,7 +30,7 @@ test("ready() fetches the .wasm once, however many calls wait for it", async () 
   await Promise.all([core.ready(), core.ready()]);
   await core.ready();
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(core.versions().rule).toBe("core-2");
+  expect(core.versions().rule).toBe("core-3");
 });
 
 test("a failed load rejects as unavailable and the next call tries again (H10)", async () => {
@@ -40,5 +40,5 @@ test("a failed load rejects as unavailable and the next call tries again (H10)",
   await expect(core.ready()).rejects.toMatchObject({ name: "ApiError", code: "unavailable" });
   await core.ready();
   expect(fetch).toHaveBeenCalledTimes(2);
-  expect(core.versions().rule).toBe("core-2");
+  expect(core.versions().rule).toBe("core-3");
 });

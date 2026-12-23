@@ -20,7 +20,7 @@ use crate::weather::env_at;
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
 
-pub const RULE_VERSION: &str = "core-2";
+pub const RULE_VERSION: &str = "core-3";
 pub const STATE_FORMAT: u16 = 2;
 const MAGIC: &[u8; 4] = b"DCPS";
 

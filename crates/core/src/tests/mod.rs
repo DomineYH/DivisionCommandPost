@@ -9,6 +9,7 @@ mod knowledge;
 mod layout;
 mod leaks;
 mod movement;
+mod path;
 mod save;
 mod save_sweep;
 mod sight;

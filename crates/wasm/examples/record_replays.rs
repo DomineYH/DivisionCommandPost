@@ -99,7 +99,7 @@ fn named(mut r: Value, match_id: &str, season: &str) -> Value {
 /// Two built-in AIs, until one side has nothing left that holds ground.
 fn annihilation() -> Value {
     let nations = ["pva", "rok"];
-    let setup = setup("hoeng", nations, picks(nations, [130, 20]), ["builtin"; 2], 4);
+    let setup = setup("hoeng", nations, picks(nations, [130, 20]), ["builtin"; 2], 7);
     let mut b = Live::new(&setup.to_string()).unwrap();
     while b.ended().is_empty() {
         b.step();

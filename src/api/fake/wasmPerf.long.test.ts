@@ -6,7 +6,7 @@ import { Live, Replay as Player } from "@/api/core";
 
 const out = process.env.PERF_OUT;
 const log = (s: string) => appendFileSync(out!, s + "\n");
-const record = JSON.parse(readFileSync("crates/replay/fixtures/replay-orders-core-2.json", "utf8"));
+const record = JSON.parse(readFileSync("crates/replay/fixtures/replay-orders-core-3.json", "utf8"));
 const setup = JSON.stringify({ ...record, seed: 12345, commanders: { attacker: "builtin", defender: "builtin" }, inputs: [] });
 const SIDES = ["attacker", "defender"];
 const RUNS = 3;
@@ -51,7 +51,7 @@ test.skipIf(!out)("cost of the calls that catch up one 36-hour battle", () => {
 }, 60_000);
 
 test.skipIf(!out)("cost of walking a 36-hour replay to its end and of one frame", () => {
-  const text = readFileSync("crates/replay/fixtures/replay-baek-core-2.json", "utf8");
+  const text = readFileSync("crates/replay/fixtures/replay-baek-core-3.json", "utf8");
   const time = (f: () => unknown) => {
     const t0 = performance.now();
     f();

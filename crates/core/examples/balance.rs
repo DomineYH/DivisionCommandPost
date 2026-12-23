@@ -35,7 +35,7 @@ const TRIALS: [[Credits; 2]; 2] = [
     [Credits { attacker: attacker_credits(88), ..CREDITS }, Credits { attacker: attacker_credits(77), ..CREDITS }],
     [Credits { defender: 80, ..CREDITS }, Credits { defender: 60, ..CREDITS }],
 ];
-const TRIAL_GAMES: u32 = 50;
+const TRIAL_GAMES: u32 = 200;
 const MOMENTS: [i32; 5] = [180, 360, 720, 1440, DUR_MIN];
 
 /// All games of one pair on one map.
