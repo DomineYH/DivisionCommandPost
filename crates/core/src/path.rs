@@ -168,7 +168,8 @@ fn search(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool, [beside, t
             break;
         }
         for &j in &m.nb[i as usize] {
-            if blocked[j as usize] {
+            // No step takes less than no time, so a hex reached by now cannot be reached sooner from here.
+            if blocked[j as usize] || best[j as usize].is_some_and(|b| b <= d) {
                 continue;
             }
             let Some(cost) = hex_minutes(env, s, unit, i, j) else { continue };
