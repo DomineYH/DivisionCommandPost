@@ -510,9 +510,12 @@ export const ko = {
     notApplicable: "해당 없음",
     estimated: "추정",
     unsourced: "출처 미확인",
+    ruled: "게임 규칙 값",
+    ruleReasons: { structure: "구조 값", no_formula: "식 없음", no_record: "조사 기록 없음", from_rules: "게임 규칙 값에서 계산" },
     gradesTitle: "신뢰 등급",
     grades: { A: "공간사·1차 문서", B: "학술 연구", C: "2차 정리·백과" },
     estimatedNote: "추정: 자료의 수치를 그대로 쓰지 않고 계산하거나 미루어 정한 값. 신뢰 등급과 따로 붙는다.",
+    ruledNote: "게임 규칙 값: 역사 출처가 있을 수 없거나 조사 기록이 없어, 게임이 정한 값. 그 사유를 옆에 적는다.",
   },
   settings: { title: "설정" },
   map: {

@@ -1,10 +1,11 @@
-import type { Branch, CommandRejectReason, EndReason, FactionId, GameMinute, Hex, ObjectiveState, ReplayInput, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
+import type { Basis, Branch, CommandRejectReason, EndReason, FactionId, GameMinute, Hex, ObjectiveState, ReplayInput, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
 import type { TruthSim } from "@/api/fake/fromTruth";
 import type { Level, RawEvent, Sighting, SimAiOrder, SimCommand, SimUnit, Truth } from "@/api/fake/sim";
 
 // 테스트 대역: 정확히 짠 전환(몇 분에 미식별, 몇 분에 식별…)으로 안개·지연·누설을 시험한다(계획 7장 K2).
 // 운영 경로(rooms.ts, seed.ts)는 import하지 않는다(boundary.test.ts). 부대 종류도 대역 전용이다(병력 2400 보병 등).
-const stat = <T = number>(value: T) => ({ value, estimated: false, sources: [] });
+const basis: Basis = { estimated: false, sources: [], rule: null };
+const stat = <T = number>(value: T) => ({ value, ...basis });
 type Spec = [key: string, name: string, branch: Branch, size: string, men: number, spot: number, rng: number, ammo: number | null];
 const SPECS: Spec[] = [
   ["hq", "사단 본부", "hq", "XX", 600, 4, 0, null],
@@ -14,7 +15,7 @@ const SPECS: Spec[] = [
 ];
 const TYPES: UnitType[] = (["rok", "kpa"] as FactionId[]).flatMap((faction) =>
   SPECS.map(([key, name, branch, size, men, spot, rng, ammo]) => ({
-    id: `${faction}-${key}` as UnitTypeId, faction, name, branch, size, organization: "", description: "", cost: 0, cap: 0, units: 1,
+    id: `${faction}-${key}` as UnitTypeId, faction, name, branch, size, organization: "", description: "", cost: 0, costBasis: basis, cap: 0, capBasis: basis, units: 1,
     stats: {
       strength: stat(men), softAttack: stat(1), hardAttack: stat(1), defense: stat(1), mobility: stat("도보"),
       detection: stat(spot), range: stat(rng), ammo: ammo === null ? null : stat(ammo),

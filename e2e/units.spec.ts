@@ -22,7 +22,11 @@ const CITED: { name: string; unit: string; key: StatKey; estimated: boolean; sou
   { name: "records that point at the same page show one source line", unit: "pva-reg", key: "softAttack", estimated: true, sources: [PVA_011] },
   { name: "one source cited at different pages keeps a line for each page", unit: "kpa-at", key: "hardAttack", estimated: false, sources: [KPA_064, KPA_005, KPA_051] },
 ];
-const UNSOURCED = { unit: "rok-reg", key: "softAttack" as StatKey };
+const RULED: { unit: string; key: StatKey; reason: string }[] = [
+  { unit: "rok-reg", key: "softAttack", reason: "조사 기록 없음" },
+  { unit: "rok-reg", key: "detection", reason: "식 없음" },
+  { unit: "rok-reg", key: "range", reason: "구조 값" },
+];
 
 const statRow = (page: Page, key: StatKey) =>
   page
@@ -45,7 +49,7 @@ test("OR-5: a unit entry shows its stats, description and sources", async ({ pag
     await expect(row).toHaveCount(1);
     await expect(row.getByRole("cell")).not.toBeEmpty();
   }
-  await expect(statRow(page, "strength")).toContainText(t.unsourced);
+  await expect(statRow(page, "strength")).toContainText("게임 규칙 값 조사 기록 없음");
 });
 
 for (const { name, unit, key, estimated, sources } of CITED) {
@@ -59,18 +63,38 @@ for (const { name, unit, key, estimated, sources } of CITED) {
   });
 }
 
-test("a value without sources says the source is unconfirmed", async ({ page }) => {
-  await page.goto(`/units?unit=${UNSOURCED.unit}`);
-  const row = statRow(page, UNSOURCED.key);
-  await expect(row).toContainText(t.unsourced);
-  await expect(row.getByRole("listitem")).toHaveCount(0);
+test("a game rule value says so with its reason, not that its source is unconfirmed", async ({ page }) => {
+  for (const { unit, key, reason } of RULED) {
+    await page.goto(`/units?unit=${unit}`);
+    const row = statRow(page, key);
+    await expect(row).toContainText(`게임 규칙 값 ${reason}`);
+    await expect(row.getByRole("listitem")).toHaveCount(0);
+    await expect(page.getByRole("article")).not.toContainText("출처 미확인");
+  }
 });
 
-test("the screen explains the grades and the estimate mark", async ({ page }) => {
+test("the cost and the cap show their sources, or that they are game rule values", async ({ page }) => {
+  const fact = (term: string) => page.getByRole("article").locator("dt", { hasText: term }).locator("xpath=following-sibling::dd[1]");
+  await page.goto("/units?unit=rok-reg");
+  await expect(fact(t.cost)).toContainText(/^18/);
+  await expect(fact(t.cost).getByText(t.estimated, { exact: true })).toHaveCount(1);
+  await expect(fact(t.cost).getByRole("listitem")).toHaveText([`${ROK_003.grade} ${ROK_003.cite}, ${ROK_003.page}`]);
+  await expect(fact(t.cap)).toContainText(/^3/);
+  await expect(fact(t.cap).getByRole("listitem")).toHaveCount(1);
+
+  await page.goto("/units?unit=rok-at");
+  await expect(fact(t.cost)).toHaveText("4 게임 규칙 값 게임 규칙 값에서 계산");
+  await expect(fact(t.cap)).toHaveText("2 게임 규칙 값 조사 기록 없음");
+  await page.goto("/units?unit=rok-hq");
+  await expect(fact(t.cost)).toHaveText("0 게임 규칙 값 구조 값");
+});
+
+test("the screen explains the grades, the estimate mark and the game rule values", async ({ page }) => {
   await page.goto("/units");
   const legend = page.getByRole("region", { name: t.gradesTitle });
   for (const def of Object.values(t.grades)) await expect(legend).toContainText(def);
   await expect(legend).toContainText(t.estimatedNote);
+  await expect(legend).toContainText("게임 규칙 값: 역사 출처가 있을 수 없거나 조사 기록이 없어, 게임이 정한 값");
 });
 
 test("/units?unit=<id> opens that entry and the list keeps the URL in step", async ({ page }) => {

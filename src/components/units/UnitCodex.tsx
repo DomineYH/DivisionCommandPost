@@ -62,9 +62,13 @@ export function UnitCodex() {
             <dt>{t.organization}</dt>
             <dd>{unit.organization}</dd>
             <dt>{t.cost}</dt>
-            <dd>{unit.cost}</dd>
+            <dd>
+              <StatValue stat={{ value: unit.cost, ...unit.costBasis }} />
+            </dd>
             <dt>{t.cap}</dt>
-            <dd>{unit.cap}</dd>
+            <dd>
+              <StatValue stat={{ value: unit.cap, ...unit.capBasis }} />
+            </dd>
           </dl>
           <Table>
             <caption>{t.statsCaption}</caption>
@@ -93,6 +97,7 @@ export function UnitCodex() {
             ))}
           </dl>
           <p className={styles.note}>{t.estimatedNote}</p>
+          <p className={styles.note}>{t.ruledNote}</p>
         </Panel>
       </div>
     </div>
