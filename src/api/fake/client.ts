@@ -138,9 +138,10 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
       const { m, side, userId, now } = matchFor(matchId, req?.as);
       return control(srv, m, side, userId, req, now);
     },
-    resign(matchId) {
+    resign(matchId, req) {
       const { m, side } = matchFor(matchId);
       if (m.phase === "ended") throw new ApiError("match_ended");
+      if (req && m.phase !== req.during) throw new ApiError("wrong_phase");
       if (m.phase === "loadout") return finish(srv, m, "void", null);
       if (m.phase !== "battle") throw new ApiError("wrong_phase");
       finish(srv, m, "resign", side);

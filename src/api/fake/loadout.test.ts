@@ -135,3 +135,43 @@ test("resigning during deploy is still refused, and in battle it is still the ca
   await a.resign(matchId);
   expect(await a.sync(matchId)).toMatchObject({ phase: "ended", result: { endReason: "resign", verdict: "loss" } });
 });
+
+// 상대의 두 번째 제출과 나가기의 경합: 화면은 아직 편성 단계로 알고 있다
+test("leaving the loadout just after the opponent's submission started a league battle is refused, and the battle goes on with nobody's record touched", async () => {
+  const { clock, atk, def, matchId } = await roomMatch("league");
+  const standard = (await atk.catalog()).standardLoadouts;
+  const command = { mode: "external", provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium", intervalMin: 30, callCap: 72, tokenCap: 400_000 } as const;
+  const enter = async (api: GameApi, faction: "rok" | "kpa") => {
+    await api.putKey("anthropic", "test-key-0123456789");
+    await api.submitLoadout(matchId, { faction, units: standard.find((l) => l.faction === faction)!.units, command });
+  };
+  const records = () => Promise.all([atk.myRecord(), def.myRecord(), atk.leaderboard("ai_league")]);
+  const before = await records();
+  await enter(atk, "rok");
+  clock.advance(0);
+  let heard = 0;
+  atk.onNotify({ kind: "match", matchId }, () => heard++);
+  await enter(def, "kpa");
+
+  expect(await code(atk.resign(matchId, { during: "loadout" }))).toBe("wrong_phase");
+  expect(heard).toBe(0); // 알림이 오기 전이다
+  clock.advance(60_000);
+  for (const api of [atk, def]) expect(await api.sync(matchId)).toMatchObject({ phase: "battle", gameTime: 60 });
+  expect(await records()).toEqual(before);
+});
+
+test("leaving the loadout just after the opponent's submission opened a ranked deploy is refused, and the deploy stays", async () => {
+  const { a, b, matchId } = await queueMatch();
+  await submit(a, matchId, "rok");
+  await submit(b, matchId, "kpa");
+  expect(await code(a.resign(matchId, { during: "loadout" }))).toBe("wrong_phase");
+  for (const api of [a, b]) expect(await api.sync(matchId)).toMatchObject({ phase: "deploy", turn: "defender", remainingMs: LIMIT });
+});
+
+test("leaving the loadout while it is still open is void, and once the match has ended it is match_ended", async () => {
+  const { a, b, matchId } = await queueMatch();
+  await submit(b, matchId, "kpa");
+  await a.resign(matchId, { during: "loadout" });
+  for (const api of [a, b]) expect(await api.sync(matchId)).toMatchObject(VOID);
+  expect(await code(b.resign(matchId, { during: "loadout" }))).toBe("match_ended");
+});

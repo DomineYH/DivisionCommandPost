@@ -473,7 +473,9 @@ export interface GameApi {
   submitDeploy(matchId: MatchId, req: DeployRequest): Promise<void>;
   sync(matchId: MatchId, req?: SyncRequest): Promise<SyncResponse>;
   control(matchId: MatchId, req: ControlRequest): Promise<CommandAck>;
-  resign(matchId: MatchId): Promise<void>; // 편성 단계: 누구의 패배도 아닌 무효. 배치 단계: wrong_phase. 전투 단계: 부른 쪽 패배
+  // 편성 단계: 누구의 패배도 아닌 무효. 배치 단계: wrong_phase. 전투 단계: 부른 쪽 패배.
+  // during을 주면 서버의 지금 단계가 그것일 때만 끝낸다. 아니면 아무것도 바꾸지 않고 wrong_phase(끝난 경기는 match_ended)
+  resign(matchId: MatchId, req?: { during: "loadout" }): Promise<void>;
   replay(matchId: MatchId): Promise<Replay>; // 자료만. 재생기는 #24에서 정한다. 전투 없이 무효로 끝난 경기는 match_ended
   aiLog(matchId: MatchId): Promise<AiLog>;
 

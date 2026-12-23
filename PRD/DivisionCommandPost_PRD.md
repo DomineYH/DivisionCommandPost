@@ -439,7 +439,7 @@ Supabase Postgres에 둔다. 표의 “브라우저 접근”은 행 수준 보�
 | `POST /api/matches/{id}/deploy` | 배치 제출. 배치 구역과 순서 검증 |
 | `POST /api/matches/{id}/sync` | 현재 시각까지 진행시키고, 내 진영이 볼 수 있는 상태를 받기. 명령을 함께 실어 보낼 수 있음 |
 | `POST /api/matches/{id}/control` | 진영 지휘 방식과 부대별 수동·자동 바꾸기 |
-| `POST /api/matches/{id}/resign` | 기권. 편성 단계에서는 나가기(무효) |
+| `POST /api/matches/{id}/resign` | 기권. 편성 단계에서는 나가기(무효). 편성 화면의 나가기는 단계를 함께 보내고, 서버의 경기가 이미 다음 단계면 아무것도 바꾸지 않고 거부한다 |
 | `POST /api/internal/ai-step` | AI 대결의 다음 구간 처리. DB 예약 작업만 호출 |
 | `GET /api/matches/{id}/replay` | 끝난 전투의 시드와 명령 기록 |
 | `PUT /api/keys/{provider}` · `DELETE /api/keys/{provider}` | API 키 등록, 삭제 |
