@@ -139,6 +139,7 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
         <output>{t.clock(shown, duration)}</output>
         {frame.ended && <span>{t.ended(ko.result.endReasons[frame.ended])}</span>}
       </div>
+      {player.endCheck() === "different" && <p role="alert" className={styles.warning}>{t.endDiffers}</p>}
       <div className={styles.body}>
         <div className={styles.map}>
           <BattleMapView map={map} sync={sync} unitTypes={unitTypes} selection={NO_SELECTION} mode="select" labels="summary" ownAs={ownAsFor(view, mySide)} />

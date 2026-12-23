@@ -56,6 +56,7 @@ test("RK-3: an ended battle opens from its result and replays from its record, w
   // 끝까지 가면 끝난 까닭과 점수. 진영 시야의 점수는 그 진영이 본 값이고, 전체 시야는 결과 화면과 같은 8 : 3(F-1)
   await bar.fill("180");
   await expect(page.getByText(t.ended(ko.result.endReasons.time))).toBeVisible();
+  await expect(page.getByText(t.endDiffers)).toHaveCount(0); // 끝 해시가 같은 기록에는 경고가 없다(#78)
   const score = page.getByRole("region", { name: t.score });
   await expect(score.getByText(t.scoreSeen)).toBeVisible();
   await views.getByRole("button", { name: t.views.all }).click();
@@ -125,6 +126,33 @@ test("C7: a record of the old TypeScript engine does not play; the screen says w
   await page.goto("/replay?match=past-1");
   await expect(page.getByRole("alert").filter({ hasText: t.unavailable })).toBeVisible();
   await expect(clock(page)).toHaveCount(0);
+});
+
+test("#78: a record whose end hash differs plays to the end with a warning that stays, and the bar still moves", async ({ page }) => {
+  // 위와 같은 길로 리플레이 기록의 끝 해시만 바꾼다
+  await page.addInitScript(() => {
+    const stringify = JSON.stringify;
+    JSON.stringify = function (this: JSON, v: unknown, ...rest: never[]) {
+      return stringify.call(this, v && typeof v === "object" && "endHash" in v ? { ...v, endHash: "0".repeat(64) } : v, ...rest);
+    } as typeof JSON.stringify;
+  });
+  await page.goto("/replay?match=past-1");
+  await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+  const warning = page.getByRole("alert").filter({ hasText: t.endDiffers });
+  const bar = page.getByRole("slider", { name: t.timeline });
+  await bar.fill("170");
+  await expect(clock(page)).toHaveText(t.clock(170, 180));
+  await expect(warning).toHaveCount(0);
+  await page.getByRole("group", { name: t.speed }).getByRole("button", { name: t.speedLabel(60) }).click();
+  await page.getByRole("button", { name: t.play }).click();
+  await expect(clock(page)).toHaveText(t.clock(180, 180));
+  await expect(warning).toBeVisible();
+  await bar.fill("100");
+  await expect(clock(page)).toHaveText(t.clock(100, 180));
+  await expect(page.getByText(t.ended(ko.result.endReasons.time))).toHaveCount(0);
+  await expect(warning).toBeVisible();
+  await page.getByRole("button", { name: t.play }).click();
+  await expect.poll(() => minute(page)).toBeGreaterThan(100);
 });
 
 test("at 375px wide the replay can be watched without sideways overflow", async ({ page }) => {

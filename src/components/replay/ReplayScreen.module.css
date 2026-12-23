@@ -47,6 +47,14 @@
   min-width: 0;
 }
 
+.warning {
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  border-bottom: var(--border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
 .body {
   display: flex;
   flex: 1;

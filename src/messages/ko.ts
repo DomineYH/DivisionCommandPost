@@ -476,6 +476,7 @@ export const ko = {
     view: "시야",
     views: { mine: "아군 시야", theirs: "상대 시야", all: "전체" },
     ended: (reason: string) => `전투 끝 · ${reason}`,
+    endDiffers: "이 기록은 저장된 끝 상태와 다르게 재생됐다. 실제 전투와 다를 수 있다.",
     sides: { attacker: "공격측", defender: "방어측" },
     score: "점수",
     scoreSeen: "이 진영이 본 값이다. 정확한 점수는 전체 시야와 결과 화면에 있다.",
