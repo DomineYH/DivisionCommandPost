@@ -61,6 +61,19 @@ describe("결과 화면", () => {
     expect(text(render({ ...base, standing: null }, "friendly"))).toContain("· 친선전 · 어느 순위표에도 들지 않는다 ·");
   });
 
+  test("무효로 끝난 경기는 판정·점수·손실·리플레이 없이 무효라는 사실과 까닭, 로비로 가는 길을 보인다", () => {
+    const none = { objectives: 0, enemyLosses: 0 }, lost = { strengthLost: 0, unitsDestroyed: 0 };
+    const html = render({ verdict: "draw", endReason: "void", score: { mine: none, enemy: none }, losses: { mine: lost, enemy: lost }, standing: null });
+    const s = text(html);
+    expect(s).toContain("다부동 · 순위전");
+    expect(s).toContain("무효");
+    expect(s).toContain("편성 단계에서 끝났다");
+    expect(s).toContain("순위 포인트와 전적에 넣지 않는다");
+    expect(html).toContain('href="/lobby"');
+    for (const absent of ["무승부", "판정", "점수", "손실"]) expect(s).not.toContain(absent);
+    expect(html).not.toContain("/replay");
+  });
+
   test("리플레이 보기는 이 전투의 리플레이로 간다", () => {
     expect(render(base)).toContain('href="/replay?match=m-1"');
   });

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { ApiError, getGameApi, type AiModelOption, type Catalog, type FactionId, type GameApi, type MatchId, type MatchKind, type Provider, type Side } from "@/api";
 import { CommandSetup, defaultCommand, toSetup, type CommandForm } from "@/components/army/CommandSetup";
 import { FactionPicker, UnitTable } from "@/components/army/Purchase";
 import { SavedLoadouts } from "@/components/army/SavedLoadouts";
 import { problem, spent, toCounts, toLines, type Counts } from "@/components/army/budget";
 import { armyError } from "@/components/army/rules";
+import { LoadoutBar, VoidNotice } from "@/components/deploy/LoadoutBar";
+import { isVoid } from "@/components/deploy/deploy";
 import { thenIfStillHere } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -18,15 +20,16 @@ import styles from "./army.module.css";
 const t = ko.army;
 
 // 크레딧은 서버가 준 값 그대로 쓴다: 공격측 1.3배는 이미 곱해져 있다
-type Slot = { kind: MatchKind; side: Side; credits: number; as?: Side };
+type Slot = { kind: MatchKind; side: Side; credits: number; remainingMs: number | null; at: number; as?: Side };
 
-// 아직 내지 않은 내 진영 하나. 연습전은 한 사용자가 양 진영을 차례로 편성한다. 없으면 null
-async function openSlot(api: GameApi, matchId: MatchId): Promise<Slot | null> {
+// 아직 내지 않은 내 진영 하나. 연습전은 한 사용자가 양 진영을 차례로 편성한다. 없으면 done, 편성 단계에서 무효로 끝났으면 void
+async function openSlot(api: GameApi, matchId: MatchId): Promise<Slot | "done" | "void"> {
   let s = await api.sync(matchId);
   if (s.kind === "practice" && s.phase === "loadout" && s.submitted)
     s = await api.sync(matchId, { as: s.mySide === "attacker" ? "defender" : "attacker" });
-  if (s.phase !== "loadout" || s.submitted) return null;
-  return { kind: s.kind, side: s.mySide, credits: s.credits, as: s.kind === "practice" ? s.mySide : undefined };
+  if (isVoid(s)) return "void";
+  if (s.phase !== "loadout" || s.submitted) return "done";
+  return { kind: s.kind, side: s.mySide, credits: s.credits, remainingMs: s.remainingMs, at: Date.now(), as: s.kind === "practice" ? s.mySide : undefined };
 }
 
 export function Army() {
@@ -45,7 +48,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
   const router = useRouter();
   const formId = useId();
   const [loaded, setLoaded] = useState<{ catalog: Catalog; models: AiModelOption[] } | null>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
+  const [slot, setSlot] = useState<Slot | "done" | "void">("done");
   const [faction, setFaction] = useState<FactionId>("rok");
   const [counts, setCounts] = useState<Counts>({});
   const [command, setCommand] = useState<CommandForm>(() => defaultCommand([]));
@@ -60,7 +63,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
       ([catalog, models, s]) => {
         if (!live) return;
         setLoaded({ catalog, models });
-        setCommand(defaultCommand(models, s?.kind));
+        setCommand(defaultCommand(models, typeof s === "string" ? undefined : s.kind));
         setSlot(s);
       },
       (e) => live && setError(armyError(e)),
@@ -69,6 +72,14 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
       live = false;
     };
   }, [matchId]);
+
+  // 쓰던 편성을 건드리지 않게, 상대가 나가거나 시간이 다 돼 무효로 끝났는지만 다시 읽는다
+  const refresh = useCallback(() => {
+    getGameApi()
+      .sync(matchId)
+      .then((s) => isVoid(s) && setSlot("void"), () => {});
+  }, [matchId]);
+  useEffect(() => getGameApi().onNotify({ kind: "match", matchId }, refresh), [matchId, refresh]);
 
   if (!loaded)
     return error ? (
@@ -80,7 +91,8 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
       <p>{t.loading}</p>
     );
 
-  if (!slot)
+  if (slot === "void") return <VoidNotice />;
+  if (slot === "done")
     return (
       <>
         <p>{t.done}</p>
@@ -104,7 +116,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
   // 외부 AI 키는 등록 여부만 본다. 없으면 여기서 막고 설정으로 안내한다
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!slot || blocked || lines.length === 0) return;
+    if (typeof slot === "string" || blocked || lines.length === 0) return;
     setBusy(true);
     setError(null);
     setKeyMissing(null);
@@ -116,7 +128,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
         const sent = api.submitLoadout(matchId, { faction, units: lines, command: toSetup(command), as: slot.as }).then(() => openSlot(api, matchId));
         // 요청 중 다른 화면으로 옮겼으면 응답이 와도 전투 화면으로 끌고 가지 않는다(14)
         await thenIfStillHere(sent, (next) => {
-          if (!next) return router.push(`/battle?match=${matchId}`);
+          if (typeof next === "string") return router.push(`/battle?match=${matchId}`);
           setSlot(next);
           setCounts({});
           setCommand(defaultCommand(models, next.kind)); // 진영마다 따로 정한다(35)
@@ -132,6 +144,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
   return (
     <>
       <p className={styles.subtitle}>{t.sideTitle(t.sides[slot.side], ko.lobby.kinds[slot.kind])}</p>
+      <LoadoutBar matchId={matchId} remainingMs={slot.remainingMs} at={slot.at} refresh={refresh} />
       <div className={styles.army}>
         <form id={formId} onSubmit={(e) => void submit(e)} className={styles.main}>
           <Panel>
