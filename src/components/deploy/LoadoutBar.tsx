@@ -24,11 +24,11 @@ export function LoadoutBar({ matchId, remainingMs, at, refresh }: { matchId: Mat
     setBusy(true);
     setFailed(false);
     try {
-      await thenIfStillHere(getGameApi().resign(matchId), () => router.push("/lobby"));
+      await thenIfStillHere(getGameApi().resign(matchId, { during: "loadout" }), () => router.push("/lobby"));
     } catch {
       setFailed(true);
       setBusy(false);
-      refresh(); // 그 사이 끝났거나 배치로 넘어갔을 수 있다
+      refresh(); // 그 사이 끝났거나 배치·전투로 넘어갔을 수 있다
     }
   }
 

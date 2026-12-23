@@ -285,3 +285,29 @@ test("a one-person match shows no loadout time limit but can be left", async ({ 
   await leave(page).click();
   await expect(page).toHaveURL("/lobby");
 });
+
+// 편성을 냈는데 전투 화면이 늦게 열리는 동안 경기는 전투까지 갔다. 그때 누른 나가기는 기권이 아니다.
+// 시계를 멈춰 알림을 막고, duel(상대가 먼저 낸 순위전)의 배치 10분은 시각만 옮겨 넘긴다
+test("leaving from an army screen that is behind the match does not resign the battle, and the screen shows the way there", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/army?match=duel");
+  await buy(page, REG, 1);
+  let open = () => {};
+  const held = new Promise<void>((r) => (open = r));
+  await page.route(/\/battle\?/, async (route) => (await held, route.continue()));
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 2_000);
+  const asked = page.waitForRequest(/\/battle\?/);
+  await submit(page).click();
+  await asked;
+  await page.clock.setSystemTime(now + 11 * 60_000);
+  await leave(page).click();
+  await expect(page.getByRole("link", { name: t.toBattle })).toBeVisible();
+  await expect(leave(page)).toHaveCount(0);
+
+  open();
+  await toBattle(page);
+  await page.clock.resume();
+  await expect(page.getByRole("region", { name: ko.battle.status })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(ko.battle.ended)).toHaveCount(0);
+});

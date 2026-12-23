@@ -73,11 +73,11 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
     };
   }, [matchId]);
 
-  // 쓰던 편성을 건드리지 않게, 상대가 나가거나 시간이 다 돼 무효로 끝났는지만 다시 읽는다
+  // 쓰던 편성을 건드리지 않게, 편성 단계가 끝났는지만 다시 읽는다: 무효면 그 안내, 배치나 전투로 넘어갔으면 그리로 가는 길
   const refresh = useCallback(() => {
     getGameApi()
       .sync(matchId)
-      .then((s) => isVoid(s) && setSlot("void"), () => {});
+      .then((s) => s.phase !== "loadout" && setSlot(isVoid(s) ? "void" : "done"), () => {});
   }, [matchId]);
   useEffect(() => getGameApi().onNotify({ kind: "match", matchId }, refresh), [matchId, refresh]);
 
