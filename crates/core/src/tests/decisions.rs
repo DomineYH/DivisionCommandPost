@@ -476,6 +476,78 @@ fn an_infiltrating_battalion_changes_its_way_only_for_a_contact_beside_it() {
     assert!(orders == 1 && !other.contains(&way[6]) && other.last() == way.last(), "{other:?}");
 }
 
+/// `u2`, a second battalion, comes under the AI on the first step of `way`, from which it would go on to the last. Only the
+/// hill is left to take, and a weak enemy may hold it.
+fn taken_over_on_the_way(from: (i32, i32), way: &[(i32, i32)], enemy: bool) -> Battle {
+    let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", from.0, from.1), (Defender, "reg", HILL.0, HILL.1)];
+    let mut b = infiltrating(&units[..2 + enemy as usize], &["1", "1"], ATTACKER_BUILTIN);
+    b.set_manual("u2", true);
+    let way: Vec<Hex> = way.iter().map(|&(q, r)| hex(q, r)).collect();
+    assert_eq!(b.apply(Attacker, "u2", &Command::Move { to: way[0] }), Ok(None));
+    b.step();
+    b.set_manual("u2", false);
+    let hill = b.map().obj_idx.iter().position(|&i| i == hex(HILL.0, HILL.1)).unwrap();
+    edit(&mut b, |s| {
+        s.units.iter_mut().filter(|u| u.side == Defender).for_each(|u| u.str = Fx::from_int(40));
+        (0..s.obj_owner.len()).for_each(|k| s.obj_owner[k] = if k == hill { Defender } else { Attacker });
+        let u = &mut s.units[1];
+        assert_eq!(u.next, Some(way[0]));
+        u.path = way[1..].to_vec();
+        u.order = Some(Order::Move { dest: way[way.len() - 1] });
+    });
+    b
+}
+
+#[test]
+fn an_infiltrating_battalion_stays_on_the_objective_it_was_stepping_on() {
+    let hill = hex(HILL.0, HILL.1);
+    let mut b = taken_over_on_the_way((21, 10), &[HILL, (21, 12), (21, 13)], false);
+    while b.s.units[1].idx != Some(hill) {
+        assert!(b.minute() < 60);
+        b.step();
+    }
+    let u = &b.s.units[1];
+    assert!(u.path.is_empty() && u.order.is_none(), "{:?} {:?}", u.path, u.order);
+    steps(&mut b, 60);
+    assert_eq!(b.s.units[1].idx, Some(hill));
+    assert_eq!(b.s.obj_owner, [Attacker; 5]);
+}
+
+#[test]
+fn an_infiltrating_battalion_stops_beside_the_enemy_on_its_objective_and_attacks() {
+    let mut b = taken_over_on_the_way((21, 9), &[(21, 10), (21, 9), (21, 8)], true);
+    while b.s.units[1].idx != Some(hex(21, 10)) {
+        assert!(b.minute() < 60);
+        b.step();
+    }
+    let u = &b.s.units[1];
+    assert!(u.path.is_empty() && u.order.is_none(), "{:?} {:?}", u.path, u.order);
+    steps(&mut b, 10);
+    assert!(matches!(b.s.units[1].order, Some(Order::Attack { tid: 2, .. })), "{:?}", b.s.units[1].order);
+}
+
+/// With contacts on every side there is no way around: it decides as other infantry does.
+#[test]
+fn an_infiltrating_battalion_that_is_shut_in_attacks_or_waits() {
+    // The strength of the battalion and that of `u5`, one of the six around it.
+    let shut_in = |own, enemy| {
+        let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", 24, 13)];
+        let map = &mini(&[], MANUAL).env.map;
+        let around = map.nb[hex(24, 13) as usize].iter().map(|&i| (Defender, "reg", map.col(i), map.row(i)));
+        let units: Vec<Put> = units.into_iter().chain(around).collect();
+        assert_eq!(units.len(), 8);
+        let mut b = infiltrating(&units, &["1", "1"], MANUAL);
+        (b.s.units[1].str, b.s.units[4].str) = (Fx::from_int(own), Fx::from_int(enemy));
+        b.step();
+        b.s.ai_tgt[0][1] = Some(hex(CHEORWON.0, CHEORWON.1));
+        think(&b.env, &mut b.s, &mut b.out, 1);
+        let acts: Vec<_> = b.take_ai_orders().into_iter().map(|o| (o.reason, o.act)).collect();
+        (acts, b.s.units[1].wait)
+    };
+    assert_eq!(shut_in(100, 20), (vec![(AiReason::AttackAdjacent, AiAct::Attack(4))], 0));
+    assert_eq!(shut_in(50, 100), (vec![], 1));
+}
+
 /// As in C3: `u4` is somewhere out of sight, somewhere else, or routed, while `u2` goes past `u3`.
 #[test]
 fn c3_hidden_enemies_do_not_change_an_infiltration() {

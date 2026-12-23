@@ -183,9 +183,10 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
     if let Some(to) = target
         && infiltrates(env, s, u)
         && !contacts(s, side).any(|(e, c)| c.idx == to && adjacent.contains(&e))
+        && go_around(env, s, out, u, to)
     {
         s.units[u as usize].wait = 0;
-        return go_around(env, s, out, u, to);
+        return;
     }
 
     let ratios = adjacent.iter().filter_map(|&e| {
