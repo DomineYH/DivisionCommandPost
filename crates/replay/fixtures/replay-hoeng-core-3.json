@@ -4,12 +4,12 @@
     "defender": "builtin"
   },
   "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
-  "duration": 1504,
+  "duration": 1454,
   "end": {
     "by": null,
     "reason": "annihilation"
   },
-  "endHash": "266eba2dcb8e5d8d30c8e6675b6bc832cd2cd3058b694d89b556a127c0f23208",
+  "endHash": "ff393d5660b6f2a002fc228da8955d1299b99f87f4733f5fefc281bcf094889f",
   "inputs": [],
   "mapId": "hoeng",
   "matchId": "recorded",

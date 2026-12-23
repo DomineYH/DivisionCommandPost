@@ -526,6 +526,30 @@ fn an_infiltrating_battalion_stops_beside_the_enemy_on_its_objective_and_attacks
     assert!(matches!(b.s.units[1].order, Some(Order::Attack { tid: 2, .. })), "{:?}", b.s.units[1].order);
 }
 
+/// Its old way goes on from there to another hex beside the same enemy.
+#[test]
+fn an_infiltrating_battalion_does_not_walk_along_the_enemy_on_its_objective() {
+    let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", 20, 10), (Defender, "reg", HILL.0, HILL.1)];
+    let mut b = infiltrating(&units, &["1", "1"], MANUAL);
+    let hill = b.map().obj_idx.iter().position(|&i| i == hex(HILL.0, HILL.1)).unwrap();
+    edit(&mut b, |s| {
+        s.units[2].str = Fx::from_int(40);
+        (0..s.obj_owner.len()).for_each(|k| s.obj_owner[k] = if k == hill { Defender } else { Attacker });
+    });
+    b.step();
+    assert_eq!(b.apply(Attacker, "u2", &Command::Move { to: hex(22, 10) }), Ok(None));
+    b.step();
+    b.set_commander(Attacker, Commander::Builtin);
+    while b.s.units[1].idx != Some(hex(21, 10)) {
+        assert!(b.minute() < 60);
+        b.step();
+    }
+    let u = &b.s.units[1];
+    assert!(u.next.is_none() && u.path.is_empty() && u.order.is_none(), "{:?} {:?} {:?}", u.next, u.path, u.order);
+    steps(&mut b, 10);
+    assert!(matches!(b.s.units[1].order, Some(Order::Attack { tid: 2, .. })), "{:?}", b.s.units[1].order);
+}
+
 /// With contacts on every side there is no way around: it decides as other infantry does.
 #[test]
 fn an_infiltrating_battalion_that_is_shut_in_attacks_or_waits() {
