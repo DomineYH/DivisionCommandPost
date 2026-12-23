@@ -227,7 +227,7 @@ fn loss_points(lost: Fx) -> i32 {
     (lost.raw() / (SCORE_MEN * Fx::ONE.raw())) as i32
 }
 
-/// The end of the minute that `ticks` reach into. In `i64`: a restored state may hold any `i32`.
+/// The end of the minute that `ticks` reach into. In `i64`, so that no `i32` overflows.
 fn minutes_up(ticks: i64) -> i32 {
     (ticks + TICKS_PER_MIN as i64 - 1).div_euclid(TICKS_PER_MIN as i64) as i32
 }

@@ -233,6 +233,71 @@ fn states_no_battle_can_hold_are_refused() {
     assert_eq!(refusal(|s| s.sides[0].kills = 7), invalid("sides.kills"));
 }
 
+/// Both ends of a range that the rules can write are kept, and what lies beyond them is refused.
+fn range(what: &'static str, least: i32, most: i32, set: fn(&mut State, i32)) {
+    let with = |x| refusal(|s| set(s, x));
+    assert_eq!([with(least), with(most)], [None; 2], "{what}");
+    let refused = Some(RestoreError::Invalid(what));
+    assert_eq!([with(i32::MIN), with(least - 1), with(most + 1), with(i32::MAX)], [refused; 4], "{what}");
+}
+
+/// `u4` is a battery that takes 10 minutes to emplace and half of that, 20 ticks, to limber up. Infantry has no guns.
+#[test]
+fn a_delay_is_at_most_the_time_to_limber_up() {
+    range("unit.delay", 0, 20, |s, x| s.units[3].delay = x);
+    range("unit.delay", 0, 0, |s, x| s.units[0].delay = x);
+}
+
+/// The minute in which emplacing begins counts, so 9 of the 10 are left after it.
+#[test]
+fn emplacing_takes_no_longer_than_the_guns_need() {
+    range("unit.setup_left", 0, 9, |s, x| s.units[3].setup_left = x);
+    range("unit.setup_left", 0, 0, |s, x| s.units[0].setup_left = x);
+}
+
+/// `u5` marches over open ground, 500 m at 2.4 km/h: 50 ticks. In a storm (0.75) at night (0.67) and in contact (2) it
+/// would be 199.005.
+#[test]
+fn a_step_takes_no_longer_than_in_a_storm_at_night_in_contact() {
+    let u5 = &battle().s.units[4];
+    assert_eq!(u5.step_ticks, 50);
+    let step = |x| refusal(|s| s.units[4].step_ticks = x);
+    assert_eq!([step(u5.step_el + 1), step(200)], [None; 2]);
+    assert_eq!([step(201), step(i32::MAX)], [Some(RestoreError::Invalid("unit.step_ticks")); 2]);
+    assert_eq!([step(i32::MIN), step(u5.step_el)], [Some(RestoreError::Invalid("unit.next")); 2]);
+}
+
+/// The present tick is 8, and -4 stands for never. An ambush or a patrol identifies for 30 minutes.
+#[test]
+fn a_unit_stays_identified_for_30_minutes_at_most() {
+    range("unit.id_until", -4, 8 + 120, |s, x| s.units[0].id_until = x);
+}
+
+#[test]
+fn fire_reveals_a_unit_for_15_minutes_at_most() {
+    range("unit.reveal_until", -4, 8 + 60, |s, x| s.units[0].reveal_until = x);
+}
+
+#[test]
+fn a_mission_waits_for_6_minutes_at_most() {
+    range("unit.mission.delay", 0, 6, |s, x| s.units[3].mission.as_mut().unwrap().delay = x);
+}
+
+/// A patrol of infantry goes up to 4 hexes, 10 minutes each, and is not back before the next minute.
+#[test]
+fn a_patrol_is_back_within_the_time_for_its_range() {
+    range("unit.patrol.eta", 8 + 4, 8 + 160, |s, x| s.units[0].patrol.as_mut().unwrap().eta = x);
+    // No battery sends one.
+    let patrol = Patrol { idx: hex(22, 15), from: hex(22, 16), t0: 8, eta: 8 + 40 };
+    assert_eq!(refusal(|s| s.units[3].patrol = Some(patrol)), Some(RestoreError::Invalid("unit.patrol.eta")));
+}
+
+/// The climate is 5 to 19 degrees: one more or less by chance, and 3 less in rain.
+#[test]
+fn the_forecast_stays_within_the_climate() {
+    range("weather.temp", 5 - 1 - 3, 19 + 1, |s, x| s.weather[12].temp = x);
+}
+
 /// These look wrong but happen in battles of the TypeScript engine.
 #[test]
 fn odd_states_of_real_battles_are_kept() {

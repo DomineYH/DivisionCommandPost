@@ -1,17 +1,20 @@
 //! Saving and restoring a battle: a head that pins format, rules, data and map, then the state (ADR 0001, decision 4).
 //!
 //! Restoring refuses what no battle can hold: wrong lengths and references, facts that contradict each other, and numbers
-//! outside the range the rules can calculate with. It does not refuse what merely looks odd but happens in battles: a
-//! ledger entry away from the unit's present hex, a routed unit still observed, a routed unit with a step under way.
+//! outside the range the rules can write or calculate with. It does not refuse what merely looks odd but happens in
+//! battles: a ledger entry away from the unit's present hex, a routed unit still observed, a routed unit with a step under
+//! way, a step into the hex where the unit stands.
 
 use crate::battle::Env;
 use crate::canon::Canon;
 use crate::coef::*;
 use crate::decode::{Decode, DecodeError, Reader};
 use crate::fx::Fx;
+use crate::orders::patrol_range;
+use crate::path::hex_minutes;
 use crate::sight::observed;
 use crate::state::*;
-use crate::types::{MapId, SIDES, Side};
+use crate::types::{MapId, SIDES, Side, Wx, WxKind};
 use crate::units::{item, nation};
 use crate::weather::env_at;
 use std::collections::BTreeSet;
@@ -73,6 +76,10 @@ fn validate(env: &Env, s: &State) -> Result<(), &'static str> {
     ensure(units <= UnitIx::MAX as usize, "units")?;
     ensure(s.obj_owner.len() == env.map.obj_idx.len(), "obj_owner")?;
     ensure(s.weather.len() == WEATHER_TURNS as usize, "weather")?;
+    // The day runs from `lo` to `hi`, chance adds up to half the spread either way, and wet turns are colder.
+    let (clim, half) = (&env.scn().clim, TEMP_SPREAD as i32 / 2);
+    let temps = clim.lo - half - WET_COOLING.ceil() as i32..=clim.hi + half;
+    ensure(s.weather.iter().all(|w| temps.contains(&w.temp)), "weather.temp")?;
     ensure((0..=DUR_MIN).contains(&s.minute), "minute")?;
     ensure(s.t == s.minute * TICKS_PER_MIN, "t")?;
     ensure(s.minute < DUR_MIN || s.phase == Phase::End, "phase")?;
@@ -86,7 +93,10 @@ fn validate(env: &Env, s: &State) -> Result<(), &'static str> {
     // More men than fought here cannot have been lost. The slack covers the rounding of many small losses.
     let men: i32 = s.units.iter().map(|u| item(env, s, u).men + 1).sum();
     let toll = Fx::ZERO..=Fx::from_int(men);
-    s.units.iter().try_for_each(|u| unit(env, s, u, &toll))?;
+    // Every step is slowest under this sky (`coef.rs`: snow slows no more than a storm). The one under which a step began
+    // may have passed, so the present one is no measure.
+    let storm = State { wx: Wx { k: WxKind::Storm, ..s.wx.clone() }, night: true, ..s.clone() };
+    s.units.iter().try_for_each(|u| unit(env, s, &storm, u, &toll))?;
 
     for side in SIDES {
         let k = side as usize;
@@ -109,7 +119,7 @@ fn is_foe(s: &State, side: Side, e: UnitIx) -> bool {
     s.units.get(e as usize).is_some_and(|e| e.side != side)
 }
 
-fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(), &'static str> {
+fn unit(env: &Env, s: &State, storm: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(), &'static str> {
     let it = item(env, s, u);
     let on_map = |i: Hex| on_map(env, i);
     let past = NEVER..=s.t;
@@ -127,6 +137,8 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
         Some(i) => on_map(i) && (0..u.step_ticks).contains(&u.step_el),
     };
     ensure(step, "unit.next")?;
+    let slowest = u.idx.zip(u.next).and_then(|(from, to)| hex_minutes(env, storm, u, from, to)).map_or(0, |c| c.ticks(CONTACT_MULT));
+    ensure(u.step_ticks <= slowest, "unit.step_ticks")?;
     ensure(u.path.iter().all(|&i| on_map(i)), "unit.path")?;
     let order = match &u.order {
         None => true,
@@ -134,17 +146,29 @@ fn unit(env: &Env, s: &State, u: &Unit, toll: &RangeInclusive<Fx>) -> Result<(),
         Some(Order::Attack { tid, since, toward, .. }) => on_map(*toward) && is_foe(s, u.side, *tid) && given.contains(since),
     };
     ensure(order, "unit.order")?;
+    // Only guns limber up, and only they emplace. The minute in which they begin to emplace is taken off at once.
+    ensure((0..=it.emp * LIMBER_TICKS_PER_EMP).contains(&u.delay), "unit.delay")?;
+    ensure((0..it.emp.max(1)).contains(&u.setup_left), "unit.setup_left")?;
     let mission = u.mission.as_ref().is_none_or(|m| {
         let hit = m.hit.iter().all(|(&e, men)| is_foe(s, u.side, e) && toll.contains(men));
         on_map(m.idx) && (1..=FIRE_ROUNDS).contains(&m.left) && toll.contains(&m.men) && hit
     });
     ensure(mission, "unit.mission")?;
+    // Fire at a hex that nobody observes takes longest to begin.
+    ensure(u.mission.as_ref().is_none_or(|m| (0..=FIRE_DELAY_BLIND).contains(&m.delay)), "unit.mission.delay")?;
     ensure((0..=COOL_MIN).contains(&u.cool), "unit.cool")?;
     let patrol = u.patrol.as_ref().is_none_or(|p| on_map(p.idx) && on_map(p.from) && given.contains(&p.t0));
     ensure(patrol, "unit.patrol")?;
+    // A patrol that is due comes back within the minute; the others were sent no farther than the branch may.
+    let back = s.t + TICKS_PER_MIN..=s.t + patrol_range(it) * PATROL_MIN_PER_HEX * TICKS_PER_MIN;
+    ensure(u.patrol.as_ref().is_none_or(|p| back.contains(&p.eta)), "unit.patrol.eta")?;
     ensure((0..=s.minute).contains(&u.wait), "unit.wait")?;
     ensure(u.post.is_none_or(on_map), "unit.post")?;
     ensure([u.fired_at, u.hit_at, u.fight_at, u.retreat_at, u.fpf_at].iter().all(|t| past.contains(t)), "unit times")?;
+    // An ambush, a patrol and contact identify a unit; its own fire reveals it.
+    let until = |minutes: i32| NOT_SEEN..=s.t + minutes * TICKS_PER_MIN;
+    ensure(until(AMBUSH_ID_MIN.max(PATROL_ID_MIN).max(CONTACT_ID_MIN)).contains(&u.id_until), "unit.id_until")?;
+    ensure(until(REVEAL_MIN).contains(&u.reveal_until), "unit.reveal_until")?;
     ensure(toll.contains(&u.lost), "unit.lost")
 }
 
