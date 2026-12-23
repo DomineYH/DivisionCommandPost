@@ -21,6 +21,24 @@ const rank = (r: number | null) => (r === null ? t.unranked : `${r}${t.rankSuffi
 export function ResultView({ ended }: { ended: EndedSync }) {
   const { result: r, matchId } = ended;
   const s = r.standing;
+  if (r.endReason === "void")
+    return (
+      <>
+        <p className={styles.meta}>
+          {ended.opponent?.displayName ?? t.builtinOpponent} · {ko.lobby.kinds[ended.kind]}
+        </p>
+        <Panel>
+          <p className={styles.verdict}>{t.endReasons.void}</p>
+          <p>{t.voidReason}</p>
+          <p className={styles.note}>{t.voidNote}</p>
+          <p className={styles.actions}>
+            <Link href="/lobby" className={`${button.button} ${button.primary}`}>
+              {t.toLobby}
+            </Link>
+          </p>
+        </Panel>
+      </>
+    );
   return (
     <>
       <p className={styles.meta}>

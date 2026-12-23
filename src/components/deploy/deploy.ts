@@ -1,4 +1,4 @@
-import type { BattleSync, DeploySync, EventCursor, Hex, MatchKind, UnitId } from "@/api";
+import type { BattleSync, DeploySync, EventCursor, Hex, MatchKind, SyncResponse, UnitId } from "@/api";
 
 // 제출 전 내가 놓은 자리. 확정은 서버가 한다
 export type Placed = Partial<Record<UnitId, Hex>>;
@@ -56,6 +56,9 @@ export function mapInput(s: DeploySync, placed: Placed, mapWidth: number): Battl
     pending: [],
   };
 }
+
+// 편성 단계에서 무효로 끝난 경기
+export const isVoid = (s: SyncResponse) => s.phase === "ended" && s.result.endReason === "void";
 
 export const clock = (ms: number) => {
   const sec = Math.ceil(Math.max(0, ms) / 1000);

@@ -75,6 +75,7 @@ export type Match = {
   mapId: MapId;
   season: Season;
   credits: 80 | 100 | 130;
+  createdAt: number; // 편성 제한 시간은 이때부터 센다(현실 ms)
   phase: "loadout" | "deploy" | "battle" | "ended";
   sides: Record<Side, SideState>;
   deploy: { turn: Side; turnStart: number; roster: Record<Side, DeployUnit[]>; placed: Map<UnitId, Hex> } | null; // roster의 칸은 비어 있다: 놓은 칸은 placed

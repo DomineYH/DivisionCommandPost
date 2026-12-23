@@ -250,3 +250,64 @@ test("clearing a cap input leaves it empty rather than 0, and typing again gives
   await expect(tokens).toHaveValue("");
   expect(await tokens.evaluate((e: HTMLInputElement) => e.validity.valueMissing), "an empty cap blocks the form").toBe(true);
 });
+
+// #66: 편성 제한 시간과 나가기
+const timer = (page: Page) => page.getByRole("timer", { name: ko.deploy.remaining });
+const leave = (page: Page) => page.getByRole("button", { name: ko.deploy.loadout.leave });
+
+test("leaving a queue match while choosing units goes back to the lobby, where auto matching looks for a new opponent", async ({ page }) => {
+  await toLobby(page, true);
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page).toHaveURL(/\/army\?match=[^&]+$/);
+  await expect(timer(page)).toHaveText(/^[45]:\d\d$/);
+  await buy(page, REG, 1);
+  await leave(page).click();
+  await expect(page).toHaveURL("/lobby");
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page.getByRole("status").filter({ hasText: l.auto.waiting })).toBeVisible(); // 나온 경기로 돌아가지 않고 새 상대를 기다린다
+});
+
+test("when five minutes pass on the army screen it says the match is void and links to the lobby", async ({ page }) => {
+  await page.clock.install();
+  await joinSeedRoom(page, "백마고지");
+  await expect(timer(page)).toHaveText(/^[45]:\d\d$/);
+  await page.clock.fastForward("05:01");
+  await expect(page.getByRole("status")).toHaveText(ko.deploy.loadout.voided);
+  await expect(submit(page)).toHaveCount(0);
+  await page.getByRole("link", { name: t.toLobby }).click();
+  await expect(h1(page)).toHaveText(l.title);
+});
+
+test("a one-person match shows no loadout time limit but can be left", async ({ page }) => {
+  await oneSeatMatch(page, { sides: "host_attacker" });
+  await expect(leave(page)).toBeVisible();
+  await expect(timer(page)).toHaveCount(0);
+  await leave(page).click();
+  await expect(page).toHaveURL("/lobby");
+});
+
+// 편성을 냈는데 전투 화면이 늦게 열리는 동안 경기는 전투까지 갔다. 그때 누른 나가기는 기권이 아니다.
+// 시계를 멈춰 알림을 막고, duel(상대가 먼저 낸 순위전)의 배치 10분은 시각만 옮겨 넘긴다
+test("leaving from an army screen that is behind the match does not resign the battle, and the screen shows the way there", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/army?match=duel");
+  await buy(page, REG, 1);
+  let open = () => {};
+  const held = new Promise<void>((r) => (open = r));
+  await page.route(/\/battle\?/, async (route) => (await held, route.continue()));
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 2_000);
+  const asked = page.waitForRequest(/\/battle\?/);
+  await submit(page).click();
+  await asked;
+  await page.clock.setSystemTime(now + 11 * 60_000);
+  await leave(page).click();
+  await expect(page.getByRole("link", { name: t.toBattle })).toBeVisible();
+  await expect(leave(page)).toHaveCount(0);
+
+  open();
+  await toBattle(page);
+  await page.clock.resume();
+  await expect(page.getByRole("region", { name: ko.battle.status })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(ko.battle.ended)).toHaveCount(0);
+});
