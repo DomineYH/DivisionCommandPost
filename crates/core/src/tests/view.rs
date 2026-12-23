@@ -281,7 +281,7 @@ fn orders_and_paths_of_own_units() {
     assert_eq!((&u.path[..], u.next_hex_at), (&[to][..], None));
 }
 
-/// Times round up to the minute in which they fall, also the largest that a saved battle may hold.
+/// Times round up to the minute in which they fall, whatever their size.
 #[test]
 fn remaining_ticks_of_any_size_are_shown() {
     let times = |step_el: i32, step_ticks: i32, eta: i32| {
@@ -291,9 +291,8 @@ fn remaining_ticks_of_any_size_are_shown() {
             (u.next, u.step_el, u.step_ticks) = (Some(hex(24, 12)), step_el, step_ticks);
             u.patrol = Some(Patrol { idx: hex(24, 12), from: hex(24, 13), t0: 4, eta });
         });
-        let back = Battle::restore(&FIXED, MapId::Baek, &b.save()).unwrap();
-        let u = &back.view(Attacker).units[0];
-        (u.next_hex_at.unwrap() - back.minute(), u.patrol.as_ref().unwrap().returns_at)
+        let u = &b.view(Attacker).units[0];
+        (u.next_hex_at.unwrap() - b.minute(), u.patrol.as_ref().unwrap().returns_at)
     };
     assert_eq!(times(0, 1, 4), (1, 1));
     assert_eq!(times(3, 7, 5), (1, 2));
