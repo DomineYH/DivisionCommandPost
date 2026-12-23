@@ -257,7 +257,7 @@ export type Replay = {
   commanders: Record<Side, SideCommandSetup["mode"]>; // 전투 시작 때의 지휘 방식
   inputs: ReplayInput[];
   // 실제 전투가 끝 상태에서 낸 해시. CLI 재생기(crates/replay/src/main.rs)와 시험이 이 값과 맞춰 본다(재생 두 번의 자기 일치로 검증하지 않는다).
-  // 브라우저 재생기는 아직 맞춰 보지 않는다: 후속 #60
+  // 브라우저 재생기도 끝 프레임을 읽었을 때 맞춰 본다(ReplayPlayer.endCheck). 달라도 재생을 막지 않는다
   endHash: string;
 };
 
