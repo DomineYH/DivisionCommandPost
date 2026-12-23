@@ -14,7 +14,7 @@ const HERE: (i32, i32) = (24, 12);
 const THERE: (i32, i32) = (24, 11);
 
 /// `u1` is about to enter the hex of `u2`, which came there since the last observation and is known to nobody.
-fn blocked(order: Order) -> Battle {
+pub(super) fn blocked(order: Order) -> Battle {
     let mut b = mini(&[(Attacker, "reg", HERE.0, HERE.1), (Defender, "reg", 24, 2)], MANUAL);
     b.step();
     edit(&mut b, |s| {
@@ -26,7 +26,7 @@ fn blocked(order: Order) -> Battle {
     b
 }
 
-fn march() -> Order {
+pub(super) fn march() -> Order {
     Order::Move { dest: hex(24, 10) }
 }
 
