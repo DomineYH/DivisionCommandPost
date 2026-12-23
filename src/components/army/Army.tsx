@@ -64,7 +64,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
         if (!live) return;
         setLoaded({ catalog, models });
         setCommand(defaultCommand(models, typeof s === "string" ? undefined : s.kind));
-        setSlot(s);
+        setSlot((x) => (x === "void" ? x : s)); // 먼저 온 무효를 늦은 첫 읽기가 덮지 않게
       },
       (e) => live && setError(armyError(e)),
     );
