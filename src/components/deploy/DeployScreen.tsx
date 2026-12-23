@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type LoadoutSync, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
-import { clock, confirmWith, draftSaver, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { LoadoutBar, VoidNotice } from "@/components/deploy/LoadoutBar";
+import { clock, confirmWith, draftSaver, isVoid, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { useRemaining } from "@/components/deploy/useRemaining";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -15,7 +17,8 @@ import styles from "./deploy.module.css";
 const t = ko.deploy;
 type Loaded = { sync: DeploySync; map: BattleMap; unitTypes: UnitType[]; at: number };
 type View =
-  | { status: "loading" } | { status: "error" } | { status: "other" } | { status: "wait"; submitted: boolean } | ({ status: "deploy" } & Loaded);
+  | { status: "loading" } | { status: "error" } | { status: "other" } | { status: "void" }
+  | { status: "wait"; submitted: boolean; remainingMs: number | null; at: number } | ({ status: "deploy" } & Loaded);
 
 function deployError(e: unknown): string {
   if (!(e instanceof ApiError)) return t.errors.generic;
@@ -23,7 +26,7 @@ function deployError(e: unknown): string {
   return key && key in t.errors ? t.errors[key as keyof typeof t.errors] : t.errors.generic;
 }
 
-// /battle?match=: 편성 단계면 대기 안내, 배치 단계면 배치 화면, 전투·끝은 전투 화면(#26).
+// /battle?match=: 편성 단계면 대기 안내, 거기서 무효로 끝났으면 그 안내, 배치 단계면 배치 화면, 전투·끝은 전투 화면(#26).
 // 서버가 단계·차례를 바꾸면 알림으로, 화면에 돌아오면 다시 읽는다
 export function MatchScreen({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
@@ -46,12 +49,12 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
         if (dead || s.rev < (revs[s.mySide] ?? -1)) return null;
         revs[s.mySide] = s.rev;
         if (s.phase === "loadout") {
-          setView({ status: "wait", submitted: s.submitted });
+          setView({ status: "wait", submitted: s.submitted, remainingMs: s.remainingMs, at: Date.now() });
           return s;
         }
         if (s.phase !== "deploy") {
           stop();
-          setView({ status: "other" });
+          setView({ status: isVoid(s) ? "void" : "other" });
           return null;
         }
         map ??= await api.map(s.mapId);
@@ -80,12 +83,16 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
 
   if (view.status === "other") return <BattleView matchId={matchId} />;
   if (view.status === "loading") return <p role="status">{t.loading}</p>;
+  if (view.status === "void") return <VoidNotice />;
   if (view.status === "wait")
     return (
-      <p>
-        <span role="status">{view.submitted ? t.wait.opponent : t.wait.mine}</span>{" "}
-        {view.submitted ? <Link href="/lobby">{t.wait.lobby}</Link> : <Link href={`/army?match=${encodeURIComponent(matchId)}`}>{t.wait.army}</Link>}
-      </p>
+      <>
+        <p>
+          <span role="status">{view.submitted ? t.wait.opponent : t.wait.mine}</span>{" "}
+          {view.submitted ? <Link href="/lobby">{t.wait.lobby}</Link> : <Link href={`/army?match=${encodeURIComponent(matchId)}`}>{t.wait.army}</Link>}
+        </p>
+        <LoadoutBar matchId={matchId} remainingMs={view.remainingMs} at={view.at} refresh={refresh} />
+      </>
     );
   if (view.status === "error")
     return (
@@ -114,11 +121,10 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
   const [picked, setPicked] = useState<UnitId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState(at);
   const live = useRef(true);
   const note = notice(s, submitted);
   const mine = s.turn === s.mySide && note === null;
-  const left = s.remainingMs - (now - at);
+  const left = useRemaining(s.remainingMs, at, refresh)!;
 
   useEffect(() => {
     live.current = true;
@@ -127,21 +133,6 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
     };
   }, []);
 
-  // 남은 시간 표시만 지역 타이머. 0이 되면 다시 읽어 서버가 넘긴 차례(자동 배치)를 받는다
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [at]);
-  const expired = left <= 0;
-  useEffect(() => {
-    if (!expired) return;
-    let n = 0, timer = setTimeout(function poll() {
-      refresh();
-      timer = setTimeout(poll, expiryPollDelay(++n));
-    }, expiryPollDelay(0));
-    return () => clearTimeout(timer);
-  }, [expired, refresh]);
-
   const mapSync = useMemo(() => mapInput(s, mine ? placed : serverPlaced(s), map.width), [s, mine, placed, map.width]);
   const selection = useMemo(() => (picked ? [picked] : []), [picked]); // 초 단위 다시 그리기가 지도 장면까지 가지 않게
   const unplaced = s.myUnits.filter((u) => !placed[u.id]);
@@ -149,6 +140,7 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
   const name = (id: UnitId) => s.myUnits.find((u) => u.id === id)?.name ?? "";
 
   const request = (p: Placed) => ({ placements: s.myUnits.flatMap((u) => (p[u.id] ? [{ unitId: u.id, hex: p[u.id]! }] : [])) });
+  // eslint-disable-next-line react-hooks/refs -- live는 렌더링이 아니라 거부 응답이 온 뒤에 읽는다
   const [drafts] = useState(() =>
     draftSaver(
       placed,

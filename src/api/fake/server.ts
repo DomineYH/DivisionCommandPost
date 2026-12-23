@@ -4,7 +4,7 @@ import { makeClient } from "@/api/fake/client";
 import type { Clock } from "@/api/fake/clock";
 import type { Ctx, Match, RoomState, User } from "@/api/fake/model";
 import { Notifier } from "@/api/fake/notifier";
-import { deployTimeouts } from "@/api/fake/rooms";
+import { deployTimeouts, loadoutTimeout } from "@/api/fake/rooms";
 
 export type Delay = 0 | 1 | 3;
 
@@ -61,6 +61,7 @@ export class FakeServer implements Ctx {
   }
 
   advance(m: Match, now: number) {
+    loadoutTimeout(this, m, now);
     deployTimeouts(this, m, now);
     catchUp(this, m, now);
   }

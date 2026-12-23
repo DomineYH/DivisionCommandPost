@@ -229,3 +229,41 @@ test("after submitting my loadout while the opponent has not, the match screen s
   await page.getByRole("link", { name: t.wait.lobby }).click();
   await expect(h1(page)).toHaveText(l.title);
 });
+
+// #66: 자동 매칭의 상대(seed 대기열 사용자)는 편성을 내지 않는다
+async function waitForOpponent(page: Page) {
+  await page.goto("/lobby");
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page).toHaveURL(/\/army\?match=/);
+  await page.getByRole("button", { name: ko.army.more("보병연대 (3개 대대)") }).click();
+  await page.getByRole("button", { name: ko.army.submit }).click();
+  await expect(page).toHaveURL(/\/battle\?match=[^&]+$/);
+  await expect(page.getByRole("status")).toHaveText(t.wait.opponent);
+  await expect(page.getByRole("timer", { name: t.remaining })).toHaveText(/^[45]:\d\d$/);
+}
+
+test("an opponent who never submits: after five minutes the waiting screen says the match is void, its result shows no verdict, and I can queue again", async ({ page }) => {
+  await page.clock.install();
+  await waitForOpponent(page);
+  const matchId = new URL(page.url()).searchParams.get("match")!;
+  await page.clock.fastForward("05:01");
+  await expect(page.getByRole("status")).toHaveText(t.loadout.voided);
+
+  await page.evaluate((u) => (window as unknown as { next: { router: { push: (u: string) => void } } }).next.router.push(u), `/result?match=${matchId}`);
+  await expect(page.getByText(ko.result.endReasons.void, { exact: true })).toBeVisible();
+  await expect(page.getByText(ko.result.voidReason)).toBeVisible();
+  await expect(page.getByRole("list", { name: ko.result.verdictScale })).toHaveCount(0);
+  await expect(page.getByRole("table")).toHaveCount(0);
+
+  await page.getByRole("link", { name: ko.result.toLobby }).click();
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page.getByRole("status").filter({ hasText: l.auto.waiting })).toBeVisible();
+});
+
+test("leaving from the waiting screen goes back to the lobby, where I can queue again", async ({ page }) => {
+  await waitForOpponent(page);
+  await page.getByRole("button", { name: t.loadout.leave }).click();
+  await expect(page).toHaveURL("/lobby");
+  await page.getByRole("button", { name: l.auto.enter }).click();
+  await expect(page.getByRole("status").filter({ hasText: l.auto.waiting })).toBeVisible();
+});

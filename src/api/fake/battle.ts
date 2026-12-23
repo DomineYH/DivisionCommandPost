@@ -4,6 +4,7 @@ import type {
   CommandAck,
   ControlRequest,
   EventCursor,
+  MatchKind,
   Side,
   SideCommandSetup,
   SyncResponse,
@@ -13,7 +14,7 @@ import { ApiError } from "@/api/errors";
 import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
 import { deployZone, mapOf } from "@/api/fake/data";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
-import { matchResult } from "@/api/fake/result";
+import { matchResult, voidResult } from "@/api/fake/result";
 import type { BattleSim, NewEvent, SimCommand } from "@/api/fake/sim";
 
 // 전투 경로: 요청이 올 때 따라잡기, 명령 접수와 반영, 진영별 응답 조립(전투 정보는 BattleSim이 진영별로 걸러 낸 것만 쓴다).
@@ -21,6 +22,8 @@ export const SIDES: readonly Side[] = ["attacker", "defender"];
 export const other = (s: Side): Side => (s === "attacker" ? "defender" : "attacker");
 export const matchKey = (m: Match, side: Side) => `match:${m.id}:${side}`;
 export const DEPLOY_MS = 5 * 60_000;
+const LOADOUT_MS = 5 * 60_000;
+export const ONE_PLAYER: MatchKind[] = ["solo", "practice"];
 const SPEEDS = [1, 2, 5, 10];
 
 const gameUnits = (p: Pace, now: number) => p.anchorGame + (p.paused ? 0 : (now - p.anchorReal) * p.speed);
@@ -230,6 +233,9 @@ export function control(ctx: Ctx, m: Match, side: Side, userId: UserId, req: Con
   return ack;
 }
 
+// 편성 제한 시간의 남은 시간. 혼자 하는 경기에는 제한 시간이 없다(null)
+export const loadoutLeft = (m: Match, now: number) => (ONE_PLAYER.includes(m.kind) ? null : Math.max(0, m.createdAt + LOADOUT_MS - now));
+
 export const creditsFor = (m: Match, side: Side) => (side === "attacker" ? Math.round(m.credits * 1.3) : m.credits);
 
 export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: EventCursor | undefined, now: number, delaySec: number): SyncResponse {
@@ -240,11 +246,18 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
     mySide: side,
     mapId: m.mapId,
     rev: ++s.rev,
-    opponent: { displayName: o.displayName, connected: true, faction: m.phase === "loadout" ? null : o.faction },
+    opponent: { displayName: o.displayName, connected: true, faction: m.deploy || m.sim ? o.faction : null },
     acks,
   };
   if (m.phase === "loadout")
-    return { ...base, phase: "loadout", credits: creditsFor(m, side), submitted: s.loadout !== null, opponentSubmitted: o.loadout !== null };
+    return {
+      ...base,
+      phase: "loadout",
+      remainingMs: loadoutLeft(m, now),
+      credits: creditsFor(m, side),
+      submitted: s.loadout !== null,
+      opponentSubmitted: o.loadout !== null,
+    };
   if (m.phase === "deploy") {
     const d = m.deploy!, w = mapOf(m.mapId)!.width;
     return {
@@ -256,9 +269,9 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
       myUnits: d.roster[side].map((u) => ({ ...u, hex: d.placed.get(u.id) ?? null })),
     };
   }
-  const sim = m.sim!;
   if (m.phase === "ended")
-    return { ...base, phase: "ended", result: matchResult(sim.all(), side, m.end!.reason, m.kind, m.end!.resigned) };
+    return { ...base, phase: "ended", result: m.sim ? matchResult(m.sim.all(), side, m.end!.reason, m.kind, m.end!.resigned) : voidResult() };
+  const sim = m.sim!;
   const { asOf, ...view } = sim.view(side, s.attackContacts);
   return {
     ...base,
