@@ -1,9 +1,9 @@
 // 도감의 수치는 근거 JSON의 값이고(#53), 전장은 docs/research/data의 원본이다. 편성과 자동 배치의 정확한 값은 코어가 굳은 시험 자료로 본다(crates/core/tests/parity.rs). 경계의 zone·canPlace·dist가 코어의 값이라는 것은 crates/wasm/tests/data.rs가 본다.
 import { expect, test, vi } from "vitest";
-import type { FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
+import type { Basis, FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, zone } from "@/api/core";
 import notes from "@/api/core/catalog-notes.json";
-import { coreData, deployUnits, stat } from "@/api/core/data";
+import { basis, coreData, deployUnits } from "@/api/core/data";
 import { catalog, maps } from "@/api/fake/data";
 import { line, roomMatch } from "@/api/fake/testkit";
 
@@ -90,8 +90,33 @@ test("every stat in the catalog shows the records of its note, in their order, a
 
 test("a game rule value shows no source even if its note has records", () => {
   const note = { records: ["rok-003"], estimated: false };
-  expect(stat(900, { ...note, status: "calc" }).sources).toEqual([notes.sources["rok-003"]]);
-  expect(stat(900, { ...note, status: "rule" })).toEqual({ value: 900, estimated: false, sources: [] });
+  expect(basis({ ...note, status: "calc" })).toEqual({ estimated: false, sources: [notes.sources["rok-003"]], rule: null });
+  expect(basis({ ...note, status: "rule", why: "식 없음" })).toEqual({ estimated: false, sources: [], rule: "no_formula" });
+});
+
+test("a game rule value whose reason is not on the list is thrown back", () => {
+  for (const why of [undefined, "", "미정", "constructor"]) expect(() => basis({ status: "rule", why, records: [], estimated: false }), String(why)).toThrow("사유");
+});
+
+test("every value in the catalog is either cited or a game rule value with its reason", () => {
+  const { unitTypes } = coreData().catalog;
+  const count = (all: Basis[]) => {
+    const n: Record<string, number> = {};
+    for (const b of all) {
+      const kind = b.rule ?? (b.sources.length ? "cited" : "unsourced");
+      n[kind] = (n[kind] ?? 0) + 1;
+    }
+    return n;
+  };
+  expect(count(unitTypes.flatMap((t) => Object.values(t.stats).filter((s) => s !== null)))).toEqual({ cited: 55, no_record: 163, no_formula: 38, structure: 24 });
+  expect(count(unitTypes.map((t) => t.costBasis))).toEqual({ cited: 25, from_rules: 9, structure: 4 });
+  expect(count(unitTypes.map((t) => t.capBasis))).toEqual({ cited: 13, no_record: 21, structure: 4 });
+});
+
+test("the cost and the cap show the records of their own notes", () => {
+  const { costBasis, capBasis } = coreData().catalog.unitTypes.find((t) => t.id === "rok-reg")!;
+  expect(costBasis).toEqual({ estimated: true, sources: [notes.sources["rok-003"]], rule: null });
+  expect(capBasis).toEqual({ estimated: false, sources: [notes.sources["rok-001"]], rule: null });
 });
 
 test("the sources are those of the research records", () => {

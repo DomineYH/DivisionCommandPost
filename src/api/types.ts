@@ -368,7 +368,10 @@ export type BattleMap = MapSummary & {
 };
 
 export type Citation = { grade: "A" | "B" | "C"; cite: string; page: string | null };
-export type Stat<T = number> = { value: T; estimated: boolean; sources: Citation[] }; // sources가 비면 "출처 미확인"
+export type RuleReason = "structure" | "no_formula" | "no_record" | "from_rules";
+// 값의 근거. rule이 있으면 조사 기록에서 계산하지 않은 게임 규칙 값이다. rule이 null인데 sources가 비면 "출처 미확인"
+export type Basis = { estimated: boolean; sources: Citation[]; rule: RuleReason | null };
+export type Stat<T = number> = Basis & { value: T };
 export type Faction = { id: FactionId; name: string; era: string; description: string };
 export type UnitType = {
   id: UnitTypeId;
@@ -379,7 +382,9 @@ export type UnitType = {
   organization: string;
   description: string;
   cost: number;
+  costBasis: Basis;
   cap: number;
+  capBasis: Basis;
   units: number; // 한 번 사면 생기는 부대 수(데모: 연대 1개 = 대대 3개)
   stats: {
     strength: Stat;

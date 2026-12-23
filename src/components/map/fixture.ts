@@ -1,5 +1,5 @@
 import type {
-  BattleMap, BattleSync, Branch, CommandId, ContactId, EnemyContact, Ghost, Hex, MapId, MatchId, OwnUnit, Terrain, UnitId,
+  Basis, BattleMap, BattleSync, Branch, CommandId, ContactId, EnemyContact, Ghost, Hex, MapId, MatchId, OwnUnit, Terrain, UnitId,
   UnitType, UnitTypeId, EventCursor,
 } from "@/api";
 
@@ -24,7 +24,8 @@ function dist(a: Hex, b: Hex) {
 const all: Hex[] = Array.from({ length: W * H }, (_, i) => ({ q: i % W, r: Math.floor(i / W) }));
 const idx = (h: Hex) => h.r * W + h.q;
 
-const stat = (value: number) => ({ value, estimated: false, sources: [] });
+const basis: Basis = { estimated: false, sources: [], rule: null };
+const stat = <T>(value: T) => ({ value, ...basis });
 const SPECS: [Branch, string, number, number, number][] = [
   ["inf", "II", 2400, 0, 4], ["art", "II", 1200, 10, 4], ["mor", "I", 300, 4, 4], ["arm", "II", 800, 0, 4],
   ["rec", "I", 600, 0, 6], ["eng", "I", 500, 0, 4], ["at", "I", 400, 0, 4], ["hq", "XX", 600, 0, 4],
@@ -38,11 +39,13 @@ export const fixtureUnitTypes: UnitType[] = SPECS.map(([branch, size, men, range
   organization: "",
   description: "",
   cost: 0,
+  costBasis: basis,
   cap: 0,
+  capBasis: basis,
   units: 1,
   stats: {
     strength: stat(men), softAttack: stat(1), hardAttack: stat(1), defense: stat(1),
-    mobility: { value: "", estimated: false, sources: [] }, detection: stat(spot), range: stat(range), ammo: null,
+    mobility: stat(""), detection: stat(spot), range: stat(range), ammo: null,
   },
 }));
 

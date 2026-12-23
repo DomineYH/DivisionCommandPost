@@ -1,4 +1,4 @@
-import type { BattleMap, Branch, Catalog, Citation, DeployUnit, FactionId, LoadoutLine, MapId, Replay, Side, Stat, UnitType, UnitTypeId } from "@/api/types";
+import type { Basis, BattleMap, Branch, Catalog, Citation, DeployUnit, FactionId, LoadoutLine, MapId, Replay, RuleReason, Side, Stat, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, toUnit, type CoreUnit } from "@/api/core";
 import notes from "@/api/core/catalog-notes.json";
 import { dataJson, deployUnits as deployUnitsJson } from "@/api/core/pkg/rules_wasm";
@@ -29,10 +29,19 @@ type CoreData = { nations: { id: FactionId; era: string; description: string; it
 const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
 const LEAGUE_CREDITS = 100; // 리그전 표준 편성은 내장 AI가 이만큼으로 사는 편성이다
-type Note = { status: "calc" | "rule"; records: string[]; estimated: boolean }; // rule은 게임 규칙 값이다. 기록이 있어도 값의 출처가 아니다
-type UnitNotes = Record<"men" | "sa" | "ha" | "df" | "mv" | "spot" | "rng" | "ammo", Note>;
+type Note = { status: "calc" | "rule"; why?: string; records: string[]; estimated: boolean }; // rule은 게임 규칙 값이다. 기록이 있어도 값의 출처가 아니다
+type UnitNotes = Record<"men" | "sa" | "ha" | "df" | "mv" | "spot" | "rng" | "ammo" | "cost" | "max", Note>;
 const SOURCES = notes.sources as Record<string, Citation>;
-export const stat = <T>(value: T, { status, records, estimated }: Note): Stat<T> => ({ value, estimated, sources: status === "calc" ? records.map((id) => SOURCES[id]) : [] });
+// 근거 JSON이 적는 사유. 화면 문구는 ko.ts의 것이다
+const RULE_REASONS = new Map<string | undefined, RuleReason>([["구조 값", "structure"], ["식 없음", "no_formula"], ["입력 기록 없음", "no_record"], ["게임 규칙 값에서 계산", "from_rules"]]);
+
+export function basis({ status, why, records, estimated }: Note): Basis {
+  if (status === "calc") return { estimated, sources: records.map((id) => SOURCES[id]), rule: null };
+  const rule = RULE_REASONS.get(why);
+  if (!rule) throw new Error(`모르는 게임 규칙 값의 사유: ${why}`);
+  return { estimated, sources: [], rule };
+}
+const stat = <T>(value: T, note: Note): Stat<T> => ({ value, ...basis(note) });
 
 function unitType(faction: FactionId, it: CoreItem): UnitType {
   const note = (notes.factions[faction].periods[0].units as Record<string, UnitNotes>)[it.id];
@@ -45,7 +54,9 @@ function unitType(faction: FactionId, it: CoreItem): UnitType {
     organization: it.count > 1 ? `${it.unit} ${it.count}개` : it.unit,
     description: it.description,
     cost: it.cost,
+    costBasis: basis(note.cost),
     cap: it.max,
+    capBasis: basis(note.max),
     units: it.count,
     stats: {
       strength: stat(it.men, note.men),
