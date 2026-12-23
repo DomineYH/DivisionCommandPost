@@ -44,6 +44,8 @@ pub const STREAM_FOOT_MIN: i64 = 8;
 pub const STREAM_MIN: i64 = 15;
 /// A step costs this many times more next to a known enemy (:45) or in contact (:65).
 pub const CONTACT_MULT: i64 = 2;
+/// The same for a unit that infiltrates: next to a known enemy, and two hexes from one. Values of the game, not of a source.
+pub const AROUND_MULT: [i64; 2] = [4, 2];
 
 // Movement (move.ts).
 /// Walking into an unseen enemy: strength lost, its random part, organization lost, minutes the enemy stays identified (:60).

@@ -6,7 +6,7 @@ const l = ko.leaderboard;
 const signedOut = { storageState: { cookies: [], origins: [] } };
 
 // 기대값은 가짜 서버의 고정 자료다(src/api/fake/seed.ts의 past-1, data.ts의 순위표·내 전적).
-// past-1: 개발 사용자가 방어측으로 이긴 순위전(규칙 코어, 내장 AI 대 내장 AI 백마고지 180분, 시드 2). 목표 vp 7 + ⌊1043 ÷ 800⌋ = 8, 상대 3 + ⌊416 ÷ 800⌋ = 3.
+// past-1: 개발 사용자가 방어측으로 이긴 순위전(규칙 코어, 내장 AI 대 내장 AI 백마고지 180분, 시드 2). 목표 vp 6 + ⌊1098 ÷ 800⌋ = 7, 상대 4 + ⌊287 ÷ 800⌋ = 4.
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const row = (page: Page, table: string, header: string) =>
   page.getByRole("table", { name: table }).getByRole("row").filter({ has: page.getByRole("rowheader", { name: header, exact: true }) });
@@ -15,18 +15,18 @@ test("BT-6: the result shows score with breakdown, verdict, losses, point change
   await page.goto("/result?match=past-1");
   await expect(h1(page)).toHaveText(r.title);
   await expect(page.getByText(`다부동 · ${ko.lobby.kinds.ranked} · ${r.board(l.boards.pvp)} · ${r.endReasons.time}`)).toBeVisible(); // 10: 로비 이름 + 순위표
-  await expect(page.getByText(/^나 8\s*:\s*상대 3$/)).toBeVisible();
+  await expect(page.getByText(/^나 7\s*:\s*상대 4$/)).toBeVisible();
   await expect(page.getByRole("list", { name: r.verdictScale }).locator("[aria-current]")).toContainText(r.verdicts.win);
 
   const breakdown = page.getByRole("region", { name: r.breakdown });
   const cells = async (name: string) => breakdown.getByRole("row").filter({ hasText: name }).getByRole("cell").allTextContents();
-  expect(await cells(r.objectives)).toEqual(["7", "3"]);
+  expect(await cells(r.objectives)).toEqual(["6", "4"]);
   expect(await cells(r.enemyLosses)).toEqual(["1", "0"]);
-  expect(await cells(r.total)).toEqual(["8", "3"]);
+  expect(await cells(r.total)).toEqual(["7", "4"]);
 
   const losses = page.getByRole("region", { name: r.losses });
-  expect(await losses.getByRole("row").filter({ hasText: r.me }).getByRole("cell").allTextContents()).toEqual(["416", "0"]);
-  expect(await losses.getByRole("row").filter({ hasText: r.opponent }).getByRole("cell").allTextContents()).toEqual(["1,043", "0"]);
+  expect(await losses.getByRole("row").filter({ hasText: r.me }).getByRole("cell").allTextContents()).toEqual(["287", "0"]);
+  expect(await losses.getByRole("row").filter({ hasText: r.opponent }).getByRole("cell").allTextContents()).toEqual(["1,098", "1"]);
 
   const standing = page.getByRole("region", { name: r.standing });
   await expect(standing).toContainText("+3");

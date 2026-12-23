@@ -4,18 +4,18 @@
     "defender": "builtin"
   },
   "dataVersion": "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
-  "duration": 1525,
+  "duration": 1504,
   "end": {
     "by": null,
     "reason": "annihilation"
   },
-  "endHash": "87dd947859a4245d61eb190bedeb3711432f93127f193cbec0185a9e3485d04c",
+  "endHash": "266eba2dcb8e5d8d30c8e6675b6bc832cd2cd3058b694d89b556a127c0f23208",
   "inputs": [],
   "mapId": "hoeng",
   "matchId": "recorded",
-  "ruleVersion": "core-2",
+  "ruleVersion": "core-3",
   "season": "summer",
-  "seed": 4,
+  "seed": 7,
   "sides": {
     "attacker": {
       "deployment": [

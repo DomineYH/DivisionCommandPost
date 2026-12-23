@@ -20,7 +20,7 @@ const id = (s: string) => s as UnitId;
 const none: AttackLinks = new Map();
 
 // 고정 리플레이의 편성과 배치. orders는 다부동, 국군 공격(130) 대 일본군 방어(100)
-const replay = (name: string): Replay => JSON.parse(readFileSync(`crates/replay/fixtures/replay-${name}-core-2.json`, "utf8"));
+const replay = (name: string): Replay => JSON.parse(readFileSync(`crates/replay/fixtures/replay-${name}-core-3.json`, "utf8"));
 // 시드 1: 값의 갈래가 거의 다 나온다(붙어 있는 적을 치는 내장 AI의 명령은 겨눈 칸이 null이다)
 const dabu: Setup = { ...replay("orders"), seed: 1, commanders: { attacker: "builtin", defender: "builtin" } };
 

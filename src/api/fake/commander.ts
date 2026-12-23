@@ -26,6 +26,7 @@ const REASONS: Record<string, string> = {
   attack_adjacent: "붙어 있는 적을 공격한다",
   retake_objective: "빼앗긴 목표를 되찾으러 간다",
   go_to_objective: "목표 지점으로 전진한다",
+  infiltrate: "적을 피해 뒤쪽 목표로 스며든다",
 };
 
 export const usageOf = (m: Match, side: Side): AiUsage | null => {

@@ -65,6 +65,7 @@ canon_enum! {
         AttackAdjacent = 12,
         RetakeObjective = 13,
         GoToObjective = 14,
+        Infiltrate = 15,
     }
 }
 

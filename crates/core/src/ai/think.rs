@@ -1,6 +1,7 @@
 //! The decision of one unit, by branch.
 
 use super::doctrine::Grade;
+use super::infiltrate::{go_around, infiltrates};
 use super::*;
 use crate::combat::estimate;
 use crate::orders::{fire_check, order_fire, order_patrol, order_stop};
@@ -178,6 +179,15 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
         return;
     }
 
+    let target = s.ai_tgt[side as usize][u as usize].filter(|&to| to != here);
+    if let Some(to) = target
+        && infiltrates(env, s, u)
+        && !contacts(s, side).any(|(e, c)| c.idx == to && adjacent.contains(&e))
+    {
+        s.units[u as usize].wait = 0;
+        return go_around(env, s, out, u, to);
+    }
+
     let ratios = adjacent.iter().filter_map(|&e| {
         let d = seen_as(env, s, side, e)?;
         Some((e, estimate(env, s, u, &d).r * if on_objective(d.idx) { OBJ_BONUS } else { Fx::ONE }))
@@ -194,7 +204,6 @@ fn maneuver(env: &Env, s: &mut State, out: &mut Out, u: UnitIx, threat: Threat, 
     }
 
     let unit = &s.units[u as usize];
-    let target = s.ai_tgt[side as usize][u as usize].filter(|&to| to != here);
     if atk {
         if let Some(to) = target
             && (adjacent.is_empty() || unit.wait >= WAIT_PUSH)

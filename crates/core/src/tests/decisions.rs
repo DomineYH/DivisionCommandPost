@@ -1,7 +1,8 @@
 //! The decisions on what a side may know, from `src/engine/decisions.test.ts`.
 
+use super::doctrine::INFILTRATING;
 use super::kit::*;
-use crate::ai::think;
+use crate::ai::{assign, think};
 use crate::battle::{AiAct, AiOrder, AiReason, Battle, Reject};
 use crate::data::FIXED;
 use crate::fx::Fx;
@@ -388,4 +389,118 @@ fn d5_each_side_picks_its_commander() {
     let (b, orders) = run([Commander::Builtin, Commander::External], &[&id, "u11"]);
     assert!(orders.iter().all(|o| o.unit != first));
     assert!(b.item(10).rng > 0 && !b.s.units[10].auto);
+}
+
+// Infiltration. The hexes are objectives of White Horse Hill: the hill itself in front, Cheorwon in the rear.
+
+const HILL: (i32, i32) = (21, 11);
+const CHEORWON: (i32, i32) = (31, 20);
+
+/// `mini` in which the attacker infiltrates, its units being of the regiments `grps`.
+fn infiltrating(units: &[Put], grps: &[&str], commanders: [Commander; 2]) -> Battle {
+    let mut b = mini(units, commanders);
+    b.env.data = INFILTRATING;
+    edit(&mut b, |s| s.units.iter_mut().zip(grps).for_each(|(u, grp)| u.grp = grp.to_string()));
+    b
+}
+
+#[test]
+fn the_first_battalion_of_a_regiment_goes_for_the_near_objective_and_the_others_for_the_deep_one() {
+    let units = [(Attacker, "reg", 21, 3), (Attacker, "reg", 22, 3), (Attacker, "reg", 23, 3), (Attacker, "reg", 20, 3)];
+    let mut b = infiltrating(&units, &["1", "1", "1", "2"], MANUAL);
+    let rng = b.s.rng.clone();
+    let targets = |b: &mut Battle| {
+        assign(&b.env, &mut b.s, Attacker);
+        assert_eq!(b.s.rng, rng);
+        b.s.ai_tgt[0][..4].to_vec()
+    };
+    let (near, deep) = (Some(hex(HILL.0, HILL.1)), Some(hex(CHEORWON.0, CHEORWON.1)));
+    assert_eq!(targets(&mut b), [near, deep, deep, near]);
+    // The others do not take the place of a first battalion that is lost.
+    b.s.units[0].alive = false;
+    assert_eq!(targets(&mut b)[..2], [None, deep]);
+    b.s.units[0].alive = true;
+    b.env.data = &FIXED;
+    assert_eq!(targets(&mut b), [near; 4]);
+}
+
+/// What `u2`, a second battalion bound for `to`, decides with a weak enemy in the next hex.
+fn beside_an_enemy(infiltrates: bool, here: (i32, i32), enemy: (i32, i32), to: (i32, i32)) -> (AiReason, Option<Order>) {
+    let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", here.0, here.1), (Defender, "reg", enemy.0, enemy.1)];
+    let mut b = infiltrating(&units, &["1", "1"], MANUAL);
+    if !infiltrates {
+        b.env.data = &FIXED;
+    }
+    b.s.units[2].str = Fx::from_int(40);
+    b.step();
+    assert_eq!(seen(&b, 3), 2);
+    b.s.ai_tgt[0][1] = Some(hex(to.0, to.1));
+    let rng = b.s.rng.clone();
+    think(&b.env, &mut b.s, &mut b.out, 1);
+    assert_eq!(b.s.rng, rng);
+    let orders = b.take_ai_orders();
+    assert_eq!(orders.len(), 1);
+    (orders[0].reason, b.s.units[1].order.clone())
+}
+
+#[test]
+fn an_infiltrating_battalion_passes_an_enemy_that_is_not_on_its_objective() {
+    // In the open, and on an objective that is not its own.
+    for (here, enemy) in [((24, 13), (24, 12)), ((21, 10), HILL)] {
+        let on_the_way = Some(Order::Move { dest: hex(CHEORWON.0, CHEORWON.1) });
+        assert_eq!(beside_an_enemy(true, here, enemy, CHEORWON), (AiReason::Infiltrate, on_the_way));
+        assert_eq!(beside_an_enemy(false, here, enemy, CHEORWON).0, AiReason::AttackAdjacent);
+    }
+    let (reason, order) = beside_an_enemy(true, (21, 10), HILL, HILL);
+    assert!(reason == AiReason::AttackAdjacent && matches!(order, Some(Order::Attack { tid: 2, .. })), "{reason:?} {order:?}");
+}
+
+/// A way that no contact touches stands. One that a new contact touches is changed.
+#[test]
+fn an_infiltrating_battalion_changes_its_way_only_for_a_contact_beside_it() {
+    let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", 24, 4)];
+    let mut b = infiltrating(&units, &["1", "1"], MANUAL);
+    b.s.ai_tgt[0][1] = Some(hex(CHEORWON.0, CHEORWON.1));
+    let mut decide = |known: Option<Hex>| {
+        if let Some(idx) = known {
+            b.s.mem[0].set(3, Mem { idx, t: 0, ident: None });
+        }
+        think(&b.env, &mut b.s, &mut b.out, 1);
+        (b.take_ai_orders().len(), b.s.units[1].path.clone())
+    };
+    let (orders, way) = decide(None);
+    assert_eq!((orders, way.last()), (1, Some(&hex(CHEORWON.0, CHEORWON.1))));
+    assert_eq!(decide(None), (0, way.clone()));
+    assert_eq!(decide(Some(hex(2, 28))), (0, way.clone()));
+    let (orders, other) = decide(Some(way[6]));
+    assert!(orders == 1 && !other.contains(&way[6]) && other.last() == way.last(), "{other:?}");
+}
+
+/// As in C3: `u4` is somewhere out of sight, somewhere else, or routed, while `u2` goes past `u3`.
+#[test]
+fn c3_hidden_enemies_do_not_change_an_infiltration() {
+    let units = [(Attacker, "reg", 2, 5), (Attacker, "reg", 24, 8), (Defender, "reg", 24, 9), (Defender, "reg", 27, 13)];
+    let world = |change: fn(&mut State)| {
+        let mut b = infiltrating(&units, &["1", "1"], ATTACKER_BUILTIN);
+        edit(&mut b, |s| {
+            fog(s);
+            change(s);
+        });
+        b
+    };
+    let mut worlds = [world(|_| {}), world(|s| put(s, 4, 20, 14)), world(|s| s.units[3].alive = false)];
+    let (mut compared, mut passed) = (0, 0);
+    for _ in 0..60 {
+        let [first, others @ ..] = worlds.each_mut().map(|b| {
+            b.step();
+            (attacker_view(b), b.take_ai_orders())
+        });
+        if others.iter().any(|(v, _)| v.seen != first.0.seen) {
+            break; // From here they do see different things.
+        }
+        others.iter().for_each(|x| assert_eq!(*x, first));
+        passed += first.1.iter().filter(|o| o.unit == 1 && o.reason == AiReason::Infiltrate).count();
+        compared += 1;
+    }
+    assert!(compared > 20 && passed > 0, "{compared} {passed}");
 }

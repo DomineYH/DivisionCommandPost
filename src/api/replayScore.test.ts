@@ -7,7 +7,7 @@ import { openReplay } from "@/api";
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-baek-core-2.json", "utf8"));
+const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-baek-core-3.json", "utf8"));
 
 test("F-1: a side's view scores only the enemy losses it observed; the full view scores them all; seeking back past a save point gives the same", async () => {
   const player = await openReplay(replay);

@@ -1,9 +1,9 @@
 //! Same setup and inputs, same battle, also across a save and restore in the middle of it. From
 //! `src/engine/determinism.test.ts`.
 
-use rules_core::battle::{Battle, EndReason, Setup};
+use rules_core::battle::{AiReason, Battle, EndReason, Setup};
 use rules_core::canon::Canon;
-use rules_core::data::FIXED;
+use rules_core::data::{FIXED, SHIPPED};
 use rules_core::decode::decode;
 use rules_core::fx::Fx;
 use rules_core::probe::Matchup;
@@ -217,4 +217,22 @@ fn d4_d8_whole_battles_are_restored_every_hour_and_end() {
         b.step();
         assert!(b.save() == last);
     }
+}
+
+/// On the data of the game, where the PVA infiltrates: the battle is saved and restored every two hours, and ends like the
+/// one that was not.
+#[test]
+fn d7_a_battle_with_infiltration_goes_on_after_a_restore() {
+    let nations = [NationId::Pva, NationId::Rok];
+    let setup = Matchup { map: MapId::Hoeng, nations, seed: 12345, commanders: [Builtin; 2] }.auto(SHIPPED, 100);
+    let [mut b, mut back] = [(); 2].map(|_| Battle::new(SHIPPED, &setup).unwrap());
+    while b.ended().is_none() {
+        if b.minute() % 120 == 0 {
+            back = Battle::restore(SHIPPED, MapId::Hoeng, &back.save()).unwrap();
+        }
+        b.step();
+        back.step();
+    }
+    assert!(b.take_ai_orders().iter().any(|o| o.reason == AiReason::Infiltrate));
+    assert_eq!(back.hash(), b.hash());
 }

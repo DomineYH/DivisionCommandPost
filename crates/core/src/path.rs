@@ -127,17 +127,25 @@ impl Heap {
 /// The cheapest path, without the hex it starts from. Hexes of the side's contacts are closed and those around them cost
 /// double. `to_enemy` opens `dest` and stops the path just before it.
 pub fn path_to(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool) -> Option<Vec<Hex>> {
-    search(env, s, u, dest, to_enemy, CONTACT_MULT)
+    search(env, s, u, dest, to_enemy, [CONTACT_MULT, 1])
 }
 
-/// `beside` is how many times more a step into a hex next to a contact costs.
-fn search(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool, beside: i64) -> Option<Vec<Hex>> {
+/// The same for a unit that would rather not be met: it goes two hexes and more from the contacts where that is not too far.
+pub fn path_around(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool) -> Option<Vec<Hex>> {
+    search(env, s, u, dest, to_enemy, AROUND_MULT)
+}
+
+/// `beside` and `two_away` are how many times more a step costs into a hex next to a contact and two hexes from one.
+fn search(env: &Env, s: &State, u: UnitIx, dest: Hex, to_enemy: bool, [beside, two_away]: [i64; 2]) -> Option<Vec<Hex>> {
     let (m, unit) = (&env.map, &s.units[u as usize]);
     let start = start_of(unit);
     let (mut blocked, mut near) = (vec![false; m.n()], vec![1; m.n()]);
     for (_, c) in s.mem[unit.side as usize].iter() {
         blocked[c.idx as usize] = true;
-        m.nb[c.idx as usize].iter().for_each(|&j| near[j as usize] = beside);
+        for &j in &m.nb[c.idx as usize] {
+            near[j as usize] = beside;
+            m.nb[j as usize].iter().for_each(|&k| near[k as usize] = two_away.max(near[k as usize]));
+        }
     }
     if to_enemy {
         blocked[dest as usize] = false;

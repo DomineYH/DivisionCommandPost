@@ -108,6 +108,7 @@ pub fn ai_reason(r: AiReason) -> &'static str {
         AiReason::AttackAdjacent => "attack_adjacent",
         AiReason::RetakeObjective => "retake_objective",
         AiReason::GoToObjective => "go_to_objective",
+        AiReason::Infiltrate => "infiltrate",
     }
 }
 

@@ -73,7 +73,7 @@ fn a_save_of_format_1_is_refused() {
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Format));
     bytes[FORMAT_AT] = 2;
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Rules));
-    bytes[DATA_AT - 1] = b'2';
+    bytes[DATA_AT - 1] = b'3';
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Data));
     bytes[DATA_AT..MAP_AT].copy_from_slice(&battle().env.data_hash);
     assert_eq!(restore(&bytes).err(), Some(RestoreError::Decode(DecodeError::Short)));
@@ -93,7 +93,7 @@ fn another_head_is_refused() {
     };
     assert_eq!(with(0, b'X'), Some(RestoreError::Magic));
     assert_eq!(with(FORMAT_AT, 1), Some(RestoreError::Format));
-    assert_eq!(&bytes[RULES_AT..DATA_AT], b"core-2");
+    assert_eq!(&bytes[RULES_AT..DATA_AT], b"core-3");
     assert_eq!(with(DATA_AT - 1, b'1'), Some(RestoreError::Rules));
     assert_eq!(with(DATA_AT, bytes[DATA_AT] ^ 1), Some(RestoreError::Data));
     assert_eq!(with(MAP_AT, 99), Some(RestoreError::Decode(DecodeError::Number)));
