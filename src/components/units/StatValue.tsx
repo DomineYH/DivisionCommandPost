@@ -14,7 +14,11 @@ export function StatValue({ stat }: { stat: Stat<number | string> }) {
     <>
       <span>{stat.value}</span>{" "}
       {stat.estimated && <Badge tone="warning">{t.estimated}</Badge>}{" "}
-      {sources.length === 0 ? (
+      {stat.rule ? (
+        <>
+          <Badge>{t.ruled}</Badge> <span className={styles.reason}>{t.ruleReasons[stat.rule]}</span>
+        </>
+      ) : sources.length === 0 ? (
         <Badge tone="danger">{t.unsourced}</Badge>
       ) : (
         <ul className={styles.sources}>
