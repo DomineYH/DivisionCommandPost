@@ -267,7 +267,7 @@ fn a_step_takes_no_longer_than_in_a_storm_at_night_in_contact() {
     assert_eq!([step(i32::MIN), step(u5.step_el)], [Some(RestoreError::Invalid("unit.next")); 2]);
 }
 
-/// The present tick is 8, and -4 stands for never. An ambush or a patrol identifies for 30 minutes.
+/// The present tick is 8, and -4 stands for never. A patrol identifies for 30 minutes.
 #[test]
 fn a_unit_stays_identified_for_30_minutes_at_most() {
     range("unit.id_until", -4, 8 + 120, |s, x| s.units[0].id_until = x);

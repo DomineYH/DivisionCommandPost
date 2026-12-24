@@ -1,10 +1,10 @@
 //! Marching, one tick at a time.
 
-use crate::battle::{Env, Event, Out};
+use crate::battle::{Env, Out};
 use crate::coef::*;
 use crate::path::hex_minutes;
 use crate::state::{Order, State, UnitIx};
-use crate::units::{alive, at, capture, clear_step, foes_adj, hurt, item, kill, moving};
+use crate::units::{alive, at, capture, clear_step, foes_adj, item, kill, moving};
 use crate::vision::spot_now;
 
 pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
@@ -17,7 +17,7 @@ pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
             unit.delay -= 1;
             continue;
         }
-        if unit.next.is_none() && !begin_step(env, s, out, u as UnitIx) {
+        if unit.next.is_none() && !begin_step(env, s, u as UnitIx) {
             continue;
         }
         let unit = &mut s.units[u];
@@ -29,19 +29,10 @@ pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
 }
 
 /// Sets out for the first hex of the path, or ends the march there.
-fn begin_step(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) -> bool {
+fn begin_step(env: &Env, s: &mut State, u: UnitIx) -> bool {
     let unit = &s.units[u as usize];
     let (side, to) = (unit.side, unit.path[0]);
-    let blocker = alive(s).find(|(_, e)| e.side != side && e.idx == Some(to)).map(|(e, _)| e);
-    if let Some(e) = blocker {
-        if s.seen[side as usize][e as usize] == 0 {
-            out.events.push(Event::Ambush { unit: u, target: e, idx: to });
-            let loss = AMBUSH_LOSS + s.rng.unit().mul_int(AMBUSH_LOSS_SPREAD);
-            hurt(env, s, u, loss, AMBUSH_ORG);
-            s.units[e as usize].id_until = s.t + AMBUSH_ID_MIN * TICKS_PER_MIN;
-            spot_now(env, s, side, e);
-            spot_now(env, s, side.foe(), u);
-        }
+    if alive(s).any(|(_, e)| e.side != side && e.idx == Some(to)) {
         let unit = &mut s.units[u as usize];
         unit.path.clear();
         unit.order.take_if(|o| matches!(o, Order::Move { .. }));

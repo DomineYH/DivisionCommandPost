@@ -165,9 +165,9 @@ fn unit(env: &Env, s: &State, storm: &State, u: &Unit, toll: &RangeInclusive<Fx>
     ensure((0..=s.minute).contains(&u.wait), "unit.wait")?;
     ensure(u.post.is_none_or(on_map), "unit.post")?;
     ensure([u.fired_at, u.hit_at, u.fight_at, u.retreat_at, u.fpf_at].iter().all(|t| past.contains(t)), "unit times")?;
-    // An ambush, a patrol and contact identify a unit; its own fire reveals it.
+    // A patrol and contact identify a unit; its own fire reveals it.
     let until = |minutes: i32| NOT_SEEN..=s.t + minutes * TICKS_PER_MIN;
-    ensure(until(AMBUSH_ID_MIN.max(PATROL_ID_MIN).max(CONTACT_ID_MIN)).contains(&u.id_until), "unit.id_until")?;
+    ensure(until(PATROL_ID_MIN.max(CONTACT_ID_MIN)).contains(&u.id_until), "unit.id_until")?;
     ensure(until(REVEAL_MIN).contains(&u.reveal_until), "unit.reveal_until")?;
     ensure(toll.contains(&u.lost), "unit.lost")
 }

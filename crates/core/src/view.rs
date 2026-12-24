@@ -342,7 +342,7 @@ impl<'a> Known<'a> {
     fn event(&self, e: &Event) -> Option<SideEvent> {
         let at = self.minute;
         match *e {
-            Event::Assault { unit, target, idx } | Event::Ambush { unit, target, idx } => {
+            Event::Assault { unit, target, idx } => {
                 let unit = self.own(unit).or_else(|| self.own(target))?;
                 Some(SideEvent::Engagement { at, idx, unit })
             }

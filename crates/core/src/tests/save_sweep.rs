@@ -2,7 +2,6 @@
 //! playable: no number in it may make the rules panic later.
 
 use super::kit::{MANUAL, edit, hex, mini, steps};
-use super::movement::{blocked, march};
 use super::save::battle;
 use crate::battle::Battle;
 use crate::data::{FIXED, SHIPPED};
@@ -88,11 +87,6 @@ fn every_minute_of_a_battle_is_restored() {
         }
         assert!(met.iter().all(|n| *n > 0), "{map:?}: {met:?}");
     }
-    // An ambush is staged: it takes an enemy that has come beside the march since the last observation.
-    let mut b = blocked(march());
-    b.step();
-    assert_eq!(b.s.units[1].id_until, 4 + 120);
-    restores(&b);
     // Right after the inputs, limbering, a mission and a patrol have their longest time before them.
     let mut b = mini(&[(Attacker, "m2", 24, 5), (Attacker, "m2", 22, 5), (Attacker, "rec", 24, 8)], MANUAL);
     let orders = [("u1", Command::Move { to: hex(24, 8) }), ("u2", Command::Fire { to: hex(22, 20) }), ("u3", Command::Patrol { to: hex(24, 16) })];
