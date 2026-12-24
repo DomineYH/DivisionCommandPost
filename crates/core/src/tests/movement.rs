@@ -70,6 +70,9 @@ fn arriving_beside_an_enemy_identifies_both_for_3_minutes() {
     assert_eq!(u1.idx, Some(hex(HERE.0, HERE.1)));
     assert_eq!((b.s.seen[0][1], b.s.seen[1][0]), (2, 2));
     assert_eq!((u1.id_until, u2.id_until), (b.s.t + 3 * 4, b.s.t + 3 * 4));
+    let entry = |side: usize, e: UnitIx| b.s.mem[side].get(&e).map(|c| (c.idx, c.ident.is_some()));
+    assert_eq!(entry(0, 1), Some((hex(THERE.0, THERE.1), true)));
+    assert_eq!(entry(1, 0), Some((hex(HERE.0, HERE.1), true)));
 }
 
 /// The rules have nothing for an unseen enemy in the way, because a side observes every enemy next to its units. Battalions
