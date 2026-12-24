@@ -48,14 +48,13 @@ fn main() {
         if trace {
             continue;
         }
-        let mut events = [0; 5];
+        let mut events = [0; 4];
         for e in b.take_events() {
             let kind = match e {
                 Event::Assault { .. } => 0,
-                Event::Ambush { .. } => 1,
-                Event::Fire { .. } => 2,
-                Event::Retreat { .. } => 3,
-                Event::Capture { .. } => 4,
+                Event::Fire { .. } => 1,
+                Event::Retreat { .. } => 2,
+                Event::Capture { .. } => 3,
             };
             events[kind] += 1;
         }

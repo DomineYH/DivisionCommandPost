@@ -65,9 +65,7 @@ fn check(b: &Battle, side: Side, out: &SideOut, raw: &[Event], then: &mut Vec<Ve
                 let n = own[unit as usize];
                 assert_eq!(at, s.minute);
                 happened(&|e| match *e {
-                    Event::Assault { unit, target, idx: i } | Event::Ambush { unit, target, idx: i } => {
-                        i == idx && (unit == n || target == n)
-                    }
+                    Event::Assault { unit, target, idx: i } => i == idx && (unit == n || target == n),
                     _ => false,
                 });
             }

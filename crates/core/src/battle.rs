@@ -90,8 +90,6 @@ pub struct AiOrder {
 pub enum Event {
     /// An assault begins on the target in `idx`.
     Assault { unit: UnitIx, target: UnitIx, idx: Hex },
-    /// The unit ran into an enemy it had not seen.
-    Ambush { unit: UnitIx, target: UnitIx, idx: Hex },
     /// The first minute of fire for effect.
     Fire { unit: UnitIx, idx: Hex },
     /// The unit fell back to `idx`.

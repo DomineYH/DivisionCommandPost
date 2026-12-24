@@ -48,11 +48,6 @@ pub const CONTACT_MULT: i64 = 2;
 pub const AROUND_MULT: [i64; 2] = [4, 2];
 
 // Movement (move.ts).
-/// Walking into an unseen enemy: strength lost, its random part, organization lost, minutes the enemy stays identified (:60).
-pub const AMBUSH_LOSS: Fx = Fx::from_int(3);
-pub const AMBUSH_LOSS_SPREAD: i64 = 4;
-pub const AMBUSH_ORG: Fx = Fx::from_int(18);
-pub const AMBUSH_ID_MIN: i32 = 30;
 /// A unit at or below this strength is routed (:74, combat.ts:51,54,57,76, support.ts:39).
 pub const BREAK_STR: Fx = Fx::from_int(12);
 

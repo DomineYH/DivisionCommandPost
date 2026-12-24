@@ -104,7 +104,7 @@ fn events_are_picked_by_what_the_side_saw() {
         Event::Retreat { unit: 1, idx: hex(14, 15) },
         Event::Retreat { unit: 1, idx: hex(2, 2) },
         Event::Assault { unit: 0, target: 1, idx: hex(2, 2) },
-        Event::Ambush { unit: 1, target: 0, idx: hex(1, 1) },
+        Event::Assault { unit: 1, target: 0, idx: hex(1, 1) },
         Event::Fire { unit: 1, idx: hex(40, 1) },
         Event::Fire { unit: 1, idx: hex(1, 1) },
         Event::Capture { obj: 0, side: Defender },
