@@ -2,13 +2,18 @@
 //! (`vision.ts:44`).
 
 use super::kit::*;
-use crate::battle::{Battle, Event};
+use crate::battle::{Battle, Event, Out};
+use crate::coef::TICKS_PER_MIN;
 use crate::fx::Fx;
+use crate::hex::dist;
 use crate::movement::move_units;
 use crate::path::hex_minutes;
+use crate::replay::Command;
 use crate::rng::Rng;
 use crate::state::*;
+use crate::types::SIDES;
 use crate::types::Side::{Attacker, Defender};
+use crate::units::{alive, at, own};
 
 const HERE: (i32, i32) = (24, 12);
 const THERE: (i32, i32) = (24, 11);
@@ -84,18 +89,85 @@ fn the_losses_of_an_ambush_spread_from_3_to_7_percent() {
     assert!((Fx::ratio(69, 10)..Fx::from_int(7)).contains(&most), "{most:?}");
 }
 
-/// An observed enemy in the way ends the march too, but nothing happens to anyone.
+/// The march ends where it is and nothing happens to anyone; an attack stays ordered.
 #[test]
-fn an_observed_enemy_in_the_way_is_no_ambush() {
-    let mut b = blocked(march());
-    let c = Mem { idx: hex(THERE.0, THERE.1), t: b.s.t, ident: None };
-    b.s.seen[0][1] = 1;
-    b.s.mem[0].set(1, c);
-    let mut want = b.s.clone();
-    want.units[0].path.clear();
-    want.units[0].order = None;
-    assert_eq!(tick(&mut b), []);
-    assert_eq!(b.s, want);
+fn an_observed_enemy_in_the_way_ends_the_march() {
+    for order in [march(), attack()] {
+        let mut b = blocked(order.clone());
+        let c = Mem { idx: hex(THERE.0, THERE.1), t: b.s.t, ident: None };
+        b.s.seen[0][1] = 1;
+        b.s.mem[0].set(1, c);
+        let mut want = b.s.clone();
+        want.units[0].path.clear();
+        want.units[0].order = (order == attack()).then_some(order);
+        assert_eq!(tick(&mut b), []);
+        assert_eq!(b.s, want);
+    }
+}
+
+#[test]
+fn arriving_beside_an_enemy_identifies_both_for_3_minutes() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", THERE.0, THERE.1)], MANUAL);
+    edit(&mut b, fog);
+    b.step();
+    assert_eq!((b.s.seen[0][1], b.s.seen[1][0]), (0, 0));
+    assert_eq!(b.apply(Attacker, "u1", &Command::Move { to: hex(HERE.0, HERE.1) }), Ok(None));
+    for _ in 0..200 {
+        tick(&mut b);
+    }
+    let (u1, u2) = (&b.s.units[0], &b.s.units[1]);
+    assert_eq!(u1.idx, Some(hex(HERE.0, HERE.1)));
+    assert_eq!((b.s.seen[0][1], b.s.seen[1][0]), (2, 2));
+    assert_eq!((u1.id_until, u2.id_until), (b.s.t + 3 * 4, b.s.t + 3 * 4));
+}
+
+/// The rules have nothing for an unseen enemy in the way, because a side observes every enemy next to its units. Battalions
+/// crowd a small area in fog, where units see one hex. A copy walks the ticks of every minute.
+#[test]
+fn an_enemy_in_the_way_is_always_observed() {
+    let mut rng = Rng::from_seed(2);
+    let spot = |rng: &mut Rng| (20 + rng.below(9) as i32, 8 + rng.below(9) as i32);
+    let unit = |i: usize| {
+        let (q, r) = spot(&mut rng);
+        (SIDES[i % 2], "reg", q, r)
+    };
+    let units: Vec<Put> = (0..28).map(unit).collect();
+    let mut b = place(&units, MANUAL, 2);
+    edit(&mut b, fog);
+    let mut blocked = 0;
+    while b.minute() < 240 {
+        for (i, (side, ..)) in units.iter().enumerate() {
+            if rng.below(12) == 0 {
+                let (q, r) = spot(&mut rng);
+                b.apply(*side, &format!("u{}", i + 1), &Command::Move { to: hex(q, r) }).unwrap();
+            }
+        }
+        let mut s = b.s.clone();
+        neighbours_are_observed(&b, &s);
+        for _ in 0..TICKS_PER_MIN {
+            let before = s.clone();
+            move_units(&b.env, &mut s, &mut Out::default());
+            s.t += 1;
+            neighbours_are_observed(&b, &s);
+            blocked += alive(&s).filter(|(u, x)| stopped_by_an_enemy(&s, &before.units[*u as usize], x)).count();
+        }
+        b.step();
+    }
+    assert!(blocked > 10, "{blocked}");
+}
+
+fn neighbours_are_observed(b: &Battle, s: &State) {
+    for (_, x) in alive(s) {
+        for (e, foe) in own(s, x.side.foe()).filter(|(_, foe)| dist(&b.env.map, at(x), at(foe)) <= 1) {
+            assert_ne!(s.seen[x.side as usize][e as usize], 0, "tick {}: {} beside {}", s.t, foe.id, x.id);
+        }
+    }
+}
+
+/// Did the unit drop its path in this tick, without a step, before a hex that an enemy holds?
+fn stopped_by_an_enemy(s: &State, was: &Unit, now: &Unit) -> bool {
+    let dropped = was.next.is_none() && now.next.is_none() && now.path.is_empty();
+    dropped && was.path.first().is_some_and(|to| own(s, now.side.foe()).any(|(_, foe)| foe.idx == Some(*to)))
 }
 
 /// A number of ticks beyond 32 bits is a bug and panics; it never becomes another number (ADR 0001, decision 1).

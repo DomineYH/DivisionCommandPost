@@ -67,8 +67,9 @@ fn every_minute_of_a_battle_is_restored() {
     for (data, map, nations, seed, minutes) in [(&FIXED, MapId::Dabu, [Rok, Kpa], 1, 90), (SHIPPED, MapId::Baek, [Pva, Rok], 3, 300)] {
         let setup = Matchup { map, nations, seed, commanders: [Commander::Builtin; 2] }.auto(data, 160);
         let mut b = Battle::new(data, &setup).unwrap();
-        // Minutes with a unit limbering, emplacing, on a step, waiting to fire, with a patrol out, exposed by its fire.
-        let mut met = [0; 6];
+        // Minutes with a unit limbering, emplacing, on a step, waiting to fire, with a patrol out, exposed by its fire,
+        // identified by a patrol just now.
+        let mut met = [0; 7];
         restores(&b);
         while b.minute() < minutes {
             b.step();
@@ -81,6 +82,7 @@ fn every_minute_of_a_battle_is_restored() {
                 any(&|u| u.mission.as_ref().is_some_and(|m| m.delay > 0)),
                 any(&|u| u.patrol.is_some()),
                 any(&|u| u.reveal_until > b.s.t),
+                any(&|u| u.id_until == b.s.t + 120),
             ];
             met.iter_mut().zip(now).for_each(|(n, on)| *n += on);
         }
