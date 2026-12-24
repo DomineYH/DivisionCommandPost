@@ -49,5 +49,5 @@ _Avoid_: 턴, 주기
 ## 관측
 
 **사격 노출**:
-포병이 사격하는 분마다 6% 확률로 그 포병의 위치가 15분 동안 상대에게 포착되는 것(`crates/core/src/support.rs`의 `fire`, `crates/core/src/vision.rs`의 `level`). 이와 달리 붙어 있는 적(접촉·매복)은 그 자리에서 바로 식별된다(`crates/core/src/vision.rs`의 `level`과 `spot_now`, `crates/core/src/combat.rs`와 `crates/core/src/movement.rs`에서 부른다).
+포병이 사격하는 분마다 6% 확률로 그 포병의 위치가 15분 동안 상대에게 포착되는 것(`crates/core/src/support.rs`의 `fire`, `crates/core/src/vision.rs`의 `level`). 이와 달리 붙어 있는 적(접촉)은 그 자리에서 바로 식별된다(`crates/core/src/vision.rs`의 `level`과 `spot_now`, `crates/core/src/combat.rs`와 `crates/core/src/movement.rs`에서 부른다).
 _Avoid_: 발포 탐지
