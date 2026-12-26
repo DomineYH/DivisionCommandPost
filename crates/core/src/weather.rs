@@ -19,13 +19,13 @@ const DAY_CURVE: [Fx; 8] = [
     Fx::from_raw(2_147_483_648),
 ];
 
-/// One entry per three-hour turn from 06:00. The order of the draws is part of the rules.
+/// One entry per three-hour turn from the start of the battle. The order of the draws is part of the rules.
 pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: i32) -> Vec<Wx> {
     let c = &scn.clim;
     let mut wet = false;
     (0..turns)
         .map(|i| {
-            let slot = (START_HOUR / 3 + i) % 8;
+            let slot = (scn.start as i32 / 3 + i) % 8;
             let h = slot as u8 * 3;
             let mut temp = Fx::from_int(c.lo) + DAY_CURVE[slot as usize].mul_int((c.hi - c.lo) as i64) + (rng.unit() - Fx::HALF).mul_int(TEMP_SPREAD);
             wet = rng.chance(if wet { c.keep } else { c.wet });
@@ -54,7 +54,7 @@ pub fn gen_weather(scn: &Scenario, rng: &mut Rng, turns: i32) -> Vec<Wx> {
 pub fn env_at(scn: &Scenario, weather: &[Wx], t: i32) -> (Wx, u8, bool) {
     let minute = t / TICKS_PER_MIN;
     let turn = (minute / WEATHER_TURN_MIN) as usize;
-    let hour = ((START_HOUR + minute / 60) % 24) as u8;
+    let hour = ((scn.start as i32 + minute / 60) % 24) as u8;
     (weather[turn.min(weather.len() - 1)].clone(), hour, hour >= scn.nf || hour < scn.nt)
 }
 

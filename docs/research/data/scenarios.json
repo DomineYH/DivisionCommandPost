@@ -5,6 +5,7 @@
       8,
       18
     ],
+    "start": 6,
     "nf": 20,
     "nt": 5,
     "snow": false,
@@ -29,6 +30,7 @@
       10,
       6
     ],
+    "start": 6,
     "nf": 18,
     "nt": 6,
     "snow": false,
@@ -53,6 +55,8 @@
       2,
       11
     ],
+    "start": 21,
+    "startNote": "20:30께 시작 [kpa-083, Mossman p.266, A]. 날씨 구간이 3시간이라 21시로 올림했다",
     "nf": 18,
     "nt": 7,
     "snow": true,

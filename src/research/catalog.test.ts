@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { generate } from "../../scripts/gen-core-data.mjs";
 import { compute, grade, load } from "../../scripts/stat-table";
+import scenarios from "../../docs/research/data/scenarios.json";
 
 type Cell = { value: number | string | null; status: string; why?: string; records: string[]; estimated: boolean; onlyC: boolean; flags: string[] };
 type Notes = {
@@ -120,4 +121,7 @@ describe("생성기는 코어의 가정을 어기는 자료를 거절한다", ()
   test("고칠 문구가 원본에 없으면 조용히 넘어가지 않는다", () => {
     expect(broken((n) => { item(n, "kpa", "su76").d = "다른 글"; })).toThrow("kpa/su76");
   });
+  const starting = (start: number) => () => generate(data, { ...scenarios, hoeng: { ...scenarios.hoeng, start } });
+  test.each([20, 24, -3, 7.5])("전장의 시작 시각 %s", (start) => expect(starting(start)).toThrow(`hoeng start: 0~21의 3의 배수가 아니다: ${start}`));
+  test.each([0, 6, 21])("시작 시각 %s은 통과한다", (start) => expect(starting(start)).not.toThrow());
 });

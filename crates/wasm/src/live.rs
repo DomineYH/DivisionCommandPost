@@ -24,7 +24,7 @@ struct Shown {
 pub struct Live {
     b: Battle,
     cols: i32,
-    /// Game minute of the first dusk, the battle beginning at six.
+    /// Game minute of the first dusk.
     sunset: i32,
     shown: [Shown; 2],
     /// What has happened since it was last taken, ready to go out.
@@ -51,9 +51,10 @@ impl Live {
         let v: Value = serde_json::from_str(setup).map_err(|_| "json")?;
         let setup = rules_replay::setup(SHIPPED, &v).map_err(|e| code(&e))?;
         let b = Battle::new(SHIPPED, &setup).map_err(|_| "setup")?;
+        let scn = &SHIPPED.scenarios[setup.map as usize];
         Ok(Live {
             cols: b.map().raw.cols,
-            sunset: (SHIPPED.scenarios[setup.map as usize].nf as i32 - 6) * 60,
+            sunset: (scn.nf as i32 - scn.start as i32).rem_euclid(24) * 60,
             b,
             shown: Default::default(),
             events: Default::default(),

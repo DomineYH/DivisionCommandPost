@@ -47,6 +47,14 @@ fn values_are_in_range() {
     }
 }
 
+/// The weather turns last three hours and keep to the clock.
+#[test]
+fn battles_start_with_a_weather_turn() {
+    for (label, d) in DATA_SETS {
+        assert!(d.scenarios.iter().all(|s| s.start < 24 && s.start % 3 == 0), "{label}");
+    }
+}
+
 #[test]
 fn units_are_found_by_id() {
     for (label, n) in nations() {

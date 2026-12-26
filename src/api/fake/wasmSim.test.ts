@@ -54,6 +54,11 @@ test("minute 0 of dabu: what the attacker gets, and what the server gets of the 
   expect(losses).toEqual({ attacker: { strengthLost: 0, unitsDestroyed: 0 }, defender: { strengthLost: 0, unitsDestroyed: 0 } });
 });
 
+test("minute 0 of hoeng: it starts at 21:00, so it is night, and the first dusk is that of the next day", () => {
+  const sim = new WasmSim(replay("hoeng"));
+  expect(sim.view("attacker", none)).toMatchObject({ gameTime: 0, night: true, sunsetAt: 21 * 60 });
+});
+
 // 값의 모양: 객체마다 갈래(type·kind·level·command)별 키와 그 형. 같은 자리에 나온 형은 모은다.
 type Shapes = Map<string, Map<string, Set<string>>>;
 function collect(v: unknown, path: string, out: Shapes) {
