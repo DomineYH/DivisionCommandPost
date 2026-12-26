@@ -1,4 +1,4 @@
-import type { BattleSync, ScoreParts, Speed } from "@/api";
+import type { BattleMap, BattleSync, ScoreParts, Speed } from "@/api";
 import { gameClock, realMinutesLeft } from "@/components/battle/orders";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +14,7 @@ export type Dialog = "setup" | "aiLog";
 
 type Props = {
   sync: BattleSync;
-  mapName: string;
+  map: BattleMap;
   link: boolean;
   onPace: (p: PaceChange) => void;
   onRoster: () => void;
@@ -22,17 +22,17 @@ type Props = {
 };
 
 // 위 상태바: 시각·날씨·점수·남은 시간·배속, 전투 종류와 연결, 다음 티켓이 채울 창의 버튼.
-export function StatusBar({ sync, mapName, link, onPace, onRoster, onDialog }: Props) {
-  const clock = gameClock(sync.gameTime), { speed, paused, fixed } = sync.pace, { mine, enemy } = sync.score, left = sync.remainingMin;
+export function StatusBar({ sync, map, link, onPace, onRoster, onDialog }: Props) {
+  const clock = gameClock(map, sync.gameTime), { speed, paused, fixed } = sync.pace, { mine, enemy } = sync.score, left = sync.remainingMin;
   return (
     <section aria-label={t.status} className={styles.status}>
       <div className={styles.cell}>
         <h1>{t.title}</h1>
-        <span>{mapName}</span>
+        <span>{map.name}</span>
       </div>
       <div className={styles.cell}>
         <strong>{t.clock(clock.day, clock.hhmm)}</strong>
-        <span>{sync.night ? t.night : t.day} · {t.sunset(gameClock(sync.sunsetAt).hhmm)}</span>
+        <span>{sync.night ? t.night : t.day} · {t.sunset(gameClock(map, sync.sunsetAt).hhmm)}</span>
       </div>
       <div className={styles.cell}>
         <strong>{t.weather[sync.weather.kind]} {t.temp(sync.weather.tempC)}</strong>

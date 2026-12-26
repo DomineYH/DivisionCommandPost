@@ -2,7 +2,7 @@
 # Makes everything again that follows from the rule data or the rules: the data of the core with its notes, the tables in
 # docs/research/stat-formulas.md, the WASM build, the five fixed replays, and the hashes of tests/golden.rs. A second run
 # changes nothing. Read the diff: a new hash is right only if the change behind it was meant. The golden hashes are those of
-# the test data (data_fixed.rs), which nothing generates, so they move only when a rule does.
+# the test data (data_fixed.rs), which nothing generates, so they move only when a rule does or a data type gets a field.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

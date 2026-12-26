@@ -133,10 +133,11 @@ fn other_versions_are_refused() {
     assert_eq!(refused("ruleVersion", "core-1"), ParseError::RuleVersion("core-1".into()));
     assert_eq!(refused("ruleVersion", "demo-engine-1"), ParseError::RuleVersion("demo-engine-1".into()));
     assert_eq!(refused("dataVersion", "demo-data-1"), ParseError::DataVersion("demo-data-1".into()));
-    // The demo data, before and after it got a doctrine.
+    // The demo data, before and after it got a doctrine, and the shipped data before a scenario had its hour of start.
     for old in [
         "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7",
         "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
+        "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
     ] {
         assert_eq!(refused("dataVersion", old), ParseError::DataVersion(old.into()));
     }

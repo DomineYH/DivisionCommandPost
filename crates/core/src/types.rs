@@ -137,6 +137,8 @@ canon_struct! {
     pub struct Scenario {
         /// Year, month, day.
         pub date: [i32; 3],
+        /// Hour at which the battle starts, a multiple of three: the weather turns keep to the clock.
+        pub start: u8,
         /// Night starts at hour `nf` and ends at hour `nt`.
         pub nf: u8,
         pub nt: u8,

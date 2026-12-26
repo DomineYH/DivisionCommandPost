@@ -7,7 +7,7 @@ mod batch;
 
 use batch::{CREDITS, Credits, Game, Job, Results, run, verdicts};
 use rules_core::battle::{EndReason, Env};
-use rules_core::coef::{DUR_MIN, START_HOUR};
+use rules_core::coef::DUR_MIN;
 use rules_core::data::{DataSet, SHIPPED};
 use rules_core::deploy::ai_pick;
 use rules_core::fx::round_div;
@@ -325,12 +325,13 @@ fn case(data: &DataSet, c: &Cell) -> String {
 
     out += "\n| 목표 | 점수 | 끝에 공격측이 쥔 판 | 한 번이라도 빼앗은 판 | 처음 빼앗은 때(중앙값) | 판마다 주인이 바뀐 수(평균) |\n\
             | --- | ---: | ---: | ---: | --- | ---: |\n";
+    let start = data.scenarios[c.map as usize].start;
     for (i, obj) in data.maps[c.map as usize].objs.iter().enumerate() {
         let holds = || c.games.iter().map(|g| &g.holds[i]);
         let held = holds().filter(|h| h.holder == Side::Attacker).count();
         let falls: Vec<i32> = holds().filter_map(|h| h.first_fall).collect();
         let (taken, changes) = (falls.len(), tenths(holds().map(|h| h.changes).sum(), n as i64));
-        let when = if falls.is_empty() { "—".into() } else { clock(median(falls)) };
+        let when = if falls.is_empty() { "—".into() } else { clock(start, median(falls)) };
         let [held, taken] = [held, taken].map(|x| percent(x as i64, n as i64));
         writeln!(out, "| {} | {} | {held}% | {taken}% | {when} | {changes} |", obj.n, obj.vp).unwrap();
     }
@@ -356,8 +357,8 @@ fn case(data: &DataSet, c: &Cell) -> String {
     out
 }
 
-/// A minute of the battle as the day and hour of the game.
-fn clock(minute: i32) -> String {
-    let m = START_HOUR * 60 + minute;
+/// A minute of the battle as the day and hour of the game, for a battle that starts at hour `start`.
+fn clock(start: u8, minute: i32) -> String {
+    let m = start as i32 * 60 + minute;
     format!("{}일째 {:02}:{:02}", m / 1440 + 1, m / 60 % 24, m % 60)
 }

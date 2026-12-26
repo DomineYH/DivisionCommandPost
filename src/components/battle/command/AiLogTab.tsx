@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getGameApi, type AiLog, type AiModelOption, type BattleSync, type SideCommandSetup, type UnitId } from "@/api";
+import { getGameApi, type AiLog, type AiModelOption, type BattleMap, type BattleSync, type SideCommandSetup, type UnitId } from "@/api";
 import { filterLog, type LogFilter } from "@/components/battle/command/rules";
 import { gameClock } from "@/components/battle/orders";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +19,7 @@ const setupText = (s: SideCommandSetup, models: AiModelOption[]) =>
     : ko.battle.setupModes[s.mode];
 
 // AI 명령 기록 탭: 본인 진영의 AI 명령과 이유, 요약 타일. 전투 화면의 sync마다 다시 읽는다
-export function AiLogTab({ sync, models, selection }: { sync: BattleSync; models: AiModelOption[]; selection: UnitId[] }) {
+export function AiLogTab({ sync, map, models, selection }: { sync: BattleSync; map: BattleMap; models: AiModelOption[]; selection: UnitId[] }) {
   const [log, setLog] = useState<AiLog | null | "error">(null);
   const [filter, setFilter] = useState<LogFilter>("all");
 
@@ -79,7 +79,7 @@ export function AiLogTab({ sync, models, selection }: { sync: BattleSync; models
           </thead>
           <tbody>
             {rows.map((e, i) => {
-              const c = gameClock(e.at);
+              const c = gameClock(map, e.at);
               return (
                 <tr key={i}>
                   <td>{ko.battle.clock(c.day, c.hhmm)}</td>

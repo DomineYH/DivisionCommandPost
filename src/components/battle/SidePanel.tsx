@@ -256,7 +256,7 @@ function Log({ sync, map, onFocus, nameOf }: Props & { nameOf: (id: string) => s
   return (
     <ul className={styles.log}>
       {events.map((e) => {
-        const [text, hex] = eventLine(e, map, sync, nameOf), time = gameClock(e.at).hhmm;
+        const [text, hex] = eventLine(e, map, sync, nameOf), time = gameClock(map, e.at).hhmm;
         return (
           <li key={e.seq}>
             {hex ? (

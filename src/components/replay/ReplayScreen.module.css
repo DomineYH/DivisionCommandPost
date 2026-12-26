@@ -42,9 +42,10 @@
   gap: var(--space-2);
 }
 
+/* 좁은 화면에서는 막대가 이보다 줄어드는 대신 옆의 글자가 다음 줄로 넘어간다 */
 .timeline input {
   flex: 1;
-  min-width: 0;
+  min-width: 100px;
 }
 
 .warning {

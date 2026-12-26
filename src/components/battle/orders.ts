@@ -43,9 +43,9 @@ export function commandsFor(kind: OrderKind, units: OwnUnit[], target: Target | 
   });
 }
 
-// 게임 시각은 06:00부터 지난 분이다.
-export function gameClock(m: GameMinute) {
-  const t = 360 + m, pad = (n: number) => String(n).padStart(2, "0");
+// 전장이 시작하는 시에서 m분 지난 날과 시각
+export function gameClock({ startHour }: Pick<BattleMap, "startHour">, m: GameMinute) {
+  const t = startHour * 60 + m, pad = (n: number) => String(n).padStart(2, "0");
   return { day: Math.floor(t / 1440) + 1, hhmm: `${pad(Math.floor((t % 1440) / 60))}:${pad(t % 60)}` };
 }
 

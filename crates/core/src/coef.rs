@@ -309,8 +309,7 @@ pub const SCORE_MEN: i64 = 800;
 pub const ROUT_BONUS_DIV: i64 = 2;
 
 // Weather (weather.ts).
-/// Hour the battle starts (:11, :22) and minutes of one weather turn (:22).
-pub const START_HOUR: i32 = 6;
+/// Minutes of one weather turn (:22).
 pub const WEATHER_TURN_MIN: i32 = 180;
 /// Width of the random part of the temperature (:12), and degrees lost to rain (:14).
 pub const TEMP_SPREAD: i64 = 2;

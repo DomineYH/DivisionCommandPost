@@ -70,6 +70,7 @@ export function fixtureMap(): BattleMap {
       { id: "o1", name: "교차로", hex: { q: 21, r: 22 }, points: 3 },
       { id: "o2", name: "328고지", hex: { q: 28, r: 20 }, points: 2 },
     ],
+    startHour: 6,
     history: "",
   };
 }

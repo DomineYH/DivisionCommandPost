@@ -66,7 +66,7 @@ const fireRange = (b: Branch) => (b === "art" ? 10 : b === "mor" ? 4 : 0);
 const patrolRange = (b: Branch) => (b === "rec" ? 8 : b === "inf" ? 4 : 0);
 const MIN_PER_HEX = 3;
 const SHELL_DELAY = 3;
-const SUNSET = 13 * 60; // 19:00
+const SUNSET = 13 * 60; // 시작 13시간 뒤
 
 export function makeUnit(id: UnitId, side: Side, type: UnitType, name: string, group: string, hex: Hex): SimUnit {
   const ammo = type.stats.ammo?.value ?? null;

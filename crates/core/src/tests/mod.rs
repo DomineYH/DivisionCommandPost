@@ -16,3 +16,4 @@ mod sight;
 mod support;
 mod thresholds;
 mod view;
+mod weather;
