@@ -225,7 +225,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
 
   return (
     <div className={styles.screen}>
-      <StatusBar sync={sync} mapName={map.name} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={openDialog} />
+      <StatusBar sync={sync} map={map} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={openDialog} />
       <div className={styles.body}>
         <div className={styles.mapCol}>
           <div className={styles.map}>
@@ -310,7 +310,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
         />
       </div>
       <Modal open={dialog !== null} onClose={closeDialog} title={t.window.title}>
-        {dialog && <CommandWindow sync={sync} tab={dialog} onTab={setDialog} selection={selection} setups={setups} />}
+        {dialog && <CommandWindow sync={sync} map={map} tab={dialog} onTab={setDialog} selection={selection} setups={setups} />}
       </Modal>
     </div>
   );

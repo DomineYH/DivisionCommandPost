@@ -77,10 +77,14 @@ test("fire requests concentrate every gun on one hex; attack, stop and patrol ca
   expect(commandsFor("patrol", [byBranch("rec")], { hex: at }, map, ids())[0]).toMatchObject({ type: "patrol", to: at });
 });
 
-test("game clock counts from 06:00 of day 1, and real time left follows the speed", () => {
-  expect(gameClock(0)).toEqual({ day: 1, hhmm: "06:00" });
-  expect(gameClock(475)).toEqual({ day: 1, hhmm: "13:55" });
-  expect(gameClock(18 * 60 + 5)).toEqual({ day: 2, hhmm: "00:05" });
+test("game clock counts from the hour at which the battlefield starts, and real time left follows the speed", () => {
+  const morning = { startHour: 6 }, evening = { startHour: 21 };
+  expect(gameClock(morning, 0)).toEqual({ day: 1, hhmm: "06:00" });
+  expect(gameClock(morning, 475)).toEqual({ day: 1, hhmm: "13:55" });
+  expect(gameClock(morning, 18 * 60 + 5)).toEqual({ day: 2, hhmm: "00:05" });
+  expect(gameClock(evening, 0)).toEqual({ day: 1, hhmm: "21:00" });
+  expect(gameClock(evening, 180)).toEqual({ day: 2, hhmm: "00:00" });
+  expect(gameClock(evening, 2160)).toEqual({ day: 3, hhmm: "09:00" });
   expect(realMinutesLeft(180, 1)).toBe(3); // 게임 180분 = 현실 180초
   expect(realMinutesLeft(180, 2)).toBe(2);
   expect(realMinutesLeft(0, 5)).toBe(0);

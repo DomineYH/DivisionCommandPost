@@ -1,6 +1,6 @@
 // 화면과 게임 API 사이의 계약 (#23). 이 파일은 다른 파일에 의존하지 않는다.
 // 모든 요청·응답은 JSON으로 왕복해도 같은 값이다: Date·Map·Set·클래스를 쓰지 않고, undefined에 뜻을 두지 않는다.
-// 시각은 둘뿐이다: 게임 시각은 06:00부터 지난 정수 분, 현실 시간은 응답을 만든 순간 기준의 상대 밀리초.
+// 시각은 둘뿐이다: 게임 시각은 전투가 시작한 뒤 지난 정수 분(시작하는 시는 BattleMap.startHour), 현실 시간은 응답을 만든 순간 기준의 상대 밀리초.
 
 // ── 식별자: 섞어 쓰면 컴파일이 막히도록 상표를 붙인다 ──
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -367,6 +367,7 @@ export type BattleMap = MapSummary & {
   towns: number[];
   streams: number[];
   objectives: { id: string; name: string; hex: Hex; points: number }[];
+  startHour: number; // 전투가 시작하는 시
   history: string;
 };
 

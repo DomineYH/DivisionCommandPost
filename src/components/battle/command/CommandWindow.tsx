@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getGameApi, type AiModelOption, type BattleSync, type UnitId } from "@/api";
+import { getGameApi, type AiModelOption, type BattleMap, type BattleSync, type UnitId } from "@/api";
 import { AiLogTab } from "@/components/battle/command/AiLogTab";
 import { SetupTab } from "@/components/battle/command/SetupTab";
 import type { SetupBox } from "@/components/battle/command/setupBox";
@@ -15,9 +15,9 @@ const TABS: Dialog[] = ["setup", "aiLog"];
 const LABEL: Record<Dialog, string> = { setup: ko.battle.commandSetup, aiLog: ko.battle.aiLog };
 
 // 지휘 방식 창의 본문: 탭 둘. 열린 탭은 전투 화면(BattleView)의 dialog가 갖는다
-type Props = { sync: BattleSync; tab: Dialog; onTab: (d: Dialog) => void; selection: UnitId[]; setups: SetupBox };
+type Props = { sync: BattleSync; map: BattleMap; tab: Dialog; onTab: (d: Dialog) => void; selection: UnitId[]; setups: SetupBox };
 
-export function CommandWindow({ sync, tab, onTab, selection, setups }: Props) {
+export function CommandWindow({ sync, map, tab, onTab, selection, setups }: Props) {
   const [models, setModels] = useState<AiModelOption[] | null | "error">(null);
   useEffect(() => {
     getGameApi().aiModels().then(setModels, () => setModels("error"));
@@ -61,7 +61,7 @@ export function CommandWindow({ sync, tab, onTab, selection, setups }: Props) {
         ) : tab === "setup" ? (
           <SetupTab sync={sync} models={models} setups={setups} />
         ) : (
-          <AiLogTab sync={sync} models={models} selection={selection} />
+          <AiLogTab sync={sync} map={map} models={models} selection={selection} />
         )}
       </div>
     </div>

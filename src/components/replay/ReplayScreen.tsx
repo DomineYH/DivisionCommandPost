@@ -6,6 +6,7 @@ import {
   ApiError, getGameApi, openReplay, type AiLog, type BattleMap, type MatchId, type Replay, type ReplayPlayer, type ReplayView, type Side,
   type UnitType,
 } from "@/api";
+import { gameClock } from "@/components/battle/orders";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { isRunning, playback, startPlayback } from "@/components/replay/playback";
 import { ownAsFor, toSync } from "@/components/replay/toSync";
@@ -93,7 +94,7 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
   const views: [ReplayView, string][] = [[mySide, t.views.mine], [other, t.views.theirs], ["all", t.views.all]];
   const names = useMemo(() => new Map(player.frame(0, "all").units.map((u) => [u.id as string, u.name])), [player]);
   const log = aiLog.entries.filter((e) => e.at <= at).reverse();
-  const shown = pb.draft ?? at;
+  const shown = pb.draft ?? at, clock = gameClock(map, shown);
   const release = () => dispatch({ type: "release" });
 
   return (
@@ -137,6 +138,7 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
           onPointerCancel={release}
         />
         <output>{t.clock(shown, duration)}</output>
+        <span>{ko.battle.clock(clock.day, clock.hhmm)}</span>
         {frame.ended && <span>{t.ended(ko.result.endReasons[frame.ended])}</span>}
       </div>
       {player.endCheck() === "different" && <p role="alert" className={styles.warning}>{t.endDiffers}</p>}

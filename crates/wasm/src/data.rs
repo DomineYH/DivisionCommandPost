@@ -6,7 +6,7 @@ use rules_core::deploy;
 use rules_core::fx::Fx;
 use rules_core::hex::{self, Map, prep_map};
 use rules_core::state::Hex;
-use rules_core::types::{Nation, UnitItem};
+use rules_core::types::{Nation, Scenario, UnitItem};
 use rules_core::view::{OwnOrder, deploy_view};
 use rules_replay::{MAPS, NATIONS};
 use serde_json::{Value, json};
@@ -65,12 +65,12 @@ pub fn data_json() -> Result<String, Fail> {
         }))
     };
     let nations = SHIPPED.nations.iter().map(nation).collect::<Result<Vec<Value>, Fail>>()?;
-    let maps: Value = MAPS.iter().map(|&(id, k)| map_json(id, &PREPARED[k as usize], SHIPPED.scenarios[k as usize].hist)).collect();
+    let maps: Value = MAPS.iter().map(|&(id, k)| map_json(id, &PREPARED[k as usize], &SHIPPED.scenarios[k as usize])).collect();
     Ok(json!({ "nations": nations, "maps": maps }).to_string())
 }
 
 /// `BattleMap` of the API.
-fn map_json(id: &str, m: &Map, history: &str) -> Value {
+fn map_json(id: &str, m: &Map, scn: &Scenario) -> Value {
     let marked = |x: &[u8]| (0..).zip(x).filter(|(_, v)| **v > 0).map(|(i, _)| i).collect::<Vec<i32>>();
     let objective = |(i, o): (usize, &rules_core::types::Objective)| {
         json!({ "id": objective_id(i), "name": o.n, "hex": { "q": o.q, "r": o.r }, "points": o.vp })
@@ -87,7 +87,8 @@ fn map_json(id: &str, m: &Map, history: &str) -> Value {
         "towns": marked(&m.town),
         "streams": marked(&m.st),
         "objectives": m.raw.objs.iter().enumerate().map(objective).collect::<Value>(),
-        "history": history,
+        "startHour": scn.start,
+        "history": scn.hist,
     })
 }
 
