@@ -125,7 +125,6 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
         <input
           type="range"
           aria-label={t.timeline}
-          style={{ minWidth: 100 }} // 좁은 화면에서는 막대가 줄어드는 대신 옆의 글자가 다음 줄로 넘어간다
           min={0}
           max={duration}
           step={1}
