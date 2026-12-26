@@ -29,6 +29,16 @@ This document covers only **how** workers are launched, waited on and wound down
   | Advisor check | `consultation_orders.advisor_triggers` |
   | Order / record / report shapes | `templates.work_order`, `.task_record`, `.worker_report`, `.review_report` |
 
+- Order tooling lives in `scripts/orders/`; the header of each script gives its usage.
+
+  | Step | Use |
+  |---|---|
+  | Open the tab of a group | `newtab.sh` (always opens in the host's own workspace) |
+  | Jev call | `jev_call.py` |
+  | Task record | `record.py new`, then `record.py check` before launching and after every edit |
+  | Launch a worker, wait for its report | `launch.sh`, `waitrep.sh` |
+  | Rules every order refers to | implementer: `common_impl.md`; task-verifier, also pre-merge reviews: `common_review.md` |
+
 ## 4. Waiting and liveness (ORDER-8)
 - After delegating, wait for a signal from the pane. There are four: `RESULT_SUBMITTED`, `NEEDS_DECISION`, `BLOCKED`, or a heartbeat timeout.
 - If 600,000 ms pass with no signal, check the pane's state (still running, or exited). After two consecutive silent checks, record the order as BLOCKED and reissue it or escalate to the user.
