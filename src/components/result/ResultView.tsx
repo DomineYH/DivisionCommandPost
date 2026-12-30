@@ -86,6 +86,13 @@ export function ResultView({ ended }: { ended: EndedSync }) {
                   <td>{r.score.mine.enemyLosses}</td>
                   <td>{r.score.enemy.enemyLosses}</td>
                 </tr>
+                {(r.score.mine.bonus !== 0 || r.score.enemy.bonus !== 0) && (
+                  <tr>
+                    <th scope="row">{t.bonus}</th>
+                    <td>{r.score.mine.bonus}</td>
+                    <td>{r.score.enemy.bonus}</td>
+                  </tr>
+                )}
                 <tr>
                   <th scope="row">{t.total}</th>
                   <td>{total(r.score.mine)}</td>

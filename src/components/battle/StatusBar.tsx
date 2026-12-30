@@ -40,8 +40,8 @@ export function StatusBar({ sync, map, link, onPace, onRoster, onDialog }: Props
         <strong>{t.scoreLine(total(mine), total(enemy))}</strong>
         <span>{t.score}</span>
         <div id="battle-score-parts" role="tooltip" className={styles.tip}>
-          <div>{t.scoreParts(t.mine, mine.objectives, mine.enemyLosses)}</div>
-          <div>{t.scoreParts(t.enemy, enemy.objectives, enemy.enemyLosses)}</div>
+          <div>{t.scoreParts(t.mine, mine.objectives, mine.enemyLosses, mine.bonus)}</div>
+          <div>{t.scoreParts(t.enemy, enemy.objectives, enemy.enemyLosses, enemy.bonus)}</div>
         </div>
       </div>
       <div className={styles.cell}>
