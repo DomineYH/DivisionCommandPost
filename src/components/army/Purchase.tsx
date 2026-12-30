@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Faction, FactionId, UnitType } from "@/api";
+import type { Faction, FactionId, Side, UnitType } from "@/api";
 import { canAdd, type Counts } from "@/components/army/budget";
 import { Table } from "@/components/ui/Table";
 import { ko } from "@/messages/ko";
@@ -7,8 +7,14 @@ import styles from "./army.module.css";
 
 const t = ko.army;
 
+// 이 공방에서 진영이 받는 보정의 글. 보정이 없으면 빈 글이다
+export function bonusText(f: Faction, side: Side, form: "label" | "note"): string {
+  const [value, none] = side === "attacker" ? [f.attackerPoints, 0] : [f.defenderCreditPct / 100, 1];
+  return value === none ? "" : t.bonus[side][form](value);
+}
+
 // 시대가 다른 조합과 같은 진영끼리도 고를 수 있다. 상대 진영은 양측 편성 제출 뒤에 공개된다 (#11)
-export function FactionPicker({ factions, value, onChange }: { factions: Faction[]; value: FactionId; onChange: (f: FactionId) => void }) {
+export function FactionPicker({ factions, side, value, onChange }: { factions: Faction[]; side: Side; value: FactionId; onChange: (f: FactionId) => void }) {
   return (
     <fieldset className={styles.factions}>
       <legend>{t.faction}</legend>
@@ -17,6 +23,7 @@ export function FactionPicker({ factions, value, onChange }: { factions: Faction
           <input type="radio" name="faction" checked={value === f.id} onChange={() => onChange(f.id)} />
           <strong>{f.name}</strong>
           <span className={styles.note}>{t.era(f.era)}</span>
+          {bonusText(f, side, "label") && <span>{bonusText(f, side, "label")}</span>}
         </label>
       ))}
     </fieldset>

@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import {
-  ApiError, getGameApi, openReplay, type AiLog, type BattleMap, type MatchId, type Replay, type ReplayPlayer, type ReplayView, type Side,
+  ApiError, getGameApi, openReplay, scoreTotal, type AiLog, type BattleMap, type MatchId, type Replay, type ReplayPlayer, type ReplayView, type Side,
   type UnitType,
 } from "@/api";
 import { gameClock } from "@/components/battle/orders";
@@ -151,8 +151,8 @@ function Player({ replay, player, mySide, map, unitTypes, aiLog }: Loaded) {
             <dl className={styles.facts}>
               {(["attacker", "defender"] as const).map((s) => (
                 <div key={s}>
-                  <dt>{t.sides[s]} · {replay.sides[s].displayName}</dt>
-                  <dd>{frame.score[s].objectives + frame.score[s].enemyLosses}</dd>
+                  <dt>{t.sides[s]} · {replay.sides[s].displayName}{frame.score[s].bonus !== 0 && ` ${t.bonus(frame.score[s].bonus)}`}</dt>
+                  <dd>{scoreTotal(frame.score[s])}</dd>
                 </div>
               ))}
             </dl>

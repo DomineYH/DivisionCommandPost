@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import type { BattleSync, CommandId, DeploySync, MapId, MatchKind } from "@/api/types";
 import { ApiError } from "@/api/errors";
-import { catalog } from "@/api/fake/data";
+import { aiLoadout, catalog } from "@/api/fake/data";
 import { line, roomMatch } from "@/api/fake/testkit";
 
 const fail = async (p: Promise<unknown>) => p.then(() => null, (e: ApiError) => [e.code, e.detail]);
@@ -49,6 +49,14 @@ test("a solo opponent takes the built-in AI's loadout for its credits (aiPick)",
   const ready = await atk.setReady(room.id, true);
   const m = srv.matches.get(ready.matchId!)!;
   expect(m.sides.defender.loadout).toEqual(catalog().standardLoadouts.find((l) => l.faction === "kpa")!.units);
+});
+
+test("a solo opponent that attacks buys for the 1.3 times of an attacker", async () => {
+  const { srv, atk } = await roomMatch();
+  const room = await atk.createRoom({ kind: "solo", mapId: "dabu" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_defender", public: false });
+  const { loadout } = srv.matches.get((await atk.setReady(room.id, true)).matchId!)!.sides.attacker;
+  expect(loadout).toEqual(aiLoadout("kpa", 130));
+  expect(loadout).not.toEqual(aiLoadout("kpa", 100));
 });
 
 test("a league room cannot be created with 80 credits; at 100 the defender can submit every standard loadout", async () => {

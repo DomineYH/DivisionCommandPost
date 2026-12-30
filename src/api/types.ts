@@ -90,7 +90,7 @@ export type OwnUnit = {
 };
 export type DeployUnit = Omit<OwnUnit, "hex"> & { hex: Hex | null }; // null = 아직 놓지 않음
 
-export type ScoreParts = { objectives: number; enemyLosses: number };
+export type ScoreParts = { objectives: number; enemyLosses: number; bonus: number }; // bonus: 진영 보정(게임 규칙 값, Faction.attackerPoints)
 export type ObjectiveState = { id: string; owner: Side };
 export type Weather = { kind: "clear" | "cloud" | "rain" | "fog" | "snow" | "storm"; tempC: number };
 
@@ -166,7 +166,7 @@ type SyncBase = {
 export type LoadoutSync = SyncBase & {
   phase: "loadout";
   remainingMs: number | null; // 양측에 같이 흐르는 편성 제한 시간. 넘기면 경기가 무효로 끝난다. 혼자 하는 경기(solo, practice)는 제한이 없어 null
-  credits: number; // 공격측은 1.3배가 이미 곱해진 값
+  credits: Record<FactionId, number>; // 내 공방에서 진영마다 쓸 수 있는 크레딧. 공격측 1.3배와 진영 보정이 이미 들어 있다
   submitted: boolean;
   opponentSubmitted: boolean;
 };
@@ -376,7 +376,8 @@ export type RuleReason = "structure" | "no_formula" | "no_record" | "from_rules"
 // 값의 근거. rule이 있으면 조사 기록에서 계산하지 않은 게임 규칙 값이다. rule이 null인데 sources가 비면 "출처 미확인"
 export type Basis = { estimated: boolean; sources: Citation[]; rule: RuleReason | null };
 export type Stat<T = number> = Basis & { value: T };
-export type Faction = { id: FactionId; name: string; era: string; description: string };
+// 뒤의 둘은 게임 규칙 값이다(역사 출처 없음, #88): 방어할 때 크레딧(%), 공격할 때 처음부터 갖는 점수. 보정이 없으면 100과 0
+export type Faction = { id: FactionId; name: string; era: string; description: string; defenderCreditPct: number; attackerPoints: number };
 export type UnitType = {
   id: UnitTypeId;
   faction: FactionId;

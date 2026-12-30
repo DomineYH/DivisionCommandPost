@@ -8,7 +8,7 @@ use crate::decode::{state_enum, state_struct};
 use crate::fx::Fx;
 use crate::state::*;
 use crate::types::{Nation, Objective, SIDES, Side, UnitItem, UnitKind, Wx, WxKind};
-use crate::units::{item, men};
+use crate::units::{item, men, nation};
 
 /// Minutes for which a unit that fell back is shown as retreating.
 const RETREATING_MIN: i32 = 10;
@@ -100,6 +100,8 @@ state_struct! {
     pub struct Score {
         pub objectives: i32,
         pub enemy_losses: i32,
+        /// `Nation::atk_points` of an attacker.
+        pub bonus: i32,
     }
 
     pub struct SideView {
@@ -138,6 +140,7 @@ state_struct! {
     pub struct Tally {
         pub objectives: i32,
         pub enemy_losses: i32,
+        pub bonus: i32,
         pub strength_lost: i32,
         /// Routed units, and those that were never deployed.
         pub units_destroyed: i32,
@@ -173,6 +176,7 @@ impl Battle {
         SIDES.map(|side| Tally {
             objectives: held(self.env.map.raw.objs, &s.obj_owner, side),
             enemy_losses: loss_points(s.sides[side.foe() as usize].lost),
+            bonus: bonus(&self.env, s, side),
             strength_lost: s.sides[side as usize].lost.round() as i32,
             units_destroyed: s.units.iter().filter(|u| u.side == side && !u.alive).count() as i32,
         })
@@ -223,6 +227,10 @@ fn held(objs: &[Objective], owners: &[Side], side: Side) -> i32 {
     objs.iter().zip(owners).filter(|(_, owner)| **owner == side).map(|(o, _)| o.vp).sum()
 }
 
+fn bonus(env: &Env, s: &State, side: Side) -> i32 {
+    if side == Side::Attacker { nation(env, s, side).atk_points } else { 0 }
+}
+
 fn loss_points(lost: Fx) -> i32 {
     (lost.raw() / (SCORE_MEN * Fx::ONE.raw())) as i32
 }
@@ -246,6 +254,8 @@ struct Known<'a> {
     objs: &'static [Objective],
     owners: &'a [Side],
     lost: Fx,
+    /// By side. The nations of both are public.
+    bonus: [i32; 2],
 }
 
 impl<'a> Known<'a> {
@@ -264,6 +274,7 @@ impl<'a> Known<'a> {
             objs: env.map.raw.objs,
             owners: &s.obj_owner,
             lost: s.sides[k].lost,
+            bonus: SIDES.map(|side| bonus(env, s, side)),
         }
     }
 
@@ -272,7 +283,11 @@ impl<'a> Known<'a> {
             self.sight.ghosts.iter().map(|x| ShownGhost { idx: x.idx, minute: x.t / TICKS_PER_MIN }).collect();
         ghosts.sort_by_key(|x| x.idx);
         let contact = |c: &Contact| ShownContact { no: c.no, idx: c.idx, ident: c.ident.clone() };
-        let score = |side, lost| Score { objectives: held(self.objs, self.owners, side), enemy_losses: loss_points(lost) };
+        let score = |side: Side, lost| Score {
+            objectives: held(self.objs, self.owners, side),
+            enemy_losses: loss_points(lost),
+            bonus: self.bonus[side as usize],
+        };
         SideView {
             minute: self.minute,
             wx: self.wx.k,

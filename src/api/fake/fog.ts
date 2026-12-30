@@ -131,6 +131,7 @@ const objectivePoints = (t: Truth, side: Side, points: Record<string, number>) =
 const score = (t: Truth, side: Side, points: Record<string, number>): ScoreParts => ({
   objectives: objectivePoints(t, side, points),
   enemyLosses: Math.floor(t.lost[other(side)] / LOSS_UNIT),
+  bonus: 0,
 });
 
 export function sideView(fog: FogState, t: Truth, side: Side, links: AttackLinks, points: Record<string, number>): SideView {
@@ -145,8 +146,8 @@ export function sideView(fog: FogState, t: Truth, side: Side, links: AttackLinks
     // 전투 중 점수(host 결정 Q-2): 목표 지점은 공개. 내 몫의 적 손실은 내가 본 것만 갱신 경계에.
     // 상대 몫의 적 손실은 상대가 무엇을 봤는지 알 수 없으므로 내 실제 손실(내 부대로 이미 아는 값)로 준다.
     score: {
-      mine: { objectives: objectivePoints(t, side, points), enemyLosses: Math.floor(fog.enemyLoss / LOSS_UNIT) },
-      enemy: { objectives: objectivePoints(t, other(side), points), enemyLosses: Math.floor(t.lost[side] / LOSS_UNIT) },
+      mine: { objectives: objectivePoints(t, side, points), enemyLosses: Math.floor(fog.enemyLoss / LOSS_UNIT), bonus: 0 },
+      enemy: { objectives: objectivePoints(t, other(side), points), enemyLosses: Math.floor(t.lost[side] / LOSS_UNIT), bonus: 0 },
     },
     objectives: t.objectives.map((x) => ({ ...x })),
     weather: { ...t.env.weather },

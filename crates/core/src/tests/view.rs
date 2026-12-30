@@ -3,13 +3,14 @@
 
 use super::kit::*;
 use crate::battle::{AiAct, AiOrder, AiReason, Battle, Event, Out, Setup, SideSetup, UnitSetup};
-use crate::data::FIXED;
+use crate::data::{FIXED, SHIPPED};
 use crate::fx::Fx;
+use crate::probe::Matchup;
 use crate::replay::Command;
 use crate::rng::Rng;
 use crate::state::*;
 use crate::types::Side::{Attacker, Defender};
-use crate::types::{MapId, Nation, SIDES};
+use crate::types::{MapId, Nation, NationId, SIDES};
 use crate::units::kill;
 use crate::view::*;
 use serde_json::Value;
@@ -397,16 +398,38 @@ fn losses_make_a_point_for_every_800_men() {
     });
     let vp: Vec<i32> = FIXED.maps[MapId::Baek as usize].objs.iter().map(|o| o.vp).collect();
     let rest = vp[1..].iter().sum();
-    let score = |objectives, enemy_losses| Score { objectives, enemy_losses };
+    let score = |objectives, enemy_losses| Score { objectives, enemy_losses, bonus: 0 };
     assert_eq!(b.view(Attacker).score, [score(vp[0], 0), score(rest, 2)]);
     assert_eq!(b.view(Defender).score, [score(rest, 0), score(vp[0], 6)]);
     let figures = |objectives, enemy_losses, strength_lost, units_destroyed| {
-        Tally { objectives, enemy_losses, strength_lost, units_destroyed }
+        Tally { objectives, enemy_losses, bonus: 0, strength_lost, units_destroyed }
     };
     assert_eq!(b.tally(), [figures(vp[0], 6, 1600, 0), figures(rest, 2, 4801, 1)]);
     assert_eq!(b.score(), [vp[0] + 6, rest + 2]);
     edit(&mut b, |s| s.sight[0].seen_loss += Fx::from_raw(1));
     assert_eq!(b.view(Attacker).score[0], score(vp[0], 1));
+}
+
+/// The points that the rules give an attacking nation (#88) are in every score from the first minute, and a nation that
+/// defends has none. Both sides see them: they follow from the nations, which are public by then.
+#[test]
+fn an_attacking_pva_has_six_points_from_the_start() {
+    use NationId::{Ija, Kpa, Pva, Rok};
+    for (nations, bonus) in [([Pva, Rok], 6), ([Pva, Pva], 6), ([Rok, Pva], 0), ([Kpa, Ija], 0), ([Ija, Kpa], 0)] {
+        let setup = Matchup { map: MapId::Hoeng, nations, seed: 1, commanders: MANUAL }.auto(SHIPPED, 100);
+        let mut b = Battle::new(SHIPPED, &setup).unwrap();
+        // Nothing is taken and nobody is lost: the defender holds the seven points of the map.
+        assert_eq!(b.score(), [bonus, 7], "{nations:?}");
+        assert_eq!(b.tally().map(|x| x.bonus), [bonus, 0], "{nations:?}");
+        assert_eq!(b.view(Attacker).score.map(|x| x.bonus), [bonus, 0], "{nations:?}");
+        assert_eq!(b.view(Defender).score.map(|x| x.bonus), [0, bonus], "{nations:?}");
+        edit(&mut b, |s| {
+            s.obj_owner[0] = Attacker;
+            s.sides[1].lost = Fx::from_int(1600);
+        });
+        assert_eq!(b.score(), [4 + 2 + bonus, 3], "{nations:?}");
+        assert_eq!(b.score(), b.tally().map(|x| x.objectives + x.enemy_losses + x.bonus));
+    }
 }
 
 /// Before the battle a side gets the units that it handed in, at full strength, and nothing else.

@@ -24,7 +24,8 @@ type CoreItem = {
   max: number;
   description: string;
 };
-type CoreData = { nations: { id: FactionId; era: string; description: string; items: CoreItem[] }[]; maps: BattleMap[] };
+type CoreNation = { id: FactionId; era: string; description: string; defenderCreditPct: number; attackerPoints: number; items: CoreItem[] };
+type CoreData = { nations: CoreNation[]; maps: BattleMap[] };
 
 const NAMES: Record<FactionId, string> = { rok: "국군", kpa: "북한군", pva: "중국군", ija: "일본군" };
 const MOBILITY = { foot: "도보", truck: "차량", horse: "마필", track: "궤도" };
@@ -73,12 +74,12 @@ function unitType(faction: FactionId, it: CoreItem): UnitType {
 
 export function coreData(): { catalog: Catalog; maps: BattleMap[] } {
   const { nations, maps }: CoreData = JSON.parse(dataJson());
-  const standard = (n: CoreData["nations"][number]): LoadoutLine[] => {
+  const standard = (n: CoreNation): LoadoutLine[] => {
     const picks = aiPick(n.id, LEAGUE_CREDITS);
     return n.items.flatMap((it, i) => (picks[i] ? [{ typeId: `${n.id}-${it.id}` as UnitTypeId, count: picks[i] }] : []));
   };
   const catalog: Catalog = {
-    factions: nations.map((n) => ({ id: n.id, name: NAMES[n.id], era: n.era, description: n.description })),
+    factions: nations.map(({ id, era, description, defenderCreditPct, attackerPoints }) => ({ id, name: NAMES[id], era, description, defenderCreditPct, attackerPoints })),
     unitTypes: nations.flatMap((n) => n.items.map((it) => unitType(n.id, it))),
     standardLoadouts: nations.map((n) => ({ faction: n.id, units: standard(n) })),
   };

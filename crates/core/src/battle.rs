@@ -243,9 +243,9 @@ impl Battle {
         }
     }
 
-    /// The value of the objectives held, and a point for every 800 enemy losses.
+    /// The value of the objectives held, a point for every 800 enemy losses, and what the rules give the nation.
     pub fn score(&self) -> [i32; 2] {
-        self.tally().map(|x| x.objectives + x.enemy_losses)
+        self.tally().map(|x| x.objectives + x.enemy_losses + x.bonus)
     }
 
     pub fn take_ai_orders(&mut self) -> Vec<AiOrder> {

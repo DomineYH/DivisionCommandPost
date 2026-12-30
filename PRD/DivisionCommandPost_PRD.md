@@ -88,7 +88,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | 커스텀 전장 | 실제 지도에서 위치를 찍어 만들거나, 무작위 지형을 생성 | 확정 |
 | 날씨 | 전장과 계절에 맞는 기후 평년값으로 생성. 시야와 이동에 영향 | 확정(데모) |
 | 시간 | 실시간. 기본은 현실 1분 = 게임 1시간, 최대 10배속. 대전에서는 방을 만들 때 ×1, ×2, ×5 중에 배속을 정하고(기본 ×2) 도중에 바꾸지 않는다. ×10과 일시정지는 1인 대전 전용 | 확정 [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
-| 편성 | 진영을 고르고 주어진 크레딧 안에서 부대를 산다. 부대마다 비용과 보유 상한이 있다. 두 사람의 경기는 제한 시간이 5분이고, 넘기거나 한쪽이 나가면 무효다 | 확정 [#66](https://github.com/DomineYH/DivisionCommandPost/issues/66) |
+| 편성 | 진영을 고르고 주어진 크레딧 안에서 부대를 산다. 부대마다 비용과 보유 상한이 있다. 크레딧은 공방과 진영 보정에 따라 다르다(아래). 두 사람의 경기는 제한 시간이 5분이고, 넘기거나 한쪽이 나가면 무효다 | 확정 [#66](https://github.com/DomineYH/DivisionCommandPost/issues/66), 진영 보정은 확정 [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88) |
 | 배치 | 방어측이 먼저 배치하고, 공격측이 이어서 배치한다. 제한 시간은 5분이고 넘기면 남은 부대를 자동 배치한다. 배치 단계에서는 상대의 배치와 부대 정보를 보내지 않는다 | 확정 [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
 | 전장의 안개 | 지형은 모두 보인다. 적 부대는 아군의 정찰과 관측으로 포착한 것만 보인다. 포착 수준은 미식별과 식별 2단계, 시야에서 벗어나면 마지막 위치가 잔상으로 남는다 | 확정 |
 | 이동 | 실제 행군 속도. 도보는 도로 4 km/h, 야지 2.4 km/h에 오르막 보정. 차량과 궤도는 별도 속도. 지형과 날씨가 속도를 깎는다. 적이 있는 칸에는 들어가지 못하고 앞 칸에서 멈춘다 | 확정(데모), 적이 있는 칸은 확정 [#90](https://github.com/DomineYH/DivisionCommandPost/issues/90) |
@@ -99,13 +99,14 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | 부대 현황 창 | 아군 전 부대를 한 창에서 보고, 정렬하고, 선택하고, 수동·자동을 바꾼다 | 확정 |
 | 지휘 방식 | 양 진영이 각자 수동, 내장 AI, 외부 AI 중 하나를 편성 화면에서 고른다. 내장 AI나 외부 AI로 지휘해도 특정 부대는 수동 지정으로 뺄 수 있다. 리그전은 예외다: 전투 중에는 지휘 방식을 바꾸지 못하고, 수동 지정과 사람의 부대 명령도 없다 | 확정 [#9](https://github.com/DomineYH/DivisionCommandPost/issues/9) [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) [#43](https://github.com/DomineYH/DivisionCommandPost/issues/43) |
 | 교리 | 진영의 교리 프로필(5장)은 내장 AI의 행동 가중치와 외부 AI 지침문에만 반영한다. 플레이어에게 강제하지 않는다 | 확정 [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
-| 승패 | 점수 = 점유한 목표 지점의 점수 합 + ⌊상대 손실 병력/800⌋. 점수 차로 승·무·패를 가르고, 점수 차 −1~+1은 무승부다(데모 규칙 유지) | 확정 [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
+| 승패 | 점수 = 점유한 목표 지점의 점수 합 + ⌊상대 손실 병력/800⌋ + 진영 보정(공격하는 인민지원군 6, 그 밖은 0). 점수 차로 승·무·패를 가르고, 점수 차 −1~+1은 무승부다(데모 규칙 유지). 진영 보정은 처음부터 끝까지 점수에 들어 있다 | 확정 [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10), 진영 보정은 확정 [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88) |
 
 ### 대전에서 달라지는 점
 
 - 배속을 고정하므로 일시정지가 없다. 연결이 끊기면 현실 시간 3분 동안 내장 AI가 대신 지휘하고, 그 안에 돌아오지 않으면 몰수패로 처리한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
 - 공격과 방어는 방장이 정하거나 무작위로 정한다. 자동 매칭은 배속 ×2·크레딧 100으로 고정하고 공방을 번갈아 배정한다. **확정** [#9](https://github.com/DomineYH/DivisionCommandPost/issues/9)
-- 공격측은 방어측 크레딧의 1.3배를 받고, 방어측 부대는 진지 최대(3)로 시작한다. 데모 규칙을 유지한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
+- 공격측은 방의 크레딧의 1.3배를 받고, 방어측 부대는 진지 최대(3)로 시작한다. 데모 규칙을 유지한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
+- 진영 보정: 방어하는 일본 육군은 크레딧을 1.15배 받는다(방의 크레딧 80 / 100 / 130에서 92 / 115 / 150). 공격하는 인민지원군은 점수 6점을 더 받는다. 상대의 진영은 보지 않으며, 모든 경기 종류와 전장에 같다. 리그전의 표준 편성은 그대로다. 일본 육군은 편제를 상한까지 다 사도 128이라, 크레딧 130인 방에서는 보정이 효과가 없다. **확정** [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88)
 
 ## 5. 국가별 군비·교리 조사 (선행 과업)
 
@@ -185,7 +186,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | 공격·방어 교리 | 내장 AI의 진영별 행동 가중치, 외부 AI 지휘관에게 주는 진영 지침문 |
 | 모든 항목 | 게임 안 부대 도감의 설명과 출처 표시 |
 
-크레딧 비용은 능력치에서 계산하는 식으로 정하고, 식 자체를 문서에 남긴다. 고증을 지키느라 균형이 무너지는 경우(예: 개전 시 국군의 대전차 능력)는 능력치를 고치지 않고 크레딧 총액이나 승리 조건으로 보정한다. **확정** [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) 비용 계산식은 조사 결과를 보고 M2에서 정한다.
+크레딧 비용은 능력치에서 계산하는 식으로 정하고, 식 자체를 문서에 남긴다. 고증을 지키느라 균형이 무너지는 경우(예: 개전 시 국군의 대전차 능력)는 능력치를 고치지 않고 크레딧 총액이나 승리 조건으로 보정한다. **확정** [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) 정한 보정은 4장의 진영 보정 둘이고, 역사 출처가 있는 값이 아니라 게임 규칙 값이다. **확정** [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88) 비용 계산식은 조사 결과를 보고 M2에서 정한다.
 
 ### 5.7 수용 기준
 
@@ -222,7 +223,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 
 | ID | 요구사항 | 우선 |
 | --- | --- | --- |
-| OR-1 | 진영을 고르고 크레딧 안에서 부대를 산다. 비용과 보유 상한을 지킨다 | P0 |
+| OR-1 | 진영을 고르고 그 진영의 크레딧 안에서 부대를 산다. 비용과 보유 상한을 지킨다. 진영 보정이 있으면 그 사실을 보인다 | P0 |
 | OR-2 | 편성을 저장해 두고 다시 불러온다 | P1 |
 | OR-3 | 방어측이 먼저 배치하고, 끝나면 공격측이 배치한다. 서로의 배치는 보이지 않는다 | P0 |
 | OR-4 | 배치에 제한 시간을 둔다. 넘기면 남은 부대는 자동 배치한다. 두 사람의 경기는 편성에도 제한 시간 5분을 둔다. 경기가 만들어진 때부터 양측에 같이 흐르고, 그 안에 양측이 내지 않으면 무효다. 혼자 하는 경기(1인 대전, 연습전)의 편성에는 제한 시간이 없다 | P1 |
@@ -237,7 +238,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 | BT-3 | 각자 자기 진영이 포착한 적만 본다. 보이지 않는 적의 정보는 브라우저로 오지 않는다 | P0 |
 | BT-4 | 부대 표지 옆에 병력, 병과, 사기를 표시한다 | P0 |
 | BT-5 | 부대 현황 창에서 아군 전 부대를 보고, 정렬하고, 고르고, 수동·자동을 바꾼다 | P0 |
-| BT-6 | 전투가 끝나면 점수와 승·무·패, 손실 요약을 보여 준다 | P0 |
+| BT-6 | 전투가 끝나면 점수와 승·무·패, 손실 요약을 보여 준다. 점수는 부분(목표, 상대 손실, 진영 보정)의 합이 총점과 같게 보인다 | P0 |
 | BT-7 | 연결이 끊겼다가 돌아오면 현재 상황으로 이어서 한다 | P0 |
 | BT-8 | 1인 대전에서는 배속을 바꾸고 멈출 수 있다 | P1 |
 
@@ -611,7 +612,7 @@ v1의 미결 질문 24개와 그 답이다. 근거와 검토 과정은 각 이�
 | # | 질문 | 결정 | 근거 |
 | --- | --- | --- | --- |
 | 1 | 대전의 배속 상한 | 대전은 ×1, ×2, ×5 중 방장이 정한다(기본 ×2, 한 판 약 18분). ×10은 1인 대전 전용 | [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
-| 2 | 무승부의 점수 차 폭 | 점수 차 −1~+1. 점수식은 데모 유지(목표 점수 합 + ⌊상대 손실/800⌋) | [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10) |
+| 2 | 무승부의 점수 차 폭 | 점수 차 −1~+1. 점수식은 데모 유지(목표 점수 합 + ⌊상대 손실/800⌋). 그 뒤 진영 보정을 더했다 | [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10), [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88) |
 | 3 | 다른 시대 진영끼리의 대전을 순위에 넣는가 | 허용하고 순위에 넣는다 | [#11](https://github.com/DomineYH/DivisionCommandPost/issues/11) |
 | 4 | 같은 진영끼리의 대전 | 허용한다 | [#11](https://github.com/DomineYH/DivisionCommandPost/issues/11) |
 | 5 | 진영 안의 시기별 편제 | 첫 출시는 진영마다 기준 시점 하나. 시기별 편제는 출시 이후 | [#11](https://github.com/DomineYH/DivisionCommandPost/issues/11) |
@@ -623,7 +624,7 @@ v1의 미결 질문 24개와 그 답이다. 근거와 검토 과정은 각 이�
 | # | 질문 | 결정 | 근거 |
 | --- | --- | --- | --- |
 | 8 | 조사 주체와 언어 | 작업 라우팅의 researcher 역할이 진영마다 수행하고 사용자가 표본 대조. 한·영·일 원자료, 중국어 원문 대신 군사편찬연구소 번역본 | [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
-| 9 | 고증과 균형이 부딪칠 때 | 5.6대로: 능력치는 고증대로, 보정은 크레딧 총액과 승리 조건 | [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
+| 9 | 고증과 균형이 부딪칠 때 | 5.6대로: 능력치는 고증대로, 보정은 크레딧 총액과 승리 조건. 정한 보정은 4장의 진영 보정 둘 | [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12), [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88) |
 | 10 | 도감의 출처 수준 | 값마다 서지·쪽수·신뢰 등급(A/B/C, 5.5 정의)과 추정 표시 | [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
 | 11 | 교리를 플레이어에게 강제하는가 | 강제하지 않는다. 내장 AI와 외부 AI의 성향에만 반영 | [#12](https://github.com/DomineYH/DivisionCommandPost/issues/12) |
 

@@ -10,6 +10,7 @@ type Notes = {
     periods: { id: string; label: string; units: Record<string, { from: string | null }> }[]; // from 말고는 모두 칸
     traits: Record<string, Cell>;
     doctrine: { guidance: { text: string; records: string[] }[] }; // guidance 말고는 모두 칸
+    balance: Record<string, Cell>;
   }>;
   sources: Record<string, { grade: string; cite: string; page: string }>;
   summary: { calc: number; rule: Record<string, number> };
@@ -17,22 +18,24 @@ type Notes = {
 
 const notes: Notes = JSON.parse(readFileSync(new URL("../api/core/catalog-notes.json", import.meta.url), "utf8"));
 const data = load();
-const WHY = ["구조 값", "식 없음", "입력 기록 없음", "게임 규칙 값에서 계산", "미정"];
+const WHY = ["구조 값", "식 없음", "입력 기록 없음", "게임 규칙 값에서 계산", "미정", "균형 보정"];
 
 const cellsOf = (x: object) => Object.entries(x).filter(([k]) => k !== "from" && k !== "guidance") as [string, Cell][];
-// 근거 JSON의 모든 칸. 이름은 "진영/부대 능력치"나 "진영 매개변수"다
+// 근거 JSON의 모든 칸. 이름은 "진영/부대 능력치"나 "진영 매개변수", "진영 보정값"이다
 const cells = Object.entries(notes.factions).flatMap(([k, f]) => [
   ...f.periods.flatMap((p) => Object.entries(p.units).flatMap(([id, unit]) => cellsOf(unit).map(([stat, c]) => ({ name: `${k}/${id} ${stat}`, c })))),
   ...cellsOf(f.traits).map(([stat, c]) => ({ name: `${k} ${stat}`, c })),
   ...cellsOf(f.doctrine).map(([stat, c]) => ({ name: `${k} ${stat}`, c })),
+  ...cellsOf(f.balance).map(([stat, c]) => ({ name: `${k} ${stat}`, c })),
 ]);
 const cell = (name: string) => cells.find((x) => x.name === name)!.c;
 
-test("칸은 산정식 결과표의 칸 전부이고 값·기록·표시·상태·사유가 결과표와 같다", () => {
+test("칸은 산정식 결과표의 칸과 진영 보정 전부이고 값·기록·표시·상태·사유가 결과표와 같다", () => {
   const table = [...compute(data), ...grade(data)].map((c) => {
     const bare = c.status === "calc" && !c.records.length; // 식은 있으나 입력이 모두 게임 규칙 값이다
     return [`${c.key} ${c.stat}`, c.value, c.records, c.flags, ...(bare ? ["rule", "게임 규칙 값에서 계산"] : [c.status, c.why])];
   });
+  table.push(["ija def_credit_pct", 115, [], [], "rule", "균형 보정"], ["pva atk_points", 6, [], [], "rule", "균형 보정"]); // #88
   const shown = cells.map(({ name, c }) => [name, c.value, c.records, c.flags, c.status, c.why]);
   const sorted = (rows: unknown[][]) => rows.sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
   expect(sorted(shown)).toEqual(sorted(table));
@@ -117,6 +120,15 @@ describe("생성기는 코어의 가정을 어기는 자료를 거절한다", ()
   test("연대 수보다 큰 보병연대 상한, 겹친 부대 id", () => {
     expect(broken((n) => { (n.ija.regs as string[]).pop(); })).toThrow("ija/reg max");
     expect(broken((n) => { n.kpa.items.push({ ...item(n, "kpa", "rec") }); })).toThrow("kpa/rec");
+  });
+  test("게임 규칙 값이라는 표시가 없는 진영 보정(#88)", () => {
+    const cell = (n: ReturnType<typeof load>["nations"], k: string, id: string) => n[k][id] as { status: string };
+    expect(broken((n) => { cell(n, "ija", "def_credit_pct").status = "calc"; })).toThrow("ija def_credit_pct: 게임 규칙 값");
+    expect(broken((n) => { cell(n, "pva", "atk_points").status = "calc"; })).toThrow("pva atk_points: 게임 규칙 값");
+    for (const bare of [6, 0, null]) expect(broken((n) => { n.pva.atk_points = bare; }), String(bare)).toThrow("pva atk_points: 게임 규칙 값");
+  });
+  test("진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다", () => {
+    expect(broken((n) => { n.pva.atk_point = n.pva.atk_points; delete n.pva.atk_points; })).toThrow("pva: 모르는 칸 atk_point");
   });
   test("고칠 문구가 원본에 없으면 조용히 넘어가지 않는다", () => {
     expect(broken((n) => { item(n, "kpa", "su76").d = "다른 글"; })).toThrow("kpa/su76");

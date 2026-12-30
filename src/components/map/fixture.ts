@@ -115,7 +115,7 @@ export function fixtureSync(n = 200, o: { night?: boolean } = {}): BattleSync {
       { seq: 2, at: 58, kind: "shelling", hex: myUnits[0].hex, by: "enemy" },
     ],
     cursor: "2" as EventCursor,
-    score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 5, enemyLosses: 0 } },
+    score: { mine: { objectives: 0, enemyLosses: 0, bonus: 0 }, enemy: { objectives: 5, enemyLosses: 0, bonus: 0 } },
     objectives: [{ id: "o1", owner: "defender" }, { id: "o2", owner: "attacker" }],
     command: { setup: { mode: "manual" }, usage: null },
     pending: [

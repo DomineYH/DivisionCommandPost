@@ -8,6 +8,15 @@ use crate::hex::{Map, dist, ix, ix2};
 use crate::state::Hex;
 use crate::types::{Mobility, Nation, Objective, Side, Terrain, UnitItem, UnitKind};
 
+/// The credits of the attacker, in percent of those of the match.
+const ATK_CREDIT_PCT: i32 = 130;
+
+/// What a side has to spend in a match of `base` credits.
+pub fn credits(n: &Nation, side: Side, base: i32) -> i32 {
+    let pct = if side == Side::Attacker { ATK_CREDIT_PCT } else { n.def_credit_pct };
+    round_div(base as i64 * pct as i64, 100) as i32
+}
+
 /// How many of each item the built-in AI buys, in the order of `n.items`.
 pub fn ai_pick(n: &Nation, credits: i32) -> Vec<u8> {
     let mut picks = vec![0u8; n.items.len()];

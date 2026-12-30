@@ -205,7 +205,8 @@
     "discretion": {"value":null,"status":"rule","why":"미정","records":["rok-101","rok-037"],"estimated":false,"onlyC":false,"flags":["재량을 직접 말하는 기록은 변화 시점(1951년)뿐이다: 낮음. 기준 시점의 rok-037은 참모에 대한 서술이다"]},
     "collapse": {"value":null,"status":"rule","why":"미정","records":["rok-102","rok-094"],"estimated":false,"onlyC":false,"flags":["엇갈린다: 높음(rok-102, 한 연대의 공황) 대 낮음(rok-094, 장비를 지킨 철수)"]},
     "guidance": []
-   }
+   },
+   "balance": {}
   },
   "kpa": {
    "periods": [
@@ -415,7 +416,8 @@
      {"text":"야간 공격을 선호하므로 큰 공격은 되도록 밤에 한다.","records":["kpa-021"]},
      {"text":"정면 공격과 함께 측면 우회와 후방 침투를 즐겨 쓴다.","records":["kpa-020"]}
     ]
-   }
+   },
+   "balance": {}
   },
   "pva": {
    "periods": [
@@ -625,6 +627,9 @@
      {"text":"야간 공격을 선호하므로 큰 공격은 되도록 밤에 한다.","records":["pva-063","pva-064"]},
      {"text":"정면 공격과 함께 측면 우회와 후방 침투를 즐겨 쓴다.","records":["pva-054","pva-075"]}
     ]
+   },
+   "balance": {
+    "atk_points": {"value":6,"status":"rule","why":"균형 보정","records":[],"estimated":false,"onlyC":false,"flags":[]}
    }
   },
   "ija": {
@@ -800,6 +805,9 @@
      {"text":"정면 공격과 함께 측면 우회와 후방 침투를 즐겨 쓴다.","records":["ija-090"]},
      {"text":"손실이 크거나 고립되어도 쉽게 물러서지 않는다.","records":["ija-123","ija-125"]}
     ]
+   },
+   "balance": {
+    "def_credit_pct": {"value":115,"status":"rule","why":"균형 보정","records":[],"estimated":false,"onlyC":false,"flags":[]}
    }
   }
  },
@@ -914,6 +922,6 @@
  },
  "summary": {
   "calc": 124,
-  "rule": {"구조 값":138,"식 없음":52,"입력 기록 없음":277,"게임 규칙 값에서 계산":9,"미정":18}
+  "rule": {"구조 값":138,"식 없음":52,"입력 기록 없음":277,"게임 규칙 값에서 계산":9,"미정":18,"균형 보정":2}
  }
 }

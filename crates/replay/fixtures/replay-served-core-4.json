@@ -1,7 +1,7 @@
 {
   "matchId": "match-2",
   "ruleVersion": "core-4",
-  "dataVersion": "7f6067dcb4e02aae8292f79db715f0dd1cb97d5ed8d270f223a54dcd84fa4048",
+  "dataVersion": "f841b7756bd116aa466994ded7625c814635699239d13ac1210cd3d335272d4f",
   "seed": 3,
   "mapId": "dabu",
   "season": "summer",
@@ -776,5 +776,5 @@
       "unitId": "attacker-5"
     }
   ],
-  "endHash": "6bea9a277709e550ac59bf2635ee95c63ae4e9e89eade63b400a2fba7ee5dff4"
+  "endHash": "0e9a7d3e45273640bd2c9f6fd75ac1692731fe6c0cb8720e11b36aed039a9145"
 }

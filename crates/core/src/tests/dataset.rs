@@ -5,16 +5,17 @@
 use super::kit::bytes;
 use crate::canon::Canon;
 use crate::data::{CATALOG, DataSet, FIXED};
-use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
+use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place, credits};
 use crate::fx::Fx;
 use crate::hex::prep_map;
 use crate::state::Hex;
-use crate::types::{Nation, SIDES, UnitItem, UnitKind};
+use crate::types::Side::{Attacker, Defender};
+use crate::types::{Nation, NationId, SIDES, UnitItem, UnitKind};
 use serde_json::Value;
 
 const DATA_SETS: [(&str, &DataSet); 2] = [("fixed", &FIXED), ("catalog", &CATALOG)];
-/// What the product gives a side to spend: the defender or a league side, and the attacker.
-const CREDITS: [i32; 2] = [100, 130];
+/// The credits that a room can have.
+const ROOMS: [i32; 3] = [80, 100, 130];
 
 fn nations() -> impl Iterator<Item = (String, &'static Nation)> {
     DATA_SETS.into_iter().flat_map(|(name, d)| d.nations.iter().map(move |n| (format!("{name} {:?}", n.key), n)))
@@ -81,10 +82,35 @@ fn the_built_in_ai_keeps_to_budget_and_caps() {
             let roster = build_roster(n, &picks);
             assert_eq!(roster.iter().filter(|e| n.items[e.item as usize].id == "hq").count(), 1, "{label} {credits}");
         }
-        for credits in CREDITS {
+        for credits in SIDES.into_iter().flat_map(|side| ROOMS.map(|base| credits(n, side, base))) {
             assert!(ai_pick(n, credits).iter().zip(n.items).any(|(&k, it)| k > 0 && it.id == "reg"), "{label} {credits}");
         }
     }
+}
+
+/// Rules of the game for its balance, not history (#88).
+#[test]
+fn two_nations_have_a_balance_value_and_the_others_have_none() {
+    let values: Vec<_> = CATALOG.nations.iter().map(|n| (n.key, n.def_credit_pct, n.atk_points)).collect();
+    let want = [(NationId::Rok, 100, 0), (NationId::Kpa, 100, 0), (NationId::Pva, 100, 6), (NationId::Ija, 115, 0)];
+    assert_eq!(values, want);
+}
+
+#[test]
+fn a_side_gets_the_credits_of_its_nation() {
+    for n in CATALOG.nations {
+        let defender = if n.key == NationId::Ija { [92, 115, 150] } else { ROOMS };
+        assert_eq!(ROOMS.map(|base| credits(n, Defender, base)), defender, "{:?}", n.key);
+        assert_eq!(ROOMS.map(|base| credits(n, Attacker, base)), [104, 130, 169], "{:?}", n.key);
+    }
+}
+
+#[test]
+fn the_built_in_ai_spends_the_credits_that_a_defending_ija_gets_more() {
+    let ija = &CATALOG.nations[NationId::Ija as usize];
+    let spent = |credits| -> i32 { ai_pick(ija, credits).iter().zip(ija.items).map(|(&k, it)| k as i32 * it.cost).sum() };
+    let got = spent(credits(ija, Defender, 100));
+    assert!(100 < got && got <= 115, "{got}");
 }
 
 #[test]
@@ -92,7 +118,7 @@ fn every_unit_finds_a_legal_hex_on_every_map() {
     for (label, d) in DATA_SETS {
         for m in d.maps.iter().map(prep_map) {
             for (n, side) in d.nations.iter().flat_map(|n| SIDES.map(|side| (n, side))) {
-                for credits in CREDITS {
+                for credits in ROOMS.map(|base| credits(n, side, base)) {
                     let roster = build_roster(n, &ai_pick(n, credits));
                     let items: Vec<&UnitItem> = roster.iter().map(|e| &n.items[e.item as usize]).collect();
                     let mut occ = vec![0; m.n()];
@@ -133,6 +159,16 @@ fn catalog_has_the_values_of_the_stat_formulas() {
         assert_eq!(faction["traits"].as_object().unwrap().len(), traits.len());
         for (stat, got) in traits {
             assert_eq!(got, decimal(&faction["traits"][stat]["value"]), "{:?} {stat}", n.key);
+        }
+        // Only what differs from no correction at all is noted.
+        let balance: Vec<_> = [("def_credit_pct", n.def_credit_pct, 100), ("atk_points", n.atk_points, 0)]
+            .into_iter()
+            .filter(|(_, got, none)| got != none)
+            .collect();
+        assert_eq!(faction["balance"].as_object().unwrap().len(), balance.len());
+        for (key, got, _) in balance {
+            let cell = &faction["balance"][key];
+            assert_eq!((&cell["value"], &cell["status"]), (&got.into(), &"rule".into()), "{:?} {key}", n.key);
         }
         let units = &faction["periods"][0]["units"];
         assert_eq!(units.as_object().unwrap().len(), n.items.len());

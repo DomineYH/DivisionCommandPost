@@ -4,15 +4,17 @@ import type {
   CommandAck,
   ControlRequest,
   EventCursor,
+  FactionId,
   MatchKind,
   Side,
   SideCommandSetup,
   SyncResponse,
   UserId,
 } from "@/api/types";
+import { credits } from "@/api/core";
 import { ApiError } from "@/api/errors";
 import { collectAi, commandTick, showCommand, usageOf } from "@/api/fake/commander";
-import { deployZone, mapOf } from "@/api/fake/data";
+import { catalog, deployZone, mapOf } from "@/api/fake/data";
 import type { Ctx, Match, Pace, Queued } from "@/api/fake/model";
 import { matchResult, voidResult } from "@/api/fake/result";
 import type { BattleSim, NewEvent, SimCommand } from "@/api/fake/sim";
@@ -236,7 +238,7 @@ export function control(ctx: Ctx, m: Match, side: Side, userId: UserId, req: Con
 // 편성 제한 시간의 남은 시간. 혼자 하는 경기에는 제한 시간이 없다(null)
 export const loadoutLeft = (m: Match, now: number) => (ONE_PLAYER.includes(m.kind) ? null : Math.max(0, m.createdAt + LOADOUT_MS - now));
 
-export const creditsFor = (m: Match, side: Side) => (side === "attacker" ? Math.round(m.credits * 1.3) : m.credits);
+export const creditsFor = (m: Match, side: Side, faction: FactionId) => credits(faction, side, m.credits);
 
 export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: EventCursor | undefined, now: number, delaySec: number): SyncResponse {
   const s = m.sides[side], o = m.sides[other(side)];
@@ -254,7 +256,7 @@ export function syncResponse(m: Match, side: Side, acks: CommandAck[], since: Ev
       ...base,
       phase: "loadout",
       remainingMs: loadoutLeft(m, now),
-      credits: creditsFor(m, side),
+      credits: Object.fromEntries(catalog().factions.map((f) => [f.id, creditsFor(m, side, f.id)])) as Record<FactionId, number>,
       submitted: s.loadout !== null,
       opponentSubmitted: o.loadout !== null,
     };

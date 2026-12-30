@@ -40,7 +40,7 @@ test("Q-2: a loss counts toward my score only if I saw it, and only from the nex
   const w = { units: [unit("a1", "attacker", "rok-inf", h(10, 15)), unit("d1", "defender", "kpa-inf", h(13, 15)), unit("d2", "defender", "kpa-inf", h(40, 2))], events: destroyD1(4) };
   const view = await attackerView(w, 3, 7_000);
   const lossesAt = (t: number) => view.find((r) => r.gameTime === t)!.score;
-  expect(lossesAt(5)).toEqual({ mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 0, enemyLosses: 0 } }); // 와해(4분) 뒤, 갱신(6초) 전
+  expect(lossesAt(5)).toEqual({ mine: { objectives: 0, enemyLosses: 0, bonus: 0 }, enemy: { objectives: 0, enemyLosses: 0, bonus: 0 } }); // 와해(4분) 뒤, 갱신(6초) 전
   expect(lossesAt(6).mine.enemyLosses).toBe(3); // 2400명 ÷ 800
 });
 

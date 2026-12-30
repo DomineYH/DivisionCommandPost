@@ -50,7 +50,7 @@ export function mapInput(s: DeploySync, placed: Placed, mapWidth: number): Battl
     enemy: { asOf: 0, ageMs: 0, refreshMs: 0 },
     events: [],
     cursor: "0" as EventCursor,
-    score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: 0, enemyLosses: 0 } },
+    score: { mine: { objectives: 0, enemyLosses: 0, bonus: 0 }, enemy: { objectives: 0, enemyLosses: 0, bonus: 0 } },
     objectives: [],
     command: { setup: { mode: "manual" }, usage: null },
     pending: [],

@@ -117,6 +117,10 @@ canon_struct! {
         pub mtnf: Fx,
         pub nmove: bool,
         pub hold: i32,
+        /// For the balance of the game, not from history (#88): the credits of a defender in percent of those of the match,
+        /// and the points that an attacker has from the start.
+        pub def_credit_pct: i32,
+        pub atk_points: i32,
         pub blurb: &'static str,
         pub traits: &'static [&'static str],
         pub items: &'static [UnitItem],

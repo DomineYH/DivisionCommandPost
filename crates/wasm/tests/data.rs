@@ -94,6 +94,20 @@ fn arguments_that_name_nothing_are_refused() {
     }
 }
 
+/// The credits of a match come from the screens and the server: what does not fit is refused, never another number.
+#[test]
+fn credits_are_those_of_the_nation_or_an_error() {
+    assert_eq!(credits("ija", "defender", 100), Ok(115));
+    assert_eq!(credits("ija", "attacker", 100), Ok(130));
+    assert_eq!(credits("ija", "defender", 65_535), Ok(75_365));
+    for base in [-1, 65_536, i32::MIN, i32::MAX] {
+        assert_eq!(credits("ija", "defender", base), Err("number"), "{base}");
+        assert_eq!(credits("rok", "attacker", base), Err("number"), "{base}");
+    }
+    assert_eq!(credits("usa", "defender", 100), Err("nation"));
+    assert_eq!(credits("ija", "north", 100), Err("side"));
+}
+
 /// The names go to the map, the side and the nation that they stand for: on every hex the boundary gives what the core does.
 #[test]
 fn places_and_distances_are_those_of_the_core() {

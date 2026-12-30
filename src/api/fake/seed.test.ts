@@ -1,8 +1,9 @@
 import { expect, test, vi } from "vitest";
 import type { MatchId } from "@/api/types";
 import { ManualClock } from "@/api/fake/clock";
+import { aiLoadout } from "@/api/fake/data";
 import { FakeServer } from "@/api/fake/server";
-import { DEV_USER, devClient, liveServer, seed } from "@/api/fake/seed";
+import { DEV_USER, devClient, liveServer, seed, seedDemoMatch } from "@/api/fake/seed";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -17,8 +18,17 @@ test("past-1 is played out on first read, not at seed time, and ends as the dev 
   expect(sync.phase).toBe("ended");
   if (sync.phase !== "ended") return;
   expect(sync.result.verdict).toBe("win");
-  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 6, enemyLosses: 1 }, { objectives: 4, enemyLosses: 0 }]);
+  expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{ objectives: 6, enemyLosses: 1, bonus: 0 }, { objectives: 4, enemyLosses: 0, bonus: 0 }]);
   expect([sync.result.losses.mine.strengthLost, sync.result.losses.enemy.strengthLost]).toEqual([287, 1098]);
+});
+
+test("#88: the built-in AI that defends with the Japanese army buys for 115 credits", () => {
+  const srv = new FakeServer({ clock: new ManualClock(1_000_000), delaySec: 0 });
+  const id = seedDemoMatch(srv, { id: "ija" as MatchId, kind: "solo", attacker: DEV_USER, defender: null, factions: { attacker: "ija", defender: "ija" } });
+  const { attacker, defender } = srv.matches.get(id)!.sides;
+  expect(defender.loadout).toEqual(aiLoadout("ija", 115));
+  expect(defender.loadout).not.toEqual(aiLoadout("ija", 100));
+  expect(attacker.loadout).toEqual(aiLoadout("ija", 130));
 });
 
 // 지휘 방식 창(#28)이 쓰는 경기 종류별 전투. 리그전은 외부 AI 기록에 넷째 호출 실패의 대체 행까지 있다

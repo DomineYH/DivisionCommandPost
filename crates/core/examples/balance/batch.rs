@@ -3,37 +3,29 @@
 
 use rules_core::battle::{Battle, EndReason, Event, Setup};
 use rules_core::data::DataSet;
-use rules_core::probe::{Matchup, attacker_credits};
+use rules_core::probe::Matchup;
 use rules_core::state::Commander;
 use rules_core::types::{MapId, NationId, SIDES, Side};
 use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-/// What each side has to spend. The attacker's 1.3 times are already in it.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Credits {
-    pub attacker: i32,
-    pub defender: i32,
-}
-
-/// The game as it is: what the automatic matching of the app gives the defender (`src/api/fake/rooms.ts`), and what the
-/// attacker gets for that.
-pub const CREDITS: Credits = Credits { attacker: attacker_credits(100), defender: 100 };
+/// The credits of a match that the automatic matching of the app makes (`src/api/fake/rooms.ts`). What a side gets of them is
+/// in the data.
+pub const CREDITS: i32 = 100;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Job {
     pub map: MapId,
     /// Attacker, defender.
     pub nations: [NationId; 2],
-    pub credits: Credits,
     pub seed: u32,
 }
 
 impl Job {
     pub fn setup(&self, data: &DataSet) -> Setup {
-        let Job { map, nations, credits, seed } = *self;
-        Matchup { map, nations, seed, commanders: [Commander::Builtin; 2] }.bought(data, [credits.attacker, credits.defender])
+        let Job { map, nations, seed } = *self;
+        Matchup { map, nations, seed, commanders: [Commander::Builtin; 2] }.auto(data, CREDITS)
     }
 }
 
