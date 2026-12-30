@@ -1,0 +1,15 @@
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/core)
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling wasm-bindgen v0.2.130
+   Compiling rules-replay v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/replay)
+   Compiling rules-wasm v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/wasm)
+error[E0609]: no field `bonus` on type `&Score`
+  --> crates/wasm/tests/live.rs:63:95
+   |
+63 |                 json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses, "bonus": x.bonus })
+   |                                                                                               ^^^^^ unknown field
+   |
+   = note: available fields are: `objectives`, `enemy_losses`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `rules-wasm` (test "live") due to 1 previous error

@@ -1,0 +1,23 @@
+$ flock /tmp/dcp-heavy.lock npm run test  @ 2f5ba0662296ec44d50beb6f5f4099e012372937
+npm notice run pretest
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run test
+npm notice run vitest run src
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf-88
+
+
+ Test Files  56 passed | 1 skipped (57)
+      Tests  532 passed | 2 skipped (534)
+   Start at  16:38:06
+   Duration  30.78s (tests 79%, import 13%, transform 4%, setup 3%, worker 1%)
+
+    Isolate  57 workers spawned · ~946ms startup each (spawn + environment, per file)
+             at least ~6.76s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0

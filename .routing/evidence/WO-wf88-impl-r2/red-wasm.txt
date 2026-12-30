@@ -1,0 +1,27 @@
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/core)
+   Compiling rules-replay v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/replay)
+   Compiling rules-wasm v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.75s
+     Running tests/data.rs (target/debug/build/rules-wasm/b031204c3429d032/out/data-b031204c3429d032)
+
+running 1 test
+test credits_are_those_of_the_nation_or_an_error ... FAILED
+
+failures:
+
+---- credits_are_those_of_the_nation_or_an_error stdout ----
+
+thread 'credits_are_those_of_the_nation_or_an_error' (151824) panicked at crates/wasm/tests/data.rs:104:9:
+assertion `left == right` failed: -1
+  left: Ok(-1)
+ right: Err("number")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    credits_are_those_of_the_nation_or_an_error
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p rules-wasm --test data`
+exit 101

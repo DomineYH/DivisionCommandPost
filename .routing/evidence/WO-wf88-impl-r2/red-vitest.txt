@@ -1,0 +1,60 @@
+npm notice run npx
+npm notice run 'vitest' run src/research/catalog.test.ts src/api/fake/rooms.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf-88
+
+ ❯ src/research/catalog.test.ts (26 tests | 2 failed) 1278ms
+   ❯ 생성기는 코어의 가정을 어기는 자료를 거절한다 (17)
+     × 게임 규칙 값이라는 표시가 없는 진영 보정(#88) 196ms
+     × 진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 게임 규칙 값이라는 표시가 없는 진영 보정(#88)
+AssertionError: 0: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/research/catalog.test.ts:128:104
+    126|     expect(broken((n) => { cell(n, "ija", "def_credit_pct").status = "…
+    127|     expect(broken((n) => { cell(n, "pva", "atk_points").status = "calc…
+    128|     for (const bare of [6, 0, null]) expect(broken((n) => { n.pva.atk_…
+       |                                                                                                        ^
+    129|   });
+    130|   test("진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/research/catalog.test.ts:131:93
+    129|   });
+    130|   test("진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다", () => {
+    131|     expect(broken((n) => { n.pva.atk_point = n.pva.atk_points; delete …
+       |                                                                                             ^
+    132|   });
+    133|   test("고칠 문구가 원본에 없으면 조용히 넘어가지 않는다", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 29 passed (31)
+   Start at  17:00:42
+   Duration  2.79s (tests 47%, transform 29%, import 12%, setup 9%, worker 3%)
+
+exit 1

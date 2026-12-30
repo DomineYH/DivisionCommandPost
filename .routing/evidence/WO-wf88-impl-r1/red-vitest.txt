@@ -1,0 +1,395 @@
+npm notice run npx
+npm notice run 'vitest' run src/api/fake/server.test.ts src/api/fake/seed.test.ts src/api/fake/leaks.test.ts src/api/fake/wasmSim.test.ts src/api/replayScore.test.ts src/components/result src/components/battle/StatusBar.test.ts src/research/catalog.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf-88
+
+ ❯ src/research/catalog.test.ts (0 test)
+ ❯ src/api/fake/server.test.ts (15 tests | 5 failed) 994ms
+   × loadout: attacker credits are 1.3×, caps hold, ranked forbids external AI, missing key blocks it 128ms
+   × #88: in a room of 80 a defending Japanese army has 92 credits and may spend them all; the others keep theirs 10ms
+   × #88: in a room of 100 a defending Japanese army has 115 credits and may spend them all; the others keep theirs 7ms
+   × #88: in a room of 130 a defending Japanese army has 150 credits and may spend them all; the others keep theirs 13ms
+   × #88: the points of the nation count toward the verdict: two points behind becomes four ahead 16ms
+ ❯ src/components/result/ResultView.test.ts (7 tests | 1 failed) 793ms
+   ❯ 결과 화면 (7)
+     × 진영 보정이 있으면 내역에 한 줄로 보이고 합계에 들어가며, 없으면 줄이 없다 136ms
+ ❯ src/api/replayScore.test.ts (2 tests | 2 failed) 1549ms
+   × F-1: a side's view scores only the enemy losses it observed; the full view scores them all; seeking back past a save point gives the same 1225ms
+   × #88: the six points of an attacking Chinese army are the same in the battle, in the result and in the replay, and the parts add up 302ms
+ ❯ src/components/battle/StatusBar.test.ts (2 tests | 1 failed) 428ms
+   × the parts of the score add up to the total, and a correction of the nation is named only where there is one 128ms
+ ❯ src/api/fake/seed.test.ts (4 tests | 2 failed) 2910ms
+   × past-1 is played out on first read, not at seed time, and ends as the dev user's win 1529ms
+   × #88: the built-in AI that defends with the Japanese army buys for 115 credits 73ms
+ ❯ src/api/fake/leaks.test.ts (6 tests | 1 failed) 2099ms
+   × Q-2: a loss counts toward my score only if I saw it, and only from the next refresh boundary 469ms
+ ❯ src/api/fake/wasmSim.test.ts (12 tests | 1 failed) 8853ms
+   × minute 0 of dabu: what the attacker gets, and what the server gets of the same unit 146ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/research/catalog.test.ts [ src/research/catalog.test.ts ]
+TypeError: Cannot convert undefined or null to object
+ ❯ cellsOf src/research/catalog.test.ts:23:39
+     21| const WHY = ["구조 값", "식 없음", "입력 기록 없음", "게임 규칙 값에서 계산", "미정", "균형 보정"…
+     22|
+     23| const cellsOf = (x: object) => Object.entries(x).filter(([k]) => k !==…
+       |                                       ^
+     24| // 근거 JSON의 모든 칸. 이름은 "진영/부대 능력치"나 "진영 매개변수", "진영 보정값"이다
+     25| const cells = Object.entries(notes.factions).flatMap(([k, f]) => [
+ ❯ src/research/catalog.test.ts:29:6
+ ❯ src/research/catalog.test.ts:25:46
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/replayScore.test.ts > F-1: a side's view scores only the enemy losses it observed; the full view scores them all; seeking back past a save point gives the same
+AssertionError: expected { enemyLosses: +0, objectives: +0 } to deeply equal { objectives: +0, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "bonus": 0,
+    "enemyLosses": 0,
+    "objectives": 0,
+  }
+
+ ❯ src/api/replayScore.test.ts:21:25
+     19|   const all = score(160, "all"), seen = score(160, "attacker");
+     20|   expect([score(150, "all").attacker.enemyLosses, all.attacker.enemyLo…
+     21|   expect(seen.attacker).toEqual({ objectives: all.attacker.objectives,…
+       |                         ^
+     22|   // 목표 점수와 상대 몫(상대가 잃은 내 병력은 내가 안다)은 실제 값과 같다
+     23|   expect(seen.defender).toEqual(all.defender);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/api/replayScore.test.ts > #88: the six points of an attacking Chinese army are the same in the battle, in the result and in the replay, and the parts add up
+AssertionError: expected [ undefined, undefined ] to deeply equal [ 6, +0 ]
+
+- Expected
++ Received
+
+  [
+-   6,
+-   0,
++   undefined,
++   undefined,
+  ]
+
+ ❯ src/api/replayScore.test.ts:45:55
+     43|     const s = await api.sync(id);
+     44|     if (s.phase !== "battle") throw new Error(s.phase);
+     45|     expect([s.score.mine.bonus, s.score.enemy.bonus]).toEqual([mine, e…
+       |                                                       ^
+     46|   }
+     47|   clock.advance(180 * 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/api/fake/leaks.test.ts > Q-2: a loss counts toward my score only if I saw it, and only from the next refresh boundary
+AssertionError: expected { Object (mine, enemy) } to deeply equal { Object (mine, enemy) }
+
+- Expected
++ Received
+
+  {
+    "enemy": {
+-     "bonus": 0,
+      "enemyLosses": 0,
+      "objectives": 0,
+    },
+    "mine": {
+-     "bonus": 0,
+      "enemyLosses": 0,
+      "objectives": 0,
+    },
+  }
+
+ ❯ src/api/fake/leaks.test.ts:43:23
+     41|   const view = await attackerView(w, 3, 7_000);
+     42|   const lossesAt = (t: number) => view.find((r) => r.gameTime === t)!.…
+     43|   expect(lossesAt(5)).toEqual({ mine: { objectives: 0, enemyLosses: 0,…
+       |                       ^
+     44|   expect(lossesAt(6).mine.enemyLosses).toBe(3); // 2400명 ÷ 800
+     45| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/api/fake/seed.test.ts > past-1 is played out on first read, not at seed time, and ends as the dev user's win
+AssertionError: expected [ …(2) ] to deeply equal [ { objectives: 6, …(2) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bonus": 0,
+      "enemyLosses": 1,
+      "objectives": 6,
+    },
+    {
+-     "bonus": 0,
+      "enemyLosses": 0,
+      "objectives": 4,
+    },
+  ]
+
+ ❯ src/api/fake/seed.test.ts:21:61
+     19|   if (sync.phase !== "ended") return;
+     20|   expect(sync.result.verdict).toBe("win");
+     21|   expect([sync.result.score.mine, sync.result.score.enemy]).toEqual([{…
+       |                                                             ^
+     22|   expect([sync.result.losses.mine.strengthLost, sync.result.losses.ene…
+     23| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/api/fake/seed.test.ts > #88: the built-in AI that defends with the Japanese army buys for 115 credits
+AssertionError: expected [ …(5) ] to deeply equal [ …(7) ]
+
+- Expected
++ Received
+
+@@ -7,24 +7,16 @@
+      "count": 2,
+      "typeId": "ija-fa75",
+    },
+    {
+      "count": 1,
+-     "typeId": "ija-h105",
+-   },
+-   {
+-     "count": 1,
+      "typeId": "ija-rec",
+    },
+    {
+      "count": 1,
+      "typeId": "ija-tank",
+    },
+    {
+      "count": 1,
+      "typeId": "ija-eng",
+-   },
+-   {
+-     "count": 2,
+-     "typeId": "ija-at",
+    },
+  ]
+
+ ❯ src/api/fake/seed.test.ts:29:28
+     27|   const id = seedDemoMatch(srv, { id: "ija" as MatchId, kind: "solo", …
+     28|   const { attacker, defender } = srv.matches.get(id)!.sides;
+     29|   expect(defender.loadout).toEqual(aiLoadout("ija", 115));
+       |                            ^
+     30|   expect(defender.loadout).not.toEqual(aiLoadout("ija", 100));
+     31|   expect(attacker.loadout).toEqual(aiLoadout("ija", 130));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/api/fake/server.test.ts > loadout: attacker credits are 1.3×, caps hold, ranked forbids external AI, missing key blocks it
+AssertionError: expected { matchId: 'match-2', …(11) } to match object { phase: 'loadout', …(3) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,12 +1,7 @@
+  {
+-   "credits": {
+-     "ija": 130,
+-     "kpa": 130,
+-     "pva": 130,
+-     "rok": 130,
+-   },
++   "credits": 130,
+    "opponent": {
+      "faction": null,
+    },
+    "phase": "loadout",
+    "submitted": false,
+
+ ❯ src/api/fake/server.test.ts:53:35
+     51|   expect(await code(atk.submitLoadout(matchId, { faction: "rok", units…
+     52|   await atk.putKey("anthropic", "sk-test-0123456789");
+     53|   expect(await atk.sync(matchId)).toMatchObject({ phase: "loadout", cr…
+       |                                   ^
+     54|   await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok…
+     55|   expect(await atk.sync(matchId)).toMatchObject({ phase: "loadout", su…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/api/fake/server.test.ts > #88: in a room of 80 a defending Japanese army has 92 credits and may spend them all; the others keep theirs
+AssertionError: expected 80 to deeply equal { rok: 80, kpa: 80, pva: 80, ija: 92 }
+
+- Expected:
+{
+  "ija": 92,
+  "kpa": 80,
+  "pva": 80,
+  "rok": 80,
+}
+
++ Received:
+80
+
+ ❯ src/api/fake/server.test.ts:78:28
+     76|   const matchId = (await def.setReady(room.id, true)).matchId!;
+     77|   const shown = async (api: GameApi) => ((await api.sync(matchId)) as …
+     78|   expect(await shown(def)).toEqual({ rok: credits, kpa: credits, pva: …
+       |                            ^
+     79|   expect(await shown(atk)).toEqual({ rok: attacker, kpa: attacker, pva…
+     80|   if (over) expect(await code(def.submitLoadout(matchId, { faction: "i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/api/fake/server.test.ts > #88: in a room of 100 a defending Japanese army has 115 credits and may spend them all; the others keep theirs
+AssertionError: expected 100 to deeply equal { rok: 100, kpa: 100, pva: 100, …(1) }
+
+- Expected:
+{
+  "ija": 115,
+  "kpa": 100,
+  "pva": 100,
+  "rok": 100,
+}
+
++ Received:
+100
+
+ ❯ src/api/fake/server.test.ts:78:28
+     76|   const matchId = (await def.setReady(room.id, true)).matchId!;
+     77|   const shown = async (api: GameApi) => ((await api.sync(matchId)) as …
+     78|   expect(await shown(def)).toEqual({ rok: credits, kpa: credits, pva: …
+       |                            ^
+     79|   expect(await shown(atk)).toEqual({ rok: attacker, kpa: attacker, pva…
+     80|   if (over) expect(await code(def.submitLoadout(matchId, { faction: "i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/api/fake/server.test.ts > #88: in a room of 130 a defending Japanese army has 150 credits and may spend them all; the others keep theirs
+AssertionError: expected 130 to deeply equal { rok: 130, kpa: 130, pva: 130, …(1) }
+
+- Expected:
+{
+  "ija": 150,
+  "kpa": 130,
+  "pva": 130,
+  "rok": 130,
+}
+
++ Received:
+130
+
+ ❯ src/api/fake/server.test.ts:78:28
+     76|   const matchId = (await def.setReady(room.id, true)).matchId!;
+     77|   const shown = async (api: GameApi) => ((await api.sync(matchId)) as …
+     78|   expect(await shown(def)).toEqual({ rok: credits, kpa: credits, pva: …
+       |                            ^
+     79|   expect(await shown(atk)).toEqual({ rok: attacker, kpa: attacker, pva…
+     80|   if (over) expect(await code(def.submitLoadout(matchId, { faction: "i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/api/fake/server.test.ts > #88: the points of the nation count toward the verdict: two points behind becomes four ahead
+AssertionError: expected [ 'loss', 'win', 1 ] to deeply equal [ 'draw', 'draw', 1 ]
+
+- Expected
++ Received
+
+  [
+-   "draw",
+-   "draw",
++   "loss",
++   "win",
+    1,
+  ]
+
+ ❯ src/api/fake/server.test.ts:92:23
+     90|   };
+     91|   expect(verdicts(0)).toEqual(["loss", "win", 0]);
+     92|   expect(verdicts(1)).toEqual(["draw", "draw", 1]);
+       |                       ^
+     93|   expect(verdicts(6)).toEqual(["win", "loss", 6]);
+     94| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/api/fake/wasmSim.test.ts > minute 0 of dabu: what the attacker gets, and what the server gets of the same unit
+AssertionError: expected { asOf: +0, contacts: [], …(8) } to deeply equal { gameTime: +0, asOf: +0, …(8) }
+
+- Expected
++ Received
+
+@@ -27,16 +27,14 @@
+        "owner": "defender",
+      },
+    ],
+    "score": {
+      "enemy": {
+-       "bonus": 0,
+        "enemyLosses": 0,
+        "objectives": 11,
+      },
+      "mine": {
+-       "bonus": 0,
+        "enemyLosses": 0,
+        "objectives": 0,
+      },
+    },
+    "sunsetAt": 840,
+
+ ❯ src/api/fake/wasmSim.test.ts:39:16
+     37|   const { myUnits, visibleHexes, ...rest } = sim.view("attacker", none…
+     38|   const owner = "defender", points = 3 + 3 + 2 + 1 + 2;
+     39|   expect(rest).toEqual({
+       |                ^
+     40|     gameTime: 0, asOf: 0, mapWidth: 44, contacts: [], ghosts: [], weat…
+     41|     objectives: ["obj1", "obj2", "obj3", "obj4", "obj5"].map((id) => (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/components/battle/StatusBar.test.ts > the parts of the score add up to the total, and a correction of the nation is named only where there is one
+AssertionError: expected '<section aria-label="전투 상태" class="_s…' to contain '아군 11 : 5 적'
+
+Expected: "아군 11 : 5 적"
+Received: "<section aria-label="전투 상태" class="_status_b990fd"><div class="_cell_b990fd"><h1>전투</h1><span>측정용 전장</span></div><div class="_cell_b990fd"><strong>1일차 07:00</strong><span>낮 · 일몰 19:00</span></div><div class="_cell_b990fd"><strong>맑음 24°C</strong></div><div class="_score_b990fd" tabindex="0" aria-describedby="battle-score-parts"><strong>아군 5 : 5 적</strong><span>점수</span><div id="battle-score-parts" role="tooltip" class="_tip_b990fd"><div>아군: 목표 점유 4 + 상대 손실 1</div><div>적: 목표 점유 3 + 상대 손실 2</div></div></div><div class="_cell_b990fd"><strong>남은 2시간 0분</strong><span>현실 시간 멈춤 (일시정지)</span></div><div role="group" aria-label="배속" class="_pace_b990fd"><button aria-pressed="true" aria-label="일시정지" type="button" class="_button_947cf7 _primary_947cf7">Ⅱ</button><button aria-pressed="false" type="button" class="_button_947cf7 _secondary_947cf7">×1</button><button aria-pressed="false" type="button" class="_button_947cf7 _secondary_947cf7">×2</button><button aria-pressed="false" type="button" class="_button_947cf7 _secondary_947cf7">×5</button><button aria-pressed="false" type="button" class="_button_947cf7 _secondary_947cf7">×10</button></div><div class="_end_b990fd"><div class="_cell_b990fd"><strong>혼자 연습 · 상대 내장 AI</strong><span>연결됨</span></div><button type="button" class="_button_947cf7 _secondary_947cf7">지휘 방식: 수동</button><button aria-keyshortcuts="U" type="button" class="_button_947cf7 _secondary_947cf7">부대 현황 <kbd>U</kbd></button><button type="button" class="_button_947cf7 _secondary_947cf7">AI 기록</button></div></section>"
+
+ ❯ src/components/battle/StatusBar.test.ts:22:16
+     20|   const score = { mine: { objectives: 4, enemyLosses: 1, bonus: 6 }, e…
+     21|   const html = shown(6, { score });
+     22|   expect(html).toContain("아군 11 : 5 적");
+       |                ^
+     23|   expect(html).toContain("<div>아군: 목표 점유 4 + 상대 손실 1 + 진영 보정 6</div>");
+     24|   expect(html).toContain("<div>적: 목표 점유 3 + 상대 손실 2</div>");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/components/result/ResultView.test.ts > 결과 화면 > 진영 보정이 있으면 내역에 한 줄로 보이고 합계에 들어가며, 없으면 줄이 없다
+AssertionError: expected ' 다부동 · 순위전 · 순위표: 사람 대 사람 · 시간 종료 나 5…' to contain '나 5 : 상대 10'
+
+Expected: "나 5 : 상대 10"
+Received: " 다부동 · 순위전 · 순위표: 사람 대 사람 · 시간 종료 나 5 : 상대 4 무승부 결정적 패배 ≤−7 패배 −6~−2 무승부 −1~+1 승리 +2~+6 결정적 승리 ≥+7 점수 = 점유 목표 vp 합 + ⌊상대 손실 인원 ÷ 800⌋. 결정적 승패도 포인트는 승·패와 같다. 점수 내역 항목 나 상대 점유 목표 vp 합 3 2 상대 손실 ÷ 800 2 2 합계 5 4 손실 병력 손실 와해 부대 나 1,940 2 상대 2,610 4 포인트 변동 +1 순위표 사람 대 사람 포인트 +1 순위 14위 → 11위 리플레이 보기 순위표 로비로 "
+
+ ❯ src/components/result/ResultView.test.ts:48:15
+     46|     const { mine, enemy } = base.score;
+     47|     const s = text(render({ ...base, score: { mine, enemy: { ...enemy,…
+     48|     expect(s).toContain("나 5 : 상대 10");
+       |               ^
+     49|     expect(s).toContain("진영 보정 0 6");
+     50|     expect(s).toContain("합계 5 10");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  8 failed (8)
+      Tests  13 failed | 35 passed (48)
+   Start at  15:48:35
+   Duration  14.73s (tests 44%, transform 40%, import 11%, setup 3%, worker 1%)
+

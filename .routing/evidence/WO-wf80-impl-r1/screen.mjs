@@ -1,0 +1,76 @@
+import { createRequire } from "node:module";
+const require = createRequire("/home/dominelinux/wt/DivisionCommandPost/wf-80/package.json");
+const { chromium } = require("@playwright/test");
+const base = process.argv[2], out = "/mnt/c/dev/DivisionCommandPost/.routing/evidence/WO-wf80-impl-r1";
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [{ origin: base, localStorage: [{ name: "dcp.dev.signIn", value: "1" }] }] } });
+const page = await context.newPage();
+page.setDefaultTimeout(12_000);
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
+const btn = (name) => page.getByRole("button", { name, exact: true });
+const go = (url) => page.evaluate((u) => window.next.router.push(u), url);
+const status = page.getByRole("region", { name: "전투 상태" });
+const line = async () => (await status.innerText()).replace(/\s+/g, " ").slice(0, 110);
+await page.clock.install();
+await page.goto(`${base}/lobby`);
+await page.getByRole("radio", { name: /^혼자 연습/ }).check();
+await page.getByLabel("전장").selectOption("hoeng");
+await page.getByLabel("배속").selectOption("1");
+await page.getByLabel("공방 배정").selectOption({ label: "방장이 공격" });
+await btn("방 만들기").click();
+await btn("준비").click();
+await page.getByRole("radio", { name: /^중국군/ }).check();
+for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^보병연대.*하나 더$/ }).first().click();
+await page.getByRole("radio", { name: /^내장 AI/ }).check();
+await page.getByRole("button", { name: /^편성 완료/ }).first().click();
+await page.waitForURL(/\/battle\?match=/);
+const match = new URL(page.url()).searchParams.get("match");
+await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 3000);
+await page.clock.fastForward(290_000);
+for (let i = 0; i < 60 && !(await status.isVisible()); i++) await page.clock.fastForward(250);
+console.log("시작:", await line());
+await page.clock.runFor(300); console.log("사진:", (await line()).slice(0, 30)); await shot("battle-start");
+const minute = async () => { const [, d, h, m] = (await line()).match(/(\d+)일차 (\d\d):(\d\d)/).map(Number); return (d - 1) * 1440 + h * 60 + m - 1260; };
+const until = async (want) => { for (let i = 0; i < 40; i++) { const m = await minute(); if (m >= want) return; await page.clock.fastForward(Math.max(500, (want - m) * 1000 - 500)); await page.waitForTimeout(250); } };
+await until(180);
+console.log("180분:", await line());
+await shot("battle-midnight");
+await until(600);
+console.log("600분:", await line());
+console.log("사건:", (await page.getByRole("complementary", { name: "명령 패널" }).innerText()).split("\n").filter((x) => /\d\d:\d\d/.test(x)).slice(-4));
+await btn("AI 기록").click();
+const dialog = page.getByRole("dialog");
+for (let i = 0; i < 40 && !(await dialog.locator("tbody tr").count()); i++) await page.clock.fastForward(250);
+const times = await dialog.locator("tbody td:first-child").allInnerTexts();
+console.log("AI 기록:", times[0], "…", times.at(-1), times.length);
+await shot("battle-ailog");
+await page.keyboard.press("Escape");
+await page.clock.fastForward(2_200_000);
+for (let i = 0; i < 60 && !(await page.getByText("전투가 끝났다.").count()); i++) await page.clock.fastForward(250);
+await page.clock.resume();
+await go(`/replay?match=${match}`);
+const clock = page.locator("output + span"), bar = page.getByRole("slider", { name: "시간 막대" });
+await clock.waitFor();
+const duration = +(await bar.getAttribute("max"));
+for (const m of [0, 180, 600, 1260, duration]) {
+  await bar.fill(String(Math.min(m, duration)));
+  console.log("리플레이", await page.locator("output").innerText(), "|", await clock.innerText());
+  if (m === 0 || m === 180) { await page.waitForTimeout(500); await shot(`replay-${m}`); }
+}
+for (const width of [1440, 1024, 760, 480, 390, 360]) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.waitForTimeout(400);
+  console.log(`폭 ${width}`, JSON.stringify(await page.evaluate(() => {
+    const s = document.querySelector("output + span"), row = s.parentElement, input = row.querySelector("input");
+    const m = () => ({ row: row.offsetHeight, bar: Math.round(input.getBoundingClientRect().width) });
+    const lines = [...row.children].map((x) => Math.round(x.getBoundingClientRect().height)), withClock = m();
+    s.style.display = "none"; const without = m(); s.style.display = "";
+    return { withClock, without, lines, overflowX: document.documentElement.scrollWidth - innerWidth };
+  })));
+  if (width <= 760) await shot(`replay-w${width}`);
+}
+console.log("오류:", errors);
+await browser.close();

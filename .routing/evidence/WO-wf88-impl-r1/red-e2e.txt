@@ -1,0 +1,12 @@
+npm notice run npx
+npm notice run 'playwright' test e2e/army.spec.ts -g OR-1
+[WebServer] npm notice run prebuild
+[WebServer] npm notice run npm run wasm
+[WebServer] npm notice run wasm
+[WebServer] npm notice run bash scripts/build-wasm.sh
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] Failed to type check.
+[WebServer] 
+Error: Process from config.webServer was not able to start. Exit code: 1
+
