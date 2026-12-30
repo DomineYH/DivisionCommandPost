@@ -95,6 +95,39 @@ fn an_enemy_who_got_there_first_ends_the_march_before_its_hex() {
     }
 }
 
+/// `u1` stands on the objective, which the defender still holds, when `u2` gets to the next hex first.
+#[test]
+fn a_unit_that_is_kept_out_does_not_capture_where_it_stands() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 2)], MANUAL);
+    let [top, _, beyond] = hill(&b);
+    edit(&mut b, |s| {
+        s.units[0].idx = Some(top);
+        s.units[0].path = vec![beyond];
+        s.units[0].order = Some(Order::Move { dest: beyond });
+    });
+    tick(&mut b);
+    assert_eq!((b.s.units[0].next, b.s.obj_owner[0]), (Some(beyond), Defender));
+    edit(&mut b, |s| s.units[1].idx = Some(beyond));
+    while b.s.units[0].next.is_some() {
+        assert_eq!(tick(&mut b), []);
+    }
+    assert_eq!((b.s.units[0].idx, b.s.obj_owner[0]), (Some(top), Defender));
+}
+
+/// Neither when the step begins nor when it ends.
+#[test]
+fn a_routed_enemy_keeps_nobody_out_of_its_hex() {
+    let mut b = blocked(march());
+    edit(&mut b, |s| s.units[1].alive = false);
+    let there = Some(hex(THERE.0, THERE.1));
+    tick(&mut b);
+    assert_eq!(b.s.units[0].next, there);
+    while b.s.units[0].next.is_some() {
+        tick(&mut b);
+    }
+    assert_eq!(b.s.units[0].idx, there);
+}
+
 #[test]
 fn of_two_enemies_who_arrive_in_the_same_tick_the_first_by_number_enters() {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 2)], MANUAL);
