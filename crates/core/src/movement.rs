@@ -3,8 +3,9 @@
 use crate::battle::{Env, Out};
 use crate::coef::*;
 use crate::path::hex_minutes;
-use crate::state::{Order, State, UnitIx};
-use crate::units::{alive, at, capture, clear_step, foes_adj, item, kill, moving};
+use crate::state::{Hex, Order, State, UnitIx};
+use crate::types::Side;
+use crate::units::{at, capture, clear_step, foes_adj, item, kill, moving, own};
 use crate::vision::spot_now;
 
 pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
@@ -28,11 +29,16 @@ pub fn move_units(env: &Env, s: &mut State, out: &mut Out) {
     }
 }
 
+/// Nobody enters a hex where an enemy stands, neither when a step begins nor when it ends.
+fn held(s: &State, side: Side, to: Hex) -> bool {
+    own(s, side.foe()).any(|(_, e)| at(e) == to)
+}
+
 /// Sets out for the first hex of the path, or ends the march there.
 fn begin_step(env: &Env, s: &mut State, u: UnitIx) -> bool {
     let unit = &s.units[u as usize];
     let (side, to) = (unit.side, unit.path[0]);
-    if alive(s).any(|(_, e)| e.side != side && e.idx == Some(to)) {
+    if held(s, side, to) {
         let unit = &mut s.units[u as usize];
         unit.path.clear();
         unit.order.take_if(|o| matches!(o, Order::Move { .. }));
@@ -59,12 +65,19 @@ fn begin_step(env: &Env, s: &mut State, u: UnitIx) -> bool {
     true
 }
 
+/// Ends the step: in the next hex, or where the unit stands if an enemy got there first.
 fn arrive(env: &Env, s: &mut State, out: &mut Out, u: UnitIx) {
+    let unit = &s.units[u as usize];
+    let (side, to) = (unit.side, unit.next);
+    let shut = to.is_some_and(|to| held(s, side, to));
     let unit = &mut s.units[u as usize];
-    unit.idx = unit.next;
     clear_step(unit);
-    let side = unit.side;
-    capture(env, s, out, u);
+    if shut {
+        unit.path.clear();
+    } else {
+        unit.idx = to;
+        capture(env, s, out, u);
+    }
     let mut fresh = false;
     for e in foes_adj(env, s, u) {
         fresh |= s.seen[side as usize][e as usize] == 0;

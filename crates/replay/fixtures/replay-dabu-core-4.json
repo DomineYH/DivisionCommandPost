@@ -9,7 +9,7 @@
     "by": "attacker",
     "reason": "resign"
   },
-  "endHash": "db12e275c4b30539b50a2af5f1d62597a7a9a3410ca434126d288879b46a442a",
+  "endHash": "4283083f57c4b1a3b2aab518dfa5040f5210f708e67fff8b047fee30e95b7957",
   "inputs": [
     {
       "at": 3,
@@ -37,7 +37,7 @@
   ],
   "mapId": "dabu",
   "matchId": "match-2",
-  "ruleVersion": "core-3",
+  "ruleVersion": "core-4",
   "season": "summer",
   "seed": 3,
   "sides": {

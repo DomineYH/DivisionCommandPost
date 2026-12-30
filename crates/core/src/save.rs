@@ -3,7 +3,7 @@
 //! Restoring refuses what no battle can hold: wrong lengths and references, facts that contradict each other, and numbers
 //! outside the range the rules can write or calculate with. It does not refuse what merely looks odd but happens in
 //! battles: a ledger entry away from the unit's present hex, a routed unit still observed, a routed unit with a step under
-//! way, a step into the hex where the unit stands.
+//! way.
 
 use crate::battle::Env;
 use crate::canon::Canon;
@@ -20,7 +20,7 @@ use crate::weather::env_at;
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
 
-pub const RULE_VERSION: &str = "core-3";
+pub const RULE_VERSION: &str = "core-4";
 pub const STATE_FORMAT: u16 = 2;
 const MAGIC: &[u8; 4] = b"DCPS";
 

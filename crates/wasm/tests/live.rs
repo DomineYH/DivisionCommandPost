@@ -154,26 +154,26 @@ fn a_ghost_is_from_the_last_refresh_that_showed_the_contact() {
     assert_eq!(ghosts(1), json!([{ "hex": at(27, 11), "lastSeenAt": 23 }]));
 }
 
-/// The losses that the attacker saw pass 800, a point, in minute 477.
+/// The losses that the attacker saw pass 800, a point, in minute 358.
 #[test]
 fn a_point_for_losses_shows_at_the_next_refresh() {
     let attackers = [("reg", 24, 8), ("reg", 23, 8), ("reg", 25, 8), ("m3", 24, 3)];
-    let (setup, _) = setup([&attackers, &[("reg", 24, 10), ("reg", 25, 11), ("reg", 30, 14)]], ["builtin"; 2], 6);
+    let (setup, _) = setup([&attackers, &[("reg", 24, 10), ("reg", 25, 11), ("reg", 30, 14)]], ["builtin"; 2], 25);
     let mut core = Battle::new(SHIPPED, &rules_replay::setup(SHIPPED, &setup).unwrap()).unwrap();
     let mut b = live(&setup);
     let mut points = Vec::new();
-    for minute in 1..=480 {
+    for minute in 1..=360 {
         core.step();
         b.step();
         every(10)(&mut b);
         match minute {
-            476 => assert!(core.state().sight[0].seen_loss.floor() < 800),
-            477 => assert!(core.state().sight[0].seen_loss.floor() >= 800),
+            357 => assert!(core.state().sight[0].seen_loss.floor() < 800),
+            358 => assert!(core.state().sight[0].seen_loss.floor() >= 800),
             _ => {}
         }
         points.push(view(&b, "attacker")["score"]["mine"]["enemyLosses"].as_i64().unwrap());
     }
-    assert_eq!(points.iter().position(|x| *x == 1), Some(480 - 1));
+    assert_eq!(points.iter().position(|x| *x == 1), Some(360 - 1));
     assert_eq!(points.iter().max(), Some(&1));
 }
 
