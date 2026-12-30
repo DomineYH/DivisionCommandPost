@@ -6,6 +6,7 @@ use kit::*;
 use rules_core::battle::Battle;
 use rules_core::data::SHIPPED;
 use rules_wasm::live::Live;
+use rules_wasm::replay::Replay;
 use serde_json::json;
 
 const SIDES: [&str; 2] = ["attacker", "defender"];
@@ -58,7 +59,9 @@ fn a_refresh_every_minute_shows_the_ledger_of_the_minute() {
             let want: Vec<_> = now.ghosts.iter().map(|x| json!({ "hex": hex(x.idx), "lastSeenAt": x.minute })).collect();
             assert_eq!(v["ghosts"], json!(want), "{side} minute {}", b.minute());
             let (mine, enemy) = (&now.score[0], &now.score[1]);
-            let score = |x: &rules_core::view::Score| json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses });
+            let score = |x: &rules_core::view::Score| {
+                json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses, "bonus": x.bonus })
+            };
             assert_eq!(v["score"], json!({ "mine": score(mine), "enemy": score(enemy) }));
             assert_eq!(v["asOf"], v["gameTime"]);
             (contacts, ghosts) = (contacts + now.contacts.len(), ghosts + now.ghosts.len());
@@ -68,6 +71,32 @@ fn a_refresh_every_minute_shows_the_ledger_of_the_minute() {
     }
     assert_eq!(b.hash(), core.hash());
     assert!(contacts > 0 && ghosts > 0);
+}
+
+/// The PVA attacks in this record. Its six points are in every score that the boundary gives out, live and replayed, and the
+/// parts add up to the score that the core decides the battle by.
+#[test]
+fn the_points_of_an_attacking_nation_are_in_every_score() {
+    const HOENG: &str = include_str!("../../replay/fixtures/replay-hoeng-core-4.json");
+    let mut b = live(&json(HOENG));
+    let mut core = Battle::new(SHIPPED, &rules_replay::parse(SHIPPED, HOENG).unwrap().setup).unwrap();
+    let mut replay = Replay::open(HOENG).unwrap();
+    for _ in 0..=120 {
+        every(1)(&mut b);
+        let all = json(&b.all().unwrap())["score"].clone();
+        let sum = |x: &serde_json::Value| x.as_object().unwrap().values().map(|n| n.as_i64().unwrap() as i32).sum::<i32>();
+        assert_eq!(SIDES.map(|side| sum(&all[side])), core.score(), "minute {}", b.minute());
+        assert_eq!(json(&replay.frame(b.minute(), "all").unwrap())["score"], all);
+        for (side, foe, mine, enemy) in [("attacker", "defender", 6, 0), ("defender", "attacker", 0, 6)] {
+            assert_eq!((&all[side]["bonus"], &all[foe]["bonus"]), (&json!(mine), &json!(enemy)));
+            let shown = &view(&b, side)["score"];
+            assert_eq!((&shown["mine"]["bonus"], &shown["enemy"]["bonus"]), (&json!(mine), &json!(enemy)));
+            let frame = json(&replay.frame(b.minute(), side).unwrap());
+            assert_eq!((&frame["score"][side]["bonus"], &frame["score"][foe]["bonus"]), (&json!(mine), &json!(enemy)));
+        }
+        b.step();
+        core.step();
+    }
 }
 
 /// Refreshed in minutes 0, 10 and 20; the tank is gone from the ledger of the minute in 15.

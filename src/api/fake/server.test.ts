@@ -1,8 +1,9 @@
 // 가짜 서버 단위 테스트(이슈 #23 수용 기준 1). 명령 중복(같은 CommandId)은 delay.test.ts 4번에 있다.
 import { expect, test } from "vitest";
-import type { BattleSync, CommandId, DeploySync, GameApi, MapId, SyncResponse, UnitId, UserId } from "@/api/types";
+import type { BattleSync, CommandId, DeploySync, GameApi, LoadoutSync, MapId, Side, UnitId, UserId } from "@/api/types";
 import { ApiError } from "@/api/errors";
 import { ManualClock } from "@/api/fake/clock";
+import { matchResult } from "@/api/fake/result";
 import { FakeServer } from "@/api/fake/server";
 import { demoBattle, line, roomMatch, START } from "@/api/fake/testkit";
 
@@ -49,14 +50,47 @@ test("loadout: attacker credits are 1.3×, caps hold, ranked forbids external AI
   const external = { mode: "external", provider: "anthropic", model: "claude-opus-5-5", effort: "high", intervalMin: 30, callCap: 80, tokenCap: 400000 } as const;
   expect(await code(atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 1)], command: external }))).toEqual(["key_missing", undefined]);
   await atk.putKey("anthropic", "sk-test-0123456789");
-  const sync = (await atk.sync(matchId)) as SyncResponse & { credits: number };
-  expect(sync).toMatchObject({ phase: "loadout", credits: 130, submitted: false, opponent: { faction: null } });
+  expect(await atk.sync(matchId)).toMatchObject({ phase: "loadout", credits: { rok: 130, kpa: 130, pva: 130, ija: 130 }, submitted: false, opponent: { faction: null } });
   await atk.submitLoadout(matchId, { faction: "rok", units: [line("rok-reg", 3), line("rok-m2", 3), line("rok-h155", 1), line("rok-rec", 2)], command: external });
   expect(await atk.sync(matchId)).toMatchObject({ phase: "loadout", submitted: true, opponentSubmitted: false });
 
   const ranked = await roomMatch("ranked");
   await ranked.atk.putKey("google", "g-test-0123456789");
   expect(await code(ranked.atk.submitLoadout(ranked.matchId, { faction: "rok", units: [line("rok-reg", 1)], command: { ...external, provider: "google" } }))).toEqual(["external_ai_not_allowed", undefined]);
+});
+
+// 일본군의 비용: 보병연대 23, 75mm 6, 105mm 10, 수색 4, 전차 7, 공병 5, 대전차 4. 모두 사도 128이라 130 방의 150은 넘을 수 없다
+const ija = (reg: number, fa75: number, tank: number) =>
+  [line("ija-reg", reg), line("ija-fa75", fa75), line("ija-h105", 1), line("ija-rec", 1), line("ija-tank", tank), line("ija-eng", 1), line("ija-at", 2)];
+
+test.each([
+  { credits: 80, defender: 92, attacker: 104, most: ija(2, 2, 1), over: ija(2, 1, 2) }, // 92, 93
+  { credits: 100, defender: 115, attacker: 130, most: ija(3, 2, 1), over: ija(3, 1, 2) }, // 115, 116
+  { credits: 130, defender: 150, attacker: 169, most: ija(3, 3, 2), over: null }, // 128
+] as const)("#88: in a room of $credits a defending Japanese army has $defender credits and may spend them all; the others keep theirs", async ({ credits, defender, attacker, most, over }) => {
+  const { as } = fresh();
+  const [atk, def] = [as("u1"), as("u2")];
+  const room = await atk.createRoom({ ...settings, credits });
+  await def.joinRoom({ code: room.code });
+  await atk.setReady(room.id, true);
+  const matchId = (await def.setReady(room.id, true)).matchId!;
+  const shown = async (api: GameApi) => ((await api.sync(matchId)) as LoadoutSync).credits;
+  expect(await shown(def)).toEqual({ rok: credits, kpa: credits, pva: credits, ija: defender });
+  expect(await shown(atk)).toEqual({ rok: attacker, kpa: attacker, pva: attacker, ija: attacker });
+  if (over) expect(await code(def.submitLoadout(matchId, { faction: "ija", units: over, command: { mode: "manual" } }))).toEqual(["invalid_loadout", "credit_exceeded"]);
+  expect(await code(def.submitLoadout(matchId, { faction: "ija", units: most, command: { mode: "manual" } }))).toBe("resolved");
+});
+
+test("#88: the points of the nation count toward the verdict: two points behind becomes four ahead", () => {
+  const lost = { strengthLost: 0, unitsDestroyed: 0 };
+  const verdicts = (bonus: number) => {
+    const score = { attacker: { objectives: 1, enemyLosses: 1, bonus }, defender: { objectives: 3, enemyLosses: 1, bonus: 0 } };
+    const of = (side: Side) => matchResult({ units: [], score, losses: { attacker: lost, defender: lost } }, side, "time", "ranked", null);
+    return [of("attacker").verdict, of("defender").verdict, of("attacker").score.mine.bonus];
+  };
+  expect(verdicts(0)).toEqual(["loss", "win", 0]);
+  expect(verdicts(1)).toEqual(["draw", "draw", 1]);
+  expect(verdicts(6)).toEqual(["win", "loss", 6]);
 });
 
 test("deploy: defender first, zones and occupancy checked, missing units placed, then battle", async () => {

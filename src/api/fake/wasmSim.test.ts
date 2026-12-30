@@ -39,7 +39,7 @@ test("minute 0 of dabu: what the attacker gets, and what the server gets of the 
   expect(rest).toEqual({
     gameTime: 0, asOf: 0, mapWidth: 44, contacts: [], ghosts: [], weather: { kind: "rain", tempC: 22 }, night: false, sunsetAt: 14 * 60, // 6시에 시작해 20시에 해가 진다
     objectives: ["obj1", "obj2", "obj3", "obj4", "obj5"].map((id) => ({ id, owner })),
-    score: { mine: { objectives: 0, enemyLosses: 0 }, enemy: { objectives: points, enemyLosses: 0 } },
+    score: { mine: { objectives: 0, enemyLosses: 0, bonus: 0 }, enemy: { objectives: points, enemyLosses: 0, bonus: 0 } },
   });
   const typeId = "rok-reg" as UnitTypeId, strength = typeOf(typeId)!.stats.strength.value;
   const unit = {

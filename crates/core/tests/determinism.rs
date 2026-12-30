@@ -3,13 +3,13 @@
 
 use rules_core::battle::{AiReason, Battle, EndReason, Setup};
 use rules_core::canon::Canon;
-use rules_core::data::{FIXED, SHIPPED};
+use rules_core::data::{DataSet, FIXED, SHIPPED};
 use rules_core::decode::decode;
 use rules_core::fx::Fx;
 use rules_core::probe::Matchup;
 use rules_core::replay::{Command, Input, TimedInput};
 use rules_core::state::{Commander, Hex, Order, Unit};
-use rules_core::types::{MapId, NationId, SIDES, Side};
+use rules_core::types::{MapId, Nation, NationId, SIDES, Side};
 use Commander::{Builtin, External, Manual};
 use Side::{Attacker, Defender};
 
@@ -219,6 +219,29 @@ fn d4_d8_whole_battles_are_restored_every_hour_and_end() {
         b.step();
         assert!(b.save() == last);
     }
+}
+
+/// The balance values of the nations (#88) do not reach the battle: the same armies with the same seed go through the same
+/// states, and only the points of the attacker differ, by as many as its nation gets.
+#[test]
+fn the_balance_values_of_a_nation_change_nothing_but_the_score() {
+    let nations = FIXED.nations.iter().map(|n| Nation { def_credit_pct: 115, atk_points: 6, ..*n }).collect::<Vec<_>>();
+    let ruled: &'static DataSet = Box::leak(Box::new(DataSet { nations: nations.leak(), ..FIXED }));
+    let setup = setup(7, [Builtin; 2]);
+    let [mut plain, mut other] = [&FIXED, ruled].map(|data| Battle::new(data, &setup).unwrap());
+    let state = |b: &Battle| {
+        let mut out = Vec::new();
+        b.state().put(&mut out);
+        out
+    };
+    for hour in 0..=36 {
+        play(&mut plain, &[], hour * 60);
+        play(&mut other, &[], hour * 60);
+        assert!(state(&plain) == state(&other), "hour {hour}");
+        let [attacker, defender] = plain.score();
+        assert_eq!(other.score(), [attacker + 6, defender], "hour {hour}");
+    }
+    assert_eq!((plain.ended(), other.ended()), (Some(EndReason::Time), Some(EndReason::Time)));
 }
 
 /// On the data of the game, where the PVA infiltrates: the battle is saved and restored every two hours, and ends like the

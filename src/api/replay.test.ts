@@ -116,10 +116,10 @@ test("C7: a record from another rule or data version is refused: the TypeScript 
   const { replay } = await liveBattle(0, 20);
   expect(await reject(openReplay({ ...replay, ruleVersion: "demo-engine-1" }))).toEqual(["unavailable", "version"]);
   expect(await reject(openReplay({ ...replay, dataVersion: "demo-data-0" }))).toEqual(["unavailable", "version"]);
-  // 데모 자료의 해시(교리 프로필이 들어가기 전과 뒤)와, 전장에 시작 시각이 들어가기 전의 출하 자료의 해시
+  // 데모 자료의 해시(교리 프로필이 들어가기 전과 뒤)와, 전장에 시작 시각이 들어가기 전, 진영 보정(#88)이 들어가기 전의 출하 자료의 해시
   for (const dataVersion of [
     "50eb11329e60024729682526b5acbf32fbd4bdce1d59f0e3a996534274301df7", "5ec8768d517b17b74735848101f2dd953ec9a98b0d982460a613c76ab1e4262e",
-    "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
+    "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c", "7f6067dcb4e02aae8292f79db715f0dd1cb97d5ed8d270f223a54dcd84fa4048",
   ])
     expect(await reject(openReplay({ ...replay, dataVersion }))).toEqual(["unavailable", "version"]);
   const old = demoBattle(1);

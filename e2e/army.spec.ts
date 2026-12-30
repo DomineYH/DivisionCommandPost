@@ -72,7 +72,20 @@ test("OR-1: pick a faction and buy within credits and caps; the + button locks a
   await expect(page.getByText(t.defenderNote)).toBeVisible();
   await expect(submit(page)).toBeDisabled();
 
+  // 보정(#88)은 고르기 전에 라디오의 이름에서, 고른 뒤에 장부에서 알 수 있다
+  const bonus = page.getByText(/^진영 보정:/);
+  await expect(radio(page, "일본군")).toHaveAccessibleName(/방어 크레딧 1\.15배$/);
+  await expect(radio(page, "중국군")).not.toHaveAccessibleName(/공격 점수/);
+  await expect(bonus).toHaveCount(0);
+  await radio(page, "일본군").check();
+  await expect(remaining(page)).toHaveText("115");
+  await expect(bonus).toHaveText("진영 보정: 방어할 때 크레딧을 1.15배 받는다. 역사 자료가 아닌 게임 규칙이다.");
+  await buy(page, REG, 3);
+  await expect(remaining(page)).toHaveText("46"); // 115 − 69
+
   await radio(page, "북한군").check();
+  await expect(bonus).toHaveCount(0);
+  await expect(remaining(page)).toHaveText("100");
   await expect(page.getByRole("link", { name: REG })).toHaveAttribute("href", "/units?unit=kpa-reg");
   await buy(page, REG, 3);
   await expect(more(page, REG)).toBeDisabled(); // 보유 상한 3
@@ -97,6 +110,11 @@ test("OR-1: pick a faction and buy within credits and caps; the + button locks a
   await expect(page.getByText(t.sideTitle(t.sides.attacker, l.kinds.solo))).toBeVisible();
   await expect(remaining(page)).toHaveText("130");
   await expect(page.getByText(t.attackerNote)).toBeVisible();
+  await expect(radio(page, "일본군")).not.toHaveAccessibleName(/크레딧/);
+  await radio(page, "중국군").check();
+  await expect(radio(page, "중국군")).toHaveAccessibleName(/공격 점수 \+6$/);
+  await expect(remaining(page)).toHaveText("130");
+  await expect(bonus).toHaveText("진영 보정: 공격할 때 점수 6점을 갖고 시작한다. 역사 자료가 아닌 게임 규칙이다.");
 });
 
 test("OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed", async ({ page }) => {

@@ -7,7 +7,7 @@ import { ResultView } from "@/components/result/ResultView";
 const base: MatchResult = {
   verdict: "draw",
   endReason: "time",
-  score: { mine: { objectives: 3, enemyLosses: 2 }, enemy: { objectives: 2, enemyLosses: 2 } },
+  score: { mine: { objectives: 3, enemyLosses: 2, bonus: 0 }, enemy: { objectives: 2, enemyLosses: 2, bonus: 0 } },
   losses: { mine: { strengthLost: 1940, unitsDestroyed: 2 }, enemy: { strengthLost: 2610, unitsDestroyed: 4 } },
   standing: { board: "pvp", pointsGained: 1, rankBefore: 14, rankAfter: 11, counted: true },
 };
@@ -42,6 +42,15 @@ describe("결과 화면", () => {
     expect(s).not.toContain("반영되지 않은 판");
   });
 
+  test("진영 보정이 있으면 내역에 한 줄로 보이고 합계에 들어가며, 없으면 줄이 없다", () => {
+    const { mine, enemy } = base.score;
+    const s = text(render({ ...base, score: { mine, enemy: { ...enemy, bonus: 6 } } }));
+    expect(s).toContain("나 5 : 상대 10");
+    expect(s).toContain("진영 보정 0 6");
+    expect(s).toContain("합계 5 10");
+    expect(render(base)).not.toMatch(/<th[^>]*>진영 보정/);
+  });
+
   test("같은 상대 하루 3판을 넘어 반영되지 않은 판이면 그렇게 표시한다", () => {
     const s = text(render({ ...base, standing: { ...base.standing!, pointsGained: 0, rankBefore: null, rankAfter: null, counted: false } }));
     expect(s).toContain("반영되지 않은 판");
@@ -62,7 +71,7 @@ describe("결과 화면", () => {
   });
 
   test("무효로 끝난 경기는 판정·점수·손실·리플레이 없이 무효라는 사실과 까닭, 로비로 가는 길을 보인다", () => {
-    const none = { objectives: 0, enemyLosses: 0 }, lost = { strengthLost: 0, unitsDestroyed: 0 };
+    const none = { objectives: 0, enemyLosses: 0, bonus: 0 }, lost = { strengthLost: 0, unitsDestroyed: 0 };
     const html = render({ verdict: "draw", endReason: "void", score: { mine: none, enemy: none }, losses: { mine: lost, enemy: lost }, standing: null });
     const s = text(html);
     expect(s).toContain("다부동 · 순위전");
