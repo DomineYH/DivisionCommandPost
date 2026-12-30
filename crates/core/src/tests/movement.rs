@@ -56,6 +56,64 @@ fn an_enemy_in_the_way_ends_the_march() {
     }
 }
 
+/// The objective on White Horse Hill, which the defender holds at the start, and hexes on two sides of it.
+fn hill(b: &Battle) -> [Hex; 3] {
+    let m = &b.env.map;
+    let top = m.obj_idx[0];
+    [top, m.nb[top as usize][0], m.nb[top as usize][3]]
+}
+
+/// `u2` gets to the objective while `u1` is on the way there, with one more hex to go. In fog, so that neither saw the other.
+#[test]
+fn an_enemy_who_got_there_first_ends_the_march_before_its_hex() {
+    let attack = |toward| Order::Attack { tid: 1, since: 0, on: false, toward, ai: false };
+    for order in [|dest| Order::Move { dest }, attack] {
+        let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 2)], MANUAL);
+        let [top, from, beyond] = hill(&b);
+        let order = order(beyond);
+        edit(&mut b, |s| {
+            fog(s);
+            s.units[0].idx = Some(from);
+            s.units[0].path = vec![top, beyond];
+            s.units[0].order = Some(order.clone());
+        });
+        b.step();
+        assert_eq!(b.s.units[0].next, Some(top));
+        edit(&mut b, |s| s.units[1].idx = Some(top));
+        assert_eq!((b.s.seen[0][1], b.s.seen[1][0]), (0, 0));
+        while b.s.units[0].next.is_some() {
+            assert_eq!(tick(&mut b), []);
+        }
+        let u1 = &b.s.units[0];
+        assert_eq!((u1.idx, &u1.path[..], (u1.step_el, u1.step_ticks)), (Some(from), &[][..], (0, 0)));
+        assert_eq!((b.s.seen[0][1], b.s.seen[1][0]), (2, 2));
+        assert_eq!(b.s.obj_owner[0], Defender);
+        let attacks = matches!(order, Order::Attack { .. });
+        assert_eq!(u1.order, attacks.then_some(order));
+        b.step();
+        assert_eq!(matches!(b.s.units[0].order, Some(Order::Attack { tid: 1, on: true, .. })), attacks);
+    }
+}
+
+#[test]
+fn of_two_enemies_who_arrive_in_the_same_tick_the_first_by_number_enters() {
+    let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", 24, 2)], MANUAL);
+    let [top, one, two] = hill(&b);
+    edit(&mut b, |s| {
+        for (unit, from) in s.units.iter_mut().zip([one, two]) {
+            unit.idx = Some(from);
+            unit.path = vec![top];
+            unit.order = Some(Order::Move { dest: top });
+        }
+    });
+    tick(&mut b);
+    edit(&mut b, |s| s.units[..2].iter_mut().for_each(|u| u.step_ticks = 2));
+    assert_eq!(tick(&mut b), [Event::Capture { obj: 0, side: Attacker }]);
+    let end = |u: &Unit| (u.idx, u.next, u.path.len(), u.order.clone());
+    assert_eq!(end(&b.s.units[0]), (Some(top), None, 0, None));
+    assert_eq!(end(&b.s.units[1]), (Some(two), None, 0, None));
+}
+
 #[test]
 fn arriving_beside_an_enemy_identifies_both_for_3_minutes() {
     let mut b = mini(&[(Attacker, "reg", 24, 13), (Defender, "reg", THERE.0, THERE.1)], MANUAL);
@@ -103,6 +161,9 @@ fn an_enemy_in_the_way_is_always_observed() {
             move_units(&b.env, &mut s, &mut Out::default());
             s.t += 1;
             neighbours_are_observed(&b, &s);
+            for (_, x) in alive(&s).filter(|(u, x)| before.units[*u as usize].idx != x.idx) {
+                assert!(own(&s, x.side.foe()).all(|(_, foe)| foe.idx != x.idx), "tick {}: {} enters the hex of an enemy", s.t, x.id);
+            }
             blocked += alive(&s).filter(|(u, x)| stopped_by_an_enemy(&s, &before.units[*u as usize], x)).count();
         }
         b.step();
@@ -118,10 +179,11 @@ fn neighbours_are_observed(b: &Battle, s: &State) {
     }
 }
 
-/// Did the unit drop its path in this tick, without a step, before a hex that an enemy holds?
+/// Did an enemy in the next hex end the march of the unit in this tick, before a step or at its end?
 fn stopped_by_an_enemy(s: &State, was: &Unit, now: &Unit) -> bool {
-    let dropped = was.next.is_none() && now.next.is_none() && now.path.is_empty();
-    dropped && was.path.first().is_some_and(|to| own(s, now.side.foe()).any(|(_, foe)| foe.idx == Some(*to)))
+    let stopped = now.idx == was.idx && now.next.is_none() && now.path.is_empty();
+    let to = was.next.or(was.path.first().copied());
+    stopped && to.is_some_and(|to| own(s, now.side.foe()).any(|(_, foe)| foe.idx == Some(to)))
 }
 
 /// A number of ticks beyond 32 bits is a bug and panics; it never becomes another number (ADR 0001, decision 1).
