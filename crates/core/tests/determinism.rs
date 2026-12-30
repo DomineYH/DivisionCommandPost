@@ -83,12 +83,14 @@ fn script() -> Vec<TimedInput> {
     script
 }
 
-/// Feeds each input in its minute, up to but without those of minute `until`.
+/// Feeds each input in its minute, up to but without those of minute `until`. Enemies never stand in one hex.
 fn play(b: &mut Battle, inputs: &[TimedInput], until: i32) {
     while b.minute() < until {
         let now = b.minute();
         inputs.iter().filter(|x| x.at == now).for_each(|x| b.feed(&x.input).unwrap());
         b.step();
+        let on = |side| b.state().units.iter().filter(move |u| u.alive && u.side == side).map(|u| u.idx);
+        assert!(on(Attacker).all(|a| on(Defender).all(|d| a != d)), "minute {}: enemies in one hex", b.minute());
     }
 }
 

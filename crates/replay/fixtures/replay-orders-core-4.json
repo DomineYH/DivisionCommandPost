@@ -9,7 +9,7 @@
     "by": null,
     "reason": "time"
   },
-  "endHash": "70428f28a771740eef8a09e0c75f7eee32d55271d6c4e4082cb5cf078f147dc5",
+  "endHash": "6f671bb5856d0465c1f1a1b7cd65528a3bc7f184dc5179ed657aeeb63c808de7",
   "inputs": [
     {
       "at": 0,
@@ -2214,7 +2214,7 @@
   ],
   "mapId": "dabu",
   "matchId": "recorded",
-  "ruleVersion": "core-3",
+  "ruleVersion": "core-4",
   "season": "summer",
   "seed": 7,
   "sides": {

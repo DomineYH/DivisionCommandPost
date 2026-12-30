@@ -7,7 +7,7 @@ import { openReplay } from "@/api";
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-baek-core-3.json", "utf8"));
+const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-baek-core-4.json", "utf8"));
 
 test("F-1: a side's view scores only the enemy losses it observed; the full view scores them all; seeking back past a save point gives the same", async () => {
   const player = await openReplay(replay);
@@ -18,10 +18,10 @@ test("F-1: a side's view scores only the enemy losses it observed; the full view
   // 목표 점수와 상대 몫(상대가 잃은 내 병력은 내가 안다)은 실제 값과 같다
   expect(seen.defender).toEqual(all.defender);
   expect(score(160, "defender").attacker).toEqual(all.attacker);
-  // 방어측도 같다: 1275분에는 공격측 손실 넷 가운데 셋만 봤다
-  const late = score(1275, "all");
+  // 방어측도 같다: 1566분에는 공격측 손실 넷 가운데 셋만 봤다
+  const late = score(1566, "all");
   expect(late.defender.enemyLosses).toBe(4);
-  expect(score(1275, "defender")).toEqual({ attacker: late.attacker, defender: { ...late.defender, enemyLosses: 3 } });
+  expect(score(1566, "defender")).toEqual({ attacker: late.attacker, defender: { ...late.defender, enemyLosses: 3 } });
   // 끝까지 갔다가 저장점(120분)을 넘겨 앞뒤로 가도 같은 값
   player.frame(replay.duration, "attacker");
   expect(score(160, "attacker")).toEqual(seen);
