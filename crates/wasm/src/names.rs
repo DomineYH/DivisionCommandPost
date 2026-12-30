@@ -130,11 +130,11 @@ pub fn objectives(v: &SideView) -> Value {
 }
 
 pub fn score(x: &Score) -> Value {
-    json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses })
+    json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses, "bonus": x.bonus })
 }
 
 pub fn tally_score(x: &Tally) -> Value {
-    json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses })
+    json!({ "objectives": x.objectives, "enemyLosses": x.enemy_losses, "bonus": x.bonus })
 }
 
 /// `cols` is the width of the map, here and below.

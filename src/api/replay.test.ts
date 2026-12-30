@@ -134,7 +134,7 @@ test("C7: one fixed record of this version opens and replays to its expected end
   const replay: Replay = JSON.parse(readFileSync("crates/replay/fixtures/replay-dabu-core-4.json", "utf8"));
   expect(replay).toMatchObject({ ruleVersion: "core-4", duration: 90, end: { reason: "resign" } });
   const player = await openReplay(replay);
-  expect(player.hash()).toBe("4283083f57c4b1a3b2aab518dfa5040f5210f708e67fff8b047fee30e95b7957");
+  expect(player.hash()).toBe("0e90e2d7b5a11078d1fadfc2fcf779883b45a6bd312e5aafbb383c5cb7633c3b");
   expect(player.hash()).toBe(replay.endHash);
 });
 

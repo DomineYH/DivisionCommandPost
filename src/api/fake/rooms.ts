@@ -72,7 +72,7 @@ export function createMatch(
     deployment: { attacker: [], defender: [] },
   };
   // 내장 AI 상대의 편성은 데모 내장 AI의 편성 규칙(aiPick)으로 그 진영 크레딧만큼 [Demo:1080]
-  for (const side of SIDES) if (!m.sides[side].userId) m.sides[side].loadout = aiLoadout(AI_FACTION, creditsFor(m, side));
+  for (const side of SIDES) if (!m.sides[side].userId) m.sides[side].loadout = aiLoadout(AI_FACTION, creditsFor(m, side, AI_FACTION));
   srv.matches.set(m.id, m);
   return m;
 }
@@ -244,7 +244,7 @@ export function submitLoadout(srv: FakeServer, m: Match, side: Side, userId: Use
     if (n > t.cap) throw new ApiError("invalid_loadout", "cap_exceeded");
     cost += t.cost * n;
   }
-  if (cost > creditsFor(m, side)) throw new ApiError("invalid_loadout", "credit_exceeded");
+  if (cost > creditsFor(m, side, req.faction)) throw new ApiError("invalid_loadout", "credit_exceeded");
   checkSetup(srv, m, userId, req.command);
   Object.assign(m.sides[side], { faction: req.faction, loadout: req.units.map((l) => ({ ...l })), setup: req.command });
   if (SIDES.every((s) => m.sides[s].loadout)) toDeploy(srv, m, srv.clock.now());

@@ -5,13 +5,12 @@
 #[path = "balance/batch.rs"]
 mod batch;
 
-use batch::{CREDITS, Credits, Game, Job, Results, run, verdicts};
+use batch::{CREDITS, Game, Job, Results, run, verdicts};
 use rules_core::battle::{EndReason, Env};
 use rules_core::coef::DUR_MIN;
 use rules_core::data::{DataSet, SHIPPED};
-use rules_core::deploy::ai_pick;
+use rules_core::deploy::{ai_pick, credits};
 use rules_core::fx::round_div;
-use rules_core::probe::attacker_credits;
 use rules_core::save::RULE_VERSION;
 use rules_core::types::{MapId, NationId, SIDES, Side};
 use std::fmt::Write;
@@ -29,13 +28,6 @@ const CASES: [(MapId, [NationId; 2]); 3] = [
 ];
 /// Out of balance: the attacker wins less than the first or more than the second, in percent.
 const FAIR: [i64; 2] = [20, 80];
-/// Credits tried on a pair out of balance: less for an attacker who wins too often, less for the defender of one who wins
-/// too seldom.
-const TRIALS: [[Credits; 2]; 2] = [
-    [Credits { attacker: attacker_credits(88), ..CREDITS }, Credits { attacker: attacker_credits(77), ..CREDITS }],
-    [Credits { defender: 80, ..CREDITS }, Credits { defender: 60, ..CREDITS }],
-];
-const TRIAL_GAMES: u32 = 200;
 const MOMENTS: [i32; 5] = [180, 360, 720, 1440, DUR_MIN];
 
 /// All games of one pair on one map.
@@ -48,7 +40,7 @@ struct Cell {
 fn main() {
     let asked = std::env::args().nth(1).map(|x| x.parse().expect("a number of games"));
     let games = asked.unwrap_or(GAMES);
-    let cells = play_all(&pairs().map(|nations| (nations, CREDITS)).collect::<Vec<_>>(), games);
+    let cells = play_all(games);
 
     let head = head(games);
     let balance = [
@@ -57,7 +49,6 @@ fn main() {
         ("pairs", by_pair(&cells)),
         ("cells", by_cell(&cells)),
         ("uneven", uneven(&cells)),
-        ("trials", trials(&cells, games.min(TRIAL_GAMES))),
         ("picks", purchases(SHIPPED)),
     ];
     let mut validation = vec![("head", head)];
@@ -79,12 +70,12 @@ fn pairs() -> impl Iterator<Item = [NationId; 2]> {
     NATIONS.into_iter().flat_map(|(attacker, _)| NATIONS.map(|(defender, _)| [attacker, defender]))
 }
 
-/// Every pair with its credits on every map. The cells are in the order of the maps, then of the pairs.
-fn play_all(pairs: &[([NationId; 2], Credits)], games: u32) -> Vec<Cell> {
+/// Every pair on every map. The cells are in the order of the maps, then of the pairs.
+fn play_all(games: u32) -> Vec<Cell> {
     let mut jobs = Vec::new();
     for (map, _) in MAPS {
-        for &(nations, credits) in pairs {
-            jobs.extend((0..games).map(|seed| Job { map, nations, credits, seed }));
+        for nations in pairs() {
+            jobs.extend((0..games).map(|seed| Job { map, nations, seed }));
         }
     }
     let threads = available_parallelism().map_or(1, |n| n.get());
@@ -157,15 +148,18 @@ fn shares(r: Results) -> Results {
 }
 
 fn head(games: u32) -> String {
+    let given = |side| {
+        let each = NATIONS.map(|(id, name)| format!("{name} {}", credits(&SHIPPED.nations[id as usize], side, CREDITS)));
+        format!("{}: {}", ["공격", "방어"][side as usize], each.join(", "))
+    };
     let version: String = Env::new(SHIPPED, MapId::Dabu).data_hash.iter().map(|b| format!("{b:02x}")).collect();
     format!(
         "| 항목 | 값 |\n| --- | --- |\n| 데이터 판 | `{version}` |\n| 규칙 판 | `{RULE_VERSION}` |\n\
          | 판 수 | 조합과 전장마다 {games}판, 모두 {}판 |\n| 시드 | 0~{} |\n\
-         | 크레딧 | 방어측 {}, 공격측 {} |\n| 길이 | {DUR_MIN}분(36시간) 또는 한쪽 전멸까지 |\n",
+         | 방의 크레딧 | {CREDITS} |\n| 받는 크레딧 | {} |\n| 길이 | {DUR_MIN}분(36시간) 또는 한쪽 전멸까지 |\n",
         games as usize * MAPS.len() * NATIONS.len() * NATIONS.len(),
         games - 1,
-        CREDITS.defender,
-        CREDITS.attacker,
+        SIDES.map(given).join(". "),
     )
 }
 
@@ -253,35 +247,6 @@ fn uneven(cells: &[Cell]) -> String {
     format!("{out}\n전장 합은 기준 안이지만 한 전장에서 벗어난 조합:\n\n{}", if single.is_empty() { "- 없음\n" } else { &single })
 }
 
-/// The pairs out of balance, played again with other credits.
-fn trials(cells: &[Cell], games: u32) -> String {
-    let mut tried = Vec::new();
-    for nations in pairs() {
-        let all = results(cells.iter().filter(|c| c.nations == nations));
-        if is_uneven(all) {
-            let seldom = all.won < all.lost;
-            tried.extend(TRIALS[seldom as usize].map(|credits| (nations, credits)));
-        }
-    }
-    let played = play_all(&tried, games);
-    let mut out = format!(
-        "시드 0~{}, 전장마다 {games}판.\n\n| 공격 | 방어 | 지금 승률 | 공격측 크레딧 | 방어측 크레딧 | 승 / 무 / 패 | 승률 | 전장별 승률 |\n\
-         | --- | --- | ---: | ---: | ---: | --- | ---: | --- |\n",
-        games - 1,
-    );
-    for (i, (nations, Credits { attacker, defender })) in tried.iter().enumerate() {
-        let own = || played.iter().skip(i).step_by(tried.len());
-        let [a, d] = nations.map(nation);
-        let now = shares(results(cells.iter().filter(|c| c.nations == *nations))).won;
-        let all = results(own());
-        let maps: Vec<String> =
-            own().map(|c| format!("{} {}%", map_name(c.map), shares(results([c].into_iter())).won)).collect();
-        let (won, maps) = (shares(all).won, maps.join(", "));
-        writeln!(out, "| {a} | {d} | {now}% | {attacker} | {defender} | {all} | {won}% | {maps} |").unwrap();
-    }
-    out
-}
-
 fn purchases(data: &DataSet) -> String {
     let mut out = "| 진영 | 크레딧 | 쓴 크레딧 | 남은 크레딧 | 편제 전부의 값 | 산 것 |\n\
                    | --- | ---: | ---: | ---: | ---: | --- |\n"
@@ -289,7 +254,8 @@ fn purchases(data: &DataSet) -> String {
     for (id, name) in NATIONS {
         let n = &data.nations[id as usize];
         let all: i32 = n.items.iter().map(|it| it.cost * it.max as i32).sum();
-        for credits in [CREDITS.defender, CREDITS.attacker] {
+        for side in [Side::Defender, Side::Attacker] {
+            let credits = credits(n, side, CREDITS);
             let picks = ai_pick(n, credits);
             let bought: Vec<_> = n.items.iter().zip(picks).filter(|(_, k)| *k > 0).collect();
             let spent: i32 = bought.iter().map(|(it, k)| it.cost * *k as i32).sum();
@@ -338,7 +304,7 @@ fn case(data: &DataSet, c: &Cell) -> String {
 
     out += "\n| 쪽 | 투입 병력 | 평균 손실 | 손실률 | 손실의 범위 | 투입 부대 | 패주한 부대(평균) |\n\
             | --- | ---: | ---: | ---: | --- | ---: | ---: |\n";
-    let setup = Job { map: c.map, nations: c.nations, credits: CREDITS, seed: 0 }.setup(data);
+    let setup = Job { map: c.map, nations: c.nations, seed: 0 }.setup(data);
     for side in SIDES {
         let k = side as usize;
         let items = data.nations[c.nations[k] as usize].items;

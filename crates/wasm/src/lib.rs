@@ -38,6 +38,11 @@ pub fn data_json() -> Result<String, Fail> {
     data::data_json()
 }
 
+#[wasm_bindgen]
+pub fn credits(nation: &str, side: &str, base: i32) -> Result<i32, Fail> {
+    data::credits(nation, side, base)
+}
+
 #[wasm_bindgen(js_name = aiPick)]
 pub fn ai_pick(nation: &str, credits: i32) -> Result<Vec<u8>, Fail> {
     data::ai_pick(nation, credits)

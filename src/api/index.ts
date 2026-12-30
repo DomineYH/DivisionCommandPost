@@ -6,6 +6,7 @@ import { replayPlayer } from "@/api/replayPlayer";
 
 export type * from "@/api/types";
 export { ApiError } from "@/api/errors";
+export { scoreTotal } from "@/api/score";
 
 let api: GameApi | null = null;
 

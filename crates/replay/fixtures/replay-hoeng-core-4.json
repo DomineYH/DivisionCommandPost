@@ -3,13 +3,13 @@
     "attacker": "builtin",
     "defender": "builtin"
   },
-  "dataVersion": "7f6067dcb4e02aae8292f79db715f0dd1cb97d5ed8d270f223a54dcd84fa4048",
+  "dataVersion": "f841b7756bd116aa466994ded7625c814635699239d13ac1210cd3d335272d4f",
   "duration": 1163,
   "end": {
     "by": null,
     "reason": "annihilation"
   },
-  "endHash": "f542f9ea32c30ce97f18e08221bf09ee823968e50625f4255b09a1f807008bbf",
+  "endHash": "42c82351e960b39cc20752ccf5b586bd98b122df63d5315bf5411f9c80d6d928",
   "inputs": [],
   "mapId": "hoeng",
   "matchId": "recorded",

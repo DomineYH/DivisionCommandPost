@@ -60,10 +60,12 @@ exports[`after that: the keys and types that the TypeScript engine of M1 gave, i
     "defender": "object",
   },
   "all.score.attacker<>": {
+    "bonus": "number",
     "enemyLosses": "number",
     "objectives": "number",
   },
   "all.score.defender<>": {
+    "bonus": "number",
     "enemyLosses": "number",
     "objectives": "number",
   },
@@ -309,10 +311,12 @@ exports[`after that: the keys and types that the TypeScript engine of M1 gave, i
     "owner": "string",
   },
   "view.score.enemy<>": {
+    "bonus": "number",
     "enemyLosses": "number",
     "objectives": "number",
   },
   "view.score.mine<>": {
+    "bonus": "number",
     "enemyLosses": "number",
     "objectives": "number",
   },

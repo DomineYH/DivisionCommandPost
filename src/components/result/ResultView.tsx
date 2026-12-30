@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { EndedSync, MatchKind, ScoreParts, Verdict } from "@/api";
+import { scoreTotal as total, type EndedSync, type MatchKind, type Verdict } from "@/api";
 import { BOARD_OF } from "@/components/lobby/rules";
 import { Badge } from "@/components/ui/Badge";
 import button from "@/components/ui/Button.module.css";
@@ -10,7 +10,6 @@ import styles from "./ResultView.module.css";
 
 const t = ko.result;
 const VERDICTS: Verdict[] = ["decisive_loss", "loss", "draw", "win", "decisive_win"];
-const total = (s: ScoreParts) => s.objectives + s.enemyLosses;
 const boardOf = (kind: MatchKind) => {
   const board = BOARD_OF[kind];
   return board ? t.board(ko.leaderboard.boards[board]) : ko.lobby.noBoard;

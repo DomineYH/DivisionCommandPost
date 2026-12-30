@@ -19,8 +19,8 @@ import styles from "./army.module.css";
 
 const t = ko.army;
 
-// 크레딧은 서버가 준 값 그대로 쓴다: 공격측 1.3배는 이미 곱해져 있다
-type Slot = { kind: MatchKind; side: Side; credits: number; remainingMs: number | null; at: number; as?: Side };
+// 크레딧은 서버가 진영마다 준 값 그대로 쓴다: 공격측 1.3배와 진영 보정은 이미 들어 있다
+type Slot = { kind: MatchKind; side: Side; credits: Record<FactionId, number>; remainingMs: number | null; at: number; as?: Side };
 
 // 아직 내지 않은 내 진영 하나. 연습전은 한 사용자가 양 진영을 차례로 편성한다. 없으면 done, 편성 단계에서 무효로 끝났으면 void
 async function openSlot(api: GameApi, matchId: MatchId): Promise<Slot | "done" | "void"> {
@@ -106,7 +106,8 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
   const standard = catalog.standardLoadouts.find((l) => l.faction === faction)?.units ?? [];
   const army = league ? toCounts(standard) : counts;
   const lines = toLines(types, army);
-  const blocked = problem(types, army, slot.credits);
+  const credits = slot.credits[faction];
+  const blocked = problem(types, army, credits);
 
   function pickFaction(f: FactionId) {
     setFaction(f);
@@ -152,7 +153,7 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
           </Panel>
           <Panel title={league ? t.standardTitle : t.units}>
             {league && <p className={styles.note}>{t.standardNote}</p>}
-            <UnitTable types={types} counts={army} credits={slot.credits} onChange={league ? undefined : setCounts} />
+            <UnitTable types={types} counts={army} credits={credits} onChange={league ? undefined : setCounts} />
           </Panel>
           <Panel title={t.command.title}>
             <CommandSetup kind={slot.kind} models={models} value={command} onChange={(c) => (setCommand(c), setKeyMissing(null))} />
@@ -161,9 +162,9 @@ function ArmyForm({ matchId }: { matchId: MatchId }) {
         <Panel title={t.ledger}>
           <p className={styles.remaining}>
             <output className={styles.big} aria-label={t.remaining}>
-              {slot.credits - spent(types, army)}
+              {credits - spent(types, army)}
             </output>{" "}
-            {t.of(slot.credits)}
+            {t.of(credits)}
           </p>
           <p className={styles.note}>{slot.side === "attacker" ? t.attackerNote : t.defenderNote}</p>
           <dl className={styles.facts}>

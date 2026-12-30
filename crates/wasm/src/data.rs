@@ -61,6 +61,8 @@ pub fn data_json() -> Result<String, Fail> {
             "id": nation_name(n),
             "era": n.era,
             "description": n.blurb,
+            "defenderCreditPct": n.def_credit_pct,
+            "attackerPoints": n.atk_points,
             "items": n.items.iter().map(item).collect::<Result<Vec<Value>, Fail>>()?,
         }))
     };
@@ -90,6 +92,11 @@ fn map_json(id: &str, m: &Map, scn: &Scenario) -> Value {
         "startHour": scn.start,
         "history": scn.hist,
     })
+}
+
+/// What the side has to spend in a match of `base` credits.
+pub fn credits(nation_id: &str, side: &str, base: i32) -> Result<i32, Fail> {
+    Ok(deploy::credits(nation(nation_id)?, parse_side(side)?, base))
 }
 
 /// How many of each item of the nation the built-in AI buys.

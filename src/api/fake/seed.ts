@@ -55,7 +55,7 @@ export function seedDemoMatch(
     }
     startBattle(srv, m, o.sim, at);
   } else {
-    for (const side of SIDES) m.sides[side].loadout = aiLoadout(factions[side], creditsFor(m, side));
+    for (const side of SIDES) m.sides[side].loadout = aiLoadout(factions[side], creditsFor(m, side, factions[side]));
     autoBattle(srv, m, at);
   }
   return m.id;

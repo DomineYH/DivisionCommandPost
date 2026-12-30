@@ -5,7 +5,7 @@
 use crate::battle::{Battle, Setup, SideSetup, UnitSetup};
 use crate::canon::{Canon, sha256_hex};
 use crate::data::DataSet;
-use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place};
+use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place, credits};
 use crate::fx::{Fx, pow_neg09, pow09, round_div};
 use crate::hex::{Map, dist, los, prep_map};
 use crate::rng::Rng;
@@ -38,12 +38,6 @@ pub fn core_hashes(data: &'static DataSet) -> String {
     lines.iter().map(|(name, b)| format!("{name} {}\n", sha256_hex(b))).collect()
 }
 
-/// What the attacker has to spend when the defender has `credits`: 1.3 times as much, like `creditsFor` in
-/// `src/api/fake/battle.ts`.
-pub const fn attacker_credits(credits: i32) -> i32 {
-    round_div(credits as i64 * 13, 10) as i32
-}
-
 /// Who fights where, before anything is bought. For tests and probes: the product does not make its `Setup` here. The units
 /// are bought from `data`, so the battle must get the same one.
 #[derive(Clone, Copy)]
@@ -56,15 +50,13 @@ pub struct Matchup {
 }
 
 impl Matchup {
-    /// The battle that the TypeScript tests set up as `portSetup`: both sides buy and deploy automatically, the attacker
-    /// with 1.3 times the credits.
-    pub fn auto(self, data: &DataSet, credits: i32) -> Setup {
-        self.bought(data, [attacker_credits(credits), credits])
-    }
-
-    /// The same with what each side has to spend.
-    pub fn bought(self, data: &DataSet, credits: [i32; 2]) -> Setup {
-        self.deployed(data, SIDES.map(|side| ai_pick(&data.nations[self.nations[side as usize] as usize], credits[side as usize])))
+    /// Both sides buy what the built-in AI buys in a match of `base` credits, and deploy automatically.
+    pub fn auto(self, data: &DataSet, base: i32) -> Setup {
+        let pick = |side: Side| {
+            let n = &data.nations[self.nations[side as usize] as usize];
+            ai_pick(n, credits(n, side, base))
+        };
+        self.deployed(data, SIDES.map(pick))
     }
 
     /// Both sides deploy their picks automatically. Units are `u1`, `u2`, ...
