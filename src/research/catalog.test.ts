@@ -125,7 +125,10 @@ describe("생성기는 코어의 가정을 어기는 자료를 거절한다", ()
     const cell = (n: ReturnType<typeof load>["nations"], k: string, id: string) => n[k][id] as { status: string };
     expect(broken((n) => { cell(n, "ija", "def_credit_pct").status = "calc"; })).toThrow("ija def_credit_pct: 게임 규칙 값");
     expect(broken((n) => { cell(n, "pva", "atk_points").status = "calc"; })).toThrow("pva atk_points: 게임 규칙 값");
-    expect(broken((n) => { n.pva.atk_points = 6; })).toThrow("pva atk_points: 게임 규칙 값");
+    for (const bare of [6, 0, null]) expect(broken((n) => { n.pva.atk_points = bare; }), String(bare)).toThrow("pva atk_points: 게임 규칙 값");
+  });
+  test("진영의 모르는 칸: 이름이 틀린 보정을 없는 것으로 보지 않는다", () => {
+    expect(broken((n) => { n.pva.atk_point = n.pva.atk_points; delete n.pva.atk_points; })).toThrow("pva: 모르는 칸 atk_point");
   });
   test("고칠 문구가 원본에 없으면 조용히 넘어가지 않는다", () => {
     expect(broken((n) => { item(n, "kpa", "su76").d = "다른 글"; })).toThrow("kpa/su76");

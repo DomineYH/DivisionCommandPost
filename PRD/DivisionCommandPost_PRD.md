@@ -105,7 +105,7 @@ Dec 9, 2026 · @Lee YongHan · v2 Dec 10, 2026
 
 - 배속을 고정하므로 일시정지가 없다. 연결이 끊기면 현실 시간 3분 동안 내장 AI가 대신 지휘하고, 그 안에 돌아오지 않으면 몰수패로 처리한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
 - 공격과 방어는 방장이 정하거나 무작위로 정한다. 자동 매칭은 배속 ×2·크레딧 100으로 고정하고 공방을 번갈아 배정한다. **확정** [#9](https://github.com/DomineYH/DivisionCommandPost/issues/9)
-- 공격측은 방어측 크레딧의 1.3배를 받고, 방어측 부대는 진지 최대(3)로 시작한다. 데모 규칙을 유지한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
+- 공격측은 방의 크레딧의 1.3배를 받고, 방어측 부대는 진지 최대(3)로 시작한다. 데모 규칙을 유지한다. **확정** [#10](https://github.com/DomineYH/DivisionCommandPost/issues/10)
 - 진영 보정: 방어하는 일본 육군은 크레딧을 1.15배 받는다(방의 크레딧 80 / 100 / 130에서 92 / 115 / 150). 공격하는 인민지원군은 점수 6점을 더 받는다. 상대의 진영은 보지 않으며, 모든 경기 종류와 전장에 같다. 리그전의 표준 편성은 그대로다. 일본 육군은 편제를 상한까지 다 사도 128이라, 크레딧 130인 방에서는 보정이 효과가 없다. **확정** [#88](https://github.com/DomineYH/DivisionCommandPost/issues/88)
 
 ## 5. 국가별 군비·교리 조사 (선행 과업)

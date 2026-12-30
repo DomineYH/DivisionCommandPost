@@ -48,12 +48,17 @@ const checkNation = (n) => {
 };
 // 진영 보정(#88)은 역사 출처가 없는 게임 규칙 값이고, 원본이 그렇게 표시한다. 보정이 없는 진영에는 칸이 없다
 const BALANCE = ["def_credit_pct", "atk_points"];
-const ruled = (none) => (c) => { if (c && c.status !== "rule") throw new Error("게임 규칙 값이라는 표시가 없다"); return int(c ? c.value : none); };
-const nation = (n) => struct("Nation", {
+const ruled = (none) => (c) => { if (c === undefined) return int(none); if (c?.status !== "rule") throw new Error("게임 규칙 값이라는 표시가 없다"); return int(c.value); };
+const nationFields = (n) => ({
   key: variant("NationId"), name: str, force: str, era: str, div: str, regs: list(str), night: centi, supply: centi, stealth: int, mtnf: centi,
   nmove: bool, hold: int, def_credit_pct: ruled(100), atk_points: ruled(0), blurb: str, traits: list(str), items: rows(item),
   ai: list((id) => { const i = n.items.findIndex((x) => x.id === id); if (i < 0) throw new Error(`편제 항목이 없다: ${n.key}/${id}`); return int(i); }),
-})(checkNation(n));
+});
+const nation = (n) => {
+  const fields = nationFields(checkNation(n)), unknown = Object.keys(n).filter((k) => !Object.hasOwn(fields, k));
+  if (unknown.length) throw new Error(`${n.key}: 모르는 칸 ${unknown.join(", ")}`);
+  return struct("Nation", fields)(n);
+};
 // 날씨 구간(3시간)이 시계의 경계에 맞아야 한다. 같은 불변식을 dataset.rs가 생성된 자료에서 본다.
 const startHour = (h) => { if (!(Number.isInteger(h) && h >= 0 && h < 24 && h % 3 === 0)) throw new Error(`0~21의 3의 배수가 아니다: ${h}`); return int(h); };
 const climate = struct("Climate", { hi: int, lo: int, wet: fx, keep: fx, heavy: fx, fog: fx, txt: str });

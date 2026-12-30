@@ -99,7 +99,7 @@ export const ko = {
     remaining: "남은 크레딧",
     of: (credits: number) => `/ ${credits}`,
     attackerNote: "공격측 1.3배 적용",
-    defenderNote: "방어측 기준 크레딧",
+    defenderNote: "방어측 크레딧",
     // 진영 보정(#88). 값은 카탈로그의 것이다
     bonus: {
       defender: { label: (times: number) => `방어 크레딧 ${times}배`, note: (times: number) => `진영 보정: 방어할 때 크레딧을 ${times}배 받는다. 역사 자료가 아닌 게임 규칙이다.` },
