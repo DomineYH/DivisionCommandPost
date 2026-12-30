@@ -1,0 +1,36 @@
+npm notice run data
+npm notice run bash scripts/data.sh
+(node:97820) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/dominelinux/wt/DivisionCommandPost/wf-88/scripts/stat-table.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/dominelinux/wt/DivisionCommandPost/wf-88/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:97827) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/dominelinux/wt/DivisionCommandPost/wf-88/scripts/stat-table.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/dominelinux/wt/DivisionCommandPost/wf-88/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+replay-dabu: 90 minutes, 2 inputs, "resign", "0e90e2d7b5a11078d1fadfc2fcf779883b45a6bd312e5aafbb383c5cb7633c3b"
+replay-baek: 2160 minutes, 0 inputs, "time", "0da3fded0a8c70850909c732e53046514ba744c33c168e9c50ead3cea50820a5"
+replay-hoeng: 1163 minutes, 0 inputs, "annihilation", "42c82351e960b39cc20752ccf5b586bd98b122df63d5315bf5411f9c80d6d928"
+replay-orders: 180 minutes, 184 inputs, "time", "d669fff35ec92237fa853e577e63ae21249816a097954108b2c54b77b0b48097"
+npm notice run npx
+npm notice run 'vitest' run src/api/replay.test.ts -t the fixed record of a served battle
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf-88
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  15:53:00
+   Duration  916ms (tests 47%, transform 33%, import 13%, setup 5%, worker 2%)
+
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+

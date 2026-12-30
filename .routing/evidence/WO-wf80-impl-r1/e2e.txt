@@ -1,0 +1,36 @@
+npm notice run pree2e
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run e2e
+npm notice run playwright test replay.spec.ts battle.spec.ts
+[WebServer] npm notice run prebuild
+[WebServer] npm notice run npm run wasm
+[WebServer] npm notice run wasm
+[WebServer] npm notice run bash scripts/build-wasm.sh
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3180 -H 127.0.0.1
+
+Running 17 tests using 2 workers
+
+  ✓   2 [chromium] › e2e/battle.spec.ts:46:1 › BT-8: a solo battle has pace buttons, and Space and number keys pause and change speed (7.9s)
+  ✓   1 [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views (12.3s)
+  ✓   3 [chromium] › e2e/battle.spec.ts:86:1 › BT-2: units are picked by group (Shift adds), and a blocked order says why or how many of them can take it (5.8s)
+  ✓   4 [chromium] › e2e/replay.spec.ts:67:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again (7.2s)
+  ✓   5 [chromium] › e2e/battle.spec.ts:105:1 › BT-1, BT-2: a move to several units spreads them over the hexes around the target after the 1 s delay (12.2s)
+  ✓   6 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped (6.7s)
+  ✓   8 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped (6.9s)
+  ✓   9 [chromium] › e2e/replay.spec.ts:113:1 › a battle still in progress has no replay yet (1.0s)
+  ✓  10 [chromium] › e2e/replay.spec.ts:118:1 › C7: a record of the old TypeScript engine does not play; the screen says why (#49) (1.3s)
+  ✓   7 [chromium] › e2e/battle.spec.ts:122:1 › BT-1, BT-4: one unit shows branch, strength and morale, and takes stop, attack, patrol and fire orders (15.7s)
+  ✓  11 [chromium] › e2e/replay.spec.ts:131:1 › #78: a record whose end hash differs plays to the end with a warning that stays, and the bar still moves (6.8s)
+  ✓  13 [chromium] › e2e/replay.spec.ts:158:1 › at 375px wide the replay can be watched without sideways overflow (3.7s)
+  ✓  12 [chromium] › e2e/battle.spec.ts:156:1 › BT-1, BT-3: no enemy mark until my units detect one; a unit attacks an enemy mark by A and click or by right-click, and a right-click on an empty hex moves it (6.9s)
+  ✓  14 [chromium] › e2e/battle.spec.ts:200:1 › versus: no pace buttons, a fixed-pace badge, and Space or number keys only show a notice (1.4s)
+  ✓  15 [chromium] › e2e/battle.spec.ts:212:1 › AI-3: ordering a unit the built-in AI commands takes it into manual, and it can be handed back (6.6s)
+  ✓  16 [chromium] › e2e/battle.spec.ts:225:1 › score shows the total, and hovering splits it into objectives and enemy losses (1.4s)
+  ✓  17 [chromium] › e2e/battle.spec.ts:236:1 › with a 3 s delay commands wait 3 s in the queue, then apply once and leave the queue (3.4s)
+
+  17 passed (1.4m)

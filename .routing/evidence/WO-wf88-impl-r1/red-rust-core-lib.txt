@@ -1,0 +1,90 @@
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-88/crates/core)
+error[E0432]: unresolved import `crate::deploy::credits`
+ --> crates/core/src/tests/dataset.rs:8:68
+  |
+8 | use crate::deploy::{ai_pick, auto_deploy, build_roster, can_place, credits};
+  |                                                                    ^^^^^^^ no `credits` in `deploy`
+
+error[E0609]: no field `def_credit_pct` on type `&types::Nation`
+  --> crates/core/src/tests/dataset.rs:94:67
+   |
+94 |     let values: Vec<_> = CATALOG.nations.iter().map(|n| (n.key, n.def_credit_pct, n.atk_points)).collect();
+   |                                                                   ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `key`, `name`, `force`, `era`, `div` ... and 11 others
+
+error[E0609]: no field `atk_points` on type `&types::Nation`
+  --> crates/core/src/tests/dataset.rs:94:85
+   |
+94 |     let values: Vec<_> = CATALOG.nations.iter().map(|n| (n.key, n.def_credit_pct, n.atk_points)).collect();
+   |                                                                                     ^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `key`, `name`, `force`, `era`, `div` ... and 11 others
+
+error[E0609]: no field `def_credit_pct` on type `&types::Nation`
+   --> crates/core/src/tests/dataset.rs:164:53
+    |
+164 |         let balance: Vec<_> = [("def_credit_pct", n.def_credit_pct, 100), ("atk_points", n.atk_points, 0)]
+    |                                                     ^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `key`, `name`, `force`, `era`, `div` ... and 11 others
+
+error[E0609]: no field `atk_points` on type `&types::Nation`
+   --> crates/core/src/tests/dataset.rs:164:92
+    |
+164 |         let balance: Vec<_> = [("def_credit_pct", n.def_credit_pct, 100), ("atk_points", n.atk_points, 0)]
+    |                                                                                            ^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `key`, `name`, `force`, `era`, `div` ... and 11 others
+
+error[E0560]: struct `view::Score` has no field named `bonus`
+   --> crates/core/src/tests/view.rs:401:78
+    |
+401 |     let score = |objectives, enemy_losses| Score { objectives, enemy_losses, bonus: 0 };
+    |                                                                              ^^^^^ `view::Score` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0560]: struct `view::Tally` has no field named `bonus`
+   --> crates/core/src/tests/view.rs:405:43
+    |
+405 |         Tally { objectives, enemy_losses, bonus: 0, strength_lost, units_destroyed }
+    |                                           ^^^^^ `view::Tally` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0609]: no field `bonus` on type `view::Tally`
+   --> crates/core/src/tests/view.rs:423:40
+    |
+423 |         assert_eq!(b.tally().map(|x| x.bonus), [bonus, 0], "{nations:?}");
+    |                                        ^^^^^ unknown field
+    |
+    = note: available fields are: `objectives`, `enemy_losses`, `strength_lost`, `units_destroyed`
+
+error[E0609]: no field `bonus` on type `view::Score`
+   --> crates/core/src/tests/view.rs:424:53
+    |
+424 |         assert_eq!(b.view(Attacker).score.map(|x| x.bonus), [bonus, 0], "{nations:?}");
+    |                                                     ^^^^^ unknown field
+    |
+    = note: available fields are: `objectives`, `enemy_losses`
+
+error[E0609]: no field `bonus` on type `view::Score`
+   --> crates/core/src/tests/view.rs:425:53
+    |
+425 |         assert_eq!(b.view(Defender).score.map(|x| x.bonus), [0, bonus], "{nations:?}");
+    |                                                     ^^^^^ unknown field
+    |
+    = note: available fields are: `objectives`, `enemy_losses`
+
+error[E0609]: no field `bonus` on type `view::Tally`
+   --> crates/core/src/tests/view.rs:431:83
+    |
+431 |         assert_eq!(b.score(), b.tally().map(|x| x.objectives + x.enemy_losses + x.bonus));
+    |                                                                                   ^^^^^ unknown field
+    |
+    = note: available fields are: `objectives`, `enemy_losses`, `strength_lost`, `units_destroyed`
+
+Some errors have detailed explanations: E0432, E0560, E0609.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `rules-core` (lib test) due to 11 previous errors

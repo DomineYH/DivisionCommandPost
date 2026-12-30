@@ -1,0 +1,49 @@
+$ flock /tmp/dcp-heavy.lock npm run e2e -- e2e/army.spec.ts e2e/wasm.spec.ts e2e/replay.spec.ts e2e/results.spec.ts  @ 570045e9eb1d6d42f58c676abafd9ad9ec9d8a30
+npm notice run pree2e
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run e2e
+npm notice run playwright test e2e/army.spec.ts e2e/wasm.spec.ts e2e/replay.spec.ts e2e/results.spec.ts
+[WebServer] npm notice run prebuild
+[WebServer] npm notice run npm run wasm
+[WebServer] npm notice run wasm
+[WebServer] npm notice run bash scripts/build-wasm.sh
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3188 -H 127.0.0.1
+
+Running 28 tests using 4 workers
+
+  ✓   1 [chromium] › e2e/wasm.spec.ts:8:1 › the app loads the WASM build of the rules core and shows its screens as before (#49) (3.6s)
+  ✓   4 [chromium] › e2e/results.spec.ts:14:1 › BT-6: the result shows score with breakdown, verdict, losses, point change and a replay link (4.5s)
+  ✓   5 [chromium] › e2e/wasm.spec.ts:21:1 › an ended battle's record is the core's: its rule version and its 64-digit state hash (#49) (2.4s)
+  ✓   6 [chromium] › e2e/results.spec.ts:40:1 › a battle still in progress has no result yet (1.9s)
+  ✓   7 [chromium] › e2e/results.spec.ts:48:3 › signed out › RK-1, RK-2: three leaderboards with points, W·D·L and the ranking rules, without signing in (2.1s)
+  ✓   3 [chromium] › e2e/army.spec.ts:68:1 › OR-1: pick a faction and buy within credits and caps; the + button locks at either limit (10.7s)
+  ✓   8 [chromium] › e2e/results.spec.ts:77:3 › signed out › at 375px wide the leaderboards do not overflow sideways (3.0s)
+  ✓  10 [chromium] › e2e/results.spec.ts:95:1 › AC-4: my record shows each board's standing and past battles that open their result (2.6s)
+  ✓   9 [chromium] › e2e/army.spec.ts:120:1 › OR-2: a saved loadout loads back with its faction; one over this match's credits is blocked until trimmed (5.6s)
+  ✓  11 [chromium] › e2e/results.spec.ts:109:1 › a failed start-up session read keeps the leaderboards and offers a retry instead of my record (1.9s)
+  ✓   2 [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views (19.3s)
+  ✓  12 [chromium] › e2e/army.spec.ts:152:1 › AI-1: each side picks manual, built-in or external AI; external without a key stops at completion and points to settings (3.6s)
+  ✓  14 [chromium] › e2e/army.spec.ts:174:1 › AI-8: a ranked match offers no external AI and says why (1.5s)
+  ✓  15 [chromium] › e2e/army.spec.ts:183:1 › league: the standard loadout is shown read-only, command is external AI only with a fixed 30-minute interval (2.2s)
+  ✓  13 [chromium] › e2e/replay.spec.ts:67:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again (7.6s)
+  ✓  16 [chromium] › e2e/army.spec.ts:201:1 › practice (AA-1·AA-4): one user sets external AI and the caps for both sides in turn; a side whose provider has no key is stopped (10.9s)
+  ✓  17 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped (8.1s)
+  ✓  18 [chromium] › e2e/army.spec.ts:249:1 › a unit's name opens its codex entry in a new tab, keeping the loadout in progress (2.0s)
+  ✓  20 [chromium] › e2e/army.spec.ts:259:1 › clearing a cap input leaves it empty rather than 0, and typing again gives that value (1.6s)
+  ✓  21 [chromium] › e2e/army.spec.ts:276:1 › leaving a queue match while choosing units goes back to the lobby, where auto matching looks for a new opponent (1.7s)
+  ✓  19 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped (5.9s)
+  ✓  22 [chromium] › e2e/army.spec.ts:288:1 › when five minutes pass on the army screen it says the match is void and links to the lobby (1.2s)
+  ✓  23 [chromium] › e2e/replay.spec.ts:113:1 › a battle still in progress has no replay yet (1.0s)
+  ✓  24 [chromium] › e2e/army.spec.ts:299:1 › a one-person match shows no loadout time limit but can be left (1.6s)
+  ✓  25 [chromium] › e2e/replay.spec.ts:118:1 › C7: a record of the old TypeScript engine does not play; the screen says why (#49) (1.2s)
+  ✓  26 [chromium] › e2e/army.spec.ts:309:1 › leaving from an army screen that is behind the match does not resign the battle, and the screen shows the way there (1.5s)
+  ✓  27 [chromium] › e2e/replay.spec.ts:131:1 › #78: a record whose end hash differs plays to the end with a warning that stays, and the bar still moves (6.2s)
+  ✓  28 [chromium] › e2e/replay.spec.ts:158:1 › at 375px wide the replay can be watched without sideways overflow (3.1s)
+
+  28 passed (1.3m)
+exit 0

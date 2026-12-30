@@ -1,0 +1,199 @@
+npm notice run npx
+npm notice run 'vitest' run src/research/catalog.test.ts src/api/fake/wasmSim.test.ts src/api/replay.test.ts src/api/core/data.test.ts src/components/battle/orders.test.ts src/components/battle/StatusBar.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/dominelinux/wt/DivisionCommandPost/wf-80
+
+ ❯ src/components/battle/orders.test.ts (12 tests | 1 failed) 25ms
+   × game clock counts from the hour at which the battlefield starts, and real time left follows the speed 10ms
+ ❯ src/components/battle/StatusBar.test.ts (1 test | 1 failed) 36ms
+   × the clock and the dusk count from the hour at which the battlefield starts 35ms
+ ❯ src/research/catalog.test.ts (24 tests | 4 failed) 356ms
+   ❯ 생성기는 코어의 가정을 어기는 자료를 거절한다 (15)
+     × 전장의 시작 시각 20 30ms
+     × 전장의 시작 시각 24 22ms
+     × 전장의 시작 시각 -3 19ms
+     × 전장의 시작 시각 7.5 22ms
+ ❯ src/api/core/data.test.ts (14 tests | 1 failed) 743ms
+   × the maps have the size, the terrain, the roads, the objectives and the hour of start of the battlefields 31ms
+ ❯ src/api/replay.test.ts (12 tests | 1 failed) 1064ms
+   × C7: a record from another rule or data version is refused: the TypeScript engine's, and a scripted one 29ms
+ ❯ src/api/fake/wasmSim.test.ts (12 tests | 1 failed) 1589ms
+   × minute 0 of hoeng: it starts at 21:00, so it is night, and the first dusk is that of the next day 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/replay.test.ts > C7: a record from another rule or data version is refused: the TypeScript engine's, and a scripted one
+AssertionError: expected null to deeply equal [ 'unavailable', 'version' ]
+
+- Expected:
+[
+  "unavailable",
+  "version",
+]
+
++ Received:
+null
+
+ ❯ src/api/replay.test.ts:124:66
+    122|     "e5daf794b06aaa14a2a15b39372efa11543448465b9d14e29f3355157e731a9c",
+    123|   ])
+    124|     expect(await reject(openReplay({ ...replay, dataVersion }))).toEqu…
+       |                                                                  ^
+    125|   const old = demoBattle(1);
+    126|   await old.atk.resign(old.matchId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 전장의 시작 시각 20
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 전장의 시작 시각 24
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 전장의 시작 시각 -3
+ FAIL  src/research/catalog.test.ts > 생성기는 코어의 가정을 어기는 자료를 거절한다 > 전장의 시작 시각 7.5
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/research/catalog.test.ts:125:83
+    123|   });
+    124|   const starting = (start: number) => () => generate(data, { ...scenar…
+    125|   test.each([20, 24, -3, 7.5])("전장의 시작 시각 %s", (start) => expect(start…
+       |                                                                                   ^
+    126|   test.each([0, 6, 21])("시작 시각 %s은 통과한다", (start) => expect(starting(s…
+    127| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/api/core/data.test.ts > the maps have the size, the terrain, the roads, the objectives and the hour of start of the battlefields
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -50,11 +50,11 @@
+      "size": [
+        44,
+        30,
+        1320,
+      ],
+-     "startHour": 6,
++     "startHour": undefined,
+      "streams": 8,
+      "terrain": {
+        "hill": 578,
+        "mountain": 517,
+        "plain": 165,
+@@ -117,11 +117,11 @@
+      "size": [
+        44,
+        30,
+        1320,
+      ],
+-     "startHour": 6,
++     "startHour": undefined,
+      "streams": 117,
+      "terrain": {
+        "hill": 629,
+        "mountain": 90,
+        "plain": 601,
+@@ -174,11 +174,11 @@
+      "size": [
+        44,
+        30,
+        1320,
+      ],
+-     "startHour": 21,
++     "startHour": undefined,
+      "streams": 93,
+      "terrain": {
+        "hill": 778,
+        "mountain": 444,
+        "plain": 98,
+
+ ❯ src/api/core/data.test.ts:46:17
+     44|   }));
+     45|   const size = [44, 30, 1320], hex = (q: number, r: number) => r * 44 …
+     46|   expect(shown).toEqual([
+       |                 ^
+     47|     {
+     48|       id: "dabu", name: "다부동", size, terrain: { plain: 165, hill: 578,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/api/fake/wasmSim.test.ts > minute 0 of hoeng: it starts at 21:00, so it is night, and the first dusk is that of the next day
+AssertionError: expected { asOf: +0, contacts: [], …(10) } to match object { gameTime: +0, night: true, …(1) }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "gameTime": 0,
+    "night": true,
+-   "sunsetAt": 1260,
++   "sunsetAt": 720,
+  }
+
+ ❯ src/api/fake/wasmSim.test.ts:59:38
+     57| test("minute 0 of hoeng: it starts at 21:00, so it is night, and the f…
+     58|   const sim = new WasmSim(replay("hoeng"));
+     59|   expect(sim.view("attacker", none)).toMatchObject({ gameTime: 0, nigh…
+       |                                      ^
+     60| });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/components/battle/StatusBar.test.ts > the clock and the dusk count from the hour at which the battlefield starts
+AssertionError: expected '<section aria-label="전투 상태" class="_s…' to match /1일차 21:00.*밤 · 일몰 18:00/
+
+- Expected:
+/1일차 21:00.*밤 · 일몰 18:00/
+
++ Received:
+"<section aria-label=\"전투 상태\" class=\"_status_b990fd\"><div class=\"_cell_b990fd\"><h1>전투</h1><span></span></div><div class=\"_cell_b990fd\"><strong>1일차 06:00</strong><span>밤 · 일몰 03:00</span></div><div class=\"_cell_b990fd\"><strong>맑음 24°C</strong></div><div class=\"_score_b990fd\" tabindex=\"0\" aria-describedby=\"battle-score-parts\"><strong>아군 0 : 5 적</strong><span>점수</span><div id=\"battle-score-parts\" role=\"tooltip\" class=\"_tip_b990fd\"><div>아군: 목표 점유 0 + 상대 손실 0</div><div>적: 목표 점유 5 + 상대 손실 0</div></div></div><div class=\"_cell_b990fd\"><strong>남은 2시간 0분</strong><span>현실 시간 멈춤 (일시정지)</span></div><div role=\"group\" aria-label=\"배속\" class=\"_pace_b990fd\"><button aria-pressed=\"true\" aria-label=\"일시정지\" type=\"button\" class=\"_button_947cf7 _primary_947cf7\">Ⅱ</button><button aria-pressed=\"false\" type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">×1</button><button aria-pressed=\"false\" type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">×2</button><button aria-pressed=\"false\" type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">×5</button><button aria-pressed=\"false\" type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">×10</button></div><div class=\"_end_b990fd\"><div class=\"_cell_b990fd\"><strong>혼자 연습 · 상대 내장 AI</strong><span>연결됨</span></div><button type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">지휘 방식: 수동</button><button aria-keyshortcuts=\"U\" type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">부대 현황 <kbd>U</kbd></button><button type=\"button\" class=\"_button_947cf7 _secondary_947cf7\">AI 기록</button></div></section>"
+
+ ❯ src/components/battle/StatusBar.test.ts:14:48
+     12| test("the clock and the dusk count from the hour at which the battlefi…
+     13|   const night = { night: true, sunsetAt: 21 * 60 };
+     14|   expect(shown(21, { ...night, gameTime: 0 })).toMatch(/1일차 21:00.*밤 ·…
+       |                                                ^
+     15|   expect(shown(21, { ...night, gameTime: 180 })).toMatch(/2일차 00:00.*밤…
+     16|   expect(shown(6, { night: false, sunsetAt: 14 * 60, gameTime: 0 })).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/components/battle/orders.test.ts > game clock counts from the hour at which the battlefield starts, and real time left follows the speed
+AssertionError: expected { day: NaN, hhmm: 'NaN:NaN' } to deeply equal { day: 1, hhmm: '06:00' }
+
+- Expected
++ Received
+
+  {
+-   "day": 1,
+-   "hhmm": "06:00",
++   "day": NaN,
++   "hhmm": "NaN:NaN",
+  }
+
+ ❯ src/components/battle/orders.test.ts:82:33
+     80| test("game clock counts from the hour at which the battlefield starts,…
+     81|   const morning = { startHour: 6 }, evening = { startHour: 21 };
+     82|   expect(gameClock(morning, 0)).toEqual({ day: 1, hhmm: "06:00" });
+       |                                 ^
+     83|   expect(gameClock(morning, 475)).toEqual({ day: 1, hhmm: "13:55" });
+     84|   expect(gameClock(morning, 18 * 60 + 5)).toEqual({ day: 2, hhmm: "00:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  9 failed | 66 passed (75)
+   Start at  15:57:33
+   Duration  2.45s (tests 55%, transform 37%, import 5%, setup 2%, worker 1%)
+

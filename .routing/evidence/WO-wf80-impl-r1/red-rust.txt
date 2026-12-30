@@ -1,0 +1,69 @@
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling hybrid-array v0.4.16
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.3
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-80/crates/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.27s
+     Running unittests src/lib.rs (target/debug/build/rules-core/3b7ff9b3ada8f077/out/rules_core-3b7ff9b3ada8f077)
+
+running 2 tests
+test tests::weather::hoengseong_starts_at_21_in_the_dark ... FAILED
+test tests::weather::the_weather_turns_of_hoengseong_keep_to_the_clock ... FAILED
+
+failures:
+
+---- tests::weather::hoengseong_starts_at_21_in_the_dark stdout ----
+
+thread 'tests::weather::hoengseong_starts_at_21_in_the_dark' (35405) panicked at crates/core/src/tests/weather.rs:25:5:
+assertion `left == right` failed
+  left: [(6, 6, true), (9, 9, false), (15, 15, false), (15, 16, false), (0, 2, true), (3, 3, true)]
+ right: [(21, 21, true), (0, 0, true), (6, 6, true), (6, 7, false), (15, 17, false), (18, 18, true)]
+
+---- tests::weather::the_weather_turns_of_hoengseong_keep_to_the_clock stdout ----
+
+thread 'tests::weather::the_weather_turns_of_hoengseong_keep_to_the_clock' (35406) panicked at crates/core/src/tests/weather.rs:34:9:
+assertion `left == right` failed
+  left: [6, 9, 12, 15, 18, 21, 0, 3, 6, 9, 12, 15, 18]
+ right: [21, 0, 3, 6, 9, 12, 15, 18, 21, 0, 3, 6, 9]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::weather::hoengseong_starts_at_21_in_the_dark
+    tests::weather::the_weather_turns_of_hoengseong_keep_to_the_clock
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 124 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p rules-core --lib`
+   Compiling rules-core v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-80/crates/core)
+   Compiling rules-replay v0.0.0 (/home/dominelinux/wt/DivisionCommandPost/wf-80/crates/replay)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.01s
+     Running tests/parse.rs (target/debug/build/rules-replay/8fd8314e354f098f/out/parse-8fd8314e354f098f)
+
+running 1 test
+test other_versions_are_refused ... FAILED
+
+failures:
+
+---- other_versions_are_refused stdout ----
+
+thread 'other_versions_are_refused' (35841) panicked at crates/replay/tests/parse.rs:132:80:
+called `Result::unwrap_err()` on an `Ok` value: Replay { setup: Setup { map: Dabu, seed: 3, sides: [SideSetup { nation: Rok, commander: Builtin }, SideSetup { nation: Kpa, commander: Builtin }], units: [UnitSetup { id: "attacker-1", side: Attacker, item: 0, name: "제1보병사단 본부", grp: "", idx: Some(30) }, UnitSetup { id: "attacker-2", side: Attacker, item: 1, name: "제11연대 1대대", grp: "제11연대", idx: Some(158) }, UnitSetup { id: "attacker-3", side: Attacker, item: 1, name: "제11연대 2대대", grp: "제11연대", idx: Some(155) }, UnitSetup { id: "attacker-4", side: Attacker, item: 1, name: "제11연대 3대대", grp: "제11연대", idx: Some(160) }, UnitSetup { id: "attacker-5", side: Attacker, item: 2, name: "포병대대(M3)", grp: "", idx: Some(66) }, UnitSetup { id: "defender-1", side: Defender, item: 0, name: "제13보병사단 본부", grp: "", idx: Some(1078) }, UnitSetup { id: "defender-2", side: Defender, item: 1, name: "제19연대 1대대", grp: "제19연대", idx: Some(598) }, UnitSetup { id: "defender-3", side: Defender, item: 1, name: "제19연대 2대대", grp: "제19연대", idx: Some(375) }, UnitSetup { id: "defender-4", side: Defender, item: 1, name: "제19연대 3대대", grp: "제19연대", idx: Some(698) }, UnitSetup { id: "defender-5", side: Defender, item: 2, name: "76mm 포병대대 1", grp: "", idx: Some(946) }] }, inputs: [TimedInput { at: 3, input: Order { side: Attacker, unit: "attacker-2", cmd: Move { to: 246 } } }, TimedInput { at: 3, input: Manual { unit: "attacker-2", on: true } }], duration: 90, end_reason: "resign", end_hash: "6c8d7a82573124aafa9a94d9c7704acd451451f0cc3e1c689c2f3cf20abac3f2" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    other_versions_are_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p rules-replay --test parse`

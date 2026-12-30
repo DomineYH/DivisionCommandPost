@@ -1,0 +1,10 @@
+$ flock /tmp/dcp-heavy.lock npm run typecheck  @ 2f5ba0662296ec44d50beb6f5f4099e012372937
+npm notice run pretypecheck
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run typecheck
+npm notice run next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+exit 0

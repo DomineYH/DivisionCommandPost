@@ -1,0 +1,27 @@
+npm notice run pree2e
+npm notice run npm run wasm
+npm notice run wasm
+npm notice run bash scripts/build-wasm.sh
+npm notice run e2e
+npm notice run playwright test replay.spec.ts
+[WebServer] npm notice run prebuild
+[WebServer] npm notice run npm run wasm
+[WebServer] npm notice run wasm
+[WebServer] npm notice run bash scripts/build-wasm.sh
+[WebServer] npm notice run build
+[WebServer] npm notice run next build
+[WebServer] npm notice run start
+[WebServer] npm notice run next start -p 3180 -H 127.0.0.1
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/replay.spec.ts:10:1 › RK-3: an ended battle opens from its result and replays from its record, with play, pause, speed, seek and the three views (6.8s)
+  ✓  2 [chromium] › e2e/replay.spec.ts:67:1 › F-2: playing to the end stops, and moving the bar back afterwards does not start playing again (5.6s)
+  ✓  3 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (End key) stops, and moving it back stays stopped (4.0s)
+  ✓  4 [chromium] › e2e/replay.spec.ts:88:3 › F-2: moving the bar to the end while playing (drag) stops, and moving it back stays stopped (4.0s)
+  ✓  5 [chromium] › e2e/replay.spec.ts:113:1 › a battle still in progress has no replay yet (414ms)
+  ✓  6 [chromium] › e2e/replay.spec.ts:118:1 › C7: a record of the old TypeScript engine does not play; the screen says why (#49) (548ms)
+  ✓  7 [chromium] › e2e/replay.spec.ts:131:1 › #78: a record whose end hash differs plays to the end with a warning that stays, and the bar still moves (3.9s)
+  ✓  8 [chromium] › e2e/replay.spec.ts:158:1 › at 375px wide the replay can be watched without sideways overflow (2.1s)
+
+  8 passed (35.0s)

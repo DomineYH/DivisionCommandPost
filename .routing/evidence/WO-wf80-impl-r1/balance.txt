@@ -1,0 +1,9 @@
+Sat Dec 26 16:00:15 KST 2026
+npm notice run balance
+npm notice run cargo run -q --release -p rules-core --example balance --
+warning: linker stderr: ignoring deprecated linker optimization setting "1"
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+exit 0
+Sat Dec 26 16:24:20 KST 2026

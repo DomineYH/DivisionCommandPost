@@ -1,0 +1,4 @@
+$ npm run lint  @ 2f5ba0662296ec44d50beb6f5f4099e012372937
+npm notice run lint
+npm notice run eslint .
+exit 0
