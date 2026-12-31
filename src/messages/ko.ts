@@ -2,6 +2,13 @@ export const ko = {
   app: { name: "사단 지휘소" },
   nav: { label: "화면 이동" },
   home: { title: "첫 화면" },
+  confirm: {
+    title: "이메일로 로그인",
+    note: "아래 단추를 누르면 이 브라우저에서 로그인한다.",
+    submit: "로그인",
+    used: "쓸 수 없는 링크다. 이미 썼거나 시간이 지났다. 첫 화면에서 새 링크를 받는다.",
+    toHome: "첫 화면으로",
+  },
   lobby: {
     title: "로비",
     tabsLabel: "방 찾기",

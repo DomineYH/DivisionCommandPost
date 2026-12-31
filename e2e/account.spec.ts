@@ -108,3 +108,30 @@ test("a signed-in user without a display name sees the name step on public scree
   await expect(page).toHaveURL("/leaderboard");
   await expect(h1(page)).toHaveText(t.name.title);
 });
+
+test("the e-mail link's value leaves the address at once and signs in only when the button is pressed", async ({ page }) => {
+  await page.goto("/auth/confirm#token_hash=e2e-hash-1&type=email");
+  await expect(h1(page)).toHaveText(ko.confirm.title);
+  const submit = page.getByRole("button", { name: ko.confirm.submit });
+  await expect(submit).toBeVisible();
+  await expect(page).toHaveURL("/auth/confirm");
+  expect(await page.content()).not.toContain("e2e-hash-1");
+  // 로그인됐다면 이 자리에 이름 정하기가 뜬다
+  await expect(h1(page)).toHaveText(ko.confirm.title);
+  await submit.click();
+  await expect(h1(page)).toHaveText(t.name.title);
+  await expect(page).toHaveURL("/lobby");
+  await saveName(page, "왜관");
+  await expect(h1(page)).toHaveText(ko.lobby.title);
+});
+
+test("a used e-mail link says so, and the screen without a link has nothing to press", async ({ page }) => {
+  await page.goto("/auth/confirm#token_hash=used&type=email");
+  await page.getByRole("button", { name: ko.confirm.submit }).click();
+  await expect(alert(page)).toHaveText(ko.confirm.used);
+  await page.reload();
+  await expect(page.getByText(ko.confirm.used)).toBeVisible();
+  await expect(page.getByRole("button", { name: ko.confirm.submit })).toHaveCount(0);
+  await page.getByRole("link", { name: ko.confirm.toHome }).click();
+  await expect(page.getByRole("heading", { name: t.signIn.title })).toBeVisible();
+});
