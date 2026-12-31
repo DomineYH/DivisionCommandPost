@@ -36,6 +36,8 @@ ref=${BASH_REMATCH[2]}
 export PGHOST=${BASH_REMATCH[3]} PGPORT=6543 PGDATABASE=postgres PGCONNECT_TIMEOUT=10
 export PGSSLMODE=verify-full PGSSLROOTCERT="$root/crates/server/certs/supabase-root-2021.crt"
 echo "   프로젝트 $ref, 호스트 $PGHOST"
+read -rp "   이 게임의 프로젝트가 맞으면 y: " answer
+[ "$answer" = y ] || die "멈췄다. 아무것도 바꾸지 않았다."
 
 read -rsp "2. DB 비밀번호(화면에 보이지 않는다): " admin
 echo

@@ -104,7 +104,7 @@ impl Db {
 /// Dropping it without `commit` closes the connection, and the server rolls back.
 pub struct Tx {
     client: Option<Client>,
-    /// A statement failed, or was given up before its answer.
+    /// A statement failed, or was given up before its answer. Nothing more is taken then.
     failed: bool,
     idle: Arc<Mutex<Vec<Client>>>,
     _slot: OwnedSemaphorePermit,
@@ -113,6 +113,9 @@ pub struct Tx {
 impl Tx {
     /// Without a named statement, which the pooler would lose.
     pub async fn query(&mut self, sql: &str, params: &[(&(dyn ToSql + Sync), Type)]) -> Result<Vec<Row>, DbError> {
+        if self.failed {
+            return Err(kind("aborted"));
+        }
         self.failed = true;
         let rows = self.client.as_ref().unwrap().query_typed(sql, params).await?;
         self.failed = false;

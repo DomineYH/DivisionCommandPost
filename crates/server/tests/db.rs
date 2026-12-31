@@ -131,8 +131,12 @@ async fn only_a_commit_keeps_and_the_role_has_the_rows_of_its_schema_only() {
 
     let mut tx = db.begin().await.unwrap();
     let brief = std::time::Duration::from_millis(50);
-    assert!(tokio::time::timeout(brief, tx.query("select pg_sleep(1)", &[])).await.is_err());
-    assert_eq!(tx.commit().await.err().unwrap().kind, "aborted", "given up");
+    let slow = "insert into game.t select 1 from pg_sleep(0.2)";
+    assert!(tokio::time::timeout(brief, tx.query(slow, &[])).await.is_err());
+    let next = tx.query("select 1", &[]).await;
+    let end = tx.commit().await;
+    assert_eq!(text(&db, count).await, "0", "given up");
+    assert_eq!((next.err().unwrap().kind, end.err().unwrap().kind), ("aborted", "aborted"));
 
     let mut tx = db.begin().await.unwrap();
     tx.query("insert into game.t values (1)", &[]).await.unwrap();
