@@ -50,6 +50,11 @@
   margin: 0;
 }
 
+.kind:has(input:disabled) {
+  color: var(--color-dim);
+  cursor: not-allowed;
+}
+
 .kind:has(input:checked) {
   border-color: var(--color-accent);
 }

@@ -28,7 +28,7 @@ export function ResultView({ ended }: { ended: EndedSync }) {
         </p>
         <Panel>
           <p className={styles.verdict}>{t.endReasons.void}</p>
-          <p>{t.voidReason}</p>
+          <p>{r.voidReason === "version" ? t.voidVersion : t.voidReason}</p>
           <p className={styles.note}>{t.voidNote}</p>
           <p className={styles.actions}>
             <Link href="/lobby" className={`${button.button} ${button.primary}`}>

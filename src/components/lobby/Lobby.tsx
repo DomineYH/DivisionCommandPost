@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { features } from "@/components/features";
 import { AutoMatch } from "@/components/lobby/AutoMatch";
 import { CreateRoom } from "@/components/lobby/CreateRoom";
 import { OpenRooms } from "@/components/lobby/OpenRooms";
@@ -14,6 +15,8 @@ import styles from "./lobby.module.css";
 
 const t = ko.lobby;
 
+const roomTab = (label: string) => (features.rooms ? { label } : { label: `${label} · ${ko.ui.soon}`, disabled: true });
+
 export function Lobby() {
   return (
     <div className={styles.lobby}>
@@ -22,12 +25,18 @@ export function Lobby() {
           label={t.tabsLabel}
           items={[
             { id: "create", label: t.tabs.create, panel: <CreateRoom /> },
-            { id: "code", label: t.tabs.code, panel: <JoinByCode /> },
-            { id: "open", label: t.tabs.open, panel: <OpenRooms /> },
+            { id: "code", ...roomTab(t.tabs.code), panel: <JoinByCode /> },
+            { id: "open", ...roomTab(t.tabs.open), panel: <OpenRooms /> },
           ]}
         />
       </Panel>
-      <AutoMatch />
+      {features.queue ? (
+        <AutoMatch />
+      ) : (
+        <Panel title={t.auto.title}>
+          <p>{ko.ui.soon}</p>
+        </Panel>
+      )}
     </div>
   );
 }

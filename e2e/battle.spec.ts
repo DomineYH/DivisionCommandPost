@@ -258,3 +258,26 @@ test("with a 3 s delay commands wait 3 s in the queue, then apply once and leave
   }
   await expect(panel(page).getByText(/명령이 반영되지 못했다/)).toHaveCount(0);
 });
+
+test("resigning asks first, by keyboard too: the battle waits while it asks, goes on when cancelled, and is a loss once confirmed", async ({ page }) => {
+  const r = t.resign;
+  await open(page, "/battle");
+  const pause = status(page).getByRole("button", { name: t.pause });
+  const opener = status(page).getByRole("button", { name: r.open, exact: true });
+  const dialog = page.getByRole("dialog", { name: r.title });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText(r.text)).toBeVisible();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: r.confirm })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: t.toResult }).click();
+  await expect(page.getByText(new RegExp(`· ${ko.result.endReasons.resign}$`))).toBeVisible();
+});
