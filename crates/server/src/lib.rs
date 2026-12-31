@@ -4,12 +4,13 @@ pub mod auth;
 pub mod config;
 pub mod db;
 pub mod log;
+mod name;
 pub mod store;
 
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{StatusCode, header::CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
-use axum::{Json, Router, middleware, routing::get};
+use axum::{Json, Router, middleware, routing::{get, put}};
 use db::{Db, DbError};
 use std::sync::Arc;
 
@@ -24,6 +25,7 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/version", get(version))
         .route("/api/health", get(health))
         .route("/api/me", get(account::me))
+        .route("/api/me/name", put(account::rename))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
         .with_state(Arc::new(App { db, keys }))

@@ -1,5 +1,6 @@
 //! What the tables of `game` hold for a user. Everything goes through a `User`, and a match through its lock (ADR 0002).
 use crate::db::{DbError, Tx, kind};
+use crate::name::Name;
 use rules_core::battle::Battle;
 use rules_core::data::SHIPPED;
 use rules_core::types::Side;
@@ -24,12 +25,31 @@ impl User {
         Ok(tx.query(sql, &[(&id, Type::UUID)]).await?.is_empty().then_some(User(id)))
     }
 
+    /// Lets one change of this user in at a time, to the end of `tx`. `false` if the user withdrew in the meantime.
+    /// Before the lock of a match, never after.
+    pub async fn lock(&self, tx: &mut Tx) -> Result<bool, DbError> {
+        let sql = "select pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))";
+        tx.query(sql, &[(&self.0, Type::UUID)]).await?;
+        Ok(User::enter(tx, self.0).await?.is_some())
+    }
+
     /// `Session` of the API.
     pub async fn session(&self, tx: &mut Tx) -> Result<Value, DbError> {
         let sql = "select display_name from game.profiles where user_id = $1";
         let rows = tx.query(sql, &[(&self.0, Type::UUID)]).await?;
         let name: Option<String> = rows.first().and_then(|r| r.get(0));
         Ok(json!({ "userId": self.0.to_string(), "displayName": name }))
+    }
+
+    /// `false` if someone else has the name.
+    pub async fn rename(&self, tx: &mut Tx, name: &Name) -> Result<bool, DbError> {
+        let sql = "insert into game.profiles (user_id, display_name, name_key) values ($1, $2, $3)
+            on conflict (user_id) do update set display_name = excluded.display_name, name_key = excluded.name_key";
+        let row = [(&self.0 as _, Type::UUID), (&name.shown as _, Type::TEXT), (&name.key as _, Type::TEXT)];
+        match tx.query(sql, &row).await {
+            Err(e) if e.sqlstate.as_deref() == Some("23505") => Ok(false),
+            r => r.map(|_| true),
+        }
     }
 
     /// `SavedLoadout[]` of the API, the oldest first.
