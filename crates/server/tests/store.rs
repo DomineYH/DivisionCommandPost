@@ -118,6 +118,20 @@ async fn the_browser_reaches_no_table_even_with_the_schema_opened() {
     }
 }
 
+/// A trigger runs its function without asking for the right to execute.
+#[tokio::test]
+async fn no_function_is_open_to_all_or_looks_names_up_in_the_callers_path() {
+    let sql = "select p.oid::regprocedure::text, coalesce('search_path=\"\"' = any (p.proconfig), false),
+            exists (select from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) where grantee = 0)
+        from pg_proc p where p.pronamespace = 'game'::regnamespace";
+    let functions = admin().await.query(sql, &[]).await.unwrap();
+    assert!(!functions.is_empty());
+    for f in &functions {
+        let (name, fixed, public): (String, bool, bool) = (f.get(0), f.get(1), f.get(2));
+        assert!(fixed && !public, "{name}: fixed path {fixed}, open to all {public}");
+    }
+}
+
 #[tokio::test]
 async fn a_loadout_is_seen_and_deleted_by_its_user_only() {
     let db = db();
@@ -199,6 +213,7 @@ async fn commands_are_counted_up_and_an_ended_match_stays() {
         format!("{end} 'time'"),
         format!("{end} 'time', end_minute = 0"),
         format!("{end} 'time', end_minute = 0, end_hash = 'x', end_side = 'attacker'"),
+        format!("{end} 'time', end_minute = 0, end_hash = 'x', rule_version = null, data_version = null"),
         format!("{end} 'resign', end_minute = 0, end_hash = 'x'"),
         "phase = 'ended', state = null, ended_at = now()".into(),
         "phase = 'ended', state = '\\x00', ended_at = now(), end_reason = 'void'".into(),

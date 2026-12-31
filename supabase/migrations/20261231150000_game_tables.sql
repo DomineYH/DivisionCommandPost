@@ -68,7 +68,7 @@ create table game.matches (
 -- 끝나지 않은 1인 대전은 한 사람에 하나
 create unique index matches_one_unfinished_solo on game.matches (coalesce(attacker_user_id, defender_user_id)) where kind = 'solo' and phase <> 'ended';
 
-create function game.keep_match() returns trigger language plpgsql as $$
+create function game.keep_match() returns trigger language plpgsql set search_path = '' as $$
 begin
   if old.phase = 'ended' then
     raise exception 'an ended match does not change' using errcode = 'check_violation';
@@ -78,6 +78,7 @@ begin
   end if;
   return new;
 end $$;
+revoke execute on function game.keep_match() from public;
 create trigger keep_match before update on game.matches for each row execute function game.keep_match();
 
 -- 원본: matches의 seed와 setup, 그리고 이것으로 전투를 다시 만든다
