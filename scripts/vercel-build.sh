@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# The build command of Vercel (`vercel.json`). Its machine has neither the wasm target nor the wasm-bindgen CLI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
