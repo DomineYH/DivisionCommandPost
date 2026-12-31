@@ -2,13 +2,13 @@
 
 use rules_core::battle::{Setup, SideSetup, UnitSetup};
 use rules_core::canon::{Canon, sha256_hex};
-use rules_core::data::DataSet;
+use rules_core::data::{DataSet, SHIPPED};
 use rules_core::deploy::build_roster;
 use rules_core::replay::{Command, Input, TimedInput};
-use rules_core::save::RULE_VERSION;
+use rules_core::save::{RULE_VERSION, STATE_FORMAT};
 use rules_core::state::{Commander, Hex};
 use rules_core::types::{MapId, Nation, NationId, RawMap, Side};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 /// The names that replays and the API use.
@@ -54,6 +54,11 @@ pub fn data_version(data: &DataSet) -> String {
     let mut bytes = Vec::new();
     data.put(&mut bytes);
     sha256_hex(&bytes)
+}
+
+/// What the server and the browser compare: the rules, the data and the state format that this build carries.
+pub fn versions_json() -> String {
+    json!({ "rule": RULE_VERSION, "data": data_version(SHIPPED), "stateFormat": STATE_FORMAT }).to_string()
 }
 
 pub fn parse(data: &DataSet, json: &str) -> Result<Replay, ParseError> {

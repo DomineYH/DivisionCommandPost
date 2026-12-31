@@ -9,13 +9,8 @@ pub mod replay;
 
 use names::Fail;
 use rules_core::data::SHIPPED;
-use rules_core::save::{RULE_VERSION, STATE_FORMAT};
-use serde_json::json;
+pub use rules_replay::versions_json;
 use wasm_bindgen::prelude::wasm_bindgen;
-
-pub fn versions_json() -> String {
-    json!({ "rule": RULE_VERSION, "data": rules_replay::data_version(SHIPPED), "stateFormat": STATE_FORMAT }).to_string()
-}
 
 #[wasm_bindgen]
 pub fn versions() -> String {

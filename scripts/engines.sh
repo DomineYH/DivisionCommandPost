@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 # exist there, so product code that reaches for them, by whatever function, does not compile. The first line cannot tell,
 # because the tests of the core turn the data on for the whole workspace.
 cargo clippy -q --workspace --all-targets
-cargo clippy -q --workspace --target wasm32-unknown-unknown
+cargo clippy -q -p rules-core -p rules-replay -p rules-wasm --target wasm32-unknown-unknown
 if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
   echo "engines: forbidden construct in crates/core/src" >&2
   exit 1
