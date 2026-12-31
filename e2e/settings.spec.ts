@@ -175,6 +175,28 @@ test("a withdrawal that fails after its window was closed says so on the card, a
   await expect(page).toHaveURL("/");
 });
 
+test("a failure that was seen in the withdrawal window does not come up again on the card", async ({ page }) => {
+  await page.addInitScript(() => {
+    const remove = Map.prototype.delete;
+    Map.prototype.delete = function (this: Map<unknown, unknown>, key: unknown) {
+      const v = this.get(key);
+      if (v && typeof v === "object" && "loadouts" in v) throw new Error("e2e: withdrawal failed");
+      return remove.call(this, key);
+    };
+  });
+  const a = t.accountCard;
+  await page.goto("/settings");
+  const dialog = page.getByRole("dialog", { name: a.withdraw });
+  for (const close of [() => dialog.getByRole("button", { name: a.cancel }).click(), () => page.keyboard.press("Escape")]) {
+    await page.getByRole("button", { name: a.withdraw, exact: true }).click();
+    await dialog.getByRole("button", { name: a.confirm }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(t.errorGeneric);
+    await close();
+    await expect(dialog).toBeHidden();
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
+
 // 3: 설정에는 내 전적 한 줄과 순위표로 가는 길만 둔다(전체 표는 순위표 화면)
 test("settings shows my record as one summary line with a link to the leaderboards", async ({ page }) => {
   const l = ko.leaderboard;
