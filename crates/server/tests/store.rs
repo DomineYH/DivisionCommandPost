@@ -201,11 +201,14 @@ async fn commands_are_counted_up_and_an_ended_match_stays() {
         format!("{end} 'time', end_minute = 0, end_hash = 'x', end_side = 'attacker'"),
         format!("{end} 'resign', end_minute = 0, end_hash = 'x'"),
         "phase = 'ended', state = null, ended_at = now()".into(),
+        "phase = 'ended', state = '\\x00', ended_at = now(), end_reason = 'void'".into(),
+        "phase = 'ended', state = null, ended_at = now(), end_reason = 'void', data_version = null".into(),
         "end_reason = 'time'".into(),
         "end_hash = 'x'".into(),
         "end_minute = 1".into(),
         "rule_version = null".into(),
         "rule_version = null, data_version = null".into(),
+        "attacker_user_id = null".into(),
     ] {
         assert_eq!(run(&db, &set(&bad)).await, refused("23514"), "{bad}");
     }
