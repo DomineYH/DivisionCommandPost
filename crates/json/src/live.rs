@@ -63,6 +63,27 @@ impl Live {
         })
     }
 
+    /// A battle that `state` saved, going on with nothing told yet.
+    pub fn resume(map: &str, state: &[u8]) -> Result<Live, Fail> {
+        let map = find(&rules_replay::MAPS, map, "map")?;
+        let b = Battle::restore(SHIPPED, map, state).map_err(|_| "state")?;
+        let scn = &SHIPPED.scenarios[map as usize];
+        let shown = SIDES.map(|side| Shown { sight: b.state().sight[side as usize].clone(), t: b.state().t });
+        Ok(Live {
+            cols: b.map().raw.cols,
+            sunset: (scn.nf as i32 - scn.start as i32).rem_euclid(24) * 60,
+            b,
+            shown,
+            events: Default::default(),
+            ai: Vec::new(),
+            log: Vec::new(),
+        })
+    }
+
+    pub fn save(&self) -> Vec<u8> {
+        self.b.save()
+    }
+
     pub fn minute(&self) -> i32 {
         self.b.minute()
     }
