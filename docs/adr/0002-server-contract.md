@@ -270,9 +270,9 @@ PRD는 이 결정에 맞춰 고쳤다.
 | `profiles` | `user_id` | `display_name`(비면 아직 정하지 않았거나 탈퇴), `name_key`(비교용 소문자, 유일), `created_at`, `withdrawn_at`. `auth.users`를 따라 지워지지 않게 외래 열쇠를 걸지 않는다. 이메일은 두지 않는다 |
 | `loadouts` | `id` | `user_id`, `name`(30자까지), `faction`, `units`(JSON), `created_at` |
 | `matches` | `id`(무작위 UUID) | 아래 6.2 |
-| `match_inputs` | `match_id, seq` | `at`(게임 분), `input`(`ReplayInput`의 JSON). **원본**: 시드, 편성, 배치와 이것만 있으면 전투를 다시 만든다 |
+| `match_inputs` | `match_id, seq` | `at`(게임 분), `input`(`ReplayInput`에서 `at`과 `order`를 뺀 JSON. `seq`가 `order`다). **원본**: 시드, 편성, 배치와 이것만 있으면 전투를 다시 만든다 |
 | `match_orders` | `match_id, seq` | `at`, `side`, `unit_id`, `issuer`, `command`, `hex`, `reason`(사유 코드. 문장은 응답을 만들 때 붙인다). 리플레이의 표시용 명령과 AI 기록에 함께 쓴다 |
-| `match_events` | `match_id, side, seq` | `at`, `event`. 진영마다 번호가 따로다(`types.ts:97`). 전투가 끝나면 지운다 |
+| `match_events` | `match_id, side, seq` | `at`, `event`(`BattleEvent`에서 `seq`와 `at`을 뺀 JSON). 진영마다 번호가 따로다(`types.ts:97`). 전투가 끝나면 지운다 |
 | `command_receipts` | `match_id, side, command_id` | `accepted`, `reason`. 전투 줄과 함께 남긴다(4.4) |
 | `results` | `match_id, side` | `user_id`, `board`, `board_season`(`2026-4`), `ended_at`, `verdict`, `points`, `end_reason`, 양측 점수와 손실, 내 진영과 상대 진영, `opponent_user_id`(비면 내장 AI), `rank_before`, `rank_after`. 사람 진영마다 한 줄. 내 전적과 순위표가 이 표만 읽는다 |
 
@@ -287,15 +287,23 @@ PRD는 이 결정에 맞춰 고쳤다.
 | `rule_version`, `data_version` | 부대를 만든 때의 판(결정 5). 편성 단계에서는 비어 있다 |
 | `seed` | 32비트 난수. 만들 때 서버가 뽑는다. 전투가 끝나기 전에는 어떤 응답에도 싣지 않는다 |
 | `phase` | `loadout`, `deploy`, `battle`, `ended` |
-| `setup` | 진영마다 진영 ID, 편성, 부대 목록과 놓은 칸, 시작 때의 지휘 방식 |
+| `setup` | `Replay`의 `sides`와 `commanders` 모양 그대로: 진영마다 진영 ID, 편성, 놓은 칸, 시작 때의 지휘 방식. 표시 이름은 넣지 않는다(2.3). 부대 목록은 두지 않는다: 같은 데이터 판이면 편성에서 늘 같은 목록이 나온다 |
 | `modes` | 지금의 지휘 방식 |
 | `deploy_turn`, `deploy_since` | 배치할 차례인 진영과 그 차례가 시작된 시각 |
 | `anchor_at`, `anchor_milli`, `speed`, `paused` | 결정 3 |
 | `minute` | 상태가 가리키는 게임 분 |
 | `state` | 코어의 `save` 바이트를 압축(deflate)한 것. 끝나면 비운다 |
-| `links` | 공격 중인 부대와 접촉 번호의 연결(`battle.ts:140-141`의 `attackContacts`). 코어 상태에 없는 유일한 전투 자료다 |
+| `links` | 공격 중인 부대와 접촉 번호의 연결(`battle.ts:140-141`의 `attackContacts`). 진영마다 `[부대, 접촉]`의 배열이다: 코어 경계가 적힌 순서대로 다시 겨누는데 `jsonb` 객체는 열쇠의 순서를 지키지 않는다. 코어 상태에 없는 유일한 전투 자료다 |
 | `rev`, `command_count` | 저장할 때마다 1씩 오르는 번호, 상한에 견주는 명령의 수(결정 9) |
-| `end_reason`, `end_side`, `end_minute`, `ended_at`, `end_hash` | 끝난 뒤에만 있다. 무효면 `end_hash`는 비어 있다. `Replay`의 `end`, `duration`, `endHash`가 된다 |
+| `end_reason`, `end_side`, `end_minute`, `ended_at`, `end_hash` | 끝난 뒤에만 있다. 무효면 `end_minute`와 `end_hash`는 비어 있고, 멈춘 분은 `minute`에 남는다. `end_side`는 기권과 몰수에만 있다. `Replay`의 `end`, `duration`, `endHash`가 된다 |
+
+DB가 지키는 것(#104, `supabase/migrations/20261231150000_game_tables.sql`):
+
+- **끝난 전투의 줄은 어떤 열도 바뀌지 않고, `command_count`는 줄지 않는다**(트리거). 그래서 끝은 `UPDATE` 한 문장으로 쓴다: 상태 비우기, 끝난 값, `command_count`, `rev`를 함께.
+- 끝난 값과 두 판이 있어야 할 때와 없어야 할 때, 1인 대전은 사람이 정확히 하나라는 것(`CHECK`).
+- 서버의 역할은 `match_inputs`, `match_orders`, `command_receipts`에 더하기만 하고 `matches`, `results`, `profiles`의 줄을 지우지 못한다. 전투를 지우면 딸린 줄이 함께 지워지는데, 그것은 표의 주인만 한다.
+- 접수 기록의 ID는 64자까지다. 서버는 넘는 ID를 `invalid_request`로 거부한다.
+- 명령 상한과 전투 길이는 DB에 두지 않는다. 값의 원본은 서버와 코어다.
 
 ### 6.3 크기
 
@@ -402,7 +410,7 @@ Playwright ─ next start ─ (/api/* 넘김) ─ Rust 서버(127.0.0.1) ─ sup
 | 무엇 | 어디서 |
 | --- | --- |
 | Vercel 빌드에서 WASM 만들기, WAF 규칙의 동작 | #103에서 Preview로 확인한다. 거기서 정한 것: 경로는 `vercel.json`의 rewrite 하나로 모으고, DB 접속은 함수 인스턴스마다 많아야 4개다(#106에서 다시 잰다) |
-| 표와 색인의 SQL, 역할과 권한의 정확한 이름 | #104 |
+| 표와 색인의 SQL, 역할과 권한의 정확한 이름 | #104에서 정했다: `supabase/migrations/`의 SQL이고, 이 문서와 다르게 정한 것은 6.1과 6.2에 적었다. 순위표용 색인은 두지 않는다(결과 4,000줄에서 색인 없이 4 ms) |
 | `auth.users`를 DB 함수로 같은 트랜잭션에서 지울 수 있는지. 안 되면 멈추고 절차를 다시 정한다 | #105 |
 | 실제 서버의 따라잡기 시간(요청 1초, 계산 0.7초)과 보통 `sync`(200 ms). 넘으면 멈추고 사용자에게 묻는다 | #106 |
 | 죽은 함수의 트랜잭션이 풀러를 거쳐 되돌려지는지, 한 판 뒤의 표 크기 | #106 |
