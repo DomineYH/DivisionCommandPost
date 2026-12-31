@@ -11,7 +11,7 @@ const WEEK = 7 * 24 * 3_600_000;
 const NO_SCORE = { objectives: 0, enemyLosses: 0 }, NO_LOSS = { strengthLost: 0, unitsDestroyed: 0 };
 const VOID = {
   phase: "ended",
-  result: { endReason: "void", standing: null, score: { mine: NO_SCORE, enemy: NO_SCORE }, losses: { mine: NO_LOSS, enemy: NO_LOSS } },
+  result: { endReason: "void", voidReason: "setup", standing: null, score: { mine: NO_SCORE, enemy: NO_SCORE }, losses: { mine: NO_LOSS, enemy: NO_LOSS } },
 };
 
 const code = (p: Promise<unknown>) => p.then(() => "resolved", (e) => (e instanceof ApiError ? e.code : e));
@@ -133,7 +133,7 @@ test("resigning during deploy is still refused, and in battle it is still the ca
   expect(await code(a.resign(matchId))).toBe("wrong_phase");
   clock.advance(2 * LIMIT);
   await a.resign(matchId);
-  expect(await a.sync(matchId)).toMatchObject({ phase: "ended", result: { endReason: "resign", verdict: "loss" } });
+  expect(await a.sync(matchId)).toMatchObject({ phase: "ended", result: { endReason: "resign", voidReason: null, verdict: "loss" } });
 });
 
 // 상대의 두 번째 제출과 나가기의 경합: 화면은 아직 편성 단계로 알고 있다
@@ -174,4 +174,10 @@ test("leaving the loadout while it is still open is void, and once the match has
   await a.resign(matchId, { during: "loadout" });
   for (const api of [a, b]) expect(await api.sync(matchId)).toMatchObject(VOID);
   expect(await code(b.resign(matchId, { during: "loadout" }))).toBe("match_ended");
+});
+
+test("a match without a room is of the real server only", async () => {
+  const api = new FakeServer({ clock: new ManualClock(START), delaySec: 0 }).clientFor("user-a" as UserId);
+  const settings = { mapId: "dabu" as MapId, season: "summer", speed: 1, credits: 100, sides: "host_attacker" } as const;
+  expect(await code(api.createSolo(settings))).toBe("unavailable");
 });

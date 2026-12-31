@@ -136,6 +136,7 @@ export function serverApi(): GameApi {
     enterQueue: notYet,
     leaveQueue: notYet,
     queueStatus: notYet,
+    createSolo: notYet,
     submitLoadout: notYet,
     submitDeploy: notYet,
     sync: notYet,

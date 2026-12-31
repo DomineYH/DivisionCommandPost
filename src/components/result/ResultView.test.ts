@@ -7,6 +7,7 @@ import { ResultView } from "@/components/result/ResultView";
 const base: MatchResult = {
   verdict: "draw",
   endReason: "time",
+  voidReason: null,
   score: { mine: { objectives: 3, enemyLosses: 2, bonus: 0 }, enemy: { objectives: 2, enemyLosses: 2, bonus: 0 } },
   losses: { mine: { strengthLost: 1940, unitsDestroyed: 2 }, enemy: { strengthLost: 2610, unitsDestroyed: 4 } },
   standing: { board: "pvp", pointsGained: 1, rankBefore: 14, rankAfter: 11, counted: true },
@@ -72,7 +73,7 @@ describe("결과 화면", () => {
 
   test("무효로 끝난 경기는 판정·점수·손실·리플레이 없이 무효라는 사실과 까닭, 로비로 가는 길을 보인다", () => {
     const none = { objectives: 0, enemyLosses: 0, bonus: 0 }, lost = { strengthLost: 0, unitsDestroyed: 0 };
-    const html = render({ verdict: "draw", endReason: "void", score: { mine: none, enemy: none }, losses: { mine: lost, enemy: lost }, standing: null });
+    const html = render({ verdict: "draw", endReason: "void", voidReason: "setup", score: { mine: none, enemy: none }, losses: { mine: lost, enemy: lost }, standing: null });
     const s = text(html);
     expect(s).toContain("다부동 · 순위전");
     expect(s).toContain("무효");

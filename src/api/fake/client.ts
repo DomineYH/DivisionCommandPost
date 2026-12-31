@@ -130,6 +130,10 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
     leaveQueue: () => rooms.leaveQueue(srv, auth()),
     queueStatus: () => rooms.queueStatus(srv, auth()),
 
+    // 가짜 서버의 1인 대전은 방을 거친다
+    createSolo() {
+      throw new ApiError("unavailable", "not_yet");
+    },
     submitLoadout(matchId, req) {
       const { m, side, userId } = matchFor(matchId, req?.as);
       rooms.submitLoadout(srv, m, side, userId, req);
