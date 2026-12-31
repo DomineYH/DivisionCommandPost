@@ -27,6 +27,10 @@ fn refused(code: &str) -> Result<(), Option<String>> {
     Err(Some(code.into()))
 }
 
+async fn enter(db: &Db, id: Uuid) -> User {
+    User::enter(&mut db.begin().await.unwrap(), id).await.unwrap().unwrap()
+}
+
 async fn user(db: &Db) -> Uuid {
     let mut tx = db.begin().await.unwrap();
     let sql = "insert into game.profiles (user_id) values (gen_random_uuid()) returning user_id";
@@ -135,14 +139,15 @@ async fn no_function_is_open_to_all_or_looks_names_up_in_the_callers_path() {
 #[tokio::test]
 async fn a_loadout_is_seen_and_deleted_by_its_user_only() {
     let db = db();
-    let (mine, other) = (User(user(&db).await), User(user(&db).await));
+    let id = user(&db).await;
+    let (mine, other) = (enter(&db, id).await, enter(&db, user(&db).await).await);
     let units = json!([{ "typeId": "rok-reg", "count": 2 }]);
     let mut tx = db.begin().await.unwrap();
     let sql = "insert into game.loadouts (user_id, name, faction, units, created_at)
         values ($1, $2, 'rok', $3, now() + $4 * interval '1 second') returning id::text";
     let mut saved = Vec::new();
     for (name, second) in [("첫 편성", 0), ("다음 편성", 1)] {
-        let row = [(&mine.0 as _, Type::UUID), (&name as _, Type::TEXT), (&units as _, Type::JSONB), (&second as _, Type::INT4)];
+        let row = [(&id as _, Type::UUID), (&name as _, Type::TEXT), (&units as _, Type::JSONB), (&second as _, Type::INT4)];
         let id: String = tx.query(sql, &row).await.unwrap()[0].get(0);
         saved.push(json!({ "id": id, "name": name, "faction": "rok", "units": units }));
     }
@@ -158,9 +163,10 @@ async fn a_loadout_is_seen_and_deleted_by_its_user_only() {
 #[tokio::test]
 async fn a_match_is_locked_by_its_players_only() {
     let db = db();
-    let (mine, rival, other) = (User(user(&db).await), User(user(&db).await), User(user(&db).await));
-    let id = battle(&db, mine.0, SERVED, 0).await;
-    run(&db, &format!("update game.matches set kind = 'friendly', defender_user_id = '{}' where id = '{id}'", rival.0)).await.unwrap();
+    let (a, b) = (user(&db).await, user(&db).await);
+    let (mine, rival, other) = (enter(&db, a).await, enter(&db, b).await, enter(&db, user(&db).await).await);
+    let id = battle(&db, a, SERVED, 0).await;
+    run(&db, &format!("update game.matches set kind = 'friendly', defender_user_id = '{b}' where id = '{id}'")).await.unwrap();
     let mut tx = db.begin().await.unwrap();
     assert_eq!(rival.lock_match(&mut tx, id).await.unwrap().unwrap().side, Side::Defender);
     assert_eq!(mine.lock_match(&mut tx, id).await.unwrap().unwrap().side, Side::Attacker);
@@ -184,8 +190,9 @@ async fn without_its_snapshot_a_battle_is_the_same() {
             if minute == r.duration {
                 assert_eq!(want, r.end_hash);
             }
-            let u = User(user(&db).await);
-            let id = battle(&db, u.0, json, minute).await;
+            let who = user(&db).await;
+            let u = enter(&db, who).await;
+            let id = battle(&db, who, json, minute).await;
             let mut tx = db.begin().await.unwrap();
             let m = u.lock_match(&mut tx, id).await.unwrap().unwrap();
             for what in ["state = '\\x00'", "state = null"] {

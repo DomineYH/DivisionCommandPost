@@ -1,5 +1,5 @@
 //! The one Vercel function: every `/api/*` request comes here (`vercel.json`).
-use game_server::{config::Config, db, log, router};
+use game_server::{auth::Keys, config::Config, db, log, router};
 use tower::ServiceBuilder;
 use vercel_runtime::{Error, axum::VercelLayer};
 
@@ -13,7 +13,7 @@ fn config(get: impl Fn(&str) -> Option<String>) -> Result<Config, &'static str> 
 async fn main() -> Result<(), Error> {
     log::hide_panics();
     let config = config(|name| std::env::var(name).ok()).map_err(|name| format!("bad or missing {name}"))?;
-    let app = router(db::Db::new(config.database, db::SUPABASE_ROOT)?);
+    let app = router(db::Db::new(config.database, db::SUPABASE_ROOT)?, Keys::new(config.issuer)?);
     vercel_runtime::run(ServiceBuilder::new().layer(VercelLayer::new()).service(app)).await
 }
 

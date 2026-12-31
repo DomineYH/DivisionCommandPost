@@ -1,3 +1,7 @@
+#[path = "kit/call.rs"]
+mod call;
+#[path = "kit/issuer.rs"]
+mod issuer;
 mod kit;
 
 use axum::{Router, middleware, routing::get};
@@ -10,9 +14,14 @@ fn db() -> Db {
     Db::new("postgresql://hunter2:hunter2@127.0.0.1:1/hunter2".parse().unwrap(), SUPABASE_ROOT).unwrap()
 }
 
+/// Nobody is asked for keys here.
+fn keys() -> game_server::auth::Keys {
+    game_server::auth::Keys::new("http://127.0.0.1:1/auth/v1".into()).unwrap()
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn version_answers_what_the_browser_core_says() {
-    let got = ask(router(db()), &["/api/version", "/api/none"]).await;
+    let got = ask(router(db(), keys()), &["/api/version", "/api/none"]).await;
     assert!(got[0].starts_with("HTTP/1.1 200"), "{}", got[0]);
     assert!(got[0].contains("content-type: application/json\r\n"), "{}", got[0]);
     assert!(got[0].ends_with(&format!("\r\n\r\n{}", rules_replay::versions_json())), "{}", got[0]);
@@ -36,7 +45,8 @@ async fn a_request_leaves_one_line_without_what_was_sent_and_a_panic_is_an_answe
         assert!(out.status.success(), "{text}");
         assert!(!text.contains("hunter2"), "{text}");
         let lines: Vec<serde_json::Value> = text.lines().filter_map(|l| serde_json::from_str(&l[l.find('{')?..]).ok()).collect();
-        assert_eq!(lines.len(), 5, "{text}");
+        assert!(!text.contains('@'), "{text}");
+        assert_eq!(lines.len(), 7, "{text}");
         assert_eq!((&lines[0]["method"], &lines[0]["route"]), (&"GET".into(), &"/ok/{id}".into()));
         assert_eq!((&lines[0]["status"], &lines[0]["rule"]), (&200.into(), &"core-4".into()));
         assert!(lines[0]["ms"].is_u64());
@@ -44,6 +54,7 @@ async fn a_request_leaves_one_line_without_what_was_sent_and_a_panic_is_an_answe
         assert_eq!((&lines[2]["status"], &lines[2]["code"]), (&503.into(), &"unavailable".into()));
         assert_eq!(lines[3], serde_json::json!({ "db": "connection", "sqlstate": null }));
         assert_eq!((&lines[4]["route"], &lines[4]["code"]), (&"/api/health".into(), &"unavailable".into()));
+        assert_eq!((&lines[6]["route"], &lines[6]["code"]), (&"/api/me".into(), &"unavailable".into()));
         return;
     }
     log::hide_panics();
@@ -54,6 +65,13 @@ async fn a_request_leaves_one_line_without_what_was_sent_and_a_panic_is_an_answe
     let got = ask(app, &["/ok/hunter2?token=hunter2", "/panic"]).await;
     assert!(got[0].starts_with("HTTP/1.1 200"), "{}", got[0]);
     assert!(got[1].starts_with("HTTP/1.1 503") && got[1].ends_with(r#"{"code":"unavailable"}"#), "{}", got[1]);
-    let got = ask(router(db()), &["/api/health"]).await;
+    let got = ask(router(db(), keys()), &["/api/health"]).await;
     assert!(got[0].starts_with("HTTP/1.1 503") && got[0].ends_with(r#"{"code":"unavailable"}"#), "{}", got[0]);
+    // A token that passes, with an e-mail in it.
+    let key = issuer::Signer::new("a");
+    let issuer = issuer::Issuer::new(&[&key]).await;
+    let mut claims = issuer.claims("6f1c1f0e-3a52-4c53-9b8e-2f5a1f1d7c11");
+    claims["email"] = "hunter2@example.com".into();
+    let got = call::call(&router(db(), issuer.keys()), Some(&key.sign(&claims)), "GET", "/api/me?hunter2", "").await;
+    assert_eq!(got, (503, serde_json::json!({ "code": "unavailable" })));
 }

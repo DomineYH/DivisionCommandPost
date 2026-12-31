@@ -1,27 +1,41 @@
 //! The game API as a router. The Vercel function (`api/index.rs`) and the test server only start it.
+mod account;
+pub mod auth;
 pub mod config;
 pub mod db;
 pub mod log;
 pub mod store;
 
-use axum::extract::State;
+use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{StatusCode, header::CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router, middleware, routing::get};
 use db::{Db, DbError};
 use std::sync::Arc;
 
-pub fn router(db: Db) -> Router {
+/// What the requests share.
+pub struct App {
+    pub db: Db,
+    pub keys: auth::Keys,
+}
+
+pub fn router(db: Db, keys: auth::Keys) -> Router {
     Router::new()
         .route("/api/version", get(version))
         .route("/api/health", get(health))
+        .route("/api/me", get(account::me))
+        .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
-        .with_state(Arc::new(db))
+        .with_state(Arc::new(App { db, keys }))
 }
 
 /// A refusal: a `code` of `ApiErrorCode` (`src/api/types.ts`), and nothing of what went wrong inside.
 #[derive(Clone, Copy)]
 pub struct Refusal(pub StatusCode, pub &'static str);
+
+pub const UNAUTHENTICATED: Refusal = Refusal(StatusCode::UNAUTHORIZED, "unauthenticated");
+pub const UNAVAILABLE: Refusal = Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable");
+pub const INVALID: Refusal = Refusal(StatusCode::BAD_REQUEST, "invalid_request");
 
 impl IntoResponse for Refusal {
     fn into_response(self) -> Response {
@@ -34,7 +48,7 @@ impl IntoResponse for Refusal {
 impl From<DbError> for Refusal {
     fn from(e: DbError) -> Self {
         log::line(serde_json::json!({ "db": e.kind, "sqlstate": e.sqlstate }));
-        Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable")
+        UNAVAILABLE
     }
 }
 
@@ -43,8 +57,8 @@ async fn version() -> impl IntoResponse {
 }
 
 /// Whether a transaction reaches the database. Why not is in the log only.
-async fn health(State(db): State<Arc<Db>>) -> Result<StatusCode, Refusal> {
-    let mut tx = db.begin().await?;
+async fn health(State(app): State<Arc<App>>) -> Result<StatusCode, Refusal> {
+    let mut tx = app.db.begin().await?;
     tx.query("select 1", &[]).await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)

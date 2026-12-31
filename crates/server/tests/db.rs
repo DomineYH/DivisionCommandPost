@@ -20,6 +20,11 @@ async fn text(db: &Db, sql: &str) -> String {
     v
 }
 
+/// Nobody is asked for keys here.
+fn keys() -> game_server::auth::Keys {
+    game_server::auth::Keys::new("http://127.0.0.1:1/auth/v1".into()).unwrap()
+}
+
 #[tokio::test]
 async fn the_role_queries_over_tls() {
     let db = db();
@@ -32,7 +37,7 @@ async fn the_role_queries_over_tls() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn health_answers_without_a_body() {
-    let got = kit::ask(router(db()), &["/api/health"]).await;
+    let got = kit::ask(router(db(), keys()), &["/api/health"]).await;
     assert!(got[0].starts_with("HTTP/1.1 204") && got[0].ends_with("\r\n\r\n"), "{}", got[0]);
 }
 
