@@ -9,8 +9,8 @@ use rules_core::fx::{Fx, round_div};
 use rules_core::hex::{self, prep_map};
 use rules_core::state::Hex;
 use rules_core::types::{MapId, NationId, Side};
-use rules_wasm::data::*;
-use rules_wasm::names::narrow;
+use rules_json::data::*;
+use rules_json::names::narrow;
 use serde_json::{Value, json};
 
 #[test]

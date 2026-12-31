@@ -2,8 +2,8 @@
 //! same calls of the WASM build, `scripts/engines.sh` compares the two.
 
 use rules_core::canon::sha256_hex;
-use rules_wasm::live::Live;
-use rules_wasm::replay::Replay;
+use rules_json::live::Live;
+use rules_json::replay::Replay;
 use serde_json::{Value, json};
 
 const SIDES: [&str; 2] = ["attacker", "defender"];

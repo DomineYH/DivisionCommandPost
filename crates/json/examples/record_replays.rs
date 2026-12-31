@@ -5,8 +5,8 @@
 mod kit;
 
 use kit::{at, json, links, maybe, order, record};
-use rules_wasm::data::{ai_pick, auto_deploy, build_roster_json, data_json, deploy_units_json, nation};
-use rules_wasm::live::Live;
+use rules_json::data::{ai_pick, auto_deploy, build_roster_json, data_json, deploy_units_json, nation};
+use rules_json::live::Live;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 

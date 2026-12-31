@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 node scripts/gen-core-data.mjs
 node scripts/stat-table.ts --write
 bash scripts/build-wasm.sh
-cargo run -q --release -p rules-wasm --example record_replays
+cargo run -q --release -p rules-json --example record_replays
 # Only the test that records: others in the file hold the old end hashes until someone has read the new ones.
 UPDATE_CORE_FIXTURES=1 npx vitest run src/api/replay.test.ts -t "the fixed record of a served battle"
 hashes=$(cargo run -q --release -p rules-core --example core_hashes fixed)

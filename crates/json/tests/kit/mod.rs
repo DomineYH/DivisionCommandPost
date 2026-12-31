@@ -1,8 +1,8 @@
 //! Small battles through the boundary, as JSON in and JSON out.
 #![allow(dead_code)]
 
-use rules_wasm::data;
-use rules_wasm::live::Live;
+use rules_json::data;
+use rules_json::live::Live;
 use serde_json::{Value, json};
 
 pub const COLS: i32 = 44;
@@ -104,7 +104,7 @@ pub fn attack(b: &mut Live, side: &str, unit: &str, contact: &str) {
 
 /// What a replay records of a battle that the server ended now for `reason`.
 pub fn record(setup: &Value, b: &Live, reason: &str) -> Value {
-    let versions = json(&rules_wasm::versions_json());
+    let versions = json(&rules_replay::versions_json());
     let mut r = setup.clone();
     r["matchId"] = "recorded".into();
     r["season"] = "summer".into();

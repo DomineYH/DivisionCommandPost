@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 # because the tests of the core turn the data on for the whole workspace. The server does not build for wasm, so the build of
 # the function alone guards it.
 cargo clippy -q --workspace --all-targets
-cargo clippy -q -p rules-core -p rules-replay -p rules-wasm --target wasm32-unknown-unknown
+cargo clippy -q -p rules-core -p rules-json -p rules-replay -p rules-wasm --target wasm32-unknown-unknown
 cargo check -q --bin index
 if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
   echo "engines: forbidden construct in crates/core/src" >&2
@@ -39,7 +39,7 @@ fi
 echo "engines: native and WASM hashes match"
 
 cargo build -q --release -p rules-replay
-cargo build -q --release -p rules-wasm --example boundary_hashes
+cargo build -q --release -p rules-json --example boundary_hashes
 for replay in crates/replay/fixtures/*.json; do
   # Fails by itself if the end hash is not the one in the file.
   native=$(target/release/rules-replay hash "$replay")

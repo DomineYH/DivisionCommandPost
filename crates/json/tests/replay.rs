@@ -6,7 +6,7 @@ use kit::*;
 use rules_core::battle::Battle;
 use rules_core::data::SHIPPED;
 use rules_core::types::SIDES;
-use rules_wasm::replay::Replay;
+use rules_json::replay::Replay;
 use serde_json::{Value, json};
 
 const DABU: &str = include_str!("../../replay/fixtures/replay-dabu-core-4.json");

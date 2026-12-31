@@ -5,8 +5,8 @@ mod kit;
 use kit::*;
 use rules_core::battle::Battle;
 use rules_core::data::SHIPPED;
-use rules_wasm::live::Live;
-use rules_wasm::replay::Replay;
+use rules_json::live::Live;
+use rules_json::replay::Replay;
 use serde_json::json;
 
 const SIDES: [&str; 2] = ["attacker", "defender"];

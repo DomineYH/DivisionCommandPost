@@ -1,15 +1,11 @@
-//! The WASM boundary of the rules core. Plain functions and types in the modules build the values, so native tests see them
-//! too; the exported ones only call them. Values cross as JSON with integers, state as bytes, hashes as hexadecimal text.
-//! An argument that is not taken throws its name (`names::Fail`).
+//! The WASM boundary of the rules core. The exported functions only call those of `rules_json`, which native tests and the
+//! server see too. Values cross as JSON with integers, state as bytes, hashes as hexadecimal text. An argument that is not
+//! taken throws its name (`names::Fail`).
 
-pub mod data;
-pub mod live;
-pub mod names;
-pub mod replay;
-
-use names::Fail;
 use rules_core::data::SHIPPED;
-pub use rules_replay::versions_json;
+use rules_json::names::Fail;
+use rules_json::{data, live, replay};
+use rules_replay::versions_json;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 #[wasm_bindgen]

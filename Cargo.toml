@@ -1,6 +1,10 @@
 [workspace]
-members = ["api", "crates/core", "crates/replay", "crates/server", "crates/wasm"]
+members = ["api", "crates/core", "crates/json", "crates/replay", "crates/server", "crates/wasm"]
 resolver = "3"
 
 [profile.release]
 overflow-checks = true
+
+# Unoptimised, a battle of 36 hours takes longer than a request may wait for its lock. The checks of dev stay on.
+[profile.dev.package.rules-core]
+opt-level = 1

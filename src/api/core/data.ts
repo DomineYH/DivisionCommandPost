@@ -12,7 +12,7 @@ type CoreItem = {
   size: string;
   count: number;
   men: number;
-  // 소수 자료는 100배 정수로 온다. 셋째 자리가 생기면 crates/wasm/tests/data.rs가 실패한다
+  // 소수 자료는 100배 정수로 온다. 셋째 자리가 생기면 crates/json/tests/data.rs가 실패한다
   softAttack100: number;
   hardAttack100: number;
   defense100: number;

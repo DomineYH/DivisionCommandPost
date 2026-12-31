@@ -974,6 +974,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rules-json"
+version = "0.0.0"
+dependencies = [
+ "rules-core",
+ "rules-replay",
+ "serde_json",
+]
+
+[[package]]
 name = "rules-replay"
 version = "0.0.0"
 dependencies = [
@@ -986,8 +995,8 @@ name = "rules-wasm"
 version = "0.0.0"
 dependencies = [
  "rules-core",
+ "rules-json",
  "rules-replay",
- "serde_json",
  "wasm-bindgen",
 ]
 
