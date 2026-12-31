@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/core", "crates/replay", "crates/server", "crates/wasm"]
+members = ["api", "crates/core", "crates/replay", "crates/server", "crates/wasm"]
 resolver = "3"
 
 [profile.release]
