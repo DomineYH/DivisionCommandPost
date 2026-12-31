@@ -1,5 +1,7 @@
 //! What the tables of `game` hold for a user. Everything goes through a `User`, and a match through its lock (ADR 0002).
-use crate::db::{DbError, Tx};
+use crate::db::{DbError, Tx, kind};
+use rules_core::battle::Battle;
+use rules_core::data::SHIPPED;
 use rules_core::types::Side;
 use serde_json::Value;
 use tokio_postgres::types::Type;
@@ -35,5 +37,19 @@ impl User {
             where id = $1 and $2 in (attacker_user_id, defender_user_id) for update";
         let rows = tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await?;
         Ok(rows.first().map(|r| Match { id, side: if r.get(0) { Side::Attacker } else { Side::Defender } }))
+    }
+}
+
+impl Match {
+    /// The battle at the stored minute, made again from the seed, the setup and the inputs. `matches.state` is only a copy.
+    pub async fn rebuild(&self, tx: &mut Tx) -> Result<Battle, DbError> {
+        let sql = "select minute, setup || jsonb_build_object(
+                'mapId', map_id, 'seed', seed, 'ruleVersion', rule_version, 'dataVersion', data_version,
+                'inputs', (select coalesce(jsonb_agg(input || jsonb_build_object('at', at, 'order', seq)), '[]')
+                    from game.match_inputs where match_id = $1))
+            from game.matches where id = $1";
+        let rows = tx.query(sql, &[(&self.id, Type::UUID)]).await?;
+        let row = rows.first().ok_or(kind("record"))?;
+        rules_replay::battle(SHIPPED, &row.get(1), row.get(0)).ok_or(kind("record"))
     }
 }

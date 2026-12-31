@@ -23,7 +23,7 @@ pub struct DbError {
     pub sqlstate: Option<String>,
 }
 
-fn kind(kind: &'static str) -> DbError {
+pub(crate) fn kind(kind: &'static str) -> DbError {
     DbError { kind, sqlstate: None }
 }
 

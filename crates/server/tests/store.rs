@@ -5,11 +5,14 @@ mod pg;
 use game_server::db::Db;
 use game_server::store::User;
 use pg::{admin, db};
+use rules_core::data::SHIPPED;
+use rules_core::replay::replay_end_hash;
 use rules_core::types::Side;
 use serde_json::{Value, json};
 use tokio_postgres::types::Type;
 use uuid::Uuid;
 
+const ORDERS: &str = include_str!("../../replay/fixtures/replay-orders-core-4.json");
 const SERVED: &str = include_str!("../../replay/fixtures/replay-served-core-4.json");
 
 /// What a statement of the server's role answers, in a transaction of its own that is kept if it passes.
@@ -154,6 +157,31 @@ async fn a_match_is_locked_by_its_players_only() {
     assert!(mine.lock_match(&mut second, Uuid::nil()).await.unwrap().is_none());
     // The player's second request does.
     assert_eq!(mine.lock_match(&mut second, id).await.err().unwrap().sqlstate.as_deref(), Some("55P03"));
+}
+
+#[tokio::test]
+async fn without_its_snapshot_a_battle_is_the_same() {
+    let db = db();
+    for (json, minutes) in [(ORDERS, vec![111, 180]), (SERVED, vec![150])] {
+        let r = rules_replay::parse(SHIPPED, json).unwrap();
+        for minute in minutes {
+            let given: Vec<_> = r.inputs.iter().filter(|x| x.at <= minute).cloned().collect();
+            let want = replay_end_hash(SHIPPED, &r.setup, &given, minute).unwrap();
+            if minute == r.duration {
+                assert_eq!(want, r.end_hash);
+            }
+            let u = User(user(&db).await);
+            let id = battle(&db, u.0, json, minute).await;
+            let mut tx = db.begin().await.unwrap();
+            let m = u.lock_match(&mut tx, id).await.unwrap().unwrap();
+            for what in ["state = '\\x00'", "state = null"] {
+                tx.query(&format!("update game.matches set {what} where id = '{id}'"), &[]).await.unwrap();
+                assert_eq!(m.rebuild(&mut tx).await.unwrap().hash(), want, "{minute}: {what}");
+            }
+            tx.query(&format!("update game.matches set data_version = 'x' where id = '{id}'"), &[]).await.unwrap();
+            assert_eq!(m.rebuild(&mut tx).await.err().unwrap().kind, "record");
+        }
+    }
 }
 
 #[tokio::test]
