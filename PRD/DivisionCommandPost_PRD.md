@@ -517,7 +517,7 @@ Supabase Postgres에 둔다. 표의 “브라우저 접근”은 행 수준 보�
 | 응답 속도 | `sync` 한 번의 서버 처리 시간 | 보통 200 ms 이내 |
 | 명령 반영 | 명령을 낸 뒤 화면에 반영되기까지 | 1초 이내 |
 | 화면 | 전투 화면의 확대·이동 | 데스크톱에서 초당 60프레임, 메인 스레드 p95 10 ms 이하. GPU 데스크톱의 초당 프레임은 아직 재지 않았다([#59](https://github.com/DomineYH/DivisionCommandPost/issues/59)). **확정** [#56](https://github.com/DomineYH/DivisionCommandPost/issues/56) |
-| 따라잡기 | 오래 끊겼다 돌아와도 한 번의 요청으로 현재까지 계산 | 전투 전체(36시간)를 요청 전체 1초 이내, 그 안의 규칙 계산(네이티브) 0.7초 이내. M3에서 실제 서버로 다시 잰다([#60](https://github.com/DomineYH/DivisionCommandPost/issues/60)). **확정** [#56](https://github.com/DomineYH/DivisionCommandPost/issues/56) |
+| 따라잡기 | 오래 끊겼다 돌아와도 한 번의 요청으로 현재까지 계산 | 전투 전체(36시간)를 요청 전체 1초 이내, 그 안의 규칙 계산(네이티브) 0.7초 이내. M3에서 실제 서버로 다시 잰다([#106](https://github.com/DomineYH/DivisionCommandPost/issues/106)). **확정** [#56](https://github.com/DomineYH/DivisionCommandPost/issues/56) |
 | 브라우저에서 36시간 걷기 | 리플레이를 끝으로 건너뛸 때처럼 브라우저가 전투 전체를 한 번에 계산 | 보통 사양에서 1초 이내, 최저 사양에서 2초 이내. 두 사양의 정의는 아직 없다. **확정** [#56](https://github.com/DomineYH/DivisionCommandPost/issues/56) |
 | 안개 보호 | 보이지 않는 적의 정보가 응답, 채널, 오류 메시지 어디에도 없음 | 자동 테스트로 검사 |
 | 키 보호 | API 키는 암호화 보관, 브라우저로 되돌려 보내지 않음, 기록에 남기지 않음 | 예외 없음 |
@@ -525,8 +525,8 @@ Supabase Postgres에 둔다. 표의 “브라우저 접근”은 행 수준 보�
 | AI 비용 통제 | 전투당 호출 수와 토큰 상한을 사용자가 설정. 시작 전에 예상 호출 수를 보여 줌 | 상한 초과 호출 0건 |
 | 장애 대응 | 함수가 중간에 죽어도 전투 상태가 깨지지 않음. 스냅샷 저장은 한 번에 되거나 안 되거나 | 명령 기록으로 복구 가능 |
 | 언어 | 한국어. 문구를 코드에서 분리해 다른 언어를 더할 수 있게 함 | 첫 출시는 한국어 |
-| 브라우저 | 크롬, 엣지, 파이어폭스, 사파리의 최근 판 | 데스크톱 기준 |
-| 개인정보 | 이메일은 로그인에만 쓰고 공개하지 않음. 탈퇴하면 계정과 키를 삭제 | — |
+| 브라우저 | 크롬, 엣지, 파이어폭스, 사파리의 최근 판 | 데스크톱 기준. 대표 시나리오는 Firefox와 WebKit에서도 자동으로 돌리고(main 병합 뒤), 실제 사파리는 단계 점검에서 손으로 본다. **확정** [#60](https://github.com/DomineYH/DivisionCommandPost/issues/60) |
+| 개인정보 | 이메일은 로그인에만 쓰고 공개하지 않음. 남에게 보이는 사용자 ID는 Supabase의 무작위 사용자 ID다. 탈퇴하면 계정, 이메일, 키를 삭제하고, 전투 기록은 「탈퇴한 사용자」로 남겨 상대의 전적과 리플레이를 유지한다. **확정** [#60](https://github.com/DomineYH/DivisionCommandPost/issues/60) | — |
 | 관측 | 함수 오류율, 처리 시간, 전투 수, AI 호출 실패율을 집계 | 대시보드 1개 |
 
 ### 테스트
@@ -545,7 +545,8 @@ Supabase Postgres에 둔다. 표의 “브라우저 접근”은 행 수준 보�
 - Vercel 함수의 WebSocket은 2026-10-20에 정식 출시됐고 Rust(Axum) 예제가 있다. 이 서비스는 쓰지 않는다(7장).
 - Vercel 함수의 기본 지역은 iad1이다. 서울 icn1을 명시한다. Supabase 지역은 만든 뒤 바꿀 수 없으므로 ap-northeast-2로 만든다.
 - Vercel은 IPv4라 Supabase에는 Supavisor 트랜잭션 모드(6543)로 붙는다. 세션 단위 advisory 잠금과 이름 있는 prepared statement는 쓸 수 없다.
-- Supabase 풀러의 중간 CA 인증서에 X.509 확장이 없어 rustls/webpki로는 체인을 검증할 수 없다([#6](https://github.com/DomineYH/DivisionCommandPost/issues/6)). 루트 인증서 고정 등 검증 방식을 M3 착수 전에 정한다.
+- Supabase 풀러에는 Supabase 루트 인증서(`Supabase Root 2021 CA`)를 고정하고 호스트 이름까지 검증해 붙는다. 2026-12-31에 서울 풀러 두 곳에서 rustls로 검증되는 것을 확인했다. [#6](https://github.com/DomineYH/DivisionCommandPost/issues/6)에서는 중간 인증서 때문에 검증할 수 없다고 보았으나 다시 재니 그렇지 않았다. **확정** [#60](https://github.com/DomineYH/DivisionCommandPost/issues/60)
+- WASM 산출물은 Vercel 빌드에서 만든다. 되지 않으면 GitHub Actions에서 빌드해 올린다([#103](https://github.com/DomineYH/DivisionCommandPost/issues/103)에서 확인). **확정** [#60](https://github.com/DomineYH/DivisionCommandPost/issues/60)
 - 예약 실행은 Vercel Cron(취미 하루 1회) 대신 Supabase pg_cron + pg_net을 쓴다(7장).
 - Realtime 비공개 채널의 권한은 `realtime.messages`의 행 수준 보안으로 정한다. Vault의 복호화 뷰는 서비스 권한 밖에서 막는다.
 - Supabase Realtime의 요금제별 제한은 10장에 적었다.
@@ -553,7 +554,7 @@ Supabase Postgres에 둔다. 표의 “브라우저 접근”은 행 수준 보�
 
 ## 13. 마일스톤
 
-M1의 구현 이슈는 「M1: UI/UX 완성」([#21](https://github.com/DomineYH/DivisionCommandPost/issues/21)) 아래에 있다.
+M1의 구현 이슈는 「M1: UI/UX 완성」([#21](https://github.com/DomineYH/DivisionCommandPost/issues/21)), M3의 구현 이슈는 「M3: 계정과 1인 대전」([#100](https://github.com/DomineYH/DivisionCommandPost/issues/100)) 아래에 있다.
 
 **화면(UI/UX)을 먼저 완성하고, 그 뒤에 기능을 단계별로 붙인다. 단계마다 구현 점검을 통과해야 다음 단계로 넘어간다.** 기간은 정하지 않았다. **확정(순서) · 제안(세부)**
 
@@ -661,7 +662,7 @@ v1의 미결 질문 24개와 그 답이다. 근거와 검토 과정은 각 이�
 - 크레딧 비용 계산식(5.6): 조사 결과를 보고 M2에서 정한다.
 - 안개 누설 검사의 구체적 방식: M1은 가짜 서버의 진영별 필터와 타입 수준 차단으로 시작하고, 실제 서버 대조 방식은 M4에서 정한다.
 - 운영 대시보드: M6에서 정한다.
-- Supabase 풀러의 TLS 검증 방식: M3 착수 전에 정한다.
+- Supabase 풀러의 TLS 검증 방식: 정했다(12장).
 
 ## 출처
 
