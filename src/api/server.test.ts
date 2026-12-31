@@ -1,6 +1,8 @@
 // 실제 서버의 어댑터. auth-js는 진짜이고 Supabase Auth와 /api만 흉내 낸다 (#105, 계획 5.2의 표)
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { serverApi } from "@/api/server";
+import type { AiLog, BattleEvent, Command, ControlRequest, CreateSoloRequest, DeployRequest, LoadoutRequest, MatchId } from "@/api/types";
+import { createOutbox } from "@/components/battle/outbox";
 
 const AUTH = "https://x.supabase.co/auth/v1";
 const KEY = "dcp.auth";
@@ -10,7 +12,7 @@ type Asked = { method: string; url: string; bearer: string | null; body: unknown
 type Reply = { status?: number; body?: unknown } | "down" | "silent";
 
 let asked: Asked[];
-let replies: Record<string, Reply | ((a: Asked) => Reply)>; // "메서드 경로" → 답. 없으면 끊긴 것이다
+let replies: Record<string, Reply | ((a: Asked) => Reply | Promise<Reply>)>; // "메서드 경로" → 답. 없으면 끊긴 것이다
 let storage: Map<string, string>;
 let location: URL;
 
@@ -62,7 +64,7 @@ beforeEach(() => {
     asked.push(a);
     const path = url.replace(AUTH, "").replace(/[?&](scope|redirect_to)=[^&]*/g, "");
     const found = replies[`${method} ${path}`] ?? "down";
-    const r = typeof found === "function" ? found(a) : found;
+    const r = typeof found === "function" ? await found(a) : found;
     if (r === "down") throw new TypeError("fetch failed");
     if (r === "silent") return new Promise(() => {});
     return r.status === 204 ? new Response(null, { status: 204 }) : json(r.status ?? 200, r.body ?? {});
@@ -264,4 +266,124 @@ test("maps and the codex come out of the core without a request; what is not the
   expect(await server.aiModels()).toEqual([]);
   await expect(server.myRecord()).rejects.toMatchObject({ code: "unavailable", detail: "not_yet" });
   expect(asked).toEqual([]);
+});
+
+// 전투 (#106). 서버는 since와 after 뒤의 것만 준다
+const M = "m1" as MatchId;
+const SYNC = "POST /api/matches/m1/sync";
+const CONTROL = "POST /api/matches/m1/control";
+const event = (seq: number): BattleEvent => ({ seq, at: seq, kind: "shelling", hex: { q: 1, r: 1 }, by: "enemy" });
+const battle = (from: number, to: number, acks: unknown[] = []) => ({
+  body: { phase: "battle", acks, cursor: String(to), events: Array.from({ length: to - from }, (_, i) => event(from + 1 + i)) },
+});
+const seqs = (r: unknown) => (r as { value: { events: BattleEvent[] } }).value.events.map((e) => e.seq);
+const sinceOf = (a: Asked) => (a.body as { since?: string }).since;
+
+test("a match goes to its endpoints", async () => {
+  signedIn();
+  const solo: CreateSoloRequest = { mapId: "dabu" as never, season: "summer", speed: 2, credits: 100, sides: "random" };
+  const loadout: LoadoutRequest = { faction: "rok", units: [], command: { mode: "manual" } };
+  const deploy: DeployRequest = { placements: [], draft: true };
+  replies["POST /api/matches"] = { body: { matchId: "m1", resumed: true } };
+  for (const step of ["loadout", "deploy", "resign"]) replies[`POST /api/matches/m1/${step}`] = { status: 204 };
+  const server = serverApi();
+  expect(await settled(server.createSolo(solo))).toEqual({ value: { matchId: "m1", resumed: true } });
+  expect(await settled(server.submitLoadout(M, loadout))).toEqual({ value: undefined });
+  expect(await settled(server.submitDeploy(M, deploy))).toEqual({ value: undefined });
+  expect(await settled(server.resign(M, { during: "loadout" }))).toEqual({ value: undefined });
+  expect(await settled(server.resign(M))).toEqual({ value: undefined });
+  expect(asked.map((a) => a.body)).toEqual([solo, loadout, deploy, { during: "loadout" }, {}]);
+});
+
+test("a sync asks for the new events only and gives them all, each once, however the answers overlap", async () => {
+  signedIn();
+  const server = serverApi();
+  replies[SYNC] = battle(0, 3);
+  expect(seqs(await settled(server.sync(M)))).toEqual([1, 2, 3]);
+
+  // 두 요청이 함께 3 뒤를 묻고, 더 많이 아는 답이 먼저 온다
+  let late!: (r: Reply) => void;
+  replies[SYNC] = () => new Promise<Reply>((ok) => (late = ok));
+  const slow = server.sync(M);
+  await vi.waitUntil(() => late);
+  replies[SYNC] = battle(3, 6);
+  expect(seqs(await settled(server.sync(M)))).toEqual([1, 2, 3, 4, 5, 6]);
+  late(battle(3, 4));
+  expect(seqs(await settled(slow))).toEqual([1, 2, 3, 4, 5, 6]);
+
+  replies[SYNC] = battle(6, 6);
+  expect(seqs(await settled(server.sync(M)))).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(asked.map(sinceOf)).toEqual(["0", "3", "3", "6"]);
+});
+
+test("the events are kept for each match, and let go when its battle is over", async () => {
+  signedIn();
+  const server = serverApi();
+  replies[SYNC] = battle(0, 3);
+  replies["POST /api/matches/m2/sync"] = battle(0, 1);
+  await settled(server.sync(M));
+  expect(seqs(await settled(server.sync("m2" as MatchId)))).toEqual([1]);
+  replies[SYNC] = { body: { phase: "ended", acks: [] } };
+  expect(await settled(server.sync(M))).toEqual({ value: { phase: "ended", acks: [] } });
+  await settled(server.sync(M));
+  expect(asked.map(sinceOf)).toEqual(["0", "0", "3", "0"]);
+});
+
+test("a sync carries 200 commands at most; the outbox sends the rest with the next one", async () => {
+  signedIn();
+  const server = serverApi();
+  const sent = () => (asked.at(-1)!.body as { commands?: Command[] }).commands?.map((c) => c.id);
+  replies[SYNC] = (a) => battle(0, 0, ((a.body as { commands?: Command[] }).commands ?? []).map((c) => ({ id: c.id, accepted: true, appliesInMs: 0 })));
+  const box = createOutbox();
+  const ids = Array.from({ length: 250 }, (_, i) => `c${i}`);
+  box.add(ids.map((id) => ({ id, unitId: "u1", type: "stop" }) as Command));
+  await settled(box.sync((req) => server.sync(M, req)));
+  expect(sent()).toEqual(ids.slice(0, 200));
+  await settled(box.sync((req) => server.sync(M, req)));
+  expect(sent()).toEqual(ids.slice(200));
+  expect(box.commands).toEqual([]);
+});
+
+const pace = (id: string, paused: boolean) => ({ id, kind: "pace", paused }) as ControlRequest;
+const controls = () => asked.filter((a) => a.url.endsWith("/control")).map((a) => (a.body as ControlRequest).id);
+
+test("controls go one at a time and a lost one is sent again with its id", async () => {
+  signedIn();
+  const answers: Reply[] = ["down", { status: 429, body: "<html>" }, { status: 503, body: { code: "unavailable" } }];
+  replies[CONTROL] = (a) => answers.shift() ?? { body: { id: (a.body as ControlRequest).id, accepted: true, appliesInMs: 0 } };
+  const server = serverApi();
+  const [first, second] = [server.control(M, pace("stop", true)), server.control(M, pace("go", false))];
+  expect(await settled(second)).toMatchObject({ value: { id: "go", accepted: true } });
+  expect(await settled(first)).toMatchObject({ value: { id: "stop", accepted: true } });
+  expect(controls()).toEqual(["stop", "stop", "stop", "stop", "go"]);
+});
+
+test("a control that is refused is not sent again, and the next one goes", async () => {
+  signedIn();
+  replies[CONTROL] = { status: 409, body: { code: "match_ended" } };
+  const server = serverApi();
+  const both = [server.control(M, pace("stop", true)), server.control(M, pace("go", false))];
+  for (const p of both) expect(await settled(p)).toMatchObject({ code: "match_ended" });
+  expect(controls()).toEqual(["stop", "go"]);
+});
+
+test("the AI log asks for what comes after its length and joins by place, also while the battle ends", async () => {
+  signedIn();
+  const summary = { calls: 0, avgResponseMs: null, fallbacks: 0, tokens: 0 };
+  const entry = (at: number): AiLog["entries"][number] => ({ at, commander: "builtin", unitId: "u1" as never, command: "move", hex: null, reason: "" });
+  const from = (a: Asked) => Number(new URL(a.url, "https://game.test").searchParams.get("after"));
+  let total = 2;
+  const answer = (a: Asked) => ({ body: { entries: Array.from({ length: total - from(a) }, (_, i) => entry(from(a) + i)), summary } });
+  for (let n = 0; n < 10; n++) replies[`GET /api/matches/m1/ai-log?after=${n}`] = answer;
+  const server = serverApi();
+  const ats = (r: unknown) => (r as { value: AiLog }).value.entries.map((e) => e.at);
+  expect(await settled(server.aiLog(M))).toEqual({ value: { entries: [entry(0), entry(1)], summary } });
+  total = 4;
+  const [a, b] = [server.aiLog(M), server.aiLog(M)];
+  expect([ats(await settled(a)), ats(await settled(b))]).toEqual([[0, 1, 2, 3], [0, 1, 2, 3]]);
+  total = 5;
+  replies[SYNC] = { body: { phase: "ended", acks: [] } };
+  const [log] = [server.aiLog(M), server.sync(M)];
+  expect(ats(await settled(log))).toEqual([0, 1, 2, 3, 4]);
+  expect(asked.filter((x) => x.method === "GET").map(from)).toEqual([0, 2, 2, 4]);
 });
