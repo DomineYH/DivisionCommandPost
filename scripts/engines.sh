@@ -23,7 +23,7 @@ if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | gre
 fi
 
 node scripts/gen-core-data.mjs --check
-cargo test --workspace
+bash scripts/with-postgres.sh cargo test --workspace
 
 native=$(cargo run -q --release -p rules-core --example core_hashes)
 bash scripts/build-wasm.sh

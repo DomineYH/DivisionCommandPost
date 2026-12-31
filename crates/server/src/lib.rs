@@ -1,13 +1,21 @@
 //! The game API as a router. The Vercel function (`api/index.rs`) and the test server only start it.
 pub mod config;
+pub mod db;
 pub mod log;
 
+use axum::extract::State;
 use axum::http::{StatusCode, header::CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router, middleware, routing::get};
+use db::{Db, DbError};
+use std::sync::Arc;
 
-pub fn router() -> Router {
-    Router::new().route("/api/version", get(version)).layer(middleware::from_fn(log::requests))
+pub fn router(db: Db) -> Router {
+    Router::new()
+        .route("/api/version", get(version))
+        .route("/api/health", get(health))
+        .layer(middleware::from_fn(log::requests))
+        .with_state(Arc::new(db))
 }
 
 /// A refusal: a `code` of `ApiErrorCode` (`src/api/types.ts`), and nothing of what went wrong inside.
@@ -22,6 +30,21 @@ impl IntoResponse for Refusal {
     }
 }
 
+impl From<DbError> for Refusal {
+    fn from(e: DbError) -> Self {
+        log::line(serde_json::json!({ "db": e.kind, "sqlstate": e.sqlstate }));
+        Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable")
+    }
+}
+
 async fn version() -> impl IntoResponse {
     ([(CONTENT_TYPE, "application/json")], rules_replay::versions_json())
+}
+
+/// Whether a transaction reaches the database. Why not is in the log only.
+async fn health(State(db): State<Arc<Db>>) -> Result<StatusCode, Refusal> {
+    let mut tx = db.begin().await?;
+    tx.query("select 1", &[]).await?;
+    tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
 }
