@@ -1,6 +1,6 @@
 //! Reads a replay file (`Replay` in `src/api/types.ts`) into what the rules core plays. The core knows no JSON.
 
-use rules_core::battle::{Setup, SideSetup, UnitSetup};
+use rules_core::battle::{Battle, Setup, SideSetup, UnitSetup};
 use rules_core::canon::{Canon, sha256_hex};
 use rules_core::data::{DataSet, SHIPPED};
 use rules_core::deploy::build_roster;
@@ -63,22 +63,51 @@ pub fn versions_json() -> String {
 
 pub fn parse(data: &DataSet, json: &str) -> Result<Replay, ParseError> {
     let v: Value = serde_json::from_str(json).map_err(|e| ParseError::Json(e.to_string()))?;
-    let rules = text(&v, "ruleVersion")?;
-    if rules != RULE_VERSION {
-        return Err(ParseError::RuleVersion(rules.into()));
-    }
-    let version = text(&v, "dataVersion")?;
-    if version != data_version(data) {
-        return Err(ParseError::DataVersion(version.into()));
-    }
-    let setup = setup(data, &v)?;
+    let (setup, inputs) = record(data, &v)?;
     Ok(Replay {
-        inputs: inputs(&data.maps[setup.map as usize], &v)?,
+        inputs,
         setup,
         duration: minute(&v, "duration")?,
         end_reason: named(field(&v, "end")?, "reason", &END_REASONS)?,
         end_hash: text(&v, "endHash")?.into(),
     })
+}
+
+/// What a battle under these rules and data began with and was given.
+fn record(data: &DataSet, v: &Value) -> Result<(Setup, Vec<TimedInput>), ParseError> {
+    let rules = text(v, "ruleVersion")?;
+    if rules != RULE_VERSION {
+        return Err(ParseError::RuleVersion(rules.into()));
+    }
+    let version = text(v, "dataVersion")?;
+    if version != data_version(data) {
+        return Err(ParseError::DataVersion(version.into()));
+    }
+    let setup = setup(data, v)?;
+    let inputs = inputs(&data.maps[setup.map as usize], v)?;
+    Ok((setup, inputs))
+}
+
+/// The battle of `v` when it had run for `minute` minutes and taken the inputs of that minute, as if restored from its
+/// save: nothing that happened before is left to be taken. `v` has the fields of a replay without those of its end.
+/// `None` if `v` is no such battle under these rules and data.
+pub fn battle(data: &'static DataSet, v: &Value, minute: i32) -> Option<Battle> {
+    let (setup, inputs) = record(data, v).ok()?;
+    let mut b = Battle::new(data, &setup).ok()?;
+    let mut rest = inputs.iter().peekable();
+    loop {
+        while let Some(x) = rest.next_if(|x| x.at == b.minute()) {
+            b.feed(&x.input).ok()?;
+        }
+        if b.minute() >= minute || b.ended().is_some() {
+            break;
+        }
+        b.step();
+    }
+    if b.minute() != minute || rest.next().is_some() {
+        return None;
+    }
+    Battle::restore(data, setup.map, &b.save()).ok()
 }
 
 /// The battle that the `mapId`, `seed`, `sides` and `commanders` of a replay set up.
