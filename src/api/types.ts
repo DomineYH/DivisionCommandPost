@@ -315,7 +315,8 @@ export type AiModelOption = { provider: Provider; model: string; label: string; 
 
 // ── 계정 ──
 export type Session = { userId: UserId; displayName: string | null }; // null이면 표시 이름을 아직 정하지 않음
-export type SignInRequest = { method: "google" } | { method: "email"; email: string };
+// link: 메일의 링크가 준 값. 쓸 수 없는 링크면 invalid_request
+export type SignInRequest = { method: "google" } | { method: "email"; email: string } | { method: "link"; token: string };
 // pending: 구글 리디렉션·이메일 확인 대기. 대기 뒤에는 session()으로 확정한다.
 export type SignInResult = { status: "signed_in"; session: Session } | { status: "pending" };
 export type KeyStatus = { provider: Provider; registered: boolean; registeredAt: IsoDateTime | null };
@@ -440,7 +441,8 @@ export type MyRecord = {
 export type Channel =
   | { kind: "match"; matchId: MatchId; side?: Side } // side는 양 진영을 가진 연습전에서만
   | { kind: "room"; roomId: RoomId }
-  | { kind: "lobby" };
+  | { kind: "lobby" }
+  | { kind: "session" }; // 이 탭이나 다른 탭에서 로그인이 풀렸다
 export type Unsubscribe = () => void;
 
 // ── 오류 ──
@@ -462,6 +464,7 @@ export interface GameApi {
   signIn(req: SignInRequest): Promise<SignInResult>;
   signOut(): Promise<void>;
   setDisplayName(name: string): Promise<Session>;
+  withdraw(): Promise<void>; // 되돌릴 수 없다. 끝나면 로그아웃이다
   keyStatus(): Promise<KeyStatus[]>;
   putKey(provider: Provider, key: string): Promise<void>;
   deleteKey(provider: Provider): Promise<void>;

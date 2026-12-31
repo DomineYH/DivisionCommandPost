@@ -72,6 +72,12 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
         pendingEmail = null;
         return { status: "signed_in", session: session()! };
       }
+      if (req?.method === "link") {
+        if (req.token === "used") throw new ApiError("invalid_request"); // 가짜: 이 값만 못 쓰는 링크다
+        me = srv.emailUserId(`link:${req.token}`);
+        srv.user(me);
+        return { status: "signed_in", session: session()! };
+      }
       if (req?.method !== "email" || !/^[^@\s]+@[^@\s]+$/.test(String(req.email))) throw new ApiError("invalid_request");
       me = null;
       pendingEmail = req.email;
@@ -80,6 +86,10 @@ export function makeClient(srv: FakeServer, start: UserId | null): GameApi {
     signOut() {
       me = null;
       pendingEmail = null;
+    },
+    withdraw() {
+      srv.users.delete(user().id);
+      me = null;
     },
     setDisplayName(name) {
       const u = user();
