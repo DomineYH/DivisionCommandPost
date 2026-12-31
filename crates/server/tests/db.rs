@@ -1,30 +1,12 @@
 //! Against a real server: run through `scripts/with-postgres.sh`.
 mod kit;
+#[path = "kit/pg.rs"]
+mod pg;
 
 use game_server::db::{Db, SUPABASE_ROOT};
 use game_server::router;
-use tokio_postgres::{Config, NoTls, types::Type};
-
-fn env(name: &str) -> String {
-    std::env::var(name).unwrap_or_else(|_| panic!("{name}: run through scripts/with-postgres.sh"))
-}
-
-fn pem(name: &str) -> Vec<u8> {
-    std::fs::read(env(name)).unwrap()
-}
-
-/// The test server under another name: the name to check and the address to dial are two things.
-fn config(host: &str) -> Config {
-    let url: Config = env("TEST_DATABASE_URL").parse().unwrap();
-    let mut c = Config::new();
-    c.host(host).hostaddr([127, 0, 0, 1].into()).port(url.get_ports()[0]).dbname("postgres");
-    c.user(url.get_user().unwrap()).password(url.get_password().unwrap());
-    c
-}
-
-fn db() -> Db {
-    Db::new(config("db.test"), &pem("TEST_CA")).unwrap()
-}
+use pg::{admin, config, db, pem};
+use tokio_postgres::{Config, types::Type};
 
 /// Why no transaction begins.
 async fn refusal(c: Config, root: &[u8]) -> game_server::db::DbError {
@@ -103,15 +85,14 @@ async fn a_dead_idle_connection_is_replaced_and_a_live_one_reused() {
     let pid = "select pg_backend_pid()::text";
     let first = text(&db, pid).await;
     assert_eq!(text(&db, pid).await, first);
-    text(&self::db(), &format!("select pg_terminate_backend({first})::text")).await;
+    text(&pg::db(), &format!("select pg_terminate_backend({first})::text")).await;
     assert_ne!(text(&db, pid).await, first);
 }
 
 #[tokio::test]
 async fn only_a_commit_keeps_and_the_role_has_the_rows_of_its_schema_only() {
-    let (admin, c) = tokio_postgres::connect(&env("TEST_ADMIN_URL"), NoTls).await.unwrap();
-    tokio::spawn(c);
-    // As #104 will: the owner makes tables, with row level security and without a policy.
+    let admin = admin().await;
+    // As the migrations do: the owner makes tables, with row level security and without a policy.
     let tables = "create schema outside; create table outside.other (x int);
         create table game.t (x int); alter table game.t enable row level security";
     admin.batch_execute(tables).await.unwrap();

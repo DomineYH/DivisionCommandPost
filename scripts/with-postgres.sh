@@ -44,7 +44,7 @@ printf 'local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256\n' > dat
 
 sql() { psql -h "$dir" -p "$port" -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
 # As on Supabase, migrations run as a `postgres` that is no superuser, next to the roles of the browser.
-sql -U admin -c "create role postgres login createrole createdb bypassrls; grant all on database postgres to postgres; create role anon; create role authenticated"
+sql -U admin -c "create role postgres login createrole createdb bypassrls; grant all on database postgres to postgres; create role anon; create role authenticated; grant anon, authenticated to postgres"
 for f in "$root"/supabase/migrations/*.sql; do sql -U postgres --single-transaction -f "$f"; done
 password=$(openssl rand -hex 16)
 # The verifier that the user's script would store, so every test that logs in checks that one too.
