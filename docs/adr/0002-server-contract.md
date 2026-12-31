@@ -16,7 +16,7 @@
 구성은 이렇다.
 
 ```
-화면 ─ GameApi ─ HTTP 어댑터(src/api/http) ─┬─ Supabase Auth (로그인, 토큰 갱신)
+화면 ─ GameApi ─ 어댑터(src/api/server.ts) ─┬─ Supabase Auth (로그인, 토큰 갱신)
                                              ├─ /api/* : Rust 함수 하나(Axum 라우터) ─ Postgres
                                              └─ 브라우저 WASM 코어 (전장, 도감, 재생)
 ```
@@ -67,7 +67,7 @@ Data API를 끄면 REST 끝점이 답하지 않는다([문서](https://supabase.
 | `savedLoadouts` | M3 | `GET /api/loadouts` | 본인 | — |
 | `saveLoadout` | M3 | `POST /api/loadouts` | 본인 | `invalid_loadout` |
 | `deleteLoadout` | M3 | `DELETE /api/loadouts/{id}`. 없는 것을 지워도 성공 | 본인 | — |
-| `onNotify` | M4 | Supabase Realtime. M3의 어댑터는 아무것도 하지 않는 구독을 준다 | 채널 참가자 | — |
+| `onNotify` | M4 | Supabase Realtime. M3의 어댑터는 `session` 채널(2.1)만 알리고, 나머지에는 아무것도 하지 않는 구독을 준다 | 채널 참가자 | — |
 
 - M3에서 `onNotify`가 비어도 되는 까닭: 전투 화면은 1초마다 `sync`를 부르고(`BattleView.tsx`), 배치 화면은 남은 시간이 0이 되면 스스로 다시 읽는다(`useRemaining.ts`). 1인 대전에는 기다릴 상대가 없다.
 - `resign`: 지금 화면은 편성의 「나가기」에서만 부른다(`LoadoutBar.tsx:27`). #106에서 전투 화면에 「기권」 단추를 더한다. 확인 창을 거쳐 `resign(matchId)`를 부르고, 답이 무엇이든 `sync`로 결과를 읽는다. 배치 중에는 지금 계약대로 기권할 수 없고(`types.ts:485-487`) 단추도 없다. 배치는 5분이면 저절로 전투로 넘어간다.
@@ -119,24 +119,29 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 키는 그 발급자의 `/.well-known/jwks.json`에서만 받아 메모리에 10분까지 둔다. 문서가 10분보다 오래 두지 말라고 한다([서명 키](https://supabase.com/docs/guides/auth/signing-keys), [JWT](https://supabase.com/docs/guides/auth/jwts)). 모르는 `kid`가 오면 한 번 다시 받되 1분에 한 번을 넘기지 않는다.
 - 새 프로젝트가 비대칭 키로 시작하는지는 문서끼리 말이 다르다. **#102에서 프로젝트를 만든 뒤 JWKS에 키가 있는지 보고, 없으면 비대칭 키로 바꾼다.** 공유 비밀(HS256)은 받지 않는다: 비밀값이 하나 는다.
 - 쿠키를 쓰지 않으므로 CSRF가 성립하지 않는다. 같은 주소에서만 부르므로 CORS는 열지 않는다.
-- 세션은 `supabase-js`가 브라우저의 `localStorage`에 두고 갱신한다. 토큰의 수명은 기본값(길어야 1시간)을 쓴다([세션](https://supabase.com/docs/guides/auth/sessions)).
+- 세션은 `@supabase/auth-js`가 브라우저의 `localStorage`에 두고 갱신한다. 토큰의 수명은 기본값(길어야 1시간)을 쓴다([세션](https://supabase.com/docs/guides/auth/sessions)).
 - `session()`은 `GET /api/me`가 `unauthenticated`면(다른 탭에서 탈퇴한 경우 등) 저장된 세션을 지우고 `null`을 준다. 그 밖의 실패는 오류다: `null`이면 화면이 로그아웃으로 안다(`session.ts`의 `toState`).
 
 버린 후보: 요청마다 `/auth/v1/user`에 묻기. 매초 요청에 외부 왕복이 붙는다. 탈퇴는 DB에서 안다(2.3).
 
 ### 2.1 구글과 이메일은 지금 계약에 맞는가
 
-맞는다. `signIn`의 모양은 바꾸지 않는다.
+맞는다. `signIn`의 두 방식과 결과는 그대로 두고, 메일의 링크가 준 값을 넘기는 `{ method: "link", token }` 하나를 더한다. 쓸 수 없는 링크(이미 썼거나 시간이 지남)는 `invalid_request`다. *(사용자 결정 2027-01-01, #105)*
 
 - **구글**: `signInWithOAuth`가 구글 화면으로 페이지를 옮긴다. 어댑터는 `pending`을 준다(`types.ts:319-320`). 돌아올 주소는 `/lobby`이고, 돌아오면 앱이 뜰 때의 `session()`이 로그인을 확정한다. PKCE를 쓴다.
 - **이메일**: 비밀번호 없는 링크다. `signInWithOtp` 뒤 `pending` → 「메일을 보냈다」 → 링크를 열고 「계속」(`SignInPanel.tsx`)이라는 지금 흐름 그대로다. 링크는 우리 페이지 `/auth/confirm#token_hash=…`로 오게 한다. `#` 뒤는 서버로 가지 않아 플랫폼의 기록에 남지 않는다. 페이지는 값을 메모리로 옮기고 주소에서 지운 뒤, **단추를 눌러야** `verifyOtp`를 부른다. 메일 보안 검사기가 링크를 미리 열어 써 버리는 일을 막는다([문서](https://supabase.com/docs/guides/auth/auth-email-passwordless)). `/auth/confirm`은 `src/routes.ts`에 `public`으로 더한다.
 - **이메일 로그인에는 메일 발송 서비스(SMTP)가 필요하다.** Supabase의 기본 발송은 프로젝트 팀원의 주소로만, 시간당 2통 간다([문서](https://supabase.com/docs/guides/auth/auth-smtp)). 2026-06-03 뒤에 만든 무료 프로젝트는 자체 SMTP가 없으면 메일 본문도 고칠 수 없어 위의 링크 모양을 넣을 수 없다([문서](https://supabase.com/docs/guides/auth/auth-email-templates)). #102의 할 일에 없으므로 더해야 한다.
+
+- **로그인이 풀린 것은 화면마다 보지 않고 알림 하나로 안다.** `Channel`에 `{ kind: "session" }`을 더한다. 어댑터는 요청이 `unauthenticated`를 받으면 저장된 세션을 지우고, 그때와 다른 탭에서 로그아웃하거나 탈퇴한 때 이 채널을 알린다. `SessionProvider`가 받아 세션을 다시 읽는다. 통신이 끊긴 것은 로그아웃이 아니다: 세션을 두고 `unavailable`이다.
+- 이메일 로그인은 메일 발송 서비스를 정할 때 연다. 그때까지는 코드와 시험만 있다. *(사용자 결정 2027-01-01, #105)*
 
 ### 2.2 표시 이름이 없는 새 사용자
 
 `profiles`에 줄이 없거나 이름이 비어 있으면 `Session.displayName`이 `null`이고, 이미 있는 이름 정하기 화면이 뜬다(`session.ts`의 `gate`). 줄은 이름을 처음 정할 때 만든다. 이름이 없으면 전투를 만들 수 없다(`forbidden`).
 
 이름 규칙은 지금과 같다(`src/api/fake/client.ts:84-92`): 앞뒤 공백을 떼고 2~12자, 대소문자를 무시하고 유일하다. 둘을 더한다: 제어 문자를 받지 않는다. 「탈퇴한 사용자」와 「내장 AI」는 `name_taken`이다(남의 기록에서 그렇게 보이는 이름이다).
+
+실제 서버는 둘을 더 본다. 글자를 NFC로 모은 뒤 세고 견준다(맥에서 친 한글은 낱자로 올 수 있어, 같은 이름이 둘로 보이거나 12자를 넘는다). 보이지 않는 글자(폭 없는 공백, 방향 바꿈, 한글 채움 문자)는 `name_invalid`다(똑같아 보이는 이름이 둘 생긴다). *(사용자 결정 2027-01-01, #105)*
 
 ### 2.3 탈퇴
 
@@ -146,6 +151,18 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 사용자를 지워도 이미 나간 토큰은 `exp`까지 유효하다([문서](https://supabase.com/docs/guides/auth/managing-user-data)). 그래서 **로그인이 필요한 모든 요청이 지나는 앞부분 한 곳에서** 토큰을 검증한 뒤 첫 쿼리로 `withdrawn_at`을 보고, 있으면 `unauthenticated`다. `sync`, 전적, 리플레이, AI 기록 같은 읽기도 마찬가지다. 줄이 없으면 아직 이름이 없는 새 사용자로 보고 통과시킨다.
 - 탈퇴와 동시에 들어온 쓰기: 탈퇴, 이름 정하기, 전투 만들기, 편성 저장은 사용자 ID로 건 트랜잭션 잠금(`pg_advisory_xact_lock`)을 쥔 뒤 `withdrawn_at`을 다시 본다. 전투 줄은 언제나 그 뒤에 잠그므로 서로 물리지 않는다.
 - ④는 DB 함수 하나로 한다(만든 이의 권한으로 돌고 자기 ID만 지운다). 관리자용 서비스 키를 Vercel에 두지 않기 위해서다. SQL로 지우는 것은 위 문서에 있으나 이 방식의 권한은 확인하지 못했다. #105가 같은 트랜잭션에서 지워지는지 먼저 확인한다. **안 되면 관리자 HTTP API로 바꾸지 않고 멈춘다**: 그 호출은 함께 되돌릴 수 없어 탈퇴했는데 이메일이 남는 상태가 생긴다. 다시 지우는 절차를 정한 뒤에 만든다.
+
+**④에서 지우는 것**(`game.delete_account`, #105에서 확인함: 같은 트랜잭션에서 지워지고 함께 되돌려진다)
+
+| 표 | 까닭 |
+| --- | --- |
+| `auth.users` | 계정. 세션, 신원, 일회용 토큰은 외래 열쇠로 따라 지워진다 |
+| `auth.flow_state` | 외래 열쇠가 없어 사용자 ID가 남는다. 구글이면 구글의 토큰도 있다 |
+| `auth.audit_log_entries` | 줄마다 이메일이 있다. 본인이 한 일(`actor_id`)과 본인에게 한 일(`traits.user_id`)을 모두 지운다 |
+
+- **계정을 먼저, 감사 기록을 뒤에 지운다.** 진행 중이던 토큰 갱신이 계정 줄을 쥐고 있으면 그것이 끝나기를 기다리므로, 그 갱신이 적은 감사 기록까지 지워진다. 거꾸로 하면 이메일이 남는다.
+- 함수는 `withdrawn_at`이 적힌 사용자만 지운다. 적지 않고 지우면 남은 토큰이 새 사용자로 통한다.
+- **잠시 남는 곳이 있다.** Supabase의 플랫폼 기록에는 Auth가 표준 출력에 쓴 감사 줄의 이메일이 보관 기간 동안 남고, 요금제에 따라 DB 백업에도 남는다. SQL로 지울 수 없다. 탈퇴 창에는 적지 않고, 공개 전에 만들 개인정보 처리방침(M6)에 적는다. *(사용자 결정 2027-01-01, #105)*
 
 ## 결정 3. 전투의 시간
 
@@ -357,7 +374,7 @@ Playwright ─ next start ─ (/api/* 넘김) ─ Rust 서버(127.0.0.1) ─ sup
 
 - 라우터는 라이브러리(`crates/server`)에 두고, Vercel의 함수와 로컬 실행 파일은 그것을 띄우는 몇 줄만 다르다. 로컬에서 `/api`를 넘기는 설정은 환경 변수가 있을 때만 생긴다.
 - 로컬 묶음은 Docker가 필요하고 쓰지 않는 서비스를 뺄 수 있다([`supabase start -x`](https://supabase.com/docs/reference/cli/supabase-start)). 남기는 것은 Postgres, Auth, 그 앞의 관문(kong), 메일함(Mailpit)이다. 마이그레이션도 여기서 빈 DB에 처음부터 적용된다(#104).
-- 로컬 Auth도 `ES256`으로 서명하게 한다. 키는 묶음을 띄울 때 만들고([`supabase gen signing-key`](https://supabase.com/docs/reference/cli/supabase-gen-signing-key)) 저장소에 두지 않는다. 서버는 로컬 Auth를 발급자로 받아 뜬다(결정 2).
+- 로컬 Auth도 `ES256`으로 서명한다. 키는 Supabase CLI에 들어 있는 로컬 기본 키이고(3.8.0에서 확인, #105) 저장소에 두지 않는다. 누구나 아는 키지만 배포된 서버는 이 발급자를 믿지 않는다. 서버는 로컬 Auth를 발급자로 받아 뜬다(결정 2).
 - **로그인**: 시험이 로컬 Auth의 관리자 API로 사용자를 만들고, 메일 링크의 `token_hash`를 받아 세션을 얻어 Playwright의 `storageState`에 넣는다. 앱에는 시험용 경로도 단추도 없으므로 배포본에 열릴 것이 없다. 관리자 키는 로컬 묶음의 것이고 배포된 프로젝트에는 통하지 않는다. 이메일 로그인 시험 하나는 메일함에서 링크를 꺼내 화면으로 끝까지 간다. 구글 로그인은 자동으로 시험하지 않고 #109에서 손으로 본다.
 - **지금 seed 경기를 대신할 것**: 시험이 실제 API로 만든다.
 
