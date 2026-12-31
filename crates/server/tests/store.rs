@@ -3,7 +3,9 @@
 mod pg;
 
 use game_server::db::Db;
+use game_server::store::User;
 use pg::{admin, db};
+use rules_core::types::Side;
 use serde_json::{Value, json};
 use tokio_postgres::types::Type;
 use uuid::Uuid;
@@ -111,6 +113,47 @@ async fn the_browser_reaches_no_table_even_with_the_schema_opened() {
     for sql in [mail, open] {
         assert_eq!(admin.query_one(sql, &[]).await.unwrap().get::<_, i64>(0), 0, "{sql}");
     }
+}
+
+#[tokio::test]
+async fn a_loadout_is_seen_and_deleted_by_its_user_only() {
+    let db = db();
+    let (mine, other) = (User(user(&db).await), User(user(&db).await));
+    let units = json!([{ "typeId": "rok-reg", "count": 2 }]);
+    let mut tx = db.begin().await.unwrap();
+    let sql = "insert into game.loadouts (user_id, name, faction, units, created_at)
+        values ($1, $2, 'rok', $3, now() + $4 * interval '1 second') returning id::text";
+    let mut saved = Vec::new();
+    for (name, second) in [("첫 편성", 0), ("다음 편성", 1)] {
+        let row = [(&mine.0 as _, Type::UUID), (&name as _, Type::TEXT), (&units as _, Type::JSONB), (&second as _, Type::INT4)];
+        let id: String = tx.query(sql, &row).await.unwrap()[0].get(0);
+        saved.push(json!({ "id": id, "name": name, "faction": "rok", "units": units }));
+    }
+    let id = saved[0]["id"].as_str().unwrap().parse().unwrap();
+    assert_eq!(mine.loadouts(&mut tx).await.unwrap(), saved);
+    assert_eq!(other.loadouts(&mut tx).await.unwrap(), Vec::<Value>::new());
+    other.delete_loadout(&mut tx, id).await.unwrap();
+    assert_eq!(mine.loadouts(&mut tx).await.unwrap(), saved);
+    mine.delete_loadout(&mut tx, id).await.unwrap();
+    assert_eq!(mine.loadouts(&mut tx).await.unwrap(), saved[1..]);
+}
+
+#[tokio::test]
+async fn a_match_is_locked_by_its_players_only() {
+    let db = db();
+    let (mine, rival, other) = (User(user(&db).await), User(user(&db).await), User(user(&db).await));
+    let id = battle(&db, mine.0, SERVED, 0).await;
+    run(&db, &format!("update game.matches set kind = 'friendly', defender_user_id = '{}' where id = '{id}'", rival.0)).await.unwrap();
+    let mut tx = db.begin().await.unwrap();
+    assert_eq!(rival.lock_match(&mut tx, id).await.unwrap().unwrap().side, Side::Defender);
+    assert_eq!(mine.lock_match(&mut tx, id).await.unwrap().unwrap().side, Side::Attacker);
+    // Neither waits for the lock: a stranger is told at once what is told of a match that is not there.
+    let mut second = db.begin().await.unwrap();
+    second.query("set local lock_timeout = '100ms'", &[]).await.unwrap();
+    assert!(other.lock_match(&mut second, id).await.unwrap().is_none());
+    assert!(mine.lock_match(&mut second, Uuid::nil()).await.unwrap().is_none());
+    // The player's second request does.
+    assert_eq!(mine.lock_match(&mut second, id).await.err().unwrap().sqlstate.as_deref(), Some("55P03"));
 }
 
 #[tokio::test]

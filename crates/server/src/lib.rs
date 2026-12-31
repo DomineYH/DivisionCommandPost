@@ -2,6 +2,7 @@
 pub mod config;
 pub mod db;
 pub mod log;
+pub mod store;
 
 use axum::extract::State;
 use axum::http::{StatusCode, header::CONTENT_TYPE};
