@@ -1,8 +1,9 @@
 //! Postgres through the transaction-mode pooler. The only way in is a transaction.
+use crate::log;
 use rustls::pki_types::{CertificateDer, pem::PemObject};
 use rustls::{CertificateError, ClientConfig, RootCertStore};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::timeout;
 use tokio_postgres::config::SslMode;
@@ -81,6 +82,10 @@ impl Db {
     }
 
     pub async fn begin(&self) -> Result<Tx, DbError> {
+        timed(self.open()).await
+    }
+
+    async fn open(&self) -> Result<Tx, DbError> {
         let slot = timeout(WAIT, self.slots.clone().acquire_owned()).await.map_err(|_| kind("busy"))?;
         let slot = slot.expect("the semaphore is never closed");
         let tx = |client| Tx { client: Some(client), failed: false, idle: self.idle.clone(), _slot: slot };
@@ -101,6 +106,14 @@ impl Db {
     }
 }
 
+/// Adds the wait to the line of the request.
+async fn timed<T>(call: impl Future<Output = T>) -> T {
+    let start = Instant::now();
+    let answer = call.await;
+    log::db(start.elapsed());
+    answer
+}
+
 /// Dropping it without `commit` closes the connection, and the server rolls back.
 pub struct Tx {
     client: Option<Client>,
@@ -117,7 +130,7 @@ impl Tx {
             return Err(kind("aborted"));
         }
         self.failed = true;
-        let rows = self.client.as_ref().unwrap().query_typed(sql, params).await?;
+        let rows = timed(self.client.as_ref().unwrap().query_typed(sql, params)).await?;
         self.failed = false;
         Ok(rows)
     }
@@ -128,7 +141,7 @@ impl Tx {
             return Err(kind("aborted"));
         }
         let client = self.client.take().unwrap();
-        client.batch_execute("commit").await?;
+        timed(client.batch_execute("commit")).await?;
         self.idle.lock().unwrap().push(client);
         Ok(())
     }

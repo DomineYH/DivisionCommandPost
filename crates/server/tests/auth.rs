@@ -70,11 +70,12 @@ async fn only_a_live_token_of_this_issuer_passes() {
 }
 
 #[tokio::test]
-async fn every_endpoint_of_an_account_asks_for_a_token_first() {
+async fn every_endpoint_of_a_user_asks_for_a_token_first() {
     let issuer = Issuer::new(&[]).await;
     let app = app(&issuer);
     for (method, path) in [("GET", "/api/me"), ("DELETE", "/api/me"), ("PUT", "/api/me/name"), ("GET", "/api/loadouts"),
-        ("POST", "/api/loadouts"), ("DELETE", "/api/loadouts/x")] {
+        ("POST", "/api/loadouts"), ("DELETE", "/api/loadouts/x"), ("POST", "/api/matches"), ("POST", "/api/matches/x/loadout"),
+        ("POST", "/api/matches/x/deploy"), ("POST", "/api/matches/x/sync")] {
         assert_eq!(call(&app, None, method, path, "").await, (401, json!({ "code": "unauthenticated" })), "{method} {path}");
     }
     assert_eq!(issuer.asked(), 0);

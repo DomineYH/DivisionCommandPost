@@ -289,7 +289,7 @@ PRD는 이 결정에 맞춰 고쳤다.
 | `matches` | `id`(무작위 UUID) | 아래 6.2 |
 | `match_inputs` | `match_id, seq` | `at`(게임 분), `input`(`ReplayInput`에서 `at`과 `order`를 뺀 JSON. `seq`가 `order`다). **원본**: 시드, 편성, 배치와 이것만 있으면 전투를 다시 만든다 |
 | `match_orders` | `match_id, seq` | `at`, `side`, `unit_id`, `issuer`, `command`, `hex`, `reason`(사유 코드. 문장은 응답을 만들 때 붙인다). 리플레이의 표시용 명령과 AI 기록에 함께 쓴다 |
-| `match_events` | `match_id, side, seq` | `at`, `event`(`BattleEvent`에서 `seq`와 `at`을 뺀 JSON). 진영마다 번호가 따로다(`types.ts:97`). 전투가 끝나면 지운다 |
+| `match_events` | `match_id, side, seq` | `at`, `event`(`BattleEvent`에서 `seq`와 `at`을 뺀 JSON). 진영마다 번호가 따로다(`types.ts:97`). 내장 AI 진영의 사건은 읽을 사용자가 없어 저장하지 않는다(#106). 전투가 끝나면 지운다 |
 | `command_receipts` | `match_id, side, command_id` | `accepted`, `reason`. 전투 줄과 함께 남긴다(4.4) |
 | `results` | `match_id, side` | `user_id`, `board`, `board_season`(`2026-4`), `ended_at`, `verdict`, `points`, `end_reason`, 양측 점수와 손실, 내 진영과 상대 진영, `opponent_user_id`(비면 내장 AI), `rank_before`, `rank_after`. 사람 진영마다 한 줄. 내 전적과 순위표가 이 표만 읽는다 |
 

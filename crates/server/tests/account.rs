@@ -1,63 +1,15 @@
 //! The account over the router, against a real database: run through `scripts/with-postgres.sh`.
-#[path = "kit/call.rs"]
-mod call;
-#[path = "kit/issuer.rs"]
-mod issuer;
-#[path = "kit/pg.rs"]
-mod pg;
+#[path = "kit/site.rs"]
+mod site;
 
-use axum::Router;
-use call::call;
-use game_server::router;
-use issuer::{Issuer, Signer};
-use pg::{admin, db};
 use serde_json::{Value, json};
-use std::task::Poll;
+use site::pg::{admin, db};
+use site::{Site, any_name, code, futures, new_id};
 use tokio_postgres::types::Type;
 use uuid::Uuid;
 
 /// The two tests that send many requests at once take turns: together they wait longer for a connection than `begin` allows.
 static CROWD: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-
-struct Site {
-    app: Router,
-    issuer: Issuer,
-    key: Signer,
-}
-
-impl Site {
-    async fn new() -> Site {
-        let key = Signer::new("a");
-        let issuer = Issuer::new(&[&key]).await;
-        Site { app: router(db(), issuer.keys()), issuer, key }
-    }
-
-    fn token(&self, id: Uuid) -> String {
-        self.key.sign(&self.issuer.claims(&id.to_string()))
-    }
-
-    async fn ask(&self, id: Uuid, method: &str, path: &str, body: Value) -> (u16, Value) {
-        let body = if body.is_null() { String::new() } else { body.to_string() };
-        let answer = call(&self.app, Some(&self.token(id)), method, path, &body).await;
-        // The token has an e-mail in it. No answer does.
-        assert!(!answer.1.to_string().contains('@'), "{method} {path}: {}", answer.1);
-        answer
-    }
-}
-
-fn new_id() -> Uuid {
-    let mut b = [0; 16];
-    aws_lc_rs::rand::fill(&mut b).unwrap();
-    Uuid::from_bytes(b)
-}
-
-fn any_name() -> String {
-    new_id().simple().to_string()[..12].into()
-}
-
-fn code(status: u16, code: &str) -> (u16, Value) {
-    (status, json!({ "code": code }))
-}
 
 #[tokio::test]
 async fn a_name_is_kept_and_belongs_to_one() {
@@ -121,20 +73,6 @@ async fn loadouts_are_checked_kept_and_counted() {
         assert!(r.0 == 200 || r == code(400, "invalid_request"), "{r:?}");
     }
     assert_eq!(kept, 50);
-}
-
-/// All of them at the same time.
-async fn futures<T>(all: impl Iterator<Item = impl Future<Output = T>>) -> Vec<T> {
-    let mut all: Vec<_> = all.map(|f| (Box::pin(f), None)).collect();
-    std::future::poll_fn(move |cx| {
-        for (f, out) in &mut all {
-            if out.is_none() && let Poll::Ready(v) = f.as_mut().poll(cx) {
-                *out = Some(v);
-            }
-        }
-        if all.iter().any(|x| x.1.is_none()) { Poll::Pending } else { Poll::Ready(all.iter_mut().filter_map(|x| x.1.take()).collect()) }
-    })
-    .await
 }
 
 fn empty() -> Value {
@@ -221,6 +159,10 @@ async fn a_withdrawal_leaves_a_row_without_a_name_and_nothing_of_the_mail() {
         ("GET", "/api/loadouts", Value::Null),
         ("POST", "/api/loadouts", empty()),
         ("DELETE", "/api/loadouts/x", Value::Null),
+        ("POST", "/api/matches", json!({ "mapId": "dabu", "season": "summer", "speed": 1, "credits": 100, "sides": "random" })),
+        ("POST", &format!("/api/matches/{id}/loadout"), json!({ "faction": "rok", "units": [], "command": { "mode": "manual" } })),
+        ("POST", &format!("/api/matches/{id}/deploy"), json!({ "placements": [] })),
+        ("POST", &format!("/api/matches/{id}/sync"), Value::Null),
     ] {
         assert_eq!(site.ask(a, method, path, body).await, code(401, "unauthenticated"), "{method} {path}");
     }

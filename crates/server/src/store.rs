@@ -2,10 +2,9 @@
 use crate::account::Loadout;
 use crate::db::{DbError, Tx, kind};
 use crate::name::Name;
-use rules_core::battle::Battle;
-use rules_core::data::SHIPPED;
 use rules_core::types::Side;
 use serde_json::{Value, json};
+use tokio_postgres::Row;
 use tokio_postgres::types::Type;
 use uuid::Uuid;
 
@@ -13,10 +12,14 @@ use uuid::Uuid;
 #[derive(Clone, Copy)]
 pub struct User(Uuid);
 
-/// A match that this transaction has locked for one of its players. There is no other way to its rows.
-pub struct Match {
-    id: Uuid,
+/// A match that this transaction has locked for one of its players. There is no other way to its rows, and while it is
+/// held the transaction does nothing else.
+pub struct Match<'t> {
+    pub(crate) tx: &'t mut Tx,
+    pub(crate) id: Uuid,
     pub side: Side,
+    /// The columns of `matches`, times in milliseconds.
+    pub(crate) row: Row,
 }
 
 /// How many loadouts a user may keep.
@@ -110,25 +113,45 @@ impl User {
         tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await.map(drop)
     }
 
+    pub async fn unfinished_solo(&self, tx: &mut Tx) -> Result<Option<Uuid>, DbError> {
+        let sql = "select id from game.matches
+            where kind = 'solo' and phase <> 'ended' and coalesce(attacker_user_id, defender_user_id) = $1";
+        Ok(tx.query(sql, &[(&self.0, Type::UUID)]).await?.first().map(|r| r.get(0)))
+    }
+
+    /// Under `lock`, with no other unfinished. The seed is told to nobody before the match is over.
+    pub async fn create_solo(&self, tx: &mut Tx, [map, season, sides]: [&str; 3], credits: i32, speed: i32) -> Result<Uuid, DbError> {
+        let sql = "insert into game.matches (kind, map_id, season, credits, speed, seed, attacker_user_id, defender_user_id)
+            select 'solo', $2, $3, $4, $5, ('x' || left(gen_random_uuid()::text, 8))::bit(32)::bigint,
+                case when attacks then $1 end, case when not attacks then $1 end
+            from (select case $6 when 'random' then random() < 0.5 else $6 = 'host_attacker' end as attacks) as x
+            returning id";
+        let row = [(&self.0 as _, Type::UUID), (&map as _, Type::TEXT), (&season as _, Type::TEXT),
+            (&credits as _, Type::INT4), (&speed as _, Type::INT4), (&sides as _, Type::TEXT)];
+        Ok(tx.query(sql, &row).await?[0].get(0))
+    }
+
     /// `None` if there is no such match or the user does not play in it: the two are not told apart.
-    pub async fn lock_match(&self, tx: &mut Tx, id: Uuid) -> Result<Option<Match>, DbError> {
-        let sql = "select attacker_user_id is not distinct from $2 from game.matches
-            where id = $1 and $2 in (attacker_user_id, defender_user_id) for update";
-        let rows = tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await?;
-        Ok(rows.first().map(|r| Match { id, side: if r.get(0) { Side::Attacker } else { Side::Defender } }))
+    pub async fn lock_match<'t>(&self, tx: &'t mut Tx, id: Uuid) -> Result<Option<Match<'t>>, DbError> {
+        let sql = "select attacker_user_id is not distinct from $2 as attacks, map_id, credits, seed, rule_version, data_version,
+                phase, setup, modes, deploy_turn, (extract(epoch from deploy_since) * 1000)::bigint as deploy_since,
+                (extract(epoch from anchor_at) * 1000)::bigint as anchor_at, anchor_milli, speed, paused, minute, state, links,
+                rev, command_count
+            from game.matches where id = $1 and $2 in (attacker_user_id, defender_user_id) for update";
+        let row = tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await?.pop();
+        Ok(row.map(|row| Match { tx, id, side: if row.get("attacks") { Side::Attacker } else { Side::Defender }, row }))
     }
 }
 
-impl Match {
-    /// The battle at the stored minute, made again from the seed, the setup and the inputs. `matches.state` is only a copy.
-    pub async fn rebuild(&self, tx: &mut Tx) -> Result<Battle, DbError> {
-        let sql = "select minute, setup || jsonb_build_object(
+impl Match<'_> {
+    /// What `rules_replay::battle` makes the battle of any minute from. `matches.state` is only a copy.
+    pub async fn record(&mut self) -> Result<Value, DbError> {
+        let sql = "select setup || jsonb_build_object(
                 'mapId', map_id, 'seed', seed, 'ruleVersion', rule_version, 'dataVersion', data_version,
                 'inputs', (select coalesce(jsonb_agg(input || jsonb_build_object('at', at, 'order', seq)), '[]')
                     from game.match_inputs where match_id = $1))
             from game.matches where id = $1";
-        let rows = tx.query(sql, &[(&self.id, Type::UUID)]).await?;
-        let row = rows.first().ok_or(kind("record"))?;
-        rules_replay::battle(SHIPPED, &row.get(1), row.get(0)).ok_or(kind("record"))
+        let rows = self.tx.query(sql, &[(&self.id, Type::UUID)]).await?;
+        Ok(rows.first().ok_or(kind("record"))?.get(0))
     }
 }

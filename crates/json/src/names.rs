@@ -185,6 +185,23 @@ pub fn own_unit(cols: i32, n: &Nation, u: &OwnUnit, order: Value) -> Value {
     })
 }
 
+/// `own_unit` as the API has it (`toUnit` of `src/api/core/index.ts`).
+pub fn api_unit(mut unit: Value) -> Value {
+    let ammo = unit["ammo10"].as_i64();
+    unit["ammo"] = ammo.map_or(Value::Null, |n| if n % 10 == 0 { (n / 10).into() } else { (n as f64 / 10.0).into() });
+    unit.as_object_mut().map(|u| u.remove("ammo10"));
+    unit
+}
+
+/// A unit in battle has a hex in the API, also one that found no room and was taken off at the start.
+pub fn battle_unit(unit: Value) -> Value {
+    let mut unit = api_unit(unit);
+    if unit["hex"].is_null() {
+        unit["hex"] = json!({ "q": 0, "r": 0 });
+    }
+    unit
+}
+
 /// An unidentified contact has three keys, no more: a key without a value would tell what is missing.
 pub fn contact(cols: i32, c: &ShownContact) -> Value {
     let (no, at) = (format!("c{}", c.no), hex(cols, c.idx));

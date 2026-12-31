@@ -194,13 +194,12 @@ async fn without_its_snapshot_a_battle_is_the_same() {
             let u = enter(&db, who).await;
             let id = battle(&db, who, json, minute).await;
             let mut tx = db.begin().await.unwrap();
-            let m = u.lock_match(&mut tx, id).await.unwrap().unwrap();
-            for what in ["state = '\\x00'", "state = null"] {
+            for (what, want) in [("state = '\\x00'", Some(&want)), ("state = null", Some(&want)), ("data_version = 'x'", None)] {
                 tx.query(&format!("update game.matches set {what} where id = '{id}'"), &[]).await.unwrap();
-                assert_eq!(m.rebuild(&mut tx).await.unwrap().hash(), want, "{minute}: {what}");
+                let record = u.lock_match(&mut tx, id).await.unwrap().unwrap().record().await.unwrap();
+                let made = rules_replay::battle(SHIPPED, &record, minute).map(|b| b.hash());
+                assert_eq!(made.as_ref(), want, "{minute}: {what}");
             }
-            tx.query(&format!("update game.matches set data_version = 'x' where id = '{id}'"), &[]).await.unwrap();
-            assert_eq!(m.rebuild(&mut tx).await.err().unwrap().kind, "record");
         }
     }
 }

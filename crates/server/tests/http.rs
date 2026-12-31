@@ -49,7 +49,7 @@ async fn a_request_leaves_one_line_without_what_was_sent_and_a_panic_is_an_answe
         assert_eq!(lines.len(), 7, "{text}");
         assert_eq!((&lines[0]["method"], &lines[0]["route"]), (&"GET".into(), &"/ok/{id}".into()));
         assert_eq!((&lines[0]["status"], &lines[0]["rule"]), (&200.into(), &"core-4".into()));
-        assert!(lines[0]["ms"].is_u64());
+        assert!(lines[0]["ms"].is_u64() && lines[0]["db_ms"] == 0);
         assert!(lines[1]["panic"].as_str().unwrap().contains("http.rs:"), "{text}");
         assert_eq!((&lines[2]["status"], &lines[2]["code"]), (&503.into(), &"unavailable".into()));
         assert_eq!(lines[3], serde_json::json!({ "db": "connection", "sqlstate": null }));

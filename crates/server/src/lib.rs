@@ -3,14 +3,16 @@ mod account;
 pub mod auth;
 pub mod config;
 pub mod db;
+mod game;
 pub mod log;
 mod name;
+mod play;
 pub mod store;
 
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{StatusCode, header::CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, put};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router, middleware};
 use db::{Db, DbError};
 use std::sync::Arc;
@@ -29,6 +31,10 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/me/name", put(account::rename))
         .route("/api/loadouts", get(account::loadouts).post(account::save_loadout))
         .route("/api/loadouts/{id}", delete(account::delete_loadout))
+        .route("/api/matches", post(play::create))
+        .route("/api/matches/{id}/loadout", post(play::loadout))
+        .route("/api/matches/{id}/deploy", post(play::deploy))
+        .route("/api/matches/{id}/sync", post(play::sync))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
         .with_state(Arc::new(App { db, keys }))
@@ -42,6 +48,7 @@ pub struct Refusal(pub StatusCode, pub &'static str, pub Option<&'static str>);
 pub const UNAUTHENTICATED: Refusal = Refusal(StatusCode::UNAUTHORIZED, "unauthenticated", None);
 pub const UNAVAILABLE: Refusal = Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable", None);
 pub const INVALID: Refusal = Refusal(StatusCode::BAD_REQUEST, "invalid_request", None);
+pub const FORBIDDEN: Refusal = Refusal(StatusCode::FORBIDDEN, "forbidden", None);
 
 impl IntoResponse for Refusal {
     fn into_response(self) -> Response {
