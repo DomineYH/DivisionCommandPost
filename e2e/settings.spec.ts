@@ -148,6 +148,33 @@ test("E11: withdrawing shows what goes and what stays, can be cancelled, and sig
   await expect(h1(page)).toHaveText(t.signInNeeded);
 });
 
+test("a withdrawal that fails after its window was closed says so on the card, and can be tried again", async ({ page }) => {
+  // 가짜 서버는 기다리지 않고 답한다. 사용자를 지우는 순간에 창을 닫고 한 번 실패시켜, 보내는 동안 닫은 것을 만든다
+  await page.addInitScript(() => {
+    const remove = Map.prototype.delete;
+    Map.prototype.delete = function (this: Map<unknown, unknown>, key: unknown) {
+      const v = this.get(key);
+      if (!v || typeof v !== "object" || !("loadouts" in v)) return remove.call(this, key);
+      Map.prototype.delete = remove;
+      document.querySelector<HTMLDialogElement>("dialog[open]")!.close();
+      throw new Error("e2e: withdrawal failed");
+    };
+  });
+  const a = t.accountCard;
+  await page.goto("/settings");
+  const open = page.getByRole("button", { name: a.withdraw, exact: true });
+  const dialog = page.getByRole("dialog", { name: a.withdraw });
+  await open.click();
+  await dialog.getByRole("button", { name: a.confirm }).click();
+  await expect(dialog).toBeHidden();
+  await expect(alert(page)).toHaveText(t.errorGeneric);
+
+  await open.click();
+  await expect(alert(page)).toHaveCount(0);
+  await dialog.getByRole("button", { name: a.confirm }).click();
+  await expect(page).toHaveURL("/");
+});
+
 // 3: 설정에는 내 전적 한 줄과 순위표로 가는 길만 둔다(전체 표는 순위표 화면)
 test("settings shows my record as one summary line with a link to the leaderboards", async ({ page }) => {
   const l = ko.leaderboard;

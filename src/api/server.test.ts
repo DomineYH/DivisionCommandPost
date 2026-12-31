@@ -114,6 +114,17 @@ test.each(["down", "silent", { status: 503 }] as const)("when Auth is out of rea
   expect(api()).toEqual([]);
 });
 
+test("a refresh that was cut off is no sign-out for a request after it either: auth-js then answers with the failure at once", async () => {
+  signedIn("old", -10);
+  const server = serverApi();
+  await settled(server.session(), 10_000);
+  await vi.advanceTimersByTimeAsync(20_000); // auth-js가 25초 동안 다시 해 보고 그만둔 뒤
+  asked = [];
+  expect(await settled(server.session(), 0)).toMatchObject({ code: "unavailable" });
+  expect(asked).toEqual([]);
+  expect(storage.has(KEY)).toBe(true);
+});
+
 test("a refused refresh is a sign-out", async () => {
   signedIn("old", -10);
   replies[REFRESH] = { status: 400, body: { code: "refresh_token_not_found", message: "x" } };

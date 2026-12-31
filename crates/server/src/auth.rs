@@ -123,14 +123,21 @@ impl Keys {
             return known;
         }
         let got = tokio::time::timeout(WAIT, self.fetch()).await.unwrap_or(Err("timeout"));
-        let mut held = self.held.write().unwrap();
-        held.tried = Some(SystemTime::now());
-        held.failed = got.is_err();
-        match got {
-            Ok(keys) => (held.keys, held.got) = (keys, held.tried),
-            Err(kind) => log::line(serde_json::json!({ "jwks": kind })),
+        let failure = got.as_ref().err().copied();
+        let answer = {
+            let mut held = self.held.write().unwrap();
+            held.tried = Some(SystemTime::now());
+            held.failed = failure.is_some();
+            if let Ok(keys) = got {
+                (held.keys, held.got) = (keys, held.tried);
+            }
+            held.answer(kid).unwrap_or(Err(UNAVAILABLE))
+        };
+        // After the lock: a panic while writing would poison it for every request to come.
+        if let Some(kind) = failure {
+            log::line(serde_json::json!({ "jwks": kind }));
         }
-        held.answer(kid).unwrap_or(Err(UNAVAILABLE))
+        answer
     }
 
     async fn fetch(&self) -> Result<HashMap<String, (DecodingKey, Algorithm)>, &'static str> {

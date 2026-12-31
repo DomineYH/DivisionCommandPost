@@ -33,6 +33,12 @@ export function AccountCard() {
     }
   }
 
+  const failed = error && (
+    <p role="alert" className={styles.error}>
+      {error}
+    </p>
+  );
+
   return (
     <Panel title={t.title}>
       <div className={styles.actions}>
@@ -44,6 +50,8 @@ export function AccountCard() {
       <p id={noteId} className={styles.note}>
         {t.withdrawNote}
       </p>
+      {/* 보내는 동안 창을 닫았으면 여기서 알린다 */}
+      {!open && failed}
       <Modal open={open} onClose={() => setOpen(false)} title={t.withdraw}>
         <Lines title={t.removesTitle} lines={t.removes} />
         <Lines title={t.keepsTitle} lines={t.keeps} />
@@ -56,11 +64,7 @@ export function AccountCard() {
             {t.cancel}
           </Button>
         </div>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
+        {open && failed}
       </Modal>
     </Panel>
   );

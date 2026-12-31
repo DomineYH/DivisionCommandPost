@@ -16,6 +16,9 @@ use std::task::Poll;
 use tokio_postgres::types::Type;
 use uuid::Uuid;
 
+/// The two tests that send many requests at once take turns: together they wait longer for a connection than `begin` allows.
+static CROWD: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 struct Site {
     app: Router,
     issuer: Issuer,
@@ -76,6 +79,7 @@ async fn a_name_is_kept_and_belongs_to_one() {
 
 #[tokio::test]
 async fn loadouts_are_checked_kept_and_counted() {
+    let _turn = CROWD.lock().await;
     let (site, a, b) = (Site::new().await, new_id(), new_id());
     let line = |id: &str, n: i32| json!({ "typeId": id, "count": n });
     let ask = |name: &str, faction: &str, units: Value| json!({ "name": name, "faction": faction, "units": units });
@@ -249,6 +253,7 @@ async fn an_account_is_deleted_for_someone_who_withdrew_only() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn what_runs_next_to_a_withdrawal_leaves_nothing_behind() {
+    let _turn = CROWD.lock().await;
     let rounds = async || {
         let (site, admin) = (Site::new().await, admin().await);
         for _ in 0..5 {

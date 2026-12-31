@@ -45,11 +45,9 @@ export function serverApi(): GameApi {
     throw new ApiError("unavailable");
   }
 
-  async function token(again = true): Promise<string | null> {
+  async function token(): Promise<string | null> {
     const { data, error } = await within(auth.getSession());
     if (error && isAuthRetryableFetchError(error)) throw new ApiError("unavailable");
-    // 다른 탭이 먼저 갱신했다: 새 세션이 저장돼 있다
-    if (error?.name === "AuthRefreshDiscardedError" && again) return token(false);
     return data.session?.access_token ?? null;
   }
 
