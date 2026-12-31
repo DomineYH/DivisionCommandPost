@@ -26,7 +26,9 @@ docker exec -u root "$db" sh -c "chown postgres $data/dcp-server.* && chmod 600 
 docker exec "$db" psql -U supabase_admin -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 -Xq \
   -c "alter system set ssl_cert_file = '$data/dcp-server.crt'" -c "alter system set ssl_key_file = '$data/dcp-server.key'" \
   -c "alter system set ssl = on" -c "select pg_reload_conf()" >/dev/null
-for _ in $(seq 20); do [ "$(psql "$admin" -XAtc "show ssl")" = on ] && break; sleep 0.5; done
+ssl() { [ "$(psql "$admin" -XAtc "show ssl")" = on ]; }
+for _ in $(seq 20); do ssl && break; sleep 0.5; done
+ssl || { echo "with-supabase: no TLS" >&2; exit 1; }
 
 password=$(openssl rand -hex 16)
 psql "$admin" -v ON_ERROR_STOP=1 -Xqc "alter role game_server password '$(printf %s "$password" | bash "$root/scripts/setup-db.sh" --verifier)'"
