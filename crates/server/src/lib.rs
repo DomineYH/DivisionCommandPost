@@ -10,7 +10,8 @@ pub mod store;
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{StatusCode, header::CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
-use axum::{Json, Router, middleware, routing::{get, put}};
+use axum::routing::{delete, get, put};
+use axum::{Json, Router, middleware};
 use db::{Db, DbError};
 use std::sync::Arc;
 
@@ -26,22 +27,29 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/health", get(health))
         .route("/api/me", get(account::me))
         .route("/api/me/name", put(account::rename))
+        .route("/api/loadouts", get(account::loadouts).post(account::save_loadout))
+        .route("/api/loadouts/{id}", delete(account::delete_loadout))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
         .with_state(Arc::new(App { db, keys }))
 }
 
-/// A refusal: a `code` of `ApiErrorCode` (`src/api/types.ts`), and nothing of what went wrong inside.
+/// A refusal: a `code` of `ApiErrorCode` (`src/api/types.ts`), a fixed word on it if there is one, and nothing of what
+/// went wrong inside.
 #[derive(Clone, Copy)]
-pub struct Refusal(pub StatusCode, pub &'static str);
+pub struct Refusal(pub StatusCode, pub &'static str, pub Option<&'static str>);
 
-pub const UNAUTHENTICATED: Refusal = Refusal(StatusCode::UNAUTHORIZED, "unauthenticated");
-pub const UNAVAILABLE: Refusal = Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable");
-pub const INVALID: Refusal = Refusal(StatusCode::BAD_REQUEST, "invalid_request");
+pub const UNAUTHENTICATED: Refusal = Refusal(StatusCode::UNAUTHORIZED, "unauthenticated", None);
+pub const UNAVAILABLE: Refusal = Refusal(StatusCode::SERVICE_UNAVAILABLE, "unavailable", None);
+pub const INVALID: Refusal = Refusal(StatusCode::BAD_REQUEST, "invalid_request", None);
 
 impl IntoResponse for Refusal {
     fn into_response(self) -> Response {
-        let mut r = (self.0, Json(serde_json::json!({ "code": self.1 }))).into_response();
+        let mut body = serde_json::json!({ "code": self.1 });
+        if let Some(detail) = self.2 {
+            body["detail"] = detail.into();
+        }
+        let mut r = (self.0, Json(body)).into_response();
         r.extensions_mut().insert(self);
         r
     }

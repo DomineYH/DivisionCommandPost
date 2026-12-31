@@ -73,7 +73,8 @@ async fn only_a_live_token_of_this_issuer_passes() {
 async fn every_endpoint_of_an_account_asks_for_a_token_first() {
     let issuer = Issuer::new(&[]).await;
     let app = app(&issuer);
-    for (method, path) in [("GET", "/api/me"), ("PUT", "/api/me/name")] {
+    for (method, path) in [("GET", "/api/me"), ("PUT", "/api/me/name"), ("GET", "/api/loadouts"),
+        ("POST", "/api/loadouts"), ("DELETE", "/api/loadouts/x")] {
         assert_eq!(call(&app, None, method, path, "").await, (401, json!({ "code": "unauthenticated" })), "{method} {path}");
     }
     assert_eq!(issuer.asked(), 0);
@@ -113,19 +114,20 @@ async fn requests_at_the_same_time_fetch_the_keys_once() {
 async fn without_keys_nobody_is_called_a_stranger() {
     let (key, other) = (Signer::new("a"), Signer::new("a"));
     let big = format!("{{\"keys\":[],\"x\":\"{}\"}}", "x".repeat(70_000));
-    let set = Issuer::set(&[&key]);
-    for (said, body) in [(500, String::new()), (302, set.clone()), (200, "hunter2".into()), (200, "{}".into()), (200, big)] {
+    let (set, stranger) = (&Issuer::set(&[&key]), &other);
+    let one = async |said: u16, body: String| {
         let issuer = Issuer::new(&[]).await;
         issuer.says(said, body);
         let app = app(&issuer);
         for _ in 0..3 {
-            assert_eq!(status(&app, &other.sign(&issuer.claims(ID))).await, 503, "{said}");
+            assert_eq!(status(&app, &stranger.sign(&issuer.claims(ID))).await, 503, "{said}");
         }
         assert_eq!(issuer.asked(), 1, "{said}");
         tokio::time::sleep(Duration::from_millis(1050)).await;
         issuer.says(200, set.clone());
-        assert_eq!(status(&app, &other.sign(&issuer.claims(ID))).await, 401, "{said}");
-    }
+        assert_eq!(status(&app, &stranger.sign(&issuer.claims(ID))).await, 401, "{said}");
+    };
+    tokio::join!(one(500, String::new()), one(302, set.clone()), one(200, "hunter2".into()), one(200, "{}".into()), one(200, big));
 }
 
 #[tokio::test]

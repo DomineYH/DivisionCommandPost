@@ -1,4 +1,5 @@
 //! What the tables of `game` hold for a user. Everything goes through a `User`, and a match through its lock (ADR 0002).
+use crate::account::Loadout;
 use crate::db::{DbError, Tx, kind};
 use crate::name::Name;
 use rules_core::battle::Battle;
@@ -17,6 +18,9 @@ pub struct Match {
     id: Uuid,
     pub side: Side,
 }
+
+/// How many loadouts a user may keep.
+const LOADOUTS: i64 = 50;
 
 impl User {
     /// The user of a checked token, unless withdrawn. Someone without a row has not chosen a name yet.
@@ -50,6 +54,21 @@ impl User {
             Err(e) if e.sqlstate.as_deref() == Some("23505") => Ok(false),
             r => r.map(|_| true),
         }
+    }
+
+    /// `None` if the user has as many as may be kept. Counted under `lock`.
+    pub async fn save_loadout(&self, tx: &mut Tx, l: &Loadout) -> Result<Option<Value>, DbError> {
+        let sql = "insert into game.loadouts (user_id, name, faction, units)
+            select $1, $2, $3, $4 where (select count(*) from game.loadouts where user_id = $1) < $5
+            returning jsonb_build_object('id', id, 'name', name, 'faction', faction, 'units', units)";
+        let rows = tx.query(sql, &[
+            (&self.0, Type::UUID),
+            (&l.name, Type::TEXT),
+            (&l.faction, Type::TEXT),
+            (&l.units, Type::JSONB),
+            (&LOADOUTS, Type::INT8),
+        ]).await?;
+        Ok(rows.first().map(|r| r.get(0)))
     }
 
     /// `SavedLoadout[]` of the API, the oldest first.
