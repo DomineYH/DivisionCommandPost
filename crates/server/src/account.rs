@@ -38,6 +38,15 @@ pub async fn rename(Asked { user, mut tx, body }: Asked<Rename>) -> Result<Json<
     Ok(Json(session))
 }
 
+pub async fn withdraw(Asked { user, mut tx, .. }: Asked) -> Result<StatusCode, Refusal> {
+    // Someone who withdrew a moment ago is where they wanted to be.
+    if user.lock(&mut tx).await? {
+        user.withdraw(&mut tx).await?;
+        tx.commit().await?;
+    }
+    Ok(StatusCode::NO_CONTENT)
+}
+
 pub async fn loadouts(Asked { user, mut tx, .. }: Asked) -> Result<Json<Vec<Value>>, Refusal> {
     let all = user.loadouts(&mut tx).await?;
     tx.commit().await?;

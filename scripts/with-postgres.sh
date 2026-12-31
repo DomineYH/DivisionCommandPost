@@ -45,6 +45,18 @@ printf 'local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256\n' > dat
 sql() { psql -h "$dir" -p "$port" -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
 # As on Supabase, migrations run as a `postgres` that is no superuser, next to the roles of the browser.
 sql -U admin -c "create role postgres login createrole createdb bypassrls; grant all on database postgres to postgres; create role anon; create role authenticated; grant anon, authenticated to postgres"
+# What of Supabase Auth a withdrawal touches. The real one is there in the job `e2e-server` only.
+sql -U admin <<'A'
+create role supabase_auth_admin;
+create schema auth authorization supabase_auth_admin;
+set role supabase_auth_admin;
+create table auth.users (id uuid primary key, email text);
+create table auth.identities (user_id uuid not null references auth.users on delete cascade, email text);
+create table auth.flow_state (id uuid primary key, user_id uuid);
+create table auth.audit_log_entries (id uuid primary key, payload json);
+grant usage on schema auth to postgres;
+grant all on all tables in schema auth to postgres;
+A
 for f in "$root"/supabase/migrations/*.sql; do sql -U postgres --single-transaction -f "$f"; done
 password=$(openssl rand -hex 16)
 # The verifier that the user's script would store, so every test that logs in checks that one too.

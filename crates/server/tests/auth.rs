@@ -73,7 +73,7 @@ async fn only_a_live_token_of_this_issuer_passes() {
 async fn every_endpoint_of_an_account_asks_for_a_token_first() {
     let issuer = Issuer::new(&[]).await;
     let app = app(&issuer);
-    for (method, path) in [("GET", "/api/me"), ("PUT", "/api/me/name"), ("GET", "/api/loadouts"),
+    for (method, path) in [("GET", "/api/me"), ("DELETE", "/api/me"), ("PUT", "/api/me/name"), ("GET", "/api/loadouts"),
         ("POST", "/api/loadouts"), ("DELETE", "/api/loadouts/x")] {
         assert_eq!(call(&app, None, method, path, "").await, (401, json!({ "code": "unauthenticated" })), "{method} {path}");
     }

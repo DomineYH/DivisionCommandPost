@@ -10,9 +10,10 @@ use axum::Router;
 use call::call;
 use game_server::router;
 use issuer::{Issuer, Signer};
-use pg::db;
+use pg::{admin, db};
 use serde_json::{Value, json};
 use std::task::Poll;
+use tokio_postgres::types::Type;
 use uuid::Uuid;
 
 struct Site {
@@ -130,4 +131,145 @@ async fn futures<T>(all: impl Iterator<Item = impl Future<Output = T>>) -> Vec<T
         if all.iter().any(|x| x.1.is_none()) { Poll::Pending } else { Poll::Ready(all.iter_mut().filter_map(|x| x.1.take()).collect()) }
     })
     .await
+}
+
+fn empty() -> Value {
+    json!({ "name": "a", "faction": "rok", "units": [] })
+}
+
+/// An unfinished solo match with one event.
+async fn solo(who: Uuid) -> Uuid {
+    let mut tx = db().begin().await.unwrap();
+    let sql = "insert into game.matches (kind, map_id, season, credits, attacker_user_id, seed, rule_version, data_version, phase, speed, anchor_at)
+        values ('solo', 'dabu', 'summer', 100, $1, 1, 'r', 'd', 'battle', 1, now()) returning id";
+    let id: Uuid = tx.query(sql, &[(&who, Type::UUID)]).await.unwrap()[0].get(0);
+    let sql = "insert into game.match_events (match_id, side, seq, at, event) values ($1, 'attacker', 0, 0, '{}')";
+    tx.query(sql, &[(&id, Type::UUID)]).await.unwrap();
+    tx.commit().await.unwrap();
+    id
+}
+
+/// The row of a match and the number of its events.
+async fn record(id: Uuid) -> (Value, i64) {
+    let sql = "select to_jsonb(m), (select count(*) from game.match_events where match_id = m.id) from game.matches m where id = $1";
+    let row = admin().await.query_one(sql, &[&id]).await.unwrap();
+    (row.get(0), row.get(1))
+}
+
+/// What Auth keeps of someone: the account, and lines on what the user did and what an administrator did to the user.
+async fn sign_up(id: Uuid, mail: &str) {
+    let did = json!({ "actor_id": id.to_string(), "actor_username": mail });
+    let done = json!({ "actor_id": Uuid::nil().to_string(), "traits": { "user_id": id.to_string(), "user_email": mail } });
+    let sql = format!("insert into auth.users values ('{id}', '{mail}');
+        insert into auth.identities values ('{id}', '{mail}');
+        insert into auth.flow_state values (gen_random_uuid(), '{id}');
+        insert into auth.audit_log_entries values (gen_random_uuid(), '{did}'), (gen_random_uuid(), '{done}')");
+    admin().await.batch_execute(&sql).await.unwrap();
+}
+
+/// Where Auth keeps an e-mail.
+const MAIL: [&str; 3] = ["auth.audit_log_entries", "auth.identities", "auth.users"];
+
+/// The tables that still hold a text.
+async fn holding(text: &str) -> Vec<String> {
+    let admin = admin().await;
+    let list = "select oid::regclass::text from pg_class
+        where relkind = 'r' and relnamespace in ('game'::regnamespace, 'auth'::regnamespace) order by 1";
+    let mut found = vec![];
+    for t in admin.query(list, &[]).await.unwrap() {
+        let t: String = t.get(0);
+        let sql = format!("select from {t} t where strpos(t::text, $1) > 0");
+        if !admin.query(&sql, &[&text]).await.unwrap().is_empty() {
+            found.push(t);
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn a_withdrawal_leaves_a_row_without_a_name_and_nothing_of_the_mail() {
+    let (site, a, b) = (Site::new().await, new_id(), new_id());
+    let (mail, theirs) = (format!("{a}@example.com"), format!("{b}@example.com"));
+    sign_up(a, &mail).await;
+    sign_up(b, &theirs).await;
+    let name = any_name();
+    assert_eq!(site.ask(a, "PUT", "/api/me/name", json!({ "displayName": name })).await.0, 200);
+    assert_eq!(site.ask(a, "POST", "/api/loadouts", empty()).await.0, 200);
+    let fought = solo(a).await;
+    let sql = format!("update game.matches set phase = 'ended', ended_at = now(), end_reason = 'resign', end_side = 'attacker',
+        end_minute = 0, end_hash = 'x' where id = '{fought}'");
+    admin().await.batch_execute(&sql).await.unwrap();
+    let kept = record(fought).await;
+    let id = solo(a).await;
+    assert_eq!(holding(&mail).await, MAIL);
+    assert_eq!(site.ask(a, "DELETE", "/api/me", Value::Null).await, (204, Value::Null));
+    assert_eq!(holding(&mail).await, [""; 0]);
+    assert_eq!(holding(&a.to_string()).await, ["game.matches", "game.profiles"]);
+    assert_eq!(holding(&theirs).await, MAIL);
+    assert_eq!(record(fought).await, kept);
+    let (row, events) = record(id).await;
+    assert_eq!((&row["phase"], &row["end_reason"], events), (&json!("ended"), &json!("void"), 0));
+    // The old token, which is good for another hour, opens nothing, and the name is free again.
+    for (method, path, body) in [
+        ("GET", "/api/me", Value::Null),
+        ("DELETE", "/api/me", Value::Null),
+        ("PUT", "/api/me/name", json!({ "displayName": name })),
+        ("GET", "/api/loadouts", Value::Null),
+        ("POST", "/api/loadouts", empty()),
+        ("DELETE", "/api/loadouts/x", Value::Null),
+    ] {
+        assert_eq!(site.ask(a, method, path, body).await, code(401, "unauthenticated"), "{method} {path}");
+    }
+    assert_eq!(site.ask(b, "PUT", "/api/me/name", json!({ "displayName": name })).await.0, 200);
+}
+
+#[tokio::test]
+async fn someone_without_a_name_withdraws_too() {
+    let (site, a) = (Site::new().await, new_id());
+    sign_up(a, "x@example.com").await;
+    assert_eq!(site.ask(a, "DELETE", "/api/me", Value::Null).await.0, 204);
+    assert_eq!(site.ask(a, "GET", "/api/me", Value::Null).await, code(401, "unauthenticated"));
+}
+
+#[tokio::test]
+async fn an_account_is_deleted_for_someone_who_withdrew_only() {
+    let (site, a) = (Site::new().await, new_id());
+    sign_up(a, &format!("{a}@example.com")).await;
+    for named in [false, true] {
+        if named {
+            assert_eq!(site.ask(a, "PUT", "/api/me/name", json!({ "displayName": any_name() })).await.0, 200);
+        }
+        for (sql, code) in [(format!("select game.delete_account('{a}')"), "23514"), ("select from auth.users".into(), "42501")] {
+            let e = db().begin().await.unwrap().query(&sql, &[]).await.unwrap_err();
+            assert_eq!(e.sqlstate.as_deref(), Some(code), "{sql}");
+        }
+    }
+    assert_eq!(holding(&format!("{a}@example.com")).await, MAIL);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn what_runs_next_to_a_withdrawal_leaves_nothing_behind() {
+    let rounds = async || {
+        let (site, admin) = (Site::new().await, admin().await);
+        for _ in 0..5 {
+            let a = new_id();
+            sign_up(a, "y@example.com").await;
+            let all = (0..12).map(async |i| match i % 3 {
+                0 => site.ask(a, "DELETE", "/api/me", Value::Null).await,
+                1 => site.ask(a, "PUT", "/api/me/name", json!({ "displayName": any_name() })).await,
+                _ => site.ask(a, "POST", "/api/loadouts", empty()).await,
+            });
+            for (status, _) in futures(all).await {
+                assert!([200, 204, 401].contains(&status), "{status}");
+            }
+            let sql = "select display_name is null and withdrawn_at is not null,
+                (select count(*) from game.loadouts where user_id = $1) from game.profiles where user_id = $1";
+            let row = admin.query_one(sql, &[&a]).await.unwrap();
+            assert_eq!((row.get(0), row.get(1)), (true, 0i64));
+        }
+    };
+    let all: Vec<_> = (0..3).map(|_| tokio::spawn(rounds())).collect();
+    for one in all {
+        one.await.unwrap();
+    }
 }

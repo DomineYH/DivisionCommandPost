@@ -25,7 +25,7 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
     Router::new()
         .route("/api/version", get(version))
         .route("/api/health", get(health))
-        .route("/api/me", get(account::me))
+        .route("/api/me", get(account::me).delete(account::withdraw))
         .route("/api/me/name", put(account::rename))
         .route("/api/loadouts", get(account::loadouts).post(account::save_loadout))
         .route("/api/loadouts/{id}", delete(account::delete_loadout))

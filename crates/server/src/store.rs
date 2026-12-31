@@ -56,6 +56,32 @@ impl User {
         }
     }
 
+    /// Ends an unfinished solo match as void and deletes what is the user's alone, the account last. The row of the profile
+    /// stays without a name: the records of others point to it.
+    pub async fn withdraw(self, tx: &mut Tx) -> Result<(), DbError> {
+        let me = [(&self.0 as _, Type::UUID)];
+        let sql = "select id from game.matches where kind = 'solo' and phase <> 'ended'
+            and $1 in (attacker_user_id, defender_user_id) for update";
+        for row in tx.query(sql, &me).await? {
+            let id: Uuid = row.get(0);
+            for sql in [
+                "delete from game.match_events where match_id = $1",
+                "update game.matches set phase = 'ended', end_reason = 'void', ended_at = clock_timestamp(), state = null where id = $1",
+            ] {
+                tx.query(sql, &[(&id, Type::UUID)]).await?;
+            }
+        }
+        for sql in [
+            "delete from game.loadouts where user_id = $1",
+            "insert into game.profiles (user_id, withdrawn_at) values ($1, now())
+                on conflict (user_id) do update set withdrawn_at = now(), display_name = null, name_key = null",
+            "select game.delete_account($1)",
+        ] {
+            tx.query(sql, &me).await?;
+        }
+        Ok(())
+    }
+
     /// `None` if the user has as many as may be kept. Counted under `lock`.
     pub async fn save_loadout(&self, tx: &mut Tx, l: &Loadout) -> Result<Option<Value>, DbError> {
         let sql = "insert into game.loadouts (user_id, name, faction, units)
