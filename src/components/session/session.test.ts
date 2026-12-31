@@ -92,3 +92,14 @@ test("a failed sign-out rejects and leaves the session as it was", async () => {
   await expect(actions.signOut()).rejects.toThrow();
   expect(last()).toEqual({ status: "signedIn", session: named });
 });
+
+test("withdrawing signs out; a failed one leaves the session as it was", async () => {
+  let fail = true;
+  const { actions, last } = harness({ session: async () => named, withdraw: async () => (fail ? Promise.reject(new Error("offline")) : undefined) });
+  await actions.load();
+  await expect(actions.withdraw()).rejects.toThrow();
+  expect(last()).toEqual({ status: "signedIn", session: named });
+  fail = false;
+  await actions.withdraw();
+  expect(last()).toEqual({ status: "signedOut" });
+});

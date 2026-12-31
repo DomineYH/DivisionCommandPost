@@ -126,11 +126,26 @@ test("E10: a malformed key shows the fixed error, clears the input and keeps the
   await expect(row).toContainText(REGISTERED);
 });
 
-test("E11: the withdraw button is disabled and described by its notice", async ({ page }) => {
+test("E11: withdrawing shows what goes and what stays, can be cancelled, and signs out once confirmed", async ({ page }) => {
+  const a = t.accountCard;
   await page.goto("/settings");
-  const withdraw = page.getByRole("button", { name: t.accountCard.withdraw });
-  await expect(withdraw).toBeDisabled();
-  await expect(withdraw).toHaveAccessibleDescription(t.accountCard.withdrawNote);
+  const open = page.getByRole("button", { name: a.withdraw, exact: true });
+  await expect(open).toHaveAccessibleDescription(a.withdrawNote);
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: a.withdraw });
+  for (const text of [...a.removes, ...a.keeps]) await expect(dialog.getByRole("listitem").filter({ hasText: text })).toBeVisible();
+  await expect(dialog.getByText(a.warning)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: ko.ui.close })).toBeFocused();
+  await dialog.getByRole("button", { name: a.cancel }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("textbox", { name: t.name.label })).toHaveValue("칠곡의밤");
+
+  await open.click();
+  await dialog.getByRole("button", { name: a.confirm }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: t.signIn.title })).toBeVisible();
+  await nav(page, ko.settings.title);
+  await expect(h1(page)).toHaveText(t.signInNeeded);
 });
 
 // 3: 설정에는 내 전적 한 줄과 순위표로 가는 길만 둔다(전체 표는 순위표 화면)
