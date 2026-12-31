@@ -11,3 +11,4 @@ tools=$(mktemp -d)
 curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$name.tar.gz" | tar xz -C "$tools"
 export PATH="$tools/$name:$PATH"
 npm run build
+bash scripts/check-bundle.sh
