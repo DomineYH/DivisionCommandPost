@@ -65,3 +65,15 @@ jobs:
       - *wasm-tools
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  # The account against the real server and a local Supabase (scripts/with-supabase.sh).
+  e2e-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - *wasm-tools
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/with-supabase.sh npx playwright test -c playwright.server.config.ts
