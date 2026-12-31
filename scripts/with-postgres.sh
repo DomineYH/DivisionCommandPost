@@ -47,7 +47,9 @@ sql() { psql -h "$dir" -p "$port" -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
 sql -U admin -c "create role postgres login createrole createdb bypassrls; grant all on database postgres to postgres; create role anon; create role authenticated"
 for f in "$root"/supabase/migrations/*.sql; do sql -U postgres --single-transaction -f "$f"; done
 password=$(openssl rand -hex 16)
-sql -U postgres -c "alter role game_server password '$password'"
+# The verifier that the user's script would store, so every test that logs in checks that one too.
+verifier=$(printf %s "$password" | bash "$root/scripts/setup-db.sh" --verifier)
+sql -U postgres -c "alter role game_server password '$verifier'"
 
 cd "$root"
 TEST_DATABASE_URL="postgresql://game_server:$password@db.test:$port/postgres" \
