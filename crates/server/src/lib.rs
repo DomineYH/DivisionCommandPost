@@ -31,6 +31,7 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/health", get(health))
         .route("/api/me", get(account::me).delete(account::withdraw))
         .route("/api/me/name", put(account::rename))
+        .route("/api/me/record", get(standings::record))
         .route("/api/loadouts", get(account::loadouts).post(account::save_loadout))
         .route("/api/loadouts/{id}", delete(account::delete_loadout))
         .route("/api/leaderboard", get(standings::leaderboard))

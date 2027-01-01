@@ -5,7 +5,7 @@ use crate::auth::Asked;
 use crate::db::{DbError, Tx, kind};
 use crate::game::{Game, PHASES, Phase, phase_name};
 use crate::store::{Match, User};
-use crate::{FORBIDDEN, INVALID, Refusal, UNAUTHENTICATED, log};
+use crate::{FORBIDDEN, INVALID, Refusal, UNAUTHENTICATED, log, standings};
 use axum::Json;
 use axum::extract::{Path, RawQuery};
 use axum::http::StatusCode;
@@ -23,12 +23,12 @@ const MATCH_NOT_FOUND: Refusal = Refusal(StatusCode::NOT_FOUND, "match_not_found
 const STATE_MOST: usize = 1 << 20;
 
 /// What a request has to read of a match besides its state: the events after a number, the answers to some commands.
-struct Wants {
+pub(crate) struct Wants {
     since: i32,
     ids: Vec<String>,
 }
 
-const NOTHING: Wants = Wants { since: i32::MAX, ids: Vec::new() };
+pub(crate) const NOTHING: Wants = Wants { since: i32::MAX, ids: Vec::new() };
 
 /// Goes on with the user's unfinished match if there is one, whatever is asked for.
 pub async fn create(Asked { user, mut tx, body }: Asked<Settings>) -> Result<Json<Value>, Refusal> {
@@ -58,7 +58,7 @@ pub async fn deploy(id: Path<String>, Asked { user, tx, body }: Asked<Deploy>) -
     answer(tx, user, id, NOTHING, move |g| g.deploy(body)).await.map(|()| StatusCode::NO_CONTENT)
 }
 
-pub async fn sync(id: Path<String>, Asked { user, tx, body }: Asked<Option<Sync>>) -> Result<Json<Value>, Refusal> {
+pub async fn sync(Path(id): Path<String>, Asked { user, mut tx, body }: Asked<Option<Sync>>) -> Result<Json<Value>, Refusal> {
     let Sync { commands: Commands(commands), since: Cursor(since), r#as } = body.unwrap_or_default();
     let ids = commands.iter().map(|c| c.id.0.clone()).collect();
     let act = move |g: &mut Game| {
@@ -66,7 +66,14 @@ pub async fn sync(id: Path<String>, Asked { user, tx, body }: Asked<Option<Sync>
         let acks = commands.into_iter().map(|c| g.command(c)).collect();
         Ok(g.answer(acks, since))
     };
-    answer(tx, user, id, Wants { since, ids }, act).await.map(Json)
+    let id = id.parse().map_err(|_| MATCH_NOT_FOUND)?;
+    let mut answer = advance(&mut tx, user, id, Wants { since, ids }, act).await?;
+    // The ranks are counted as the result is saved, which is after `act`.
+    if let Some(standing) = answer.as_mut().ok().and_then(|s| s.pointer_mut("/result/standing")).filter(|s| !s.is_null()) {
+        [standing["rankBefore"], standing["rankAfter"]] = user.ranks(&mut tx, id).await?;
+    }
+    tx.commit().await?;
+    answer.map(Json)
 }
 
 pub async fn control(id: Path<String>, Asked { user, tx, body }: Asked<Control>) -> Result<Json<Value>, Refusal> {
@@ -112,7 +119,7 @@ async fn answer<T: Send + 'static>(
 
 /// Brings the match up to now and lets `act` change it. The outer error means that nothing may be kept, the inner one is
 /// the answer of a request that is saved all the same. The caller commits.
-async fn advance<T: Send + 'static>(
+pub(crate) async fn advance<T: Send + 'static>(
     tx: &mut Tx,
     user: User,
     id: Uuid,
@@ -130,8 +137,7 @@ async fn advance<T: Send + 'static>(
         (select coalesce(jsonb_object_agg(command_id, reason), '{}')
             from game.command_receipts where match_id = $1 and side = $2 and command_id = any($4)) as known,
         (select jsonb_build_object('verdict', verdict, 'endReason', end_reason, 'voidReason', null, 'score', score,
-                'losses', losses, 'standing', jsonb_build_object('board', board, 'pointsGained', points,
-                    'rankBefore', rank_before, 'rankAfter', rank_after, 'counted', true))
+                'losses', losses, 'standing', jsonb_build_object('board', board, 'pointsGained', points, 'counted', true))
             from game.results where match_id = $1 and side = $2) as result";
     let side = side_name(m.side);
     let row = [(&id as _, Type::UUID), (&side as _, Type::TEXT), (&wants.since as _, Type::INT4), (&wants.ids as _, Type::TEXT_ARRAY)];
@@ -278,7 +284,7 @@ async fn save(m: &mut Match<'_>, g: &Game, state: Option<Vec<u8>>, [inputs, orde
         (&g.count, Type::INT4),
     ]).await?;
 
-    // The season is the quarter in Korea at the end. Ranks are for the standings to fill (#107).
+    // The season is the quarter in Korea at the end.
     if let (Some(_), Some(r)) = (end, &g.result) {
         let sql = "insert into game.results (match_id, side, user_id, board, board_season, ended_at, verdict, points, end_reason,
                 score, losses, faction, opponent_faction)
@@ -289,6 +295,7 @@ async fn save(m: &mut Match<'_>, g: &Game, state: Option<Vec<u8>>, [inputs, orde
             from game.matches where id = $1";
         let ai = side_name(if m.side == Side::Attacker { Side::Defender } else { Side::Attacker });
         m.tx.query(sql, &[(&id, Type::UUID), (&side, Type::TEXT), (r, Type::JSONB), (&ai, Type::TEXT)]).await?;
+        standings::rank(m.tx, id).await?;
     }
     Ok(())
 }

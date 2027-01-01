@@ -97,3 +97,58 @@ async fn the_board_is_of_this_quarter_in_korea_unless_asked_and_is_kept_for_a_mi
     let now: String = admin().await.query_one(sql, &[]).await.unwrap().get(0);
     assert_eq!((status, cache.as_str(), &all["season"]), (200, "public, s-maxage=60", &json!(now)));
 }
+
+async fn record(site: &Site, who: Uuid) -> Value {
+    let (status, r) = site.ask(who, "GET", "/api/me/record", Value::Null).await;
+    assert_eq!(status, 200, "{r}");
+    r
+}
+
+#[tokio::test]
+async fn the_record_sums_this_season_and_lists_the_last_fifty_of_any() {
+    let (site, admin) = (Site::new().await, admin().await);
+    let season = site.open("/api/leaderboard?board=vs_builtin").await.2["season"].as_str().unwrap().to_owned();
+    let none = json!({ "board": "vs_builtin", "season": season, "points": 0, "wins": 0, "draws": 0, "losses": 0, "rank": null });
+    let who = named(&site, &any_name()).await;
+    assert_eq!(record(&site, who).await, json!({ "boards": [none], "matches": [] }));
+
+    past(&admin, who, "1995-1", "pva", &[LOSS; 45]).await;
+    past(&admin, who, &season, "rok", &[WIN, (1, 0), LOSS, LOSS, LOSS, LOSS, LOSS, LOSS, LOSS]).await;
+    let r = record(&site, who).await;
+    let sum = json!({ "board": "vs_builtin", "season": season, "points": 4, "wins": 1, "draws": 1, "losses": 7, "rank": null });
+    assert_eq!(r["boards"], json!([sum]));
+    let matches = r["matches"].as_array().unwrap();
+    let times: Vec<&str> = matches.iter().map(|m| m["endedAt"].as_str().unwrap()).collect();
+    assert!(matches.len() == 50 && times.is_sorted_by(|a, b| a >= b), "{times:?}");
+    let won = matches.iter().find(|m| m["verdict"] == "win").unwrap();
+    assert_eq!(won, &json!({ "matchId": won["matchId"], "kind": "solo", "endedAt": won["endedAt"], "opponentName": "내장 AI",
+        "mySide": "attacker", "myFaction": "rok", "opponentFaction": "kpa", "verdict": "win" }));
+    // As the browser reads it, whatever the time zone of the connection.
+    let at = won["endedAt"].as_str().unwrap();
+    assert!(at.len() == 24 && at.ends_with('Z'), "{at}");
+    let same = "select ended_at = $2::text::timestamptz from game.results where match_id::text = $1";
+    assert!(admin.query_one(same, &[&won["matchId"].as_str().unwrap(), &at]).await.unwrap().get::<_, bool>(0));
+}
+
+#[tokio::test]
+async fn a_match_between_two_has_a_board_and_a_name_until_the_other_withdraws() {
+    let (site, admin) = (Site::new().await, admin().await);
+    let (who, name) = (named(&site, &any_name()).await, any_name());
+    let other = named(&site, &name).await;
+    let sql = "with m as (insert into game.matches (kind, map_id, season, credits, attacker_user_id, defender_user_id, seed, rule_version,
+            data_version, phase, speed, end_reason, end_minute, end_hash, ended_at)
+        values ('ranked', 'dabu', 'summer', 100, $2, $1, 1, 'r', 'd', 'ended', 1, 'time', 2160, 'x', now()) returning id)
+        insert into game.results (match_id, side, user_id, board, board_season, ended_at, verdict, points, end_reason, score, losses, faction,
+            opponent_faction, opponent_user_id)
+        select id, 'defender', $1, 'pvp', to_char(now() at time zone 'Asia/Seoul', 'YYYY-Q'), now(), 'win', 3, 'time',
+            '{\"mine\":{},\"enemy\":{}}', '{}', 'rok', 'pva', $2 from m";
+    admin.execute(sql, &[&who, &other]).await.unwrap();
+    for shown in [name.as_str(), "탈퇴한 사용자"] {
+        let r = record(&site, who).await;
+        let boards: Vec<(&Value, &Value)> = r["boards"].as_array().unwrap().iter().map(|b| (&b["board"], &b["points"])).collect();
+        assert_eq!(boards, [(&json!("pvp"), &json!(3)), (&json!("vs_builtin"), &json!(0))]);
+        let m = &r["matches"][0];
+        assert_eq!([&m["opponentName"], &m["kind"], &m["mySide"], &m["opponentFaction"]], [shown, "ranked", "defender", "pva"]);
+        assert!([204, 401].contains(&site.ask(other, "DELETE", "/api/me", Value::Null).await.0));
+    }
+}

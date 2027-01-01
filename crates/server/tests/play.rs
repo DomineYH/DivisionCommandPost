@@ -7,7 +7,7 @@ use rules_core::data::SHIPPED;
 use rules_json::live::Live;
 use serde_json::{Value, json};
 use site::pg::admin;
-use site::{Site, any_name, code, futures, new_id};
+use site::{Site, any_name, code, futures, new_id, past};
 use tokio_postgres::Client;
 use uuid::Uuid;
 
@@ -75,6 +75,13 @@ impl Game {
         let sql = "update game.matches set anchor_at = anchor_at - $2::bigint * interval '1 ms',
             deploy_since = deploy_since - $2::bigint * interval '1 ms' where id = $1";
         self.admin.execute(sql, &[&self.id, &ms]).await.unwrap();
+    }
+
+    /// `MyRecord`.
+    async fn record(&self) -> Value {
+        let (status, r) = self.site.ask(self.who, "GET", "/api/me/record", Value::Null).await;
+        assert_eq!(status, 200, "{r}");
+        r
     }
 
     async fn set(&self, what: &str) {
@@ -907,6 +914,102 @@ async fn an_ended_match_is_only_read() {
         assert_eq!(again, first);
     }
     assert_eq!(g.admin.query_one(marks, &[&g.id]).await.unwrap().get::<_, String>(0), mark);
+}
+
+/// The quarter that it is in Korea.
+async fn this_season(admin: &Client) -> String {
+    let sql = "select extract(year from k) || '-' || extract(quarter from k) from (select now() at time zone 'Asia/Seoul') as x(k)";
+    admin.query_one(sql, &[]).await.unwrap().get(0)
+}
+
+/// Nine matches are not enough for the board, and the tenth ends while many ask at once.
+#[tokio::test]
+async fn a_battle_counts_once_however_many_ask_as_it_ends() {
+    let _turn = CROWD.lock().await;
+    let g = Game::battle("builtin").await;
+    past(&g.admin, g.who, &this_season(&g.admin).await, "rok", &[(1, 0); 9]).await;
+    assert_eq!(g.record().await["boards"][0]["rank"], Value::Null);
+    g.later(HOUR).await;
+    let all = futures((0..24).map(|k| {
+        let g = &g;
+        async move {
+            match k % 3 {
+                0 => g.post("sync", json!({})).await,
+                1 => (200, g.record().await),
+                _ => g.post("resign", Value::Null).await,
+            }
+        }
+    })).await;
+    assert_eq!(g.rows("results", "side").await.len(), 1);
+    let record = g.record().await;
+    let mine = &record["boards"][0];
+    let [wins, draws, losses] = ["wins", "draws", "losses"].map(|k| mine[k].as_i64().unwrap());
+    assert_eq!((wins + draws + losses, mine["points"].as_i64().unwrap()), (10, wins * 3 + draws));
+    assert_eq!((&record["matches"][0]["matchId"], record["matches"].as_array().unwrap().len()), (&json!(g.id.to_string()), 10));
+    let ended = g.sync(json!({})).await;
+    let standing = &ended["result"]["standing"];
+    assert_eq!((&standing["rankBefore"], &standing["rankAfter"]), (&Value::Null, &mine["rank"]));
+    assert!(mine["rank"].is_i64());
+    for (k, (status, answer)) in all.into_iter().enumerate() {
+        let want = [(200, ended.clone()), (200, record.clone()), code(409, "match_ended")];
+        assert_eq!((status, answer), want[k % 3]);
+    }
+    let me = g.site.ask(g.who, "GET", "/api/me", Value::Null).await.1;
+    let (_, _, board) = g.site.open("/api/leaderboard?board=vs_builtin").await;
+    let rows: Vec<&Value> = board["rows"].as_array().unwrap().iter().filter(|r| r["displayName"] == me["displayName"]).collect();
+    assert_eq!(rows.len(), 1);
+    for key in ["rank", "points", "wins", "draws", "losses"] {
+        assert_eq!(rows[0][key], mine[key], "{key}");
+    }
+}
+
+#[tokio::test]
+async fn a_result_tells_the_rank_before_and_after_it() {
+    // The battle ends in February of a year of its own, where `mine` and those of a rival are all there is.
+    let ranks = async |year: i32, mine: &[(i32, i32)], rival: &[(i32, i32)]| {
+        let g = Game::new(settings("dabu", "host_attacker")).await;
+        g.set("seed = 1").await;
+        g.done("loadout", army("manual")).await;
+        g.done("deploy", json!({ "placements": [] })).await;
+        past(&g.admin, g.who, &format!("{year}-1"), "rok", mine).await;
+        past(&g.admin, player(&g.site).await, &format!("{year}-1"), "rok", rival).await;
+        g.set(&format!("anchor_at = '{year}-02-01', anchor_milli = 0")).await;
+        let first = g.sync(json!({})).await;
+        assert_eq!(g.sync(json!({})).await, first);
+        let standing = &first["result"]["standing"];
+        assert_eq!(standing["counted"], true);
+        (first["result"]["verdict"].clone(), standing["rankBefore"].clone(), standing["rankAfter"].clone())
+    };
+    // Whoever does nothing for 36 hours loses.
+    let lost = json!("decisive_loss");
+    assert_eq!(ranks(1991, &[(3, 2); 8], &[]).await, (lost.clone(), Value::Null, Value::Null));
+    assert_eq!(ranks(1992, &[(3, 2); 9], &[]).await, (lost.clone(), Value::Null, json!(1)));
+    // As many points and wins as the rival and one more in the difference, which the defeat takes away.
+    let rival = [&[(3, 2); 9][..], &[(3, 1)]].concat();
+    assert_eq!(ranks(1993, &[(3, 2); 10], &rival).await, (lost, json!(1), json!(2)));
+}
+
+#[tokio::test]
+async fn a_void_match_changes_no_record_and_no_rank() {
+    let g = Game::battle("builtin").await;
+    past(&g.admin, g.who, &this_season(&g.admin).await, "rok", &[(0, -9); 10]).await;
+    let before = g.record().await;
+    assert_eq!((&before["boards"][0]["losses"], before["matches"].as_array().unwrap().len()), (&json!(10), 10));
+    g.set("rule_version = 'core-0'").await;
+    let after = g.record().await;
+    assert_eq!(g.row().await["end_reason"], "void");
+    assert_eq!(g.rows("results", "side").await, Vec::<Value>::new());
+    assert_eq!((&after["boards"][0]["losses"], &after["boards"][0]["points"], &after["matches"]), (&json!(10), &json!(0), &before["matches"]));
+}
+
+#[tokio::test]
+async fn a_match_that_cannot_be_read_does_not_hide_the_record() {
+    let g = Game::battle("builtin").await;
+    past(&g.admin, g.who, "1994-1", "rok", &[(3, 2); 2]).await;
+    g.set("state = null, setup = '{}'").await;
+    let row = g.row().await;
+    assert_eq!(g.record().await["matches"].as_array().unwrap().len(), 2);
+    assert_eq!(g.row().await, row);
 }
 
 #[tokio::test]

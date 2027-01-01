@@ -143,6 +143,35 @@ impl User {
         Ok(rows.first().map(|r| r.get(0)))
     }
 
+    /// The ranks before and after the result of an ended match.
+    pub async fn ranks(&self, tx: &mut Tx, id: Uuid) -> Result<[Value; 2], DbError> {
+        let sql = "select rank_before, rank_after from game.results where match_id = $1 and user_id = $2";
+        let rows = tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await?;
+        let row = rows.first().ok_or(kind("record"))?;
+        Ok([0, 1].map(|i| row.get::<_, Option<i32>>(i).into()))
+    }
+
+    /// `MyRecord`: the boards of this season, the one of the built-in AI always, and the last fifty matches of any.
+    /// `standings` is SQL for the users of the board `b.board` in `season`.
+    pub async fn played(&self, tx: &mut Tx, standings: &str) -> Result<Value, DbError> {
+        let sql = format!("select jsonb_build_object(
+                'boards', (select jsonb_agg(jsonb_build_object('board', b.board, 'season', season, 'points', coalesce(points, 0),
+                        'wins', coalesce(wins, 0), 'draws', coalesce(draws, 0), 'losses', coalesce(losses, 0), 'rank', rank) order by n)
+                    from unnest(array['pvp', 'ai_league', 'vs_builtin']) with ordinality as b(board, n)
+                        left join lateral (select * from ({standings}) as t where user_id = $1) as mine on true
+                    where b.board = 'vs_builtin' or user_id is not null),
+                'matches', (select coalesce(jsonb_agg(jsonb_build_object('matchId', match_id, 'kind', kind,
+                        'endedAt', to_char(ended_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'),
+                        'opponentName', case when opponent_user_id is null then '내장 AI' else coalesce(display_name, '탈퇴한 사용자') end,
+                        'mySide', side, 'myFaction', faction, 'opponentFaction', opponent_faction, 'verdict', verdict)
+                        order by ended_at desc, match_id), '[]')
+                    from (select r.*, kind, display_name from game.results r join game.matches m on m.id = r.match_id
+                        left join game.profiles p on p.user_id = opponent_user_id
+                        where r.user_id = $1 order by r.ended_at desc, match_id limit 50) as last))
+            from (select to_char(now() at time zone 'Asia/Seoul', 'YYYY-Q') as season) as s");
+        Ok(tx.query(&sql, &[(&self.0, Type::UUID)]).await?[0].get(0))
+    }
+
     /// `None` if there is no such match or the user does not play in it: the two are not told apart.
     pub async fn lock_match<'t>(&self, tx: &'t mut Tx, id: Uuid) -> Result<Option<Match<'t>>, DbError> {
         let sql = "select attacker_user_id is not distinct from $2 as attacks, map_id, credits, seed, rule_version, data_version,

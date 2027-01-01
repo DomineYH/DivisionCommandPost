@@ -80,7 +80,7 @@ pub struct Game {
     /// The player's events after the cursor of the request, and the number of the last one saved.
     pub told: Vec<Value>,
     pub last_event: i32,
-    /// `MatchResult`, unless the match goes on or is void.
+    /// `MatchResult` without the ranks, unless the match goes on or is void.
     pub result: Option<Value>,
 
     // What this request adds.
@@ -226,7 +226,7 @@ impl Game {
         (self.phase, self.turn, self.changed) = (Phase::Ended, None, true);
     }
 
-    /// `MatchResult`.
+    /// `MatchResult` without the ranks.
     fn score(&self, live: &Live, reason: &str, by: Option<Side>) -> Value {
         let all = parse(&live.all().expect("the numbers fit"));
         let [mine, enemy] = [self.side, other(self.side)].map(side_name);
@@ -242,7 +242,7 @@ impl Game {
             "voidReason": null,
             "score": { "mine": all["score"][mine], "enemy": all["score"][enemy] },
             "losses": { "mine": all["losses"][mine], "enemy": all["losses"][enemy] },
-            "standing": { "board": "vs_builtin", "pointsGained": points, "rankBefore": null, "rankAfter": null, "counted": true },
+            "standing": { "board": "vs_builtin", "pointsGained": points, "counted": true },
         })
     }
 

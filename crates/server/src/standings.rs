@@ -1,4 +1,8 @@
 //! The standings (PRD 11). Nothing of them is stored: they are counted from `game.results` each time (ADR 0002, 4.4).
+use crate::auth::Asked;
+use crate::db::{DbError, Tx};
+use crate::play::{NOTHING, advance};
+use crate::store::User;
 use crate::{App, INVALID, Refusal};
 use axum::Json;
 use axum::extract::{RawQuery, State};
@@ -7,6 +11,7 @@ use axum::response::IntoResponse;
 use serde_json::Value;
 use std::sync::Arc;
 use tokio_postgres::types::Type;
+use uuid::Uuid;
 
 const BOARDS: [&str; 3] = ["pvp", "ai_league", "vs_builtin"];
 
@@ -21,6 +26,17 @@ fn standings(which: &str) -> String {
                 count(*) filter (where points = 1) as draws, count(*) filter (where points = 0) as losses,
                 sum({mine} - ({enemy})) as diff, mode() within group (order by faction) as faction
             from game.results x where {which} group by user_id) as t")
+}
+
+/// Writes into the results of a match what the ranks are without it and with it.
+pub(crate) async fn rank(tx: &mut Tx, id: Uuid) -> Result<(), DbError> {
+    let rank = |which: &str| {
+        let all = standings(&format!("x.board = r.board and x.board_season = r.board_season {which}"));
+        format!("(select rank from ({all}) as s where s.user_id = r.user_id)")
+    };
+    let (before, after) = (rank("and x.match_id <> r.match_id"), rank(""));
+    let sql = format!("update game.results r set rank_before = {before}, rank_after = {after} where match_id = $1");
+    tx.query(&sql, &[(&id, Type::UUID)]).await.map(drop)
 }
 
 /// `2026-4`.
@@ -50,4 +66,23 @@ pub async fn leaderboard(State(app): State<Arc<App>>, RawQuery(query): RawQuery)
     let all: Value = tx.query(&sql, &[(&board, Type::TEXT), (&season, Type::TEXT)]).await?[0].get(0);
     tx.commit().await?;
     Ok(([(CACHE_CONTROL, "public, s-maxage=60")], Json(all)))
+}
+
+/// `MyRecord`, with an unfinished solo match brought up to now. One that cannot be does not hide the others.
+pub async fn record(State(app): State<Arc<App>>, Asked { user, mut tx, .. }: Asked) -> Result<Json<Value>, Refusal> {
+    if catch_up(&mut tx, user).await.is_err() {
+        // First the old transaction: a request holds one connection at a time.
+        drop(tx);
+        tx = app.db.begin().await?;
+    }
+    let all = user.played(&mut tx, &standings("x.board = b.board and x.board_season = season")).await?;
+    tx.commit().await?;
+    Ok(Json(all))
+}
+
+async fn catch_up(tx: &mut Tx, user: User) -> Result<(), Refusal> {
+    if let Some(id) = user.unfinished_solo(tx).await? {
+        advance(tx, user, id, NOTHING, |_| Ok(())).await??;
+    }
+    Ok(())
 }

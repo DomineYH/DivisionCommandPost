@@ -156,6 +156,7 @@ async fn a_withdrawal_leaves_a_row_without_a_name_and_nothing_of_the_mail() {
         ("GET", "/api/me", Value::Null),
         ("DELETE", "/api/me", Value::Null),
         ("PUT", "/api/me/name", json!({ "displayName": name })),
+        ("GET", "/api/me/record", Value::Null),
         ("GET", "/api/loadouts", Value::Null),
         ("POST", "/api/loadouts", empty()),
         ("DELETE", "/api/loadouts/x", Value::Null),
