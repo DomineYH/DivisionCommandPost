@@ -1,5 +1,10 @@
 import { ApiError, type Board, type CreateRoomRequest, type GameApi, type MatchKind, type RoomSettings, type Speed } from "@/api";
+import { features } from "@/components/features";
 import { ko } from "@/messages/ko";
+
+// 전투를 만드는 자리의 말
+const { errors, noRooms } = ko.lobby;
+export const words = features.rooms ? ko.lobby : { ...ko.lobby, ...noRooms, errors: { ...errors, invalid_request: noRooms.invalidRequest } };
 
 export const KINDS: readonly MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
 
@@ -29,7 +34,7 @@ export const boardText = (kind: MatchKind) => {
 
 // 화면에는 오류 코드에 맞춘 고정 문구만 그린다
 export function lobbyError(e: unknown): string {
-  const t = ko.lobby.errors;
+  const t = words.errors;
   if (e instanceof ApiError && e.code in t) return t[e.code as keyof typeof t];
   return t.generic;
 }

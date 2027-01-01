@@ -29,9 +29,20 @@ test("only solo practice can be picked, and it is the first choice", async () =>
 test("the lobby has no code, no open rooms and no queue", async () => {
   real();
   const html = shown((await import("@/components/lobby/Lobby")).Lobby, {});
-  const { tabs, auto } = ko.lobby;
-  expect(off(html, "button")).toEqual([[tabs.create, false], [`${tabs.code} · ${soon}`, true], [`${tabs.open} · ${soon}`, true]]);
+  const { tabs, auto, noRooms } = ko.lobby;
+  expect(off(html, "button")).toEqual([[noRooms.create, false], [`${tabs.code} · ${soon}`, true], [`${tabs.open} · ${soon}`, true]]);
   expect(text(html)).toContain(`${auto.title} ${soon}`);
+});
+
+// 1인 대전은 방을 거치지 않는다
+test("without rooms the words of a match do not speak of one", async () => {
+  real();
+  const { words, lobbyError } = await import("@/components/lobby/rules");
+  const { ApiError } = await import("@/api");
+  const { FIRST_KIND, Kinds } = await import("@/components/lobby/CreateRoom");
+  const said = [words.tabsLabel, words.create, ...Object.values(words.sideOptions), lobbyError(new ApiError("invalid_request")), text(shown(Kinds, { value: FIRST_KIND, onPick: () => {} }))];
+  expect(said.join(" ")).toMatch(/전투 만들기.*내가 공격.*전투 종류/);
+  expect(said.join(" ")).not.toMatch(/방(?!어)/);
 });
 
 test("a link to a room says so instead of joining", async () => {

@@ -12,7 +12,7 @@ export const ko = {
   lobby: {
     title: "로비",
     tabsLabel: "방 찾기",
-    tabs: { create: "방 만들기", code: "방 코드 입력", open: "공개 대기실" },
+    tabs: { code: "방 코드 입력", open: "공개 대기실" },
     kind: "방 유형",
     kinds: { ranked: "순위전", friendly: "친선전", practice: "연습전", league: "리그전", solo: "혼자 연습" },
     kindNotes: {
@@ -82,6 +82,14 @@ export const ko = {
       room_closed: "이미 시작했거나 닫힌 방이다.",
       invalid_request: "방 설정을 확인한다.",
       generic: "잠시 뒤 다시 한다.",
+    },
+    // 방이 없는 빌드의 말: 1인 대전은 방을 거치지 않는다
+    noRooms: {
+      tabsLabel: "전투 찾기",
+      kind: "전투 종류",
+      sideOptions: { host_attacker: "내가 공격", host_defender: "내가 방어", random: "무작위" },
+      create: "전투 만들기",
+      invalidRequest: "전투 설정을 확인한다.",
     },
   },
   army: {

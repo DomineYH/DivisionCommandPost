@@ -4,13 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type MapSummary, type MatchKind, type RoomSettings } from "@/api";
 import { features } from "@/components/features";
-import { BOARD_OF, DEFAULT_CREDITS, DEFAULT_SPEED, KINDS, boardText, capacity, creditsFor, lobbyError, soloPath, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
+import { BOARD_OF, DEFAULT_CREDITS, DEFAULT_SPEED, KINDS, boardText, capacity, creditsFor, lobbyError, soloPath, speedsFor, thenIfStillHere, words as t } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ko } from "@/messages/ko";
 import styles from "./lobby.module.css";
 
-const t = ko.lobby;
 const SEASONS = Object.keys(t.seasons) as RoomSettings["season"][];
 const SIDES = Object.keys(t.sideOptions) as RoomSettings["sides"][];
 
