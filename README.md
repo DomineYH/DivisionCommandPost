@@ -46,7 +46,7 @@ Vercel이 push마다 `scripts/vercel-build.sh`로 화면과 함수(`api/index.rs
 
 `DATABASE_URL`은 자기 터미널에서 `bash scripts/setup-db.sh`로 만든다(WSL). 처음이면 스키마 `game`과 역할 `game_server`도 만들고, 다시 돌리면 비밀번호를 바꾼다. 바꾼 뒤에는 Vercel의 값도 바꾸고 다시 배포한다.
 
-배포한 뒤에는 `node scripts/check-deploy.mjs <주소>`로 확인한다.
+배포한 뒤에는 `node scripts/check-deploy.mjs <주소>`로 확인한다. 전투의 처리 시간은 `node scripts/measure-sync.mjs <주소>`로, 풀러가 죽은 함수의 트랜잭션을 되돌리는지는 `bash scripts/check-pooler.sh`로 잰다. 둘 다 비밀값을 물으므로 자기 터미널에서 돌린다.
 
 ### 이메일 로그인
 
