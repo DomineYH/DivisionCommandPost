@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Hex } from "@/api";
 import { center, mapSize } from "@/components/map/hex";
 import { ko } from "@/messages/ko";
-import { h1, newPlayer, sql } from "./kit";
+import { battle, canvas, create, ended, h1, loadout, newPlayer, resign, sql } from "./kit";
 
 const t = ko.battle, l = ko.lobby, soon = ko.ui.soon;
 const HOUR = 60; // 게임 분
@@ -13,46 +13,15 @@ const MAP = { width: 44, height: 30 }; // 다부동
 test.use({ viewport: { width: 1600, height: 1000 } });
 test.describe.configure({ timeout: 120_000 });
 
-const canvas = (page: Page) => page.getByRole("img", { name: ko.map.label }).locator("canvas");
 const status = (page: Page) => page.getByRole("region", { name: t.status });
 const panel = (page: Page) => page.getByRole("complementary", { name: t.panel });
 const selection = (page: Page) => panel(page).getByRole("region", { name: t.selection });
 const pause = (page: Page) => status(page).getByRole("button", { name: t.pause });
-const resign = (page: Page) => page.getByRole("button", { name: t.resign.open, exact: true });
 const pressed = (page: Page, on: boolean) => expect(pause(page)).toHaveAttribute("aria-pressed", String(on));
 
 const row = (id: string) => JSON.parse(sql(`select to_jsonb(m) - 'state' from game.matches m where id = '${id}'`)[0]);
 // ×1로 그만큼의 게임 분이 지난 것과 같다
 const later = (id: string, minutes: number) => sql(`update game.matches set anchor_at = anchor_at - interval '${minutes} s' where id = '${id}' and speed = 1`);
-const ended = (page: Page) => page.getByRole("link", { name: t.toResult });
-
-// 로비에서 편성 화면까지. 시드를 고정해 돌릴 때마다 같은 전투다
-async function create(page: Page) {
-  await page.goto("/lobby");
-  await page.getByLabel(l.speed).selectOption("1");
-  await page.getByLabel(l.sides).selectOption({ label: l.noRooms.sideOptions.host_attacker });
-  await page.getByRole("button", { name: l.noRooms.create, exact: true }).click();
-  await expect(page).toHaveURL(/\/army\?match=[^&]+$/);
-  const id = new URL(page.url()).searchParams.get("match")!;
-  sql(`update game.matches set seed = 106 where id = '${id}'`);
-  return id;
-}
-
-async function loadout(page: Page, mode: "manual" | "builtin") {
-  const a = ko.army;
-  await page.getByRole("radio", { name: /^국군/ }).check();
-  for (const name of ["보병연대 (3개 대대)", "보병연대 (3개 대대)", "105mm 포병대대 (M3)", "수색중대"]) await page.getByRole("button", { name: a.more(name), exact: true }).click();
-  await page.getByRole("radio", { name: a.command.modes[mode], exact: true }).check();
-  await page.getByRole("button", { name: a.submit }).click();
-}
-
-async function battle(page: Page, mode: "manual" | "builtin") {
-  const id = await create(page);
-  await loadout(page, mode);
-  await page.getByRole("button", { name: ko.deploy.submit }).click();
-  await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
-  return id;
-}
 
 // 지도는 처음에 전체가 보이게 맞춰진다(scene.fit)
 async function spot(page: Page, hex: Hex) {
@@ -62,12 +31,17 @@ async function spot(page: Page, hex: Hex) {
 }
 const clickHex = async (page: Page, hex: Hex) => canvas(page).click({ position: await spot(page, hex) });
 
-// 전투가 끝난 기록을, 배포하는 빌드의 .wasm을 실은 이 페이지에서 재생한 끝 해시. 리플레이 끝점은 #107이라 DB의 줄로 기록을 만든다
-async function replayed(page: Page, id: string): Promise<string> {
-  const [record] = sql(`select setup || jsonb_build_object('mapId', map_id, 'seed', seed, 'ruleVersion', rule_version, 'dataVersion', data_version,
-      'duration', end_minute, 'end', jsonb_build_object('reason', end_reason), 'endHash', end_hash,
-      'inputs', (select coalesce(jsonb_agg(input || jsonb_build_object('at', at, 'order', seq)), '[]') from game.match_inputs where match_id = m.id))
-    from game.matches m where id = '${id}'`);
+// 결과 화면의 링크로 리플레이를 열고, 서버가 준 기록을 돌려준다
+async function openReplay(page: Page): Promise<string> {
+  const answer = page.waitForResponse(/\/api\/matches\/[^/]+\/replay$/);
+  await page.getByRole("link", { name: ko.result.replay }).click();
+  const record = await (await answer).text();
+  await expect(canvas(page)).toBeVisible({ timeout: 20_000 });
+  return record;
+}
+
+// 그 기록을, 배포하는 빌드의 .wasm을 실은 이 페이지에서 재생한 끝 해시
+async function replayed(page: Page, record: string): Promise<string> {
   await page.route("**/rules_wasm.js", (r) => r.fulfill({ contentType: "text/javascript", body: readFileSync("src/api/core/pkg/rules_wasm.js", "utf8") }));
   const built = page.waitForResponse(/\/_next\/static\/.*\.wasm$/);
   await page.goto("/units"); // 코어를 싣는 화면
@@ -145,7 +119,26 @@ test("a battle from the lobby to its result; the browser's core plays its record
   await expect(page.getByText(new RegExp(`· ${ko.result.endReasons.time}$`))).toBeVisible();
   const { end_minute, end_hash } = row(id);
   expect(end_minute).toBe(36 * HOUR);
-  expect(await replayed(page, id)).toBe(end_hash);
+
+  // 리플레이: 끝으로 건너뛰고 시야 셋을 오간다. 전체 시야의 점수는 결과와 같고, 진영 시야는 서로 다른 그림이다
+  const record = await openReplay(page);
+  const w = ko.replay, views = page.getByRole("group", { name: w.view }), score = page.getByRole("region", { name: w.score });
+  await page.getByRole("slider", { name: w.timeline }).fill(String(end_minute));
+  await expect(page.getByText(w.ended(ko.result.endReasons.time))).toBeVisible({ timeout: 20_000 });
+  const points = JSON.parse(sql(`select score from game.results where match_id = '${id}'`)[0]) as Record<"mine" | "enemy", Record<string, number>>;
+  const total = (side: "mine" | "enemy") => String(Object.values(points[side]).reduce((a, b) => a + b, 0));
+  await expect(score.getByRole("definition")).toHaveText([total("mine"), total("enemy")]);
+  const shots: Buffer[] = [];
+  for (const view of [w.views.all, w.views.mine, w.views.theirs]) {
+    await views.getByRole("button", { name: view }).click();
+    await expect(views.getByRole("button", { name: view })).toHaveAttribute("aria-pressed", "true");
+    await expect(score.getByText(w.scoreSeen)).toHaveCount(view === w.views.all ? 0 : 1);
+    await page.waitForTimeout(300);
+    shots.push(await canvas(page).screenshot());
+  }
+  expect([shots[0].equals(shots[1]), shots[1].equals(shots[2])]).toEqual([false, false]);
+  await expect(page.getByText(w.endDiffers)).toHaveCount(0);
+  expect(await replayed(page, record)).toBe(end_hash);
 });
 
 test("coming back after 35 hours does not block the page", async ({ page, context }) => {
@@ -174,7 +167,7 @@ test("coming back after 35 hours does not block the page", async ({ page, contex
   later(id, HOUR);
   await ended(back).click();
   await expect(back.getByText(new RegExp(`· ${ko.result.endReasons.time}$`))).toBeVisible();
-  expect(await replayed(back, id)).toBe(row(id).end_hash);
+  expect(await replayed(back, await openReplay(back))).toBe(row(id).end_hash);
 });
 
 test("lost answers, pressing twice, resigning, and a battle that a new version voids", async ({ page }) => {
@@ -190,8 +183,22 @@ test("lost answers, pressing twice, resigning, and a battle that a new version v
   await loadout(page, "manual");
   await expect(page.getByRole("button", { name: ko.deploy.submit })).toBeVisible();
   await expect(resign(page)).toHaveCount(0);
+  // 답을 잃으면 지금 단계를 다시 읽는다. 읽는 동안 단추는 잠겨 있고, 이미 넘어간 배치를 실패라고 하지 않는다
   await lose("deploy");
-  await page.getByRole("button", { name: ko.deploy.submit }).click();
+  const confirm = page.getByRole("button", { name: ko.deploy.submit });
+  let read = () => {};
+  const reading = new Promise<void>((held) =>
+    page.route("**/api/matches/*/sync", async (r) => {
+      held();
+      await new Promise<void>((go) => (read = go));
+      await r.continue();
+    }, { times: 1 }));
+  await confirm.click();
+  await reading;
+  await page.waitForTimeout(300);
+  await expect(confirm).toBeDisabled();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  read();
   await expect(canvas(page)).toBeVisible({ timeout: 15_000 });
 
   // 멈춤의 답을 잃고 곧바로 다시 누른다: 멈춤은 한 번만 세고 전투는 돌아간다
