@@ -8,6 +8,7 @@ mod game;
 pub mod log;
 mod name;
 mod play;
+mod standings;
 pub mod store;
 
 use axum::extract::{DefaultBodyLimit, State};
@@ -32,6 +33,7 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/me/name", put(account::rename))
         .route("/api/loadouts", get(account::loadouts).post(account::save_loadout))
         .route("/api/loadouts/{id}", delete(account::delete_loadout))
+        .route("/api/leaderboard", get(standings::leaderboard))
         .route("/api/matches", post(play::create))
         .route("/api/matches/{id}/loadout", post(play::loadout))
         .route("/api/matches/{id}/deploy", post(play::deploy))

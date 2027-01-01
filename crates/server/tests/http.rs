@@ -31,6 +31,22 @@ async fn version_answers_what_the_browser_core_says() {
     }
 }
 
+/// What is not a board or a season, and what would only get around the cache, is refused before the database is asked.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_board_is_asked_for_in_one_way_only() {
+    let app = router(db(), keys());
+    let ask = async |query: &str| call::call(&app, None, "GET", &format!("/api/leaderboard{query}"), "").await;
+    for bad in ["", "?", "?board=", "?board=solo", "?board=%70vp", "?season=2026-4", "?board=pvp&season=", "?board=pvp&season=2026-5",
+        "?board=pvp&season=2026-0", "?board=pvp&season=26-4", "?board=pvp&season=x026-4", "?board=pvp&x=1", "?board=pvp&", "?board=pvp&board=pvp"] {
+        assert_eq!(ask(bad).await, (400, serde_json::json!({ "code": "invalid_request" })), "{bad}");
+    }
+    for good in ["?board=pvp", "?board=ai_league&season=2026-4", "?season=0001-1&board=vs_builtin"] {
+        assert_eq!(ask(good).await, (503, serde_json::json!({ "code": "unavailable" })), "{good}");
+    }
+    let refused = kit::ask(app, &["/api/leaderboard?board=x", "/api/leaderboard?board=pvp"]).await;
+    assert!(refused.iter().all(|r| r.contains("cache-control: no-store\r\n")), "{refused:?}");
+}
+
 /// Runs itself once more as a child to read what a server writes.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_request_leaves_one_line_without_what_was_sent_and_a_panic_is_an_answer() {
