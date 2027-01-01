@@ -47,6 +47,7 @@ export function sessionActions(api: () => GameApi, set: (s: SessionState) => voi
     signIn: async (req: SignInRequest) =>
       (await latest(() => api().signIn(req), (r) => (r.status === "signed_in" ? toState(r.session) : null))).status,
     signOut: () => latest(() => api().signOut(), () => ({ status: "signedOut" })),
+    withdraw: () => latest(() => api().withdraw(), () => ({ status: "signedOut" })),
     setDisplayName: async (name: string) => void (await latest(() => api().setDisplayName(name), toState)),
   };
 }

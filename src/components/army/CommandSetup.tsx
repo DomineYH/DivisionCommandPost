@@ -1,4 +1,5 @@
 import type { AiModelOption, Effort, MatchKind, Provider, SideCommandSetup } from "@/api";
+import { features } from "@/components/features";
 import { Select } from "@/components/ui/Select";
 import { TextInput } from "@/components/ui/TextInput";
 import { ko } from "@/messages/ko";
@@ -60,10 +61,11 @@ export function CommandSetup({ kind, models, value, onChange }: { kind: MatchKin
               type="radio"
               name="command-mode"
               checked={value.mode === mode}
-              disabled={!allowed(kind, mode)}
+              disabled={!allowed(kind, mode) || !features.modes.includes(mode)}
               onChange={() => onChange({ ...value, mode })}
             />
             {t.modes[mode]}
+            {!features.modes.includes(mode) && ` · ${ko.ui.soon}`}
           </label>
         ))}
       </fieldset>

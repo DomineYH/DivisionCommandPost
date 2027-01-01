@@ -18,10 +18,11 @@ type Props = {
   onPace: (p: PaceChange) => void;
   onRoster: () => void;
   onDialog: (d: Dialog) => void;
+  onResign: () => void;
 };
 
 // 위 상태바: 시각·날씨·점수·남은 시간·배속, 전투 종류와 연결, 다음 티켓이 채울 창의 버튼.
-export function StatusBar({ sync, map, link, onPace, onRoster, onDialog }: Props) {
+export function StatusBar({ sync, map, link, onPace, onRoster, onDialog, onResign }: Props) {
   const clock = gameClock(map, sync.gameTime), { speed, paused, fixed } = sync.pace, { mine, enemy } = sync.score, left = sync.remainingMin;
   return (
     <section aria-label={t.status} className={styles.status}>
@@ -74,6 +75,7 @@ export function StatusBar({ sync, map, link, onPace, onRoster, onDialog }: Props
           {t.roster} <kbd>{t.rosterKey}</kbd>
         </Button>
         <Button onClick={() => onDialog("aiLog")}>{t.aiLog}</Button>
+        <Button onClick={onResign}>{t.resign.open}</Button>
       </div>
     </section>
   );

@@ -1,0 +1,15 @@
+[package]
+name = "api"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "index"
+path = "index.rs"
+
+[dependencies]
+game-server = { path = "../crates/server" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = "0.5"
+vercel_runtime = { version = "2.4.1", features = ["axum"] }

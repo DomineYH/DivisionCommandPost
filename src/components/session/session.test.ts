@@ -21,8 +21,8 @@ test.each([
   expect(gate(access, state)).toBe(expected);
 });
 
-test("only the first screen, leaderboard and unit codex are public; unlisted paths need sign-in", () => {
-  expect(routes.filter((r) => accessFor(r.path) === "public").map((r) => r.path)).toEqual(["/", "/leaderboard", "/units"]);
+test("only the first screen, leaderboard, unit codex and the e-mail link are public; unlisted paths need sign-in", () => {
+  expect(routes.filter((r) => accessFor(r.path) === "public").map((r) => r.path)).toEqual(["/", "/leaderboard", "/units", "/auth/confirm"]);
   expect(accessFor("/no-such-screen")).toBe("signedIn");
   expect(accessFor("/settings/extra")).toBe("signedIn");
 });
@@ -91,4 +91,15 @@ test("a failed sign-out rejects and leaves the session as it was", async () => {
   await actions.load();
   await expect(actions.signOut()).rejects.toThrow();
   expect(last()).toEqual({ status: "signedIn", session: named });
+});
+
+test("withdrawing signs out; a failed one leaves the session as it was", async () => {
+  let fail = true;
+  const { actions, last } = harness({ session: async () => named, withdraw: async () => (fail ? Promise.reject(new Error("offline")) : undefined) });
+  await actions.load();
+  await expect(actions.withdraw()).rejects.toThrow();
+  expect(last()).toEqual({ status: "signedIn", session: named });
+  fail = false;
+  await actions.withdraw();
+  expect(last()).toEqual({ status: "signedOut" });
 });

@@ -3,21 +3,43 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type MapSummary, type MatchKind, type RoomSettings } from "@/api";
-import { BOARD_OF, DEFAULT_CREDITS, DEFAULT_SPEED, KINDS, boardText, capacity, creditsFor, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
+import { features } from "@/components/features";
+import { BOARD_OF, DEFAULT_CREDITS, DEFAULT_SPEED, KINDS, boardText, capacity, creditsFor, lobbyError, soloPath, speedsFor, thenIfStillHere, words as t } from "@/components/lobby/rules";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ko } from "@/messages/ko";
 import styles from "./lobby.module.css";
 
-const t = ko.lobby;
 const SEASONS = Object.keys(t.seasons) as RoomSettings["season"][];
 const SIDES = Object.keys(t.sideOptions) as RoomSettings["sides"][];
+
+export const FIRST_KIND = features.kinds[0];
+
+export function Kinds({ value, onPick }: { value: MatchKind; onPick: (kind: MatchKind) => void }) {
+  return (
+    <fieldset className={styles.kinds}>
+      <legend>{t.kind}</legend>
+      {KINDS.map((kind) => {
+        const on = features.kinds.includes(kind);
+        return (
+          <label key={kind} className={styles.kind}>
+            <input type="radio" name="kind" value={kind} checked={value === kind} disabled={!on} onChange={() => onPick(kind)} />
+            <strong>{t.kinds[kind]}</strong>
+            <span className={styles.note}>{t.kindNotes[kind]}</span>
+            <span className={BOARD_OF[kind] ? styles.board : styles.note}>{boardText(kind)}</span>
+            {!on && <span>{ko.ui.soon}</span>}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
 
 export function CreateRoom() {
   const router = useRouter();
   const [maps, setMaps] = useState<MapSummary[] | null>(null);
   const [form, setForm] = useState<Omit<RoomSettings, "mapId"> & { mapId: string }>({
-    kind: "ranked",
+    kind: FIRST_KIND,
     mapId: "",
     season: "summer",
     speed: DEFAULT_SPEED,
@@ -59,7 +81,9 @@ export function CreateRoom() {
       // 1인 방에는 남이 들어올 수 없으니 공개 대기실에 올리지 않는다
       const open = form.public && capacity(form.kind) > 1;
       const req = { ...form, mapId: form.mapId as RoomSettings["mapId"], public: open };
-      await thenIfStillHere(getGameApi().createRoom(req), (room) => router.push(`/lobby/room/${room.id}`));
+      const api = getGameApi();
+      const made = features.rooms ? api.createRoom(req).then((room) => `/lobby/room/${room.id}`) : soloPath(api, req);
+      await thenIfStillHere(made, (path) => router.push(path));
     } catch (err) {
       setError(lobbyError(err));
       setBusy(false);
@@ -70,17 +94,7 @@ export function CreateRoom() {
 
   return (
     <form onSubmit={submit} className={styles.form}>
-      <fieldset className={styles.kinds}>
-        <legend>{t.kind}</legend>
-        {KINDS.map((kind) => (
-          <label key={kind} className={styles.kind}>
-            <input type="radio" name="kind" value={kind} checked={form.kind === kind} onChange={() => pickKind(kind)} />
-            <strong>{t.kinds[kind]}</strong>
-            <span className={styles.note}>{t.kindNotes[kind]}</span>
-            <span className={BOARD_OF[kind] ? styles.board : styles.note}>{boardText(kind)}</span>
-          </label>
-        ))}
-      </fieldset>
+      <Kinds value={form.kind} onPick={pickKind} />
       <p aria-live="polite" className={styles.board}>
         {t.kinds[form.kind]} · {boardText(form.kind)}
       </p>

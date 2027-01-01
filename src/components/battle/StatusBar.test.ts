@@ -7,7 +7,7 @@ import { fixtureMap, fixtureSync } from "@/components/map/fixture";
 
 const none = () => {};
 const shown = (startHour: number, sync: Partial<BattleSync>) =>
-  renderToStaticMarkup(createElement(StatusBar, { sync: { ...fixtureSync(1), ...sync }, map: { ...fixtureMap(), startHour }, link: true, onPace: none, onRoster: none, onDialog: none }));
+  renderToStaticMarkup(createElement(StatusBar, { sync: { ...fixtureSync(1), ...sync }, map: { ...fixtureMap(), startHour }, link: true, onPace: none, onRoster: none, onDialog: none, onResign: none }));
 
 test("the clock and the dusk count from the hour at which the battlefield starts", () => {
   const night = { night: true, sunsetAt: 21 * 60 };

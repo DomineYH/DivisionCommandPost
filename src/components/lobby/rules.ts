@@ -1,5 +1,10 @@
-import { ApiError, type Board, type MatchKind, type RoomSettings, type Speed } from "@/api";
+import { ApiError, type Board, type CreateRoomRequest, type GameApi, type MatchKind, type RoomSettings, type Speed } from "@/api";
+import { features } from "@/components/features";
 import { ko } from "@/messages/ko";
+
+// 전투를 만드는 자리의 말
+const { errors, noRooms } = ko.lobby;
+export const words = features.rooms ? ko.lobby : { ...ko.lobby, ...noRooms, errors: { ...errors, invalid_request: noRooms.invalidRequest } };
 
 export const KINDS: readonly MatchKind[] = ["ranked", "friendly", "practice", "league", "solo"];
 
@@ -29,7 +34,7 @@ export const boardText = (kind: MatchKind) => {
 
 // 화면에는 오류 코드에 맞춘 고정 문구만 그린다
 export function lobbyError(e: unknown): string {
-  const t = ko.lobby.errors;
+  const t = words.errors;
   if (e instanceof ApiError && e.code in t) return t[e.code as keyof typeof t];
   return t.generic;
 }
@@ -42,4 +47,13 @@ export async function thenIfStillHere<T>(call: Promise<T>, next: (value: T) => v
   const here = window.location.pathname;
   const value = await call;
   if (window.location.pathname === here) next(value);
+}
+
+// 방 없이 1인 대전을 만들고 갈 화면을 준다. 끝나지 않은 전투가 있으면 그것의 지금 단계로 간다
+export async function soloPath(api: GameApi, { mapId, season, speed, credits, sides }: CreateRoomRequest): Promise<string> {
+  const { matchId, resumed } = await api.createSolo({ mapId, season, speed, credits, sides });
+  const match = `match=${encodeURIComponent(matchId)}`;
+  if (!resumed) return `/army?${match}`;
+  const { phase } = await api.sync(matchId);
+  return `/${phase === "loadout" ? "army" : "battle"}?${match}&resumed=1`;
 }

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type LoadoutSync, type MatchId, type Side, type UnitId, type UnitType } from "@/api";
+import { ApiError, getGameApi, type BattleMap, type DeploySync, type Hex, type LoadoutSync, type MatchId, type Side, type UnitId, type UnitType, type VoidReason } from "@/api";
 import { BattleMapView } from "@/components/map/BattleMapView";
 import { BattleView } from "@/components/battle/BattleView";
 import { LoadoutBar, VoidNotice } from "@/components/deploy/LoadoutBar";
-import { clock, confirmWith, draftSaver, isVoid, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { clock, confirmWith, draftSaver, mapInput, notice, place, remove, sendThenRead, serverPlaced, voidReason, type Placed } from "@/components/deploy/deploy";
 import { useRemaining } from "@/components/deploy/useRemaining";
+import { ResumedToast } from "@/components/lobby/ResumedToast";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -17,7 +18,7 @@ import styles from "./deploy.module.css";
 const t = ko.deploy;
 type Loaded = { sync: DeploySync; map: BattleMap; unitTypes: UnitType[]; at: number };
 type View =
-  | { status: "loading" } | { status: "error" } | { status: "other" } | { status: "void" }
+  | { status: "loading" } | { status: "error" } | { status: "other" } | { status: "void"; reason: VoidReason }
   | { status: "wait"; submitted: boolean; remainingMs: number | null; at: number } | ({ status: "deploy" } & Loaded);
 
 function deployError(e: unknown): string {
@@ -29,10 +30,19 @@ function deployError(e: unknown): string {
 // /battle?match=: 편성 단계면 대기 안내, 거기서 무효로 끝났으면 그 안내, 배치 단계면 배치 화면, 전투·끝은 전투 화면(#26).
 // 서버가 단계·차례를 바꾸면 알림으로, 화면에 돌아오면 다시 읽는다
 export function MatchScreen({ matchId }: { matchId: MatchId }) {
+  return (
+    <>
+      <Phase matchId={matchId} />
+      <ResumedToast />
+    </>
+  );
+}
+
+function Phase({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
   const [reload, setReload] = useState(0);
   const [submitted, setSubmitted] = useState<Side[]>([]); // 차례가 넘어가 다시 마운트돼도 "내가 확정함"을 잃지 않는다
-  const pull = useRef<() => void>(() => {});
+  const pull = useRef<() => Promise<unknown>>(async () => {});
   const refresh = useCallback(() => pull.current(), []);
 
   useEffect(() => {
@@ -54,7 +64,8 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
         }
         if (s.phase !== "deploy") {
           stop();
-          setView({ status: isVoid(s) ? "void" : "other" });
+          const reason = voidReason(s);
+          setView(reason ? { status: "void", reason } : { status: "other" });
           return null;
         }
         map ??= await api.map(s.mapId);
@@ -66,7 +77,7 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
         return null;
       }
     };
-    pull.current = () => void read();
+    pull.current = read;
     void read().then((s) => {
       if (dead || !s) return;
       offs.push(api.onNotify({ kind: "match", matchId }, pull.current));
@@ -83,7 +94,7 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
 
   if (view.status === "other") return <BattleView matchId={matchId} />;
   if (view.status === "loading") return <p role="status">{t.loading}</p>;
-  if (view.status === "void") return <VoidNotice />;
+  if (view.status === "void") return <VoidNotice reason={view.reason} />;
   if (view.status === "wait")
     return (
       <>
@@ -115,7 +126,7 @@ export function MatchScreen({ matchId }: { matchId: MatchId }) {
 }
 
 // 한 진영의 한 차례. 차례나 진영이 바뀌면 새로 마운트해 놓은 자리를 서버 상태에서 다시 시작한다
-type DeployProps = Loaded & { matchId: MatchId; refresh: () => void; submitted: boolean; onSubmitted: (on: boolean) => void };
+type DeployProps = Loaded & { matchId: MatchId; refresh: () => Promise<unknown>; submitted: boolean; onSubmitted: (on: boolean) => void };
 function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSubmitted }: DeployProps) {
   const [placed, setPlaced] = useState<Placed>(() => serverPlaced(s));
   const [picked, setPicked] = useState<UnitId | null>(null);
@@ -173,15 +184,14 @@ function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSu
   async function submit() {
     setBusy(true);
     setError(null);
-    try {
-      await drafts.settled();
-      await confirmWith(() => getGameApi().submitDeploy(matchId, request(placed)), onSubmitted);
-      if (!live.current) return;
-      refresh();
-    } catch (e) {
-      if (live.current) setError(deployError(e));
-    }
-    if (live.current) setBusy(false);
+    await drafts.settled();
+    const { error } = await sendThenRead(
+      () => confirmWith(() => getGameApi().submitDeploy(matchId, request(placed)), onSubmitted),
+      async () => live.current && refresh(),
+    );
+    if (!live.current) return;
+    if (error) setError(deployError(error));
+    setBusy(false);
   }
 
   return (

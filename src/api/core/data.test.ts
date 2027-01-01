@@ -1,4 +1,4 @@
-// 도감의 수치는 근거 JSON의 값이고(#53), 전장은 docs/research/data의 원본이다. 편성과 자동 배치의 정확한 값은 코어가 굳은 시험 자료로 본다(crates/core/tests/parity.rs). 경계의 zone·canPlace·dist가 코어의 값이라는 것은 crates/wasm/tests/data.rs가 본다.
+// 도감의 수치는 근거 JSON의 값이고(#53), 전장은 docs/research/data의 원본이다. 편성과 자동 배치의 정확한 값은 코어가 굳은 시험 자료로 본다(crates/core/tests/parity.rs). 경계의 zone·canPlace·dist가 코어의 값이라는 것은 crates/json/tests/data.rs가 본다.
 import { expect, test, vi } from "vitest";
 import type { Basis, FactionId, Hex, MapId, Side, UnitId, UnitType, UnitTypeId } from "@/api/types";
 import { aiPick, autoDeploy, buildRoster, canPlace, zone } from "@/api/core";

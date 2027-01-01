@@ -130,7 +130,7 @@ export type Command = { id: CommandId; unitId: UnitId } & (
 export type CommandRejectReason =
   | "not_your_unit" | "unit_gone" | "wrong_branch" | "bad_hex" | "unreachable"
   | "target_not_visible" | "out_of_range" | "no_ammo" | "not_emplaced"
-  | "patrol_out" | "match_ended" | "wrong_phase" | "league_ai_only";
+  | "patrol_out" | "match_ended" | "wrong_phase" | "league_ai_only" | "too_many_commands";
 // 같은 CommandId를 다시 보내면 처음 접수 결정과 반영 예정 시각을 보존하고 남은 시간만 다시 계산한다.
 export type CommandAck =
   | { id: CommandId; accepted: true; appliesInMs: number }
@@ -206,10 +206,12 @@ export type SyncResponse = LoadoutSync | DeploySync | BattleSync | EndedSync;
 // ── 결과와 리플레이 ──
 export type Verdict = "decisive_win" | "win" | "draw" | "loss" | "decisive_loss";
 export type EndReason = "time" | "annihilation" | "resign" | "forfeit" | "void";
+export type VoidReason = "setup" | "version"; // 편성 단계에서 끝남 | 전투를 시작한 규칙이나 자료의 판이 서버와 다름
 export type LossSummary = { strengthLost: number; unitsDestroyed: number };
 export type MatchResult = {
   verdict: Verdict; // 내 진영 기준
   endReason: EndReason;
+  voidReason: VoidReason | null; // 무효(void)일 때만 있다
   score: { mine: ScoreParts; enemy: ScoreParts };
   losses: { mine: LossSummary; enemy: LossSummary };
   // 순위표에 들지 않는 전투면 null. counted가 false면 같은 상대 하루 3판 제한으로 반영되지 않은 판이다.
@@ -315,7 +317,8 @@ export type AiModelOption = { provider: Provider; model: string; label: string; 
 
 // ── 계정 ──
 export type Session = { userId: UserId; displayName: string | null }; // null이면 표시 이름을 아직 정하지 않음
-export type SignInRequest = { method: "google" } | { method: "email"; email: string };
+// link: 메일의 링크가 준 값. 쓸 수 없는 링크면 invalid_request
+export type SignInRequest = { method: "google" } | { method: "email"; email: string } | { method: "link"; token: string };
 // pending: 구글 리디렉션·이메일 확인 대기. 대기 뒤에는 session()으로 확정한다.
 export type SignInResult = { status: "signed_in"; session: Session } | { status: "pending" };
 export type KeyStatus = { provider: Provider; registered: boolean; registeredAt: IsoDateTime | null };
@@ -331,6 +334,7 @@ export type RoomSettings = {
   public: boolean;
 };
 export type CreateRoomRequest = RoomSettings;
+export type CreateSoloRequest = Omit<RoomSettings, "kind" | "public">;
 export type Room = {
   id: RoomId;
   code: string;
@@ -440,7 +444,8 @@ export type MyRecord = {
 export type Channel =
   | { kind: "match"; matchId: MatchId; side?: Side } // side는 양 진영을 가진 연습전에서만
   | { kind: "room"; roomId: RoomId }
-  | { kind: "lobby" };
+  | { kind: "lobby" }
+  | { kind: "session" }; // 이 탭이나 다른 탭에서 로그인이 풀렸다
 export type Unsubscribe = () => void;
 
 // ── 오류 ──
@@ -462,6 +467,7 @@ export interface GameApi {
   signIn(req: SignInRequest): Promise<SignInResult>;
   signOut(): Promise<void>;
   setDisplayName(name: string): Promise<Session>;
+  withdraw(): Promise<void>; // 되돌릴 수 없다. 끝나면 로그아웃이다
   keyStatus(): Promise<KeyStatus[]>;
   putKey(provider: Provider, key: string): Promise<void>;
   deleteKey(provider: Provider): Promise<void>;
@@ -478,6 +484,8 @@ export interface GameApi {
   queueStatus(): Promise<QueueStatus>;
 
   // 전투
+  // 방 없이 1인 대전을 만든다. 끝나지 않은 것이 있으면 새로 만들지 않고 그것을 준다(resumed)
+  createSolo(req: CreateSoloRequest): Promise<{ matchId: MatchId; resumed: boolean }>;
   submitLoadout(matchId: MatchId, req: LoadoutRequest): Promise<void>;
   submitDeploy(matchId: MatchId, req: DeployRequest): Promise<void>;
   sync(matchId: MatchId, req?: SyncRequest): Promise<SyncResponse>;

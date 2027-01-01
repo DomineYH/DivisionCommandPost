@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./Tabs.module.css";
 
-type Tab = { id: string; label: string; panel: ReactNode };
+type Tab = { id: string; label: string; panel: ReactNode; disabled?: boolean };
 
 export function Tabs({ label, items }: { label: string; items: readonly Tab[] }) {
   const [current, setCurrent] = useState(items[0].id);
@@ -12,8 +12,8 @@ export function Tabs({ label, items }: { label: string; items: readonly Tab[] })
   const active = items.find((t) => t.id === current) ?? items[0];
 
   function onKeyDown(e: KeyboardEvent, i: number) {
-    const n = items.length;
-    const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    const on = items.flatMap((t, j) => (t.disabled ? [] : [j])), n = on.length, at = on.indexOf(i);
+    const next = { ArrowRight: on[(at + 1) % n], ArrowLeft: on[(at - 1 + n) % n], Home: on[0], End: on[n - 1] }[e.key];
     if (next === undefined) return;
     e.preventDefault();
     setCurrent(items[next].id);
@@ -36,6 +36,7 @@ export function Tabs({ label, items }: { label: string; items: readonly Tab[] })
             aria-controls={`${base}-panel`}
             tabIndex={t.id === active.id ? 0 : -1}
             className={styles.tab}
+            disabled={t.disabled}
             onClick={() => setCurrent(t.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >

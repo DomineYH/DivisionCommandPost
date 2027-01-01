@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { getGameApi, type KeyStatus } from "@/api";
 import { authLost, errorText } from "@/components/account/errors";
+import { features } from "@/components/features";
 import { useSession } from "@/components/session/SessionProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +16,15 @@ import styles from "./account.module.css";
 const t = ko.account.keys;
 
 export function ApiKeysCard() {
+  if (features.keys) return <Keys />;
+  return (
+    <Panel title={t.title}>
+      <p>{ko.ui.soon}</p>
+    </Panel>
+  );
+}
+
+function Keys() {
   const [rows, setRows] = useState<KeyStatus[] | null>(null);
   const [failed, setFailed] = useState(false);
   // 변경 뒤에는 매번 서버의 등록 상태를 다시 읽는다

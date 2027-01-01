@@ -1,5 +1,5 @@
 // WASM 산출물이 내는 해시(scripts/engines.sh가 네이티브와 견준다): 인자가 없으면 모듈별 해시, 리플레이 바이트 파일을 주면 그 끝 해시,
-// 리플레이 JSON을 주면 경계가 내는 JSON들의 해시(crates/wasm/examples/boundary_hashes.rs와 같은 호출).
+// 리플레이 JSON을 주면 경계가 내는 JSON들의 해시(crates/json/examples/boundary_hashes.rs와 같은 호출).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { coreHashes, initSync, Live, Replay, replayHash } from "../src/api/core/pkg/rules_wasm.js";

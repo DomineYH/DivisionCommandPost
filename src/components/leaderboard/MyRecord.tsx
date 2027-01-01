@@ -44,7 +44,7 @@ function RecordPanel() {
           <Table aria-label={t.mine}>
             <thead>
               <tr>
-                <th scope="col">{t.board}</th>
+                <th scope="col">{t.boardNow}</th>
                 <th scope="col">{t.columns.points}</th>
                 <th scope="col">{t.columns.record}</th>
                 <th scope="col">{t.columns.rank}</th>
@@ -100,7 +100,7 @@ function RecordPanel() {
   );
 }
 
-// 설정 화면의 내 전적: 순위표 전적 합계 한 줄과 순위표로 가는 길(3). 전체 표는 순위표 화면의 MyRecord
+// 설정 화면의 내 전적: 이번 시즌의 순위표 전적 합계 한 줄과 순위표로 가는 길(3). 전체 표는 순위표 화면의 MyRecord
 export function MyRecordSummary() {
   const [rec, setRec] = useState<RecordData | "failed" | null>(null);
   useEffect(() => {

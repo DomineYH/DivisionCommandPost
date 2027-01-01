@@ -1,0 +1,20 @@
+// scripts/with-supabase.sh의 로컬 묶음에만 쓴다. 기본값과 다른 것만 적는다.
+// 저장소의 supabase/에 두지 않는다: `supabase config push`가 이 값을 실제 프로젝트에 넣게 된다
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "dcp-e2e",
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    "site_url": "http://127.0.0.1:3100",
+    "additional_redirect_urls": ["http://127.0.0.1:3100/lobby"],
+    "rate_limit": { "email_sent": 100 },
+    "email": {
+      "enable_confirmations": true,
+      // 처음 온 사람은 confirmation, 다시 온 사람은 magic_link를 받는다
+      "template": {
+        "confirmation": { "subject": "「사단 지휘소」 로그인 링크", "content_path": "./supabase/templates/link.html" },
+        "magic_link": { "subject": "「사단 지휘소」 로그인 링크", "content_path": "./supabase/templates/link.html" }
+      }
+    }
+  }
+}

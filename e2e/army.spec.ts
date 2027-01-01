@@ -290,7 +290,7 @@ test("when five minutes pass on the army screen it says the match is void and li
   await joinSeedRoom(page, "백마고지");
   await expect(timer(page)).toHaveText(/^[45]:\d\d$/);
   await page.clock.fastForward("05:01");
-  await expect(page.getByRole("status")).toHaveText(ko.deploy.loadout.voided);
+  await expect(page.getByRole("status")).toHaveText([ko.deploy.loadout.voided]); // 배열이면 부대 표의 수량(status)이 사라질 때까지 기다린다
   await expect(submit(page)).toHaveCount(0);
   await page.getByRole("link", { name: t.toLobby }).click();
   await expect(h1(page)).toHaveText(l.title);

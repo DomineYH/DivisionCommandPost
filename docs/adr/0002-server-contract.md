@@ -7,7 +7,7 @@
 
 ## 맥락
 
-「사단 지휘소」는 웹 브라우저 역사·군사 교육 게임이다. 지금 화면은 `GameApi`(`src/api/types.ts:459-504`)만 부르고, 그 뒤에는
+「사단 지휘소」는 웹 브라우저 역사·군사 교육 게임이다. 지금 화면은 `GameApi`(`src/api/types.ts:464-512`)만 부르고, 그 뒤에는
 브라우저 안의 가짜 서버(`src/api/fake/`)가 있다. M3은 계정과 1인 대전을 실제 서버로 옮긴다. 화면은 다시 짜지 않는다(PRD:559).
 
 이미 정해져 있어 다시 다루지 않는 것: 요청이 올 때 따라잡기(PRD:300-306), Vercel icn1과 Supabase 서울, Supavisor 트랜잭션 모드 6543,
@@ -16,7 +16,7 @@
 구성은 이렇다.
 
 ```
-화면 ─ GameApi ─ HTTP 어댑터(src/api/http) ─┬─ Supabase Auth (로그인, 토큰 갱신)
+화면 ─ GameApi ─ 어댑터(src/api/server.ts) ─┬─ Supabase Auth (로그인, 토큰 갱신)
                                              ├─ /api/* : Rust 함수 하나(Axum 라우터) ─ Postgres
                                              └─ 브라우저 WASM 코어 (전장, 도감, 재생)
 ```
@@ -61,16 +61,16 @@ Data API를 끄면 REST 끝점이 답하지 않는다([문서](https://supabase.
 | `maps` | M3 | 요청 없음: 브라우저 WASM 코어 | 누구나 | `core_unavailable`(새 코드) |
 | `map` | M3 | 요청 없음: 브라우저 WASM 코어 | 누구나 | `core_unavailable`, `invalid_request`(없는 전장) |
 | `catalog` | M3 | 요청 없음: 브라우저 WASM 코어 | 누구나 | `core_unavailable` |
-| `aiModels` | M5 | `GET /api/ai-models`. M3의 어댑터는 요청 없이 빈 목록을 준다(편성 화면이 늘 부른다, `Army.tsx:62`) | 로그인 | — |
+| `aiModels` | M5 | `GET /api/ai-models`. M3의 어댑터는 요청 없이 빈 목록을 준다(편성 화면이 늘 부른다, `Army.tsx:67`) | 로그인 | — |
 | `leaderboard` | M3 | `GET /api/leaderboard?board=&season=`. M3에서는 `vs_builtin`만 줄이 있다 | 누구나(로그인 없이, `src/routes.ts:14`) | — |
 | `myRecord` | M3 | `GET /api/me/record`. 전투는 최근 50판 | 본인 | — |
 | `savedLoadouts` | M3 | `GET /api/loadouts` | 본인 | — |
 | `saveLoadout` | M3 | `POST /api/loadouts` | 본인 | `invalid_loadout` |
 | `deleteLoadout` | M3 | `DELETE /api/loadouts/{id}`. 없는 것을 지워도 성공 | 본인 | — |
-| `onNotify` | M4 | Supabase Realtime. M3의 어댑터는 아무것도 하지 않는 구독을 준다 | 채널 참가자 | — |
+| `onNotify` | M4 | Supabase Realtime. M3의 어댑터는 `session` 채널(2.1)만 알리고, 나머지에는 아무것도 하지 않는 구독을 준다 | 채널 참가자 | — |
 
 - M3에서 `onNotify`가 비어도 되는 까닭: 전투 화면은 1초마다 `sync`를 부르고(`BattleView.tsx`), 배치 화면은 남은 시간이 0이 되면 스스로 다시 읽는다(`useRemaining.ts`). 1인 대전에는 기다릴 상대가 없다.
-- `resign`: 지금 화면은 편성의 「나가기」에서만 부른다(`LoadoutBar.tsx:27`). #106에서 전투 화면에 「기권」 단추를 더한다. 확인 창을 거쳐 `resign(matchId)`를 부르고, 답이 무엇이든 `sync`로 결과를 읽는다. 배치 중에는 지금 계약대로 기권할 수 없고(`types.ts:485-487`) 단추도 없다. 배치는 5분이면 저절로 전투로 넘어간다.
+- `resign`: 편성의 「나가기」(`LoadoutBar.tsx:27`)와 전투 화면의 「기권」 단추(`StatusBar.tsx:78`, #106)에서 부른다. 「기권」은 확인 창을 거쳐 `resign(matchId)`를 부르고, 답이 무엇이든 `sync`로 결과를 읽는다. 배치 중에는 지금 계약대로 기권할 수 없고(`types.ts:493-495`) 단추도 없다. 배치는 5분이면 저절로 전투로 넘어간다.
 - 자동 매칭과 공개 대기실은 PRD 13장(PRD:571)에 따라 M6이다.
 - 아직 없는 단계의 메서드를 부르면 어댑터가 요청 없이 `ApiError("unavailable", "not_yet")`로 거부한다. 화면은 부르지 않는다(결정 7).
 
@@ -81,10 +81,12 @@ Data API를 끄면 REST 끝점이 답하지 않는다([문서](https://supabase.
 | `withdraw(): Promise<void>` | M3(#105) | `DELETE /api/me` | 본인 | — |
 | `createSolo(req): Promise<{ matchId; resumed: boolean }>` | M3(#106) | `POST /api/matches`. `req`는 `RoomSettings`에서 `kind`와 `public`을 뺀 것 | 표시 이름 있음 | `forbidden`(표시 이름 없음) |
 
-- **`createSolo`가 있어야 하는 까닭.** 지금 1인 대전은 `createRoom(kind: "solo")`로 대기방을 만들고 준비를 눌러야 시작한다(`src/api/fake/rooms.ts:145-161`). 이대로 두면 M4의 방을 M3에서 만들어야 한다. 화면은 만들기에 성공하면 대기방 대신 바로 `/army?match={id}`로 간다(`CreateRoom.tsx:62` 한 곳).
+- **`createSolo`가 있어야 하는 까닭.** 가짜 서버의 1인 대전은 `createRoom(kind: "solo")`로 대기방을 만들고 준비를 눌러야 시작한다(`src/api/fake/rooms.ts:145-161`). 이대로 두면 M4의 방을 M3에서 만들어야 한다. 방이 꺼진 빌드의 화면은 만들기에 성공하면 대기방 대신 바로 `/army?match={id}`로 간다(`CreateRoom.tsx:85` 한 곳).
 - **끝나지 않은 1인 대전은 한 사람에 하나다.** 있으면 새로 만들지 않고 그것을 `resumed: true`로 돌려준다. 화면은 이어서 한다고 알린다. 다시 보내도 전투가 둘 생기지 않는다. 새 전투를 하려면 앞의 것을 끝내거나, 편성에서 나가거나(무효), 전투에서 기권한다(패배). *(사용자 결정 2026-12-31)*
-- 만들기와 `myRecord`는 먼저 그 사람의 끝나지 않은 1인 대전을 따라잡는다(결정 4). 시간이 다 된 전투는 그때 결과로 확정된다.
+- 만들기와 `myRecord`는 먼저 그 사람의 끝나지 않은 1인 대전을 따라잡는다(결정 4). 시간이 다 된 전투는 그때 결과로 확정된다. 그 전투를 따라잡지 못해도 `myRecord`는 지난 전적을 준다(#107).
+- `replay`도 그 전투를 먼저 따라잡는다. 화면이 `sync`와 함께 불러, 읽기만 하면 먼저 닿은 `replay`가 시간이 다 된 전투를 「아직 끝나지 않았다」고 한다(#107).
 - 운영용으로 `GET /api/version`을 둔다: 규칙 판, 데이터 판, 상태 형식(#103의 수용 기준). `GameApi`에는 넣지 않는다.
+- 운영용으로 `GET /api/health`도 둔다: 함수가 DB에 트랜잭션 하나를 돌려 보고 `204`나 `503`만 답한다. 까닭은 기록에만 남긴다(#103).
 
 ### 1.3 PRD 10장에서 바꾼 것
 
@@ -102,7 +104,7 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 본문은 JSON이고 모양은 `types.ts`의 형식 그대로다. 결과가 없는 메서드는 `204`다. `GET /api/me`와 `PUT /api/me/name`은 `Session`을 준다.
 - 실패의 본문은 `{ "code": ApiErrorCode, "detail"?: string }`이다. `detail`은 미리 정한 낱말만 쓴다(`no_infantry`, `out_of_zone` 등). 내부 오류의 문장은 싣지 않는다.
 - 상태 번호: 400 `invalid_*`·`name_invalid`, 401 `unauthenticated`, 403 `forbidden`·`external_ai_not_allowed`, 404 `*_not_found`, 409 `match_ended`·`wrong_phase`·`not_your_turn`·`name_taken`·`replay_not_ready`·`room_full`·`room_closed`·`key_missing`, 429 `rate_limited`, 503 `unavailable`. 어댑터는 본문의 `code`를 쓰고, 본문을 읽을 수 없으면 429는 `rate_limited`, 나머지와 통신 실패는 `unavailable`로 바꾼다.
-- 명령 하나하나의 거부는 오류가 아니라 `acks`다(`types.ts:456`). 거부 사유에 `too_many_commands`(결정 9)를 더한다.
+- 명령 하나하나의 거부는 오류가 아니라 `acks`다(`types.ts:461`). 거부 사유에 `too_many_commands`(결정 9)를 더한다.
 - `since`와 `after`: 지금 화면은 사건과 AI 기록을 늘 전체로 기대한다(`AiLogTab.tsx:26-37`). AI 기록이 한 판에 159 KB까지 되므로 **어댑터가 전투마다 모아 두고 새것만 받아 잇는다.** 화면은 바꾸지 않는다.
   - `since`는 진영마다 따로 매긴 사건 번호다. `after`는 **이미 받은 내 진영 AI 기록의 개수**다. `match_orders`의 번호는 양 진영이 함께 쓰므로 그것을 주면 상대가 낸 명령의 수가 샌다.
   - 겹친 응답은 사건은 번호로, 기록은 자리로 한 번만 합친다. 커서는 뒤로 가지 않는다.
@@ -118,24 +120,29 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 키는 그 발급자의 `/.well-known/jwks.json`에서만 받아 메모리에 10분까지 둔다. 문서가 10분보다 오래 두지 말라고 한다([서명 키](https://supabase.com/docs/guides/auth/signing-keys), [JWT](https://supabase.com/docs/guides/auth/jwts)). 모르는 `kid`가 오면 한 번 다시 받되 1분에 한 번을 넘기지 않는다.
 - 새 프로젝트가 비대칭 키로 시작하는지는 문서끼리 말이 다르다. **#102에서 프로젝트를 만든 뒤 JWKS에 키가 있는지 보고, 없으면 비대칭 키로 바꾼다.** 공유 비밀(HS256)은 받지 않는다: 비밀값이 하나 는다.
 - 쿠키를 쓰지 않으므로 CSRF가 성립하지 않는다. 같은 주소에서만 부르므로 CORS는 열지 않는다.
-- 세션은 `supabase-js`가 브라우저의 `localStorage`에 두고 갱신한다. 토큰의 수명은 기본값(길어야 1시간)을 쓴다([세션](https://supabase.com/docs/guides/auth/sessions)).
+- 세션은 `@supabase/auth-js`가 브라우저의 `localStorage`에 두고 갱신한다. 토큰의 수명은 기본값(길어야 1시간)을 쓴다([세션](https://supabase.com/docs/guides/auth/sessions)).
 - `session()`은 `GET /api/me`가 `unauthenticated`면(다른 탭에서 탈퇴한 경우 등) 저장된 세션을 지우고 `null`을 준다. 그 밖의 실패는 오류다: `null`이면 화면이 로그아웃으로 안다(`session.ts`의 `toState`).
 
 버린 후보: 요청마다 `/auth/v1/user`에 묻기. 매초 요청에 외부 왕복이 붙는다. 탈퇴는 DB에서 안다(2.3).
 
 ### 2.1 구글과 이메일은 지금 계약에 맞는가
 
-맞는다. `signIn`의 모양은 바꾸지 않는다.
+맞는다. `signIn`의 두 방식과 결과는 그대로 두고, 메일의 링크가 준 값을 넘기는 `{ method: "link", token }` 하나를 더한다. 쓸 수 없는 링크(이미 썼거나 시간이 지남)는 `invalid_request`다. *(2027-01-01에 정함, #105)*
 
-- **구글**: `signInWithOAuth`가 구글 화면으로 페이지를 옮긴다. 어댑터는 `pending`을 준다(`types.ts:319-320`). 돌아올 주소는 `/lobby`이고, 돌아오면 앱이 뜰 때의 `session()`이 로그인을 확정한다. PKCE를 쓴다.
+- **구글**: `signInWithOAuth`가 구글 화면으로 페이지를 옮긴다. 어댑터는 `pending`을 준다(`types.ts:322-323`). 돌아올 주소는 `/lobby`이고, 돌아오면 앱이 뜰 때의 `session()`이 로그인을 확정한다. PKCE를 쓴다.
 - **이메일**: 비밀번호 없는 링크다. `signInWithOtp` 뒤 `pending` → 「메일을 보냈다」 → 링크를 열고 「계속」(`SignInPanel.tsx`)이라는 지금 흐름 그대로다. 링크는 우리 페이지 `/auth/confirm#token_hash=…`로 오게 한다. `#` 뒤는 서버로 가지 않아 플랫폼의 기록에 남지 않는다. 페이지는 값을 메모리로 옮기고 주소에서 지운 뒤, **단추를 눌러야** `verifyOtp`를 부른다. 메일 보안 검사기가 링크를 미리 열어 써 버리는 일을 막는다([문서](https://supabase.com/docs/guides/auth/auth-email-passwordless)). `/auth/confirm`은 `src/routes.ts`에 `public`으로 더한다.
 - **이메일 로그인에는 메일 발송 서비스(SMTP)가 필요하다.** Supabase의 기본 발송은 프로젝트 팀원의 주소로만, 시간당 2통 간다([문서](https://supabase.com/docs/guides/auth/auth-smtp)). 2026-06-03 뒤에 만든 무료 프로젝트는 자체 SMTP가 없으면 메일 본문도 고칠 수 없어 위의 링크 모양을 넣을 수 없다([문서](https://supabase.com/docs/guides/auth/auth-email-templates)). #102의 할 일에 없으므로 더해야 한다.
+
+- **로그인이 풀린 것은 화면마다 보지 않고 알림 하나로 안다.** `Channel`에 `{ kind: "session" }`을 더한다. 어댑터는 요청이 `unauthenticated`를 받으면 저장된 세션을 지우고, 그때와 다른 탭에서 로그아웃하거나 탈퇴한 때 이 채널을 알린다. `SessionProvider`가 받아 세션을 다시 읽는다. 통신이 끊긴 것은 로그아웃이 아니다: 세션을 두고 `unavailable`이다.
+- 이메일 로그인은 메일 발송 서비스를 정할 때 연다. 그때까지는 코드와 시험만 있다. *(2027-01-01에 정함, #105)*
 
 ### 2.2 표시 이름이 없는 새 사용자
 
 `profiles`에 줄이 없거나 이름이 비어 있으면 `Session.displayName`이 `null`이고, 이미 있는 이름 정하기 화면이 뜬다(`session.ts`의 `gate`). 줄은 이름을 처음 정할 때 만든다. 이름이 없으면 전투를 만들 수 없다(`forbidden`).
 
 이름 규칙은 지금과 같다(`src/api/fake/client.ts:84-92`): 앞뒤 공백을 떼고 2~12자, 대소문자를 무시하고 유일하다. 둘을 더한다: 제어 문자를 받지 않는다. 「탈퇴한 사용자」와 「내장 AI」는 `name_taken`이다(남의 기록에서 그렇게 보이는 이름이다).
+
+실제 서버는 둘을 더 본다. 글자를 NFC로 모은 뒤 세고 견준다(맥에서 친 한글은 낱자로 올 수 있어, 같은 이름이 둘로 보이거나 12자를 넘는다). 보이지 않는 글자(폭 없는 공백, 방향 바꿈, 한글 채움 문자)는 `name_invalid`다(똑같아 보이는 이름이 둘 생긴다). *(2027-01-01에 정함, #105)*
 
 ### 2.3 탈퇴
 
@@ -145,6 +152,18 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 사용자를 지워도 이미 나간 토큰은 `exp`까지 유효하다([문서](https://supabase.com/docs/guides/auth/managing-user-data)). 그래서 **로그인이 필요한 모든 요청이 지나는 앞부분 한 곳에서** 토큰을 검증한 뒤 첫 쿼리로 `withdrawn_at`을 보고, 있으면 `unauthenticated`다. `sync`, 전적, 리플레이, AI 기록 같은 읽기도 마찬가지다. 줄이 없으면 아직 이름이 없는 새 사용자로 보고 통과시킨다.
 - 탈퇴와 동시에 들어온 쓰기: 탈퇴, 이름 정하기, 전투 만들기, 편성 저장은 사용자 ID로 건 트랜잭션 잠금(`pg_advisory_xact_lock`)을 쥔 뒤 `withdrawn_at`을 다시 본다. 전투 줄은 언제나 그 뒤에 잠그므로 서로 물리지 않는다.
 - ④는 DB 함수 하나로 한다(만든 이의 권한으로 돌고 자기 ID만 지운다). 관리자용 서비스 키를 Vercel에 두지 않기 위해서다. SQL로 지우는 것은 위 문서에 있으나 이 방식의 권한은 확인하지 못했다. #105가 같은 트랜잭션에서 지워지는지 먼저 확인한다. **안 되면 관리자 HTTP API로 바꾸지 않고 멈춘다**: 그 호출은 함께 되돌릴 수 없어 탈퇴했는데 이메일이 남는 상태가 생긴다. 다시 지우는 절차를 정한 뒤에 만든다.
+
+**④에서 지우는 것**(`game.delete_account`, #105에서 확인함: 같은 트랜잭션에서 지워지고 함께 되돌려진다)
+
+| 표 | 까닭 |
+| --- | --- |
+| `auth.users` | 계정. 세션, 신원, 일회용 토큰은 외래 열쇠로 따라 지워진다 |
+| `auth.flow_state` | 외래 열쇠가 없어 사용자 ID가 남는다. 구글이면 구글의 토큰도 있다 |
+| `auth.audit_log_entries` | 줄마다 이메일이 있다. 본인이 한 일(`actor_id`)과 본인에게 한 일(`traits.user_id`)을 모두 지운다 |
+
+- **계정을 먼저, 감사 기록을 뒤에 지운다.** 진행 중이던 토큰 갱신이 계정 줄을 쥐고 있으면 그것이 끝나기를 기다리므로, 그 갱신이 적은 감사 기록까지 지워진다. 거꾸로 하면 이메일이 남는다.
+- 함수는 `withdrawn_at`이 적힌 사용자만 지운다. 적지 않고 지우면 남은 토큰이 새 사용자로 통한다.
+- **잠시 남는 곳이 있다.** Supabase의 플랫폼 기록에는 Auth가 표준 출력에 쓴 감사 줄의 이메일이 보관 기간 동안 남고, 요금제에 따라 DB 백업에도 남는다. SQL로 지울 수 없다. 탈퇴 창에는 적지 않고, 공개 전에 만들 개인정보 처리방침(M6)에 적는다. *(2027-01-01에 정함, #105)*
 
 ## 결정 3. 전투의 시간
 
@@ -173,7 +192,7 @@ PRD는 이 결정에 맞춰 고쳤다.
 
 - 지금 화면의 「명령 1초 뒤, 적 위치 2초마다」는 실제 서비스의 지연을 M1에서 흉내 낸 값이다(PRD:559, `src/api/dev.ts:8-12`의 기본값 1). 게임 규칙이 아니고, 계약은 이미 0을 정의한다(`types.ts:191`).
 - 지연이 0이면 화면에 보일 장부가 코어의 장부와 같다. 전투 5개를 매분 견주니 차이가 0건이었다(2026-12-31, 저장소 밖의 시험). 그래서 ADR 0001이 #49의 몫으로 적은 「장부 사본과 경계 이력의 보존」, 명령 대기열이 모두 필요 없다. 저장할 것은 코어의 상태와 공격 목표의 연결뿐이다.
-- 화면에서 고칠 것(#106): `refreshMs`가 0이면 「적 위치 갱신 0초마다」가 되므로(`ko.ts:241`, `BattleView.tsx:321`) 그 줄을 숨긴다.
+- `refreshMs`가 0이면 「적 위치 갱신 0초마다」가 되므로 화면은 그 줄을 숨긴다(`BattleView.tsx:284`, #106).
 
 ### 4.2 순서
 
@@ -198,8 +217,8 @@ PRD는 이 결정에 맞춰 고쳤다.
 9. `COMMIT`이 성공한 **뒤에만** 응답을 보낸다.
 
 - 잠그는 줄은 `matches` 하나이고, 자주 바뀌는 것은 모두 그 줄에 둔다. 스냅샷을 다른 표에 두고 조인하면, 잠금을 기다렸다 깨어난 문장이 잠근 줄만 새 값으로 보고 다른 표는 옛 값으로 볼 수 있다([PostgreSQL](https://www.postgresql.org/docs/current/transaction-iso.html)).
-- 멈춘 전투의 폴링처럼 바뀐 것이 없으면 쓰지 않고 `rev`도 그대로다. 화면은 작은 `rev`만 버리므로(`BattleView.tsx:61`) 같은 `rev`는 받는다.
-- 응답의 부대, 접촉, 사건 JSON은 지금 `crates/wasm`이 만드는 것과 같은 코드로 만든다. 서버에 베끼지 않고 공유 모듈로 옮긴다(#106). 다만 그 JSON의 부대는 탄약이 `ammo10`이고 `hex`가 `null`일 수 있으므로(`crates/wasm/src/names.rs:158-175`) 서버도 `toBattleUnit`(`src/api/core/index.ts:26-37`)과 같은 변환을 거친다.
+- 멈춘 전투의 폴링처럼 바뀐 것이 없으면 쓰지 않고 `rev`도 그대로다. 화면은 작은 `rev`만 버리므로(`BattleView.tsx:62`) 같은 `rev`는 받는다.
+- 응답의 부대, 접촉, 사건 JSON은 `crates/wasm`이 만드는 것과 같은 코드로 만든다. 서버에 베끼지 않고 공유 모듈 `crates/json`으로 옮겼다(#106). 다만 그 JSON의 부대는 탄약이 `ammo10`이고 `hex`가 `null`일 수 있으므로(`crates/json/src/names.rs:182-210`) 서버도 `toBattleUnit`(`src/api/core/index.ts:34-37`)과 같은 변환을 거친다.
 
 ### 4.3 다시 온 명령, 잃은 응답, 죽은 함수
 
@@ -221,10 +240,10 @@ PRD는 이 결정에 맞춰 고쳤다.
 | 판이 다름 | 무효로 끝내 커밋하고, 그 뒤는 「끝남」과 같다 | 「끝남」과 같다 | 처음의 결정 | 409 `match_ended`. 패배가 아니라 무효다 |
 | 상한에 닿음(남은 수보다 큰 `manual`도) | 평소와 같다 | 명령도 `control`도 `too_many_commands`. 끝났거나 판이 달라도 같다. 다시 돌리기만 받는다(결정 9) | 처음의 결정 | 평소와 같다 |
 
-- **배속과 정지의 순서.** 지휘 창은 열면 멈추고 닫으면 다시 돌린다(`pauseHold.ts:6-19`). 두 요청이 엇갈려 닿으면 멈춘 채로 남는다. 어댑터는 한 전투의 `pace` 요청을 부른 순서대로 하나씩 보내고, 답을 잃으면 같은 ID로 다시 보내 답을 받은 뒤에 다음 것을 보낸다.
-- `loadout`, `deploy`, `resign`에는 ID가 없다. 확정을 다시 보내면 단계가 이미 넘어가 `wrong_phase`나 `match_ended`가 오므로 두 번 적용되지는 않는다. 지금 편성 제출과 배치 확정은 실패하면 오류 문구만 띄운다(`Army.tsx:138-141`, `DeployScreen.tsx:181-183`). #106에서 답을 잃었거나 단계 오류를 받으면 `sync`로 지금 단계를 다시 읽게 한다. 놓는 중의 저장(`draft: true`)은 단계를 넘기지 않고 배치 전체를 바꿔 쓰므로(`rooms.ts:352-354`) 다시 보내도 된다.
+- **배속과 정지의 순서.** 지휘 창은 열면 멈추고 닫으면 다시 돌린다(`pauseHold.ts:6-19`). 두 요청이 엇갈려 닿으면 멈춘 채로 남는다. 어댑터는 한 전투의 `pace` 요청을 부른 순서대로 하나씩 보내고, 답을 잃으면 같은 ID로 다시 보내 답을 받은 뒤에 다음 것을 보낸다. 지휘 방식(`setup`)과 수동 지정(`manual`)도 같은 줄에 선다: 코드가 같고, 창에서 바꾸고 닫은 순서가 지켜진다. *(2027-01-01에 정함, #106)*
+- `loadout`, `deploy`, `resign`에는 ID가 없다. 확정을 다시 보내면 단계가 이미 넘어가 `wrong_phase`나 `match_ended`가 오므로 두 번 적용되지는 않는다. 편성 제출과 배치 확정은 답을 잃었거나 단계 오류를 받으면 `sync`로 지금 단계를 다시 읽는다(`Army.tsx:136`, `DeployScreen.tsx:188`, #106). 놓는 중의 저장(`draft: true`)은 단계를 넘기지 않고 배치 전체를 바꿔 쓰므로(`rooms.ts:352-354`) 다시 보내도 된다.
 - `saveLoadout`은 응답을 잃고 다시 보내면 같은 편성이 둘 생길 수 있다. 지우면 되므로 막지 않는다.
-- 죽은 함수가 잠금을 쥐고 있지 않게 DB 역할에 `idle_in_transaction_session_timeout` 10초를 건다. 풀러를 거친 연결에서 실제로 되돌려지는지는 확인하지 못했다. #106에서 저장 직전에 함수를 죽여 시험한다.
+- 죽은 함수가 잠금을 쥐고 있지 않게 DB 역할에 `idle_in_transaction_session_timeout` 10초를 건다. 저장 직전에 죽인 프로세스가 아무것도 남기지 않음은 풀러 없는 Postgres에서 시험한다(`one_killed_before_it_saves_leaves_nothing`, #106). 풀러를 거친 연결에서 실제로 되돌려지는지는 아직 확인하지 못했다: 배포한 프로젝트에서 `scripts/check-pooler.sh`로 본다.
 
 ### 4.4 끝나는 순간
 
@@ -233,8 +252,11 @@ PRD는 이 결정에 맞춰 고쳤다.
 - 이번 트랜잭션에서 처음 끝난 때만 한다. 이미 끝난 전투는 결과와 접수 기록을 읽기만 한다. 잘못 두 번 와도 `results`의 열쇠 `(match_id, side)`가 막는다.
 - 같은 트랜잭션에서 `end_hash`, 끝난 분과 까닭을 적고, 더 쓸 일이 없는 상태와 사건을 지운다. 접수 기록은 전투 줄과 함께 남긴다: 마지막 응답을 잃은 명령에도 처음의 결정을 답해야 한다.
 - 순위표는 `results`를 사용자와 시즌으로 묶어 센 것이다: 승 3·무 1·패 0, 10판 이상만, 포인트 → 승수 → 점수 득실 합. 거기까지 같으면 같은 순위다(맞대결은 M4에서). 저장한 합계가 없으니 어긋날 수 없다. 느려지면 그때 합계 표를 둔다.
+- 순위표는 100위까지 보인다. 100위와 같은 순위는 자르지 않는다. 주로 쓴 진영이 둘이면 글자 순으로 앞의 것이다. *(2027-01-01에 정함, #107)*
+- 내 전적의 합계(`MyRecord.boards`)는 이번 시즌만이고, 화면이 그렇게 밝힌다. 지난 시즌은 순위표의 시즌 고르기로 본다. 지난 전투의 목록은 시즌을 가리지 않는다. *(2027-01-01에 정함, #107)*
 - `rankBefore`와 `rankAfter`는 결과를 넣기 전과 뒤에 센 값을 결과 줄에 적는다. 10판이 안 되면 `null`이다. 동시에 끝난 전투가 있으면 한 칸 어긋날 수 있으나 안내일 뿐이고, 순위표는 언제나 새로 센다.
-- `GET /api/leaderboard`는 `Cache-Control: public, s-maxage=60`으로 CDN에 60초 둔다([문서](https://vercel.com/docs/caching/cdn-cache)). 다른 응답은 모두 `no-store`다.
+- `GET /api/leaderboard`는 `Cache-Control: public, s-maxage=60`으로 CDN에 60초 둔다([문서](https://vercel.com/docs/caching/cdn-cache)). 다른 응답은 모두 `no-store`다. CDN은 `Authorization`이 있는 요청의 답을 두지 않으므로 어댑터는 로그인했어도 토큰 없이 묻는다. `board`와 `season` 말고 다른 인자가 있거나 같은 인자가 둘이면 DB에 닿기 전에 `invalid_request`다: 캐시만 비켜 가는 요청이다(#107).
+- 로컬에서 잰 시간(색인 없음, 절반이 그 시즌, #107의 계획): 결과 4,000줄에서 순위표 7 ms와 두 순위 적기 9~11 ms, 40,000줄에서 68~79 ms와 104~138 ms.
 - 무효(편성 단계의 기권, 판이 바뀜, 탈퇴)는 `results`에 줄을 만들지 않고 `end_hash`도 비운다: 리플레이를 주지 않고, 편성 단계에는 해시를 낼 전투도 없다. `matches`의 끝난 까닭만 `void`다.
 
 ## 결정 5. 판이 바뀔 때
@@ -242,10 +264,10 @@ PRD는 이 결정에 맞춰 고쳤다.
 **전투는 편성을 받아 부대를 만든 때의 규칙 판과 데이터 판을 적는다. 배포된 코어의 판이 그와 다르면 그 전투는 다음 요청에서 무효로 끝난다. 끝난 전투의 결과와 기록은 그대로 두되, 판이 다른 리플레이는 재생하지 않는다.**
 
 - 까닭: 옛 상태를 새 규칙으로 이어 가면 앞은 옛 규칙, 뒤는 새 규칙인 기록이 되어 어느 판으로도 재생되지 않는다. 「명령 기록이 원본」(PRD:420)이 깨진다. 전투의 진행 시간이 길어야 현실 36분이라 잃는 것이 작다. *(사용자 결정 2026-12-31)*
-- 무효는 포인트와 전적에 아무것도 더하지 않는다. 화면의 무효 문구는 편성 단계에서 끝났다고 말하므로(`ResultView.tsx:23-39`) 맞지 않는다. `MatchResult`에 `voidReason: "setup" | "version" | null`을 더하고 문구를 나눈다(#106).
+- 무효는 포인트와 전적에 아무것도 더하지 않는다. 편성 단계에서 끝난 무효와 까닭이 다르므로 `MatchResult`에 `voidReason: "setup" | "version" | null`을 더하고 문구를 나눴다(`ResultView.tsx:31`, #106).
 - 편성 단계의 전투는 판이 아직 없으므로 새 판으로 그대로 이어진다.
 - 상태 형식(`STATE_FORMAT`)은 규칙 판과 함께 오르므로(ADR 0001 「형식이 바뀔 때」) 따로 다룰 것이 없다.
-- **저장된 상태를 읽지 못할 때**(지워짐, 깨짐): 판이 같으면 시드, 편성과 배치, 입력 기록으로 저장된 분까지 다시 돌려 상태를 만든다. 이 길은 #104의 시험(「스냅샷을 지워도 같은 상태 해시」)이 지킨다.
+- **저장된 상태를 읽지 못할 때**(지워짐, 깨짐): 판이 같으면 시드, 편성과 배치, 입력 기록으로 저장된 분까지 다시 돌려 상태를 만든다. 이 길은 #104의 시험(「스냅샷을 지워도 같은 상태 해시」)이 지킨다. 다시 돌려도 만들 수 없는 전투는 무효로 끝내지 않고 `unavailable`로 답한다: 유효한 입력으로는 생기지 않고, 저절로 끝내면 잠깐의 오류가 진행 중인 전투를 지울 수 있다. 그런 전투가 있으면 탈퇴 말고는 벗어날 길이 없다. *(2027-01-01에 정함, #107)*
 - **지난 리플레이**: 서버는 판을 가리지 않고 자료를 준다. 재생은 브라우저의 코어가 하고, 판이 다르면 `version_mismatch`다. 브라우저에는 지금 판의 코어만 있다(`crates/replay/src/lib.rs:59-77`이 다른 판을 거부한다). 「당시 판으로 재생된다」던 PRD의 문장은 이에 맞춰 고쳤다(PRD:419).
 - 실제 사용자에게 열기 전의 전투는 모두 시험 기록이고 공개 전에 지운다(#109). 공개 뒤에 데이터를 크게 고칠 때는 시즌을 바꾼다(PRD:499).
 
@@ -269,9 +291,9 @@ PRD는 이 결정에 맞춰 고쳤다.
 | `profiles` | `user_id` | `display_name`(비면 아직 정하지 않았거나 탈퇴), `name_key`(비교용 소문자, 유일), `created_at`, `withdrawn_at`. `auth.users`를 따라 지워지지 않게 외래 열쇠를 걸지 않는다. 이메일은 두지 않는다 |
 | `loadouts` | `id` | `user_id`, `name`(30자까지), `faction`, `units`(JSON), `created_at` |
 | `matches` | `id`(무작위 UUID) | 아래 6.2 |
-| `match_inputs` | `match_id, seq` | `at`(게임 분), `input`(`ReplayInput`의 JSON). **원본**: 시드, 편성, 배치와 이것만 있으면 전투를 다시 만든다 |
+| `match_inputs` | `match_id, seq` | `at`(게임 분), `input`(`ReplayInput`에서 `at`과 `order`를 뺀 JSON. `seq`가 `order`다). **원본**: 시드, 편성, 배치와 이것만 있으면 전투를 다시 만든다 |
 | `match_orders` | `match_id, seq` | `at`, `side`, `unit_id`, `issuer`, `command`, `hex`, `reason`(사유 코드. 문장은 응답을 만들 때 붙인다). 리플레이의 표시용 명령과 AI 기록에 함께 쓴다 |
-| `match_events` | `match_id, side, seq` | `at`, `event`. 진영마다 번호가 따로다(`types.ts:97`). 전투가 끝나면 지운다 |
+| `match_events` | `match_id, side, seq` | `at`, `event`(`BattleEvent`에서 `seq`와 `at`을 뺀 JSON). 진영마다 번호가 따로다(`types.ts:97`). 내장 AI 진영의 사건은 읽을 사용자가 없어 저장하지 않는다(#106). 전투가 끝나면 지운다 |
 | `command_receipts` | `match_id, side, command_id` | `accepted`, `reason`. 전투 줄과 함께 남긴다(4.4) |
 | `results` | `match_id, side` | `user_id`, `board`, `board_season`(`2026-4`), `ended_at`, `verdict`, `points`, `end_reason`, 양측 점수와 손실, 내 진영과 상대 진영, `opponent_user_id`(비면 내장 AI), `rank_before`, `rank_after`. 사람 진영마다 한 줄. 내 전적과 순위표가 이 표만 읽는다 |
 
@@ -286,15 +308,23 @@ PRD는 이 결정에 맞춰 고쳤다.
 | `rule_version`, `data_version` | 부대를 만든 때의 판(결정 5). 편성 단계에서는 비어 있다 |
 | `seed` | 32비트 난수. 만들 때 서버가 뽑는다. 전투가 끝나기 전에는 어떤 응답에도 싣지 않는다 |
 | `phase` | `loadout`, `deploy`, `battle`, `ended` |
-| `setup` | 진영마다 진영 ID, 편성, 부대 목록과 놓은 칸, 시작 때의 지휘 방식 |
+| `setup` | `Replay`의 `sides`와 `commanders` 모양 그대로: 진영마다 진영 ID, 편성, 놓은 칸, 시작 때의 지휘 방식. 표시 이름은 넣지 않는다(2.3). 부대 목록은 두지 않는다: 같은 데이터 판이면 편성에서 늘 같은 목록이 나온다 |
 | `modes` | 지금의 지휘 방식 |
 | `deploy_turn`, `deploy_since` | 배치할 차례인 진영과 그 차례가 시작된 시각 |
 | `anchor_at`, `anchor_milli`, `speed`, `paused` | 결정 3 |
 | `minute` | 상태가 가리키는 게임 분 |
 | `state` | 코어의 `save` 바이트를 압축(deflate)한 것. 끝나면 비운다 |
-| `links` | 공격 중인 부대와 접촉 번호의 연결(`battle.ts:140-141`의 `attackContacts`). 코어 상태에 없는 유일한 전투 자료다 |
+| `links` | 공격 중인 부대와 접촉 번호의 연결(`battle.ts:140-141`의 `attackContacts`). 진영마다 `[부대, 접촉]`의 배열이다: 코어 경계가 적힌 순서대로 다시 겨누는데 `jsonb` 객체는 열쇠의 순서를 지키지 않는다. 코어 상태에 없는 유일한 전투 자료다 |
 | `rev`, `command_count` | 저장할 때마다 1씩 오르는 번호, 상한에 견주는 명령의 수(결정 9) |
-| `end_reason`, `end_side`, `end_minute`, `ended_at`, `end_hash` | 끝난 뒤에만 있다. 무효면 `end_hash`는 비어 있다. `Replay`의 `end`, `duration`, `endHash`가 된다 |
+| `end_reason`, `end_side`, `end_minute`, `ended_at`, `end_hash` | 끝난 뒤에만 있다. 무효면 `end_minute`와 `end_hash`는 비어 있고, 멈춘 분은 `minute`에 남는다. `end_side`는 기권과 몰수에만 있다. `Replay`의 `end`, `duration`, `endHash`가 된다 |
+
+DB가 지키는 것(#104, `supabase/migrations/20261231150000_game_tables.sql`):
+
+- **끝난 전투의 줄은 어떤 열도 바뀌지 않고, `command_count`는 줄지 않는다**(트리거). 그래서 끝은 `UPDATE` 한 문장으로 쓴다: 상태 비우기, 끝난 값, `command_count`, `rev`를 함께.
+- 끝난 값과 두 판이 있어야 할 때와 없어야 할 때, 1인 대전은 사람이 정확히 하나라는 것(`CHECK`).
+- 서버의 역할은 `match_inputs`, `match_orders`, `command_receipts`에 더하기만 하고 `matches`, `results`, `profiles`의 줄을 지우지 못한다. 전투를 지우면 딸린 줄이 함께 지워지는데, 그것은 표의 주인만 한다.
+- 접수 기록의 ID는 64자까지다. 서버는 넘는 ID를 `invalid_request`로 거부한다.
+- 명령 상한과 전투 길이는 DB에 두지 않는다. 값의 원본은 서버와 코어다.
 
 ### 6.3 크기
 
@@ -311,7 +341,7 @@ PRD는 이 결정에 맞춰 고쳤다.
 - **저장 한도.** 무료 요금제의 DB는 500 MB이고 새 DB가 40~60 MB를 이미 쓴다([문서](https://supabase.com/docs/guides/platform/database-size)). 줄마다 붙는 비용과 접수 기록까지 어림하면 끝난 전투는 보통 120 KB, 많으면 370 KB다. **약 1,200~3,700판**이 들어간다. 명령 상한(결정 9)을 채운 판은 약 6 MB로 어림한다. 공개(M6) 때는 Pro다(PRD:469).
 - **나가는 자료의 한도가 더 빠듯하다.** 무료 요금제는 한 달 5 GB이고 풀러를 거친 것도 센다([문서](https://supabase.com/docs/guides/platform/manage-your-usage/egress)). `sync`마다 상태를 한 번 읽으므로 압축하지 않으면 한 달 약 45만 번이 끝이다. 압축하면 약 140만 번이다. 그래서 서버에서 압축한다(Postgres의 압축은 나가는 자료에 듣지 않는다).
 - **함수 호출**은 Vercel 취미 요금제에서 한 달 100만 번이다([문서](https://vercel.com/docs/plans/hobby)). 1초마다 부르면 ×1로 한 판이 2,160번이라 한 달에 약 460판이고, 이것이 가장 먼저 닿는 한도다.
-- 같은 줄을 매초 고치므로 죽은 줄이 쌓인다. 자동 청소(autovacuum)에 맡기고 #106에서 한 판 뒤의 표 크기를 잰다.
+- 같은 줄을 매초 고치므로 죽은 줄이 쌓인다. 자동 청소(autovacuum)에 맡긴다. 1분마다 `sync`한 한 판 뒤 로컬의 `matches`는 6.9 MB였다(자동 청소 전, #106의 계획). 실제 서버의 크기는 아직 재지 않았다.
 
 ## 결정 7. M4·M5·M6 기능을 M3에서 어떻게 보일까
 
@@ -324,7 +354,7 @@ PRD는 이 결정에 맞춰 고쳤다.
 | 다. 가짜 서버로 움직임 | 해 볼 수 있으나 새로 고치면 사라지고 실제 전적과 섞인다 | 배포본에 가짜가 들어가 #108에 어긋난다. 버린다 |
 
 - 표 하나(`src/components/features.ts`)에 쓸 수 있는 경기 종류와 기능을 적고 화면이 그것만 본다. M3의 값: 경기 종류는 1인 대전만, 지휘 방식은 수동과 내장 AI만, 방 코드·공개 대기실·자동 매칭·API 키는 꺼짐.
-- 꺼진 자리는 요청을 보내지 않는다. 대상: `CreateRoom`의 경기 종류(처음 값도 `ranked`에서 `solo`로, `CreateRoom.tsx:20`), `Lobby`의 코드·공개 대기실 탭, `AutoMatch`, 지휘 방식의 외부 AI(`Army`, `SetupTab`), 설정의 API 키, `/lobby/join`과 `/lobby/room`.
+- 꺼진 자리는 요청을 보내지 않는다. 대상: `CreateRoom`의 경기 종류(처음 값도 `ranked`에서 `solo`로, `CreateRoom.tsx:42`), `Lobby`의 코드·공개 대기실 탭, `AutoMatch`, 지휘 방식의 외부 AI(`Army`, `SetupTab`), 설정의 API 키, `/lobby/join`과 `/lobby/room`.
 - 순위표의 「사람 대 사람」과 「AI 리그」 탭은 열리고 비어 있다.
 - 서버도 같은 것을 거부한다: `createSolo`는 1인 대전만 만들고, 외부 AI 설정은 `external_ai_not_allowed`다.
 
@@ -348,7 +378,7 @@ Playwright ─ next start ─ (/api/* 넘김) ─ Rust 서버(127.0.0.1) ─ sup
 
 - 라우터는 라이브러리(`crates/server`)에 두고, Vercel의 함수와 로컬 실행 파일은 그것을 띄우는 몇 줄만 다르다. 로컬에서 `/api`를 넘기는 설정은 환경 변수가 있을 때만 생긴다.
 - 로컬 묶음은 Docker가 필요하고 쓰지 않는 서비스를 뺄 수 있다([`supabase start -x`](https://supabase.com/docs/reference/cli/supabase-start)). 남기는 것은 Postgres, Auth, 그 앞의 관문(kong), 메일함(Mailpit)이다. 마이그레이션도 여기서 빈 DB에 처음부터 적용된다(#104).
-- 로컬 Auth도 `ES256`으로 서명하게 한다. 키는 묶음을 띄울 때 만들고([`supabase gen signing-key`](https://supabase.com/docs/reference/cli/supabase-gen-signing-key)) 저장소에 두지 않는다. 서버는 로컬 Auth를 발급자로 받아 뜬다(결정 2).
+- 로컬 Auth도 `ES256`으로 서명한다. 키는 Supabase CLI에 들어 있는 로컬 기본 키이고(3.8.0에서 확인, #105) 저장소에 두지 않는다. 누구나 아는 키지만 배포된 서버는 이 발급자를 믿지 않는다. 서버는 로컬 Auth를 발급자로 받아 뜬다(결정 2).
 - **로그인**: 시험이 로컬 Auth의 관리자 API로 사용자를 만들고, 메일 링크의 `token_hash`를 받아 세션을 얻어 Playwright의 `storageState`에 넣는다. 앱에는 시험용 경로도 단추도 없으므로 배포본에 열릴 것이 없다. 관리자 키는 로컬 묶음의 것이고 배포된 프로젝트에는 통하지 않는다. 이메일 로그인 시험 하나는 메일함에서 링크를 꺼내 화면으로 끝까지 간다. 구글 로그인은 자동으로 시험하지 않고 #109에서 손으로 본다.
 - **지금 seed 경기를 대신할 것**: 시험이 실제 API로 만든다.
 
@@ -384,7 +414,7 @@ Playwright ─ next start ─ (/api/* 넘김) ─ Rust 서버(127.0.0.1) ─ sup
 | 함수 실행 시간 | 30초 | 플랫폼이 끊는다 |
 
 - 전투는 1초에 한 번 부른다. 300번은 한 집의 여러 사람을 막지 않으면서 폭주를 끊는 값이다. 취미 요금제는 규칙 하나, 10초~10분의 고정 창, IP 기준을 준다([문서](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)). 429로 답하는 동작이 취미 요금제에서 되는지는 확인하지 못했다. #103에서 보고, 안 되면 막기(deny)를 쓴다.
-- **한 판의 명령 상한은 리플레이를 한 응답에 담기 위한 것이다.** Vercel 함수의 응답은 4.5 MB까지다([문서](https://vercel.com/docs/functions/limitations)). 상한이 없으면 멈춘 전투에 명령을 쌓아 이를 넘길 수 있다. 기록이 가장 긴 공격 명령으로 10,000개를 채우니 가장 큰 판이 3.0 MB였다. 수동 전환이나 지휘 방식을 되풀이한 판은 2.0 MB까지였다(2026-12-31, 저장소 밖의 시험, 전투 5개를 양 진영에서).
+- **한 판의 명령 상한은 리플레이를 한 응답에 담기 위한 것이다.** Vercel 함수의 응답은 4.5 MB까지다([문서](https://vercel.com/docs/functions/limitations)). 상한이 없으면 멈춘 전투에 명령을 쌓아 이를 넘길 수 있다. 기록이 가장 긴 공격 명령으로 10,000개를 채우니 가장 큰 판이 3.0 MB였다. 수동 전환이나 지휘 방식을 되풀이한 판은 2.0 MB까지였다(2026-12-31, 저장소 밖의 시험, 전투 5개를 양 진영에서). `replay` 끝점의 응답은 공격 명령 10,000개에서 2.9 MB다(`the_replay_of_a_full_match_fits_into_one_answer`, #107).
   - 사람이 닿을 값이 아니다. 한 진영은 많아야 부대 23개라, 모든 부대에 게임 5분마다 새 명령을 36시간 내내 내야 한다. ×1이면 현실 5초마다다.
   - 배속과 정지도 센다. 리플레이에는 들어가지 않지만, 세지 않으면 멈춘 전투에 접수 기록이 끝없이 쌓인다. 상한에 닿은 채 멈춘 전투는 다시 돌리거나 기권해 끝낸다. 상한 뒤에는 다시 멈출 수 없으므로 다시 돌리기는 기록 없이 여러 번 받아도 같다. 끝난 전투에서는 받았다고만 답한다.
   - 버린 후보: 스트리밍과 나눠 받기(응답만 풀고 저장 500 MB는 그대로 늘어난다), 배속의 접수 기록을 진영마다 마지막 하나만 남기기(탭이 둘이거나 먼저 보낸 요청이 늦게 닿으면, 지운 ID가 다시 적용된다).
@@ -400,11 +430,11 @@ Playwright ─ next start ─ (/api/* 넘김) ─ Rust 서버(127.0.0.1) ─ sup
 
 | 무엇 | 어디서 |
 | --- | --- |
-| Vercel 빌드에서 WASM 만들기, 라우터 하나로 모으는 경로 설정, 연결 풀의 크기, WAF 규칙의 동작 | #103 |
-| 표와 색인의 SQL, 역할과 권한의 정확한 이름 | #104 |
+| Vercel 빌드에서 WASM 만들기, WAF 규칙의 동작 | #103에서 Preview로 확인한다. 거기서 정한 것: 경로는 `vercel.json`의 rewrite 하나로 모으고, DB 접속은 함수 인스턴스마다 많아야 4개다. 로컬에서는 겹친 요청 24개에 모자라지 않았다(#106). 실제 서버에서는 아직 보지 못했다: 아래의 시간을 잴 때 기록에 `busy`가 없는지 본다 |
+| 표와 색인의 SQL, 역할과 권한의 정확한 이름 | #104에서 정했다: `supabase/migrations/`의 SQL이고, 이 문서와 다르게 정한 것은 6.1과 6.2에 적었다. 순위표용 색인은 두지 않는다(시간은 4.4) |
 | `auth.users`를 DB 함수로 같은 트랜잭션에서 지울 수 있는지. 안 되면 멈추고 절차를 다시 정한다 | #105 |
-| 실제 서버의 따라잡기 시간(요청 1초, 계산 0.7초)과 보통 `sync`(200 ms). 넘으면 멈추고 사용자에게 묻는다 | #106 |
-| 죽은 함수의 트랜잭션이 풀러를 거쳐 되돌려지는지, 한 판 뒤의 표 크기 | #106 |
+| 실제 서버의 따라잡기 시간(요청 1초, 계산 0.7초)과 보통 `sync`(200 ms). 넘으면 멈추고 사용자에게 묻는다 | **아직 재지 못했다**(#106). 배포한 뒤 `scripts/measure-sync.mjs`로 전투를 돌리고 Vercel 기록의 `ms`, `core_ms`, `db_ms`, `minutes`로 판정한다 |
+| 죽은 함수의 트랜잭션이 풀러를 거쳐 되돌려지는지, 한 판 뒤의 표 크기 | **아직 보지 못했다**(#106). 배포한 뒤 `scripts/check-pooler.sh`와 `scripts/measure-sync.mjs` 머리의 SQL로 본다 |
 | e2e의 시험을 두 작업에 나누는 목록, CI 시간 | #108 |
 | 메일 발송 서비스의 선택 | #102(사용자) |
 | 방, 초대, 두 사람이 나눠 쓸 명령 상한, 두 사람의 `rev`와 사건(상대의 행동이 `rev`의 증가로 새지 않게), 연결 여부와 3분 이탈, 탈퇴한 사람의 진행 중 대전, Data API를 끈 채 Realtime이 되는지 | M4 |

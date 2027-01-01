@@ -17,6 +17,6 @@ export default defineConfig({
     command: `npm run build && npm run start -- -p ${port} -H 127.0.0.1`,
     url: baseURL,
     timeout: 180_000,
-    env: { DEV_UI: "1" },
+    env: { DEV_UI: "1", NEXT_PUBLIC_GAME_API: "fake" },
   },
 });

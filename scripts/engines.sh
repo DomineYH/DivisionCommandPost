@@ -8,9 +8,11 @@ cd "$(dirname "$0")/.."
 # float_arithmetic catches operators only, so grep catches the types and the literal suffixes (1.5_f64, 1f32).
 # The wasm target lints the code as the browser gets it. That line is also the guard of the test data (`FIXED`): they do not
 # exist there, so product code that reaches for them, by whatever function, does not compile. The first line cannot tell,
-# because the tests of the core turn the data on for the whole workspace.
+# because the tests of the core turn the data on for the whole workspace. The server does not build for wasm, so the build of
+# the function alone guards it.
 cargo clippy -q --workspace --all-targets
-cargo clippy -q --workspace --target wasm32-unknown-unknown
+cargo clippy -q -p rules-core -p rules-json -p rules-replay -p rules-wasm --target wasm32-unknown-unknown
+cargo check -q --bin index
 if grep -rnE '(^|[^A-Za-z])(f32|f64)\b|HashMap|HashSet|BinaryHeap|sort_unstable|std::time' crates/core/src; then
   echo "engines: forbidden construct in crates/core/src" >&2
   exit 1
@@ -23,7 +25,7 @@ if grep -rniE 'doctrine' crates/*/src --exclude-dir=ai --exclude-dir=tests | gre
 fi
 
 node scripts/gen-core-data.mjs --check
-cargo test --workspace
+bash scripts/with-postgres.sh cargo test --workspace
 
 native=$(cargo run -q --release -p rules-core --example core_hashes)
 bash scripts/build-wasm.sh
@@ -37,7 +39,7 @@ fi
 echo "engines: native and WASM hashes match"
 
 cargo build -q --release -p rules-replay
-cargo build -q --release -p rules-wasm --example boundary_hashes
+cargo build -q --release -p rules-json --example boundary_hashes
 for replay in crates/replay/fixtures/*.json; do
   # Fails by itself if the end hash is not the one in the file.
   native=$(target/release/rules-replay hash "$replay")

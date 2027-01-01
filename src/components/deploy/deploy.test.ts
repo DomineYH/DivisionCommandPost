@@ -1,6 +1,7 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { ApiError } from "@/api";
 import type { DeploySync, DeployUnit, Hex, MapId, MatchId, MatchKind, Side, UnitId } from "@/api";
-import { clock, confirmWith, draftSaver, expiryPollDelay, mapInput, notice, place, remove, serverPlaced, type Placed } from "@/components/deploy/deploy";
+import { clock, confirmWith, draftSaver, expiryPollDelay, mapInput, notice, place, remove, sendThenRead, serverPlaced, type Placed } from "@/components/deploy/deploy";
 
 const zone: Hex[] = [{ q: 40, r: 1 }, { q: 41, r: 1 }, { q: 40, r: 2 }];
 const a = "u1" as UnitId, b = "u2" as UnitId;
@@ -138,4 +139,17 @@ test("a refused draft is reported with the last placement the server took, unles
   answers[3].no(no);
   await settle();
   expect(refused[1]).toEqual([no, { [a]: zone[1] }]);
+});
+
+test("after a loadout or a deployment is sent the phase is read again, also when the answer was lost", async () => {
+  const lost = new ApiError("unavailable");
+  const sync = vi.fn(async () => "deploy");
+  expect(await sendThenRead(async () => {}, sync)).toEqual({ error: null, now: "deploy" });
+  expect(await sendThenRead(() => Promise.reject(lost), sync)).toEqual({ error: lost, now: "deploy" });
+  expect(sync).toHaveBeenCalledTimes(2);
+
+  // 다시 읽지도 못했으면 먼저 난 오류를 말한다
+  const unread = new ApiError("rate_limited");
+  expect(await sendThenRead(() => Promise.reject(lost), () => Promise.reject(unread))).toEqual({ error: lost, now: null });
+  expect(await sendThenRead(async () => {}, () => Promise.reject(unread))).toEqual({ error: unread, now: null });
 });
