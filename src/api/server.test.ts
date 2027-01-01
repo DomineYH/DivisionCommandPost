@@ -1,4 +1,5 @@
 // 실제 서버의 어댑터. auth-js는 진짜이고 Supabase Auth와 /api만 흉내 낸다 (#105, 계획 5.2의 표)
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { serverApi } from "@/api/server";
 import type { AiLog, BattleEvent, Command, ControlRequest, CreateSoloRequest, DeployRequest, LoadoutRequest, MatchId } from "@/api/types";
@@ -32,6 +33,8 @@ const api = () => asked.filter((a) => a.url.startsWith("/api"));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+  // PKCE의 해시를 그 자리에서 답한다. 진짜는 다른 스레드에서 진짜 시간으로 돌아, 가짜 시계가 앞서가거나 늦은 답이 다음 시험에 섞인다
+  vi.spyOn(crypto.subtle, "digest").mockImplementation(async (_, data) => new Uint8Array(createHash("sha256").update(data as Uint8Array).digest()).buffer);
   asked = [];
   replies = { "GET /api/me": { body: ME }, "POST /logout": { status: 204 } };
   storage = new Map();
@@ -73,11 +76,12 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
-// 가짜 시계를 돌리며 끝을 기다린다. ms는 화면이 기다릴 수 있는 시간이다. 암호 연산은 시계 밖에서 끝나므로 걸음마다 진짜로 한 번 쉰다
+// 가짜 시계를 돌리며 끝을 기다린다. ms는 화면이 기다릴 수 있는 시간이다. 답의 본문은 시계 밖에서 읽히므로 걸음마다 진짜로 쉰다
 async function settled<T>(p: Promise<T>, ms = 20_000) {
   let done: { value: T } | { code?: string; detail?: string } | undefined;
   p.then((value) => (done = { value }), (e) => (done = { code: e.code, detail: e.detail }));
