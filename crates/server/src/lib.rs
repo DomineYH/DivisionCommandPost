@@ -42,6 +42,7 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/matches/{id}/control", post(play::control))
         .route("/api/matches/{id}/resign", post(play::resign))
         .route("/api/matches/{id}/ai-log", get(play::ai_log))
+        .route("/api/matches/{id}/replay", get(play::replay))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
         .with_state(Arc::new(App { db, keys }))

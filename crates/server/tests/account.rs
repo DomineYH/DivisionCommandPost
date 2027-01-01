@@ -167,6 +167,7 @@ async fn a_withdrawal_leaves_a_row_without_a_name_and_nothing_of_the_mail() {
         ("POST", &format!("/api/matches/{id}/control"), json!({ "id": "a", "kind": "pace" })),
         ("POST", &format!("/api/matches/{id}/resign"), Value::Null),
         ("GET", &format!("/api/matches/{id}/ai-log"), Value::Null),
+        ("GET", &format!("/api/matches/{id}/replay"), Value::Null),
     ] {
         assert_eq!(site.ask(a, method, path, body).await, code(401, "unauthenticated"), "{method} {path}");
     }

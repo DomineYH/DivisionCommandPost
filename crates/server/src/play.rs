@@ -3,7 +3,7 @@
 use crate::ask::{Commands, Control, Cursor, Deploy, Loadout, Resign, Settings, Sync};
 use crate::auth::Asked;
 use crate::db::{DbError, Tx, kind};
-use crate::game::{Game, PHASES, Phase, phase_name};
+use crate::game::{Game, MATCH_ENDED, PHASES, Phase, phase_name};
 use crate::store::{Match, User};
 use crate::{FORBIDDEN, INVALID, Refusal, UNAUTHENTICATED, log, standings};
 use axum::Json;
@@ -19,6 +19,7 @@ use tokio_postgres::types::Type;
 use uuid::Uuid;
 
 const MATCH_NOT_FOUND: Refusal = Refusal(StatusCode::NOT_FOUND, "match_not_found", None);
+const REPLAY_NOT_READY: Refusal = Refusal(StatusCode::CONFLICT, "replay_not_ready", None);
 /// A saved state is about 11 KB.
 const STATE_MOST: usize = 1 << 20;
 
@@ -101,6 +102,18 @@ pub async fn ai_log(
         e["reason"] = ai_sentence(e["reason"].as_str().unwrap_or("")).into();
     }
     Ok(Json(json!({ "entries": entries, "summary": { "calls": 0, "avgResponseMs": null, "fallbacks": 0, "tokens": 0 } })))
+}
+
+/// `Replay`, of a battle that is over. Like `sync` it brings the match up to now: the two are asked at the same time.
+pub async fn replay(Path(id): Path<String>, Asked { user, mut tx, .. }: Asked) -> Result<Json<Value>, Refusal> {
+    let id = id.parse().map_err(|_| MATCH_NOT_FOUND)?;
+    let over = |g: &mut Game| if g.phase == Phase::Ended { Ok(()) } else { Err(REPLAY_NOT_READY) };
+    let replay = match advance(&mut tx, user, id, NOTHING, over).await? {
+        Ok(()) => user.replay(&mut tx, id).await?.ok_or(MATCH_ENDED),
+        Err(e) => Err(e),
+    };
+    tx.commit().await?;
+    replay.map(Json)
 }
 
 /// The whole of a request on one match. A refusal keeps what the time has brought.

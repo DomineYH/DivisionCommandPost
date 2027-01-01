@@ -22,6 +22,12 @@ pub struct Match<'t> {
     pub(crate) row: Row,
 }
 
+/// SQL for what `rules_replay::battle` makes the battle of any minute from, out of the row `m` of `matches`.
+const RECORD: &str = "m.setup || jsonb_build_object(
+        'mapId', m.map_id, 'seed', m.seed, 'ruleVersion', m.rule_version, 'dataVersion', m.data_version,
+        'inputs', (select coalesce(jsonb_agg(input || jsonb_build_object('at', at, 'order', seq) order by seq), '[]')
+            from game.match_inputs where match_id = m.id))";
+
 /// How many loadouts a user may keep.
 const LOADOUTS: i64 = 50;
 
@@ -143,6 +149,27 @@ impl User {
         Ok(rows.first().map(|r| r.get(0)))
     }
 
+    /// `Replay`. `None` if the user has no such match, or one without an end to play to: it goes on or is void.
+    pub async fn replay(&self, tx: &mut Tx, id: Uuid) -> Result<Option<Value>, DbError> {
+        let name = |side: &str| format!("case when {side}_user_id is null then '내장 AI' else coalesce(
+            (select display_name from game.profiles where user_id = {side}_user_id), '탈퇴한 사용자') end");
+        let (attacker, defender) = (name("attacker"), name("defender"));
+        let sql = format!("select {attacker} as attacker, {defender} as defender, {RECORD} || jsonb_build_object(
+                'matchId', id, 'season', season, 'duration', end_minute, 'endHash', end_hash,
+                'end', jsonb_build_object('reason', end_reason, 'by', end_side),
+                'commands', (select coalesce(jsonb_agg(jsonb_build_object('at', at, 'order', seq, 'side', side, 'unitId', unit_id,
+                    'issuer', issuer, 'command', command) order by seq), '[]') from game.match_orders where match_id = m.id)) as replay
+            from game.matches m where id = $1 and $2 in (attacker_user_id, defender_user_id) and end_hash is not null");
+        let rows = tx.query(&sql, &[(&id, Type::UUID), (&self.0, Type::UUID)]).await?;
+        Ok(rows.first().map(|row| {
+            let mut replay: Value = row.get("replay");
+            for side in ["attacker", "defender"] {
+                replay["sides"][side]["displayName"] = row.get::<_, &str>(side).into();
+            }
+            replay
+        }))
+    }
+
     /// The ranks before and after the result of an ended match.
     pub async fn ranks(&self, tx: &mut Tx, id: Uuid) -> Result<[Value; 2], DbError> {
         let sql = "select rank_before, rank_after from game.results where match_id = $1 and user_id = $2";
@@ -185,14 +212,10 @@ impl User {
 }
 
 impl Match<'_> {
-    /// What `rules_replay::battle` makes the battle of any minute from. `matches.state` is only a copy.
+    /// The battle as it was played. `matches.state` is only a copy.
     pub async fn record(&mut self) -> Result<Value, DbError> {
-        let sql = "select setup || jsonb_build_object(
-                'mapId', map_id, 'seed', seed, 'ruleVersion', rule_version, 'dataVersion', data_version,
-                'inputs', (select coalesce(jsonb_agg(input || jsonb_build_object('at', at, 'order', seq)), '[]')
-                    from game.match_inputs where match_id = $1))
-            from game.matches where id = $1";
-        let rows = self.tx.query(sql, &[(&self.id, Type::UUID)]).await?;
+        let sql = format!("select {RECORD} from game.matches m where id = $1");
+        let rows = self.tx.query(&sql, &[(&self.id, Type::UUID)]).await?;
         Ok(rows.first().ok_or(kind("record"))?.get(0))
     }
 }

@@ -78,7 +78,7 @@ impl Game {
     }
 
     /// `MyRecord`.
-    async fn record(&self) -> Value {
+    async fn standing(&self) -> Value {
         let (status, r) = self.site.ask(self.who, "GET", "/api/me/record", Value::Null).await;
         assert_eq!(status, 200, "{r}");
         r
@@ -389,6 +389,121 @@ async fn without_its_state_a_battle_goes_on_the_same() {
     let before = g.row().await;
     assert_eq!(g.post("sync", json!({})).await, code(503, "unavailable"));
     assert_eq!(g.row().await, before);
+}
+
+impl Game {
+    async fn replay(&self) -> (u16, Value) {
+        self.site.ask(self.who, "GET", &format!("/api/matches/{}/replay", self.id), Value::Null).await
+    }
+
+    /// A copy of the match, which has ended, with other values in some columns. An ended row takes no update.
+    async fn copy(&self, other: Value) -> Uuid {
+        let id = new_id();
+        let mut other = other;
+        other["id"] = id.to_string().into();
+        let sql = "insert into game.matches select (jsonb_populate_record(m, $2)).* from game.matches m where id = $1";
+        self.admin.execute(sql, &[&self.id, &other]).await.unwrap();
+        id
+    }
+}
+
+#[tokio::test]
+async fn the_replay_of_an_ended_battle_plays_to_its_hash() {
+    let (g, s) = Game::contact().await;
+    let attack = json!({ "type": "attack", "target": s["contacts"][0]["contactId"] });
+    let all: Vec<Value> = units(&s, "inf").iter().enumerate().map(|(k, u)| order(&format!("a{k}"), id(u), attack.clone())).collect();
+    assert!(g.orders(&all).await.iter().any(|a| a["accepted"] == true));
+    assert_eq!(g.control("go", json!({ "kind": "pace", "paused": false })).await, (200, yes("go")));
+    // The time is up and nobody has asked since: the replay is there at once.
+    g.later(HOUR).await;
+    let (status, r) = g.replay().await;
+    assert_eq!(status, 200, "{r}");
+    assert_eq!(keys(&r), ["commanders", "commands", "dataVersion", "duration", "end", "endHash", "inputs", "mapId", "matchId", "ruleVersion",
+        "season", "seed", "sides"]);
+    let played = rules_replay::parse(SHIPPED, &r.to_string()).unwrap();
+    assert_eq!((played.duration, played.end_reason), (2160, "time"));
+    assert_eq!(rules_replay::battle(SHIPPED, &r, played.duration).unwrap().hash(), played.end_hash);
+    let row = g.row().await;
+    assert_eq!((&r["endHash"], &r["matchId"], &r["season"], &r["end"]), (&row["end_hash"], &row["id"], &json!("summer"), &json!({ "reason": "time", "by": null })));
+    assert_eq!(r["inputs"], record(&g).await["inputs"]);
+    let me = g.site.ask(g.who, "GET", "/api/me", Value::Null).await.1;
+    assert_eq!((&r["sides"]["attacker"]["displayName"], &r["sides"]["defender"]["displayName"]), (&me["displayName"], &json!("내장 AI")));
+    let commands: Vec<Value> = g.rows("match_orders", "seq").await.into_iter().map(|o| {
+        json!({ "at": o["at"], "order": o["seq"], "side": o["side"], "unitId": o["unit_id"], "issuer": o["issuer"], "command": o["command"] })
+    }).collect();
+    assert!(commands.iter().any(|c| c["issuer"] == "human") && commands.iter().any(|c| c["side"] == "defender"));
+    assert_eq!(r["commands"], json!(commands));
+}
+
+#[tokio::test]
+async fn a_replay_is_for_the_players_of_a_battle_that_is_over() {
+    let g = Game::new(settings("dabu", "host_attacker")).await;
+    let not_yet = code(409, "replay_not_ready");
+    assert_eq!(g.replay().await, not_yet);
+    g.done("loadout", army("manual")).await;
+    assert_eq!(g.replay().await, not_yet);
+    g.done("deploy", json!({ "placements": [] })).await;
+    g.later(60_000).await;
+    assert_eq!(g.replay().await, not_yet);
+    // The refusal kept what the time had brought.
+    assert!(g.row().await["minute"].as_i64().unwrap() >= 60);
+    let stranger = player(&g.site).await;
+    let ask = async |who: Uuid, id: &str| g.site.ask(who, "GET", &format!("/api/matches/{id}/replay"), Value::Null).await;
+    assert_eq!(ask(stranger, &g.id.to_string()).await, code(404, "match_not_found"));
+    g.done("resign", Value::Null).await;
+    assert_eq!(g.replay().await.1["end"], json!({ "reason": "resign", "by": "attacker" }));
+    for id in [g.id.to_string(), Uuid::nil().to_string(), "none".into()] {
+        assert_eq!(ask(stranger, &id).await, code(404, "match_not_found"), "{id}");
+    }
+
+    // Of other rules it is given as well: whether it can be played is for the browser to say.
+    let old = g.copy(json!({ "rule_version": "core-0", "data_version": "x" })).await;
+    let (status, r) = ask(g.who, &old.to_string()).await;
+    assert_eq!((status, &r["ruleVersion"], &r["dataVersion"]), (200, &json!("core-0"), &json!("x")));
+    // The other player has withdrawn since.
+    let (other, name) = (new_id(), any_name());
+    assert_eq!(g.site.ask(other, "PUT", "/api/me/name", json!({ "displayName": name })).await.0, 200);
+    let two = g.copy(json!({ "kind": "ranked", "defender_user_id": other.to_string() })).await.to_string();
+    assert_eq!(ask(g.who, &two).await.1["sides"]["defender"]["displayName"], json!(name));
+    assert_eq!(ask(other, &two).await.0, 200);
+    assert_eq!(g.site.ask(other, "DELETE", "/api/me", Value::Null).await.0, 204);
+    let (status, r) = ask(g.who, &two).await;
+    assert_eq!((status, &r["sides"]["defender"]["displayName"]), (200, &json!("탈퇴한 사용자")));
+}
+
+#[tokio::test]
+async fn a_void_match_has_no_replay() {
+    let left = Game::new(settings("dabu", "host_attacker")).await;
+    left.done("resign", json!({ "during": "loadout" })).await;
+    let old = Game::battle("builtin").await;
+    old.set("rule_version = 'core-0'").await;
+    for g in [&left, &old] {
+        for _ in 0..2 {
+            assert_eq!(g.replay().await, code(409, "match_ended"));
+        }
+        assert_eq!(g.row().await["end_reason"], "void");
+    }
+}
+
+/// As many commands as a match takes, of the kind that is the longest in the record. They are copied in the database, as sending
+/// them would take half a minute.
+#[tokio::test]
+async fn the_replay_of_a_full_match_fits_into_one_answer() {
+    let (g, s) = Game::contact().await;
+    let attack = json!({ "type": "attack", "target": s["contacts"][0]["contactId"] });
+    let all: Vec<Value> = units(&s, "inf").iter().enumerate().map(|(k, u)| order(&format!("a{k}"), id(u), attack.clone())).collect();
+    assert!(g.orders(&all).await.iter().any(|a| a["accepted"] == true));
+    for (table, which) in [("match_inputs", "input->'command'->>'type' = 'attack'"), ("match_orders", "issuer = 'human'")] {
+        let sql = format!("insert into game.{table} select (jsonb_populate_record(null::game.{table}, x || jsonb_build_object('seq', 100000 + n))).*
+            from (select to_jsonb(t) as x from game.{table} t where match_id = $1 and {which} limit 1) as one, generate_series(1, 10000) as n");
+        assert_eq!(g.admin.execute(&sql, &[&g.id]).await.unwrap(), 10_000);
+    }
+    g.done("resign", Value::Null).await;
+    let (status, r) = g.replay().await;
+    let size = r.to_string().len();
+    assert!(status == 200 && r["inputs"].as_array().unwrap().len() > 10_000 && r["commands"].as_array().unwrap().len() > 10_000);
+    // What a Vercel function may answer.
+    assert!((2_000_000..4_500_000).contains(&size), "{size}");
 }
 
 /// The record of the database as a replay, without its end.
@@ -928,20 +1043,20 @@ async fn a_battle_counts_once_however_many_ask_as_it_ends() {
     let _turn = CROWD.lock().await;
     let g = Game::battle("builtin").await;
     past(&g.admin, g.who, &this_season(&g.admin).await, "rok", &[(1, 0); 9]).await;
-    assert_eq!(g.record().await["boards"][0]["rank"], Value::Null);
+    assert_eq!(g.standing().await["boards"][0]["rank"], Value::Null);
     g.later(HOUR).await;
     let all = futures((0..24).map(|k| {
         let g = &g;
         async move {
             match k % 3 {
                 0 => g.post("sync", json!({})).await,
-                1 => (200, g.record().await),
+                1 => (200, g.standing().await),
                 _ => g.post("resign", Value::Null).await,
             }
         }
     })).await;
     assert_eq!(g.rows("results", "side").await.len(), 1);
-    let record = g.record().await;
+    let record = g.standing().await;
     let mine = &record["boards"][0];
     let [wins, draws, losses] = ["wins", "draws", "losses"].map(|k| mine[k].as_i64().unwrap());
     assert_eq!((wins + draws + losses, mine["points"].as_i64().unwrap()), (10, wins * 3 + draws));
@@ -993,10 +1108,10 @@ async fn a_result_tells_the_rank_before_and_after_it() {
 async fn a_void_match_changes_no_record_and_no_rank() {
     let g = Game::battle("builtin").await;
     past(&g.admin, g.who, &this_season(&g.admin).await, "rok", &[(0, -9); 10]).await;
-    let before = g.record().await;
+    let before = g.standing().await;
     assert_eq!((&before["boards"][0]["losses"], before["matches"].as_array().unwrap().len()), (&json!(10), 10));
     g.set("rule_version = 'core-0'").await;
-    let after = g.record().await;
+    let after = g.standing().await;
     assert_eq!(g.row().await["end_reason"], "void");
     assert_eq!(g.rows("results", "side").await, Vec::<Value>::new());
     assert_eq!((&after["boards"][0]["losses"], &after["boards"][0]["points"], &after["matches"]), (&json!(10), &json!(0), &before["matches"]));
@@ -1008,7 +1123,7 @@ async fn a_match_that_cannot_be_read_does_not_hide_the_record() {
     past(&g.admin, g.who, "1994-1", "rok", &[(3, 2); 2]).await;
     g.set("state = null, setup = '{}'").await;
     let row = g.row().await;
-    assert_eq!(g.record().await["matches"].as_array().unwrap().len(), 2);
+    assert_eq!(g.standing().await["matches"].as_array().unwrap().len(), 2);
     assert_eq!(g.row().await, row);
 }
 

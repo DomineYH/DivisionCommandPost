@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-const MATCH_ENDED: Refusal = Refusal(StatusCode::CONFLICT, "match_ended", None);
+pub const MATCH_ENDED: Refusal = Refusal(StatusCode::CONFLICT, "match_ended", None);
 const WRONG_PHASE: Refusal = Refusal(StatusCode::CONFLICT, "wrong_phase", None);
 const NOT_YOUR_TURN: Refusal = Refusal(StatusCode::CONFLICT, "not_your_turn", None);
 
