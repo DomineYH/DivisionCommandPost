@@ -1,38 +1,16 @@
 // 계정의 한 바퀴를 실제 서버와 진짜 Supabase Auth로 돈다 (#105). 구글은 자동 시험이 없다
-import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { ko } from "@/messages/ko";
+import { askForLink, h1, press, sql } from "./kit";
 
 const t = ko.account;
 const mail = `hong.gildong.${Date.now()}@example.com`;
 const name = `홍길동${String(Date.now()).slice(-6)}`;
 
-const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
-const press = (page: Page) => page.getByRole("button", { name: ko.confirm.submit, exact: true }).click();
-
 // 이 글이 남아 있는 표
 const holding = (text: string) =>
-  execFileSync("psql", [process.env.TEST_ADMIN_URL!, "-XAt", "-v", "ON_ERROR_STOP=1", "-c",
-    `select c.oid::regclass from pg_class c where relkind = 'r' and relnamespace in ('auth'::regnamespace, 'game'::regnamespace, 'public'::regnamespace)
-      and query_to_xml(format('select from %s t where strpos(t::text, %L) > 0', c.oid::regclass, '${text}'), false, false, '')::text ~ '<row' order by 1`,
-  ], { encoding: "utf8" }).split("\n").filter(Boolean);
-
-const messages = async (): Promise<{ ID: string }[]> => (await (await fetch(`${process.env.TEST_MAILBOX}/api/v1/messages`)).json()).messages;
-
-// 첫 화면에서 링크를 청하고, 새로 온 메일의 링크를 준다
-async function askForLink(page: Page) {
-  const before = (await messages()).length;
-  await page.goto("/");
-  await page.getByLabel(t.signIn.email).fill(mail);
-  await page.getByRole("button", { name: t.signIn.emailSubmit }).click();
-  await expect(page.getByRole("heading", { name: t.signIn.sentTitle })).toBeVisible();
-  await expect.poll(async () => (await messages()).length).toBe(before + 1);
-  const [{ ID }] = await messages(); // 새것이 앞이다
-  const { HTML } = await (await fetch(`${process.env.TEST_MAILBOX}/api/v1/message/${ID}`)).json();
-  const link = /href="([^"]+)"/.exec(HTML)![1].replaceAll("&amp;", "&");
-  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3100\/auth\/confirm#token_hash=[\w-]+&type=email$/);
-  return link;
-}
+  sql(`select c.oid::regclass from pg_class c where relkind = 'r' and relnamespace in ('auth'::regnamespace, 'game'::regnamespace, 'public'::regnamespace)
+    and query_to_xml(format('select from %s t where strpos(t::text, %L) > 0', c.oid::regclass, '${text}'), false, false, '')::text ~ '<row' order by 1`);
 
 const session = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("dcp.auth")!) as { access_token: string; user: { id: string } });
@@ -50,7 +28,7 @@ test("an account from the first link to the withdrawal", async ({ page, context 
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(t.signIn.emailInvalid);
 
   // 링크를 여는 것만으로는 아무 데도 묻지 않는다
-  const link = await askForLink(page);
+  const link = await askForLink(page, mail);
   const opened = await context.newPage();
   const asked: string[] = [];
   opened.on("request", (r) => /\/auth\/v1\/|\/api\//.test(r.url()) && asked.push(r.url()));
@@ -84,7 +62,7 @@ test("an account from the first link to the withdrawal", async ({ page, context 
   await page.getByRole("button", { name: t.signOut }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: t.signIn.title })).toBeVisible();
-  await page.goto(await askForLink(page));
+  await page.goto(await askForLink(page, mail));
   await press(page);
   await expect(h1(page)).toHaveText(ko.lobby.title);
   const { access_token: token, user } = await session(page);
@@ -110,7 +88,7 @@ test("an account from the first link to the withdrawal", async ({ page, context 
     expect(await ask(token, method, path), `${method} ${path}`).toEqual({ status: 401, text: '{"code":"unauthenticated"}' });
 
   // 같은 이메일로 다시 오면 새 사람이다
-  await page.goto(await askForLink(page));
+  await page.goto(await askForLink(page, mail));
   await press(page);
   await expect(h1(page)).toHaveText(t.name.title);
   expect((await session(page)).user.id).not.toBe(user.id);
