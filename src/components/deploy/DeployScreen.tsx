@@ -42,7 +42,7 @@ function Phase({ matchId }: { matchId: MatchId }) {
   const [view, setView] = useState<View>({ status: "loading" });
   const [reload, setReload] = useState(0);
   const [submitted, setSubmitted] = useState<Side[]>([]); // 차례가 넘어가 다시 마운트돼도 "내가 확정함"을 잃지 않는다
-  const pull = useRef<() => void>(() => {});
+  const pull = useRef<() => Promise<unknown>>(async () => {});
   const refresh = useCallback(() => pull.current(), []);
 
   useEffect(() => {
@@ -77,7 +77,7 @@ function Phase({ matchId }: { matchId: MatchId }) {
         return null;
       }
     };
-    pull.current = () => void read();
+    pull.current = read;
     void read().then((s) => {
       if (dead || !s) return;
       offs.push(api.onNotify({ kind: "match", matchId }, pull.current));
@@ -126,7 +126,7 @@ function Phase({ matchId }: { matchId: MatchId }) {
 }
 
 // 한 진영의 한 차례. 차례나 진영이 바뀌면 새로 마운트해 놓은 자리를 서버 상태에서 다시 시작한다
-type DeployProps = Loaded & { matchId: MatchId; refresh: () => void; submitted: boolean; onSubmitted: (on: boolean) => void };
+type DeployProps = Loaded & { matchId: MatchId; refresh: () => Promise<unknown>; submitted: boolean; onSubmitted: (on: boolean) => void };
 function Deploy({ matchId, sync: s, map, unitTypes, at, refresh, submitted, onSubmitted }: DeployProps) {
   const [placed, setPlaced] = useState<Placed>(() => serverPlaced(s));
   const [picked, setPicked] = useState<UnitId | null>(null);

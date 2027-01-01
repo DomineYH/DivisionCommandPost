@@ -30,10 +30,10 @@ export function BoardTable({ data }: { data: Leaderboard }) {
         </tr>
       </thead>
       <tbody>
-        {data.rows.map((r) => {
+        {data.rows.map((r, i) => {
           const extra = [t.factions[r.mainFaction], ...(r.ai ? [t.providers[r.ai.provider], r.ai.model, t.efforts[r.ai.effort], `${c.avgCalls} ${r.ai.avgCalls}`] : [])];
           return (
-            <tr key={r.rank}>
+            <tr key={i /* 순위도 「탈퇴한 사용자」도 겹친다 */}>
               <td>{r.rank}</td>
               <td>
                 {r.displayName}

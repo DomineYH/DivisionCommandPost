@@ -268,8 +268,33 @@ test("maps and the codex come out of the core without a request; what is not the
   await expect(server.map("nowhere" as never)).rejects.toMatchObject({ code: "invalid_request" });
   expect((await server.catalog()).factions).toHaveLength(4);
   expect(await server.aiModels()).toEqual([]);
-  await expect(server.myRecord()).rejects.toMatchObject({ code: "unavailable", detail: "not_yet" });
+  await expect(server.room("r1" as never)).rejects.toMatchObject({ code: "unavailable", detail: "not_yet" });
   expect(asked).toEqual([]);
+});
+
+// CDN은 Authorization이 있는 요청의 답을 두지 않는다
+test("the leaderboard is asked for without a token, signed in or not, and without touching Auth", async () => {
+  signedIn("old", -10); // 갱신해야 하는 세션
+  const board = { board: "vs_builtin", season: "2026-4", rows: [] };
+  replies["GET /api/leaderboard?board=vs_builtin"] = { body: board };
+  replies["GET /api/leaderboard?board=pvp&season=2026-3"] = { status: 503, body: { code: "unavailable" } };
+  const server = serverApi();
+  expect(await settled(server.leaderboard("vs_builtin"))).toEqual({ value: board });
+  expect(await settled(server.leaderboard("pvp", "2026-3"))).toMatchObject({ code: "unavailable" });
+  expect(api().map((a) => a.bearer)).toEqual([null, null]);
+});
+
+test("my record and a replay go to their endpoints", async () => {
+  signedIn();
+  const [record, replay] = [{ boards: [], matches: [] }, { matchId: "m1" }];
+  replies["GET /api/me/record"] = { body: record };
+  replies["GET /api/matches/m1/replay"] = { body: replay };
+  const server = serverApi();
+  expect(await settled(server.myRecord())).toEqual({ value: record });
+  expect(await settled(server.replay("m1" as MatchId))).toEqual({ value: replay });
+  expect(asked.map((a) => a.bearer)).toEqual(["Bearer t1", "Bearer t1"]);
+  replies["GET /api/matches/m1/replay"] = { status: 409, body: { code: "replay_not_ready" } };
+  expect(await settled(server.replay("m1" as MatchId))).toMatchObject({ code: "replay_not_ready" });
 });
 
 // 전투 (#106). 서버는 since와 after 뒤의 것만 준다
@@ -360,6 +385,17 @@ test("controls go one at a time and a lost one is sent again with its id", async
   expect(await settled(second)).toMatchObject({ value: { id: "go", accepted: true } });
   expect(await settled(first)).toMatchObject({ value: { id: "stop", accepted: true } });
   expect(controls()).toEqual(["stop", "stop", "stop", "stop", "go"]);
+});
+
+test("a control that is never answered is given up after five times, and the next one goes", async () => {
+  signedIn();
+  replies[CONTROL] = (a) =>
+    (a.body as ControlRequest).id === "stop" ? { status: 503, body: { code: "unavailable" } } : { body: { id: "go", accepted: true, appliesInMs: 0 } };
+  const server = serverApi();
+  const [first, second] = [server.control(M, pace("stop", true)), server.control(M, pace("go", false))];
+  expect(await settled(first)).toMatchObject({ code: "unavailable" });
+  expect(await settled(second)).toMatchObject({ value: { id: "go", accepted: true } });
+  expect(controls()).toEqual(["stop", "stop", "stop", "stop", "stop", "go"]);
 });
 
 test("a control that is refused is not sent again, and the next one goes", async () => {

@@ -4,12 +4,12 @@ import { ready } from "@/api/core";
 import { coreData } from "@/api/core/data";
 import { ApiError } from "@/api/errors";
 import { serverMatch } from "@/api/serverMatch";
-import type { GameApi, SavedLoadout, Session } from "@/api/types";
+import type { GameApi, MyRecord, SavedLoadout, Session } from "@/api/types";
 
 const WAIT = 20_000;
 const AUTH_WAIT = 10_000; // auth-js는 끊긴 동안 25초 넘게 다시 해 본다
 
-// 아직 만들지 않은 것(#107, M4, M5)
+// 아직 만들지 않은 것(M4, M5)
 const notYet = async () => {
   throw new ApiError("unavailable", "not_yet");
 };
@@ -55,9 +55,13 @@ export function serverApi(): GameApi {
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const t = await token();
     if (t === null) throw new ApiError("unauthenticated");
+    return request(method, path, body, t);
+  }
+
+  async function request<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
     const r = await fetch(`/api${path}`, {
       method,
-      headers: { authorization: `Bearer ${t}`, ...(body !== undefined && { "content-type": "application/json" }) },
+      headers: { ...(token && { authorization: `Bearer ${token}` }), ...(body !== undefined && { "content-type": "application/json" }) },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(WAIT),
     }).catch(() => null);
@@ -108,6 +112,9 @@ export function serverApi(): GameApi {
     setDisplayName: (displayName) => call("PUT", "/me/name", { displayName }),
     savedLoadouts: () => call<SavedLoadout[]>("GET", "/loadouts"),
     saveLoadout: (req) => call("POST", "/loadouts", req),
+    myRecord: () => call<MyRecord>("GET", "/me/record"),
+    // 로그인했어도 토큰 없이 묻는다: CDN은 Authorization이 있는 요청의 답을 두지 않는다
+    leaderboard: (board, season) => request("GET", `/leaderboard?${new URLSearchParams({ board, ...(season && { season }) })}`),
     deleteLoadout: (id) => call("DELETE", `/loadouts/${encodeURIComponent(id)}`),
 
     catalog: async () => (await ready(), coreData().catalog),
@@ -139,8 +146,5 @@ export function serverApi(): GameApi {
     enterQueue: notYet,
     leaveQueue: notYet,
     queueStatus: notYet,
-    replay: notYet,
-    leaderboard: notYet,
-    myRecord: notYet,
   };
 }

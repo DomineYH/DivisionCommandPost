@@ -6,10 +6,11 @@ type Call = <T>(method: string, path: string, body?: unknown) => Promise<T>;
 type Kept = { events: BattleEvent[]; cursor: number; ai: AiLog["entries"] };
 
 const MAX_COMMANDS = 200; // 한 sync에 싣는 명령(결정 9). 나머지는 보낸 함에 남아 다음 sync에 간다
+const TRIES = 5; // control 하나를 보내는 횟수. 끝없이 다시 보내면 뒤의 것이 가지 못한다
 const AGAIN_MS = 1000;
 const at = (id: MatchId, rest: string) => `/matches/${encodeURIComponent(id)}/${rest}`;
 
-export function serverMatch(call: Call): Pick<GameApi, "createSolo" | "submitLoadout" | "submitDeploy" | "sync" | "control" | "resign" | "aiLog"> {
+export function serverMatch(call: Call): Pick<GameApi, "createSolo" | "submitLoadout" | "submitDeploy" | "sync" | "control" | "resign" | "aiLog" | "replay"> {
   // ponytail: 열쇠가 전투뿐이다. 한 전투에 내 진영이 둘이거나(연습전, M5) 한 브라우저에서 두 사람이 차례로 볼 수 있게 되면(M4) 진영과 사용자를 더한다
   const matches = new Map<MatchId, Kept>();
   const lines = new Map<MatchId, Promise<unknown>>();
@@ -22,11 +23,11 @@ export function serverMatch(call: Call): Pick<GameApi, "createSolo" | "submitLoa
 
   // 답을 잃으면 같은 ID로 다시 보낸다. 서버는 처음의 결정을 답한다
   async function answered(id: MatchId, req: ControlRequest): Promise<CommandAck> {
-    for (;;) {
+    for (let n = 1; ; n++) {
       try {
         return await call<CommandAck>("POST", at(id, "control"), req);
       } catch (e) {
-        if (!(e instanceof ApiError && (e.code === "unavailable" || e.code === "rate_limited"))) throw e;
+        if (n === TRIES || !(e instanceof ApiError && (e.code === "unavailable" || e.code === "rate_limited"))) throw e;
         await new Promise((ok) => setTimeout(ok, AGAIN_MS));
       }
     }
@@ -37,6 +38,7 @@ export function serverMatch(call: Call): Pick<GameApi, "createSolo" | "submitLoa
     submitLoadout: (id, req) => call("POST", at(id, "loadout"), req),
     submitDeploy: (id, req) => call("POST", at(id, "deploy"), req),
     resign: (id, req) => call("POST", at(id, "resign"), req ?? {}),
+    replay: (id) => call("GET", at(id, "replay")),
 
     async sync(id, req) {
       const k = kept(id);
@@ -44,6 +46,7 @@ export function serverMatch(call: Call): Pick<GameApi, "createSolo" | "submitLoa
       const s = await call<SyncResponse>("POST", at(id, "sync"), { ...req, ...(commands && { commands }), since: String(k.cursor) });
       if (s.phase !== "battle") {
         matches.delete(id);
+        lines.delete(id);
         return s;
       }
       // 겹친 요청의 답은 순서가 바뀌어 올 수 있다
