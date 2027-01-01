@@ -6,6 +6,7 @@ import { ApiError, getGameApi, type AiModelOption, type AiUsage, type BattleSync
 import { CommandSetup, defaultCommand, toSetup, type CommandForm } from "@/components/army/CommandSetup";
 import { allowedModes } from "@/components/battle/command/rules";
 import type { SetupBox } from "@/components/battle/command/setupBox";
+import { features } from "@/components/features";
 import { Button } from "@/components/ui/Button";
 import { ko } from "@/messages/ko";
 import styles from "../battle.module.css";
@@ -23,7 +24,7 @@ export function SetupTab({ sync, models, setups }: { sync: BattleSync; models: A
   const other: Side = sync.mySide === "attacker" ? "defender" : "attacker";
 
   useEffect(() => {
-    getGameApi().keyStatus().then(setKeys, () => {});
+    if (features.keys) getGameApi().keyStatus().then(setKeys, () => {});
   }, []);
 
   // 연습전의 다른 진영은 as로 따로 읽는다: 전투 화면의 sync는 한 진영 것이다

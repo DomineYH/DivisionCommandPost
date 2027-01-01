@@ -3,12 +3,13 @@ import { GoTrueClient, isAuthRetryableFetchError, type AuthError } from "@supaba
 import { ready } from "@/api/core";
 import { coreData } from "@/api/core/data";
 import { ApiError } from "@/api/errors";
+import { serverMatch } from "@/api/serverMatch";
 import type { GameApi, SavedLoadout, Session } from "@/api/types";
 
 const WAIT = 20_000;
 const AUTH_WAIT = 10_000; // auth-js는 끊긴 동안 25초 넘게 다시 해 본다
 
-// 아직 만들지 않은 것(#106, #107, M4, M5)
+// 아직 만들지 않은 것(#107, M4, M5)
 const notYet = async () => {
   throw new ApiError("unavailable", "not_yet");
 };
@@ -124,6 +125,8 @@ export function serverApi(): GameApi {
       return () => data.subscription.unsubscribe();
     },
 
+    ...serverMatch(call),
+
     keyStatus: notYet,
     putKey: notYet,
     deleteKey: notYet,
@@ -136,14 +139,7 @@ export function serverApi(): GameApi {
     enterQueue: notYet,
     leaveQueue: notYet,
     queueStatus: notYet,
-    createSolo: notYet,
-    submitLoadout: notYet,
-    submitDeploy: notYet,
-    sync: notYet,
-    control: notYet,
-    resign: notYet,
     replay: notYet,
-    aiLog: notYet,
     leaderboard: notYet,
     myRecord: notYet,
   };

@@ -15,7 +15,11 @@
   cursor: pointer;
 }
 
-.tab:hover {
+.tab:disabled {
+  cursor: not-allowed;
+}
+
+.tab:hover:enabled {
   color: var(--color-ink);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { errorText } from "@/components/account/errors";
 import { SignOutButton } from "@/components/account/SignOutButton";
@@ -18,24 +18,28 @@ export function AccountCard() {
   const router = useRouter();
   const noteId = useId();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; seen: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function confirm() {
+  async function confirm(e: MouseEvent) {
+    const dialog = e.currentTarget.closest("dialog")!;
     setBusy(true);
     setError(null);
     try {
       await withdraw();
       router.push("/");
-    } catch (e) {
-      setError(errorText(e, {}));
+    } catch (err) {
+      setError({ text: errorText(err, {}), seen: dialog.open });
       setBusy(false);
     }
   }
 
+  // 창에서 이미 본 오류는 카드에 다시 띄우지 않는다
+  const close = () => (setOpen(false), setError((e) => (e?.seen ? null : e)));
+
   const failed = error && (
     <p role="alert" className={styles.error}>
-      {error}
+      {error.text}
     </p>
   );
 
@@ -52,7 +56,7 @@ export function AccountCard() {
       </p>
       {/* 보내는 동안 창을 닫았으면 여기서 알린다 */}
       {!open && failed}
-      <Modal open={open} onClose={() => setOpen(false)} title={t.withdraw}>
+      <Modal open={open} onClose={close} title={t.withdraw}>
         <Lines title={t.removesTitle} lines={t.removes} />
         <Lines title={t.keepsTitle} lines={t.keeps} />
         <p>{t.warning}</p>
@@ -60,7 +64,7 @@ export function AccountCard() {
           <Button variant="danger" onClick={confirm} disabled={busy}>
             {t.confirm}
           </Button>
-          <Button onClick={() => setOpen(false)} disabled={busy}>
+          <Button onClick={close} disabled={busy}>
             {t.cancel}
           </Button>
         </div>

@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import type { MapId, MatchId, MatchKind, MatchResult } from "@/api";
+import { VoidNotice } from "@/components/deploy/LoadoutBar";
 import { ResultView } from "@/components/result/ResultView";
+import { ko } from "@/messages/ko";
 
 const base: MatchResult = {
   verdict: "draw",
@@ -82,6 +84,20 @@ describe("결과 화면", () => {
     expect(html).toContain('href="/lobby"');
     for (const absent of ["무승부", "판정", "점수", "손실"]) expect(s).not.toContain(absent);
     expect(html).not.toContain("/replay");
+  });
+
+  test("규칙의 판이 바뀌어 무효가 된 전투는 편성이 아니라 그 까닭을 말한다", () => {
+    const s = text(render({ ...base, endReason: "void", voidReason: "version", standing: null }));
+    expect(s).toContain(ko.result.voidVersion);
+    expect(s).not.toContain("편성 단계");
+    const notice = (reason: "setup" | "version") => text(renderToStaticMarkup(createElement(VoidNotice, { reason })));
+    expect(notice("version")).toContain(ko.result.voidVersion);
+    expect(notice("version")).not.toContain("편성 단계");
+    expect(notice("setup")).toContain(ko.deploy.loadout.voided);
+  });
+
+  test("스스로 끝낸 전투의 끝난 까닭은 「기권」이다", () => {
+    expect(text(render({ ...base, endReason: "resign" }))).toContain("· 기권");
   });
 
   test("리플레이 보기는 이 전투의 리플레이로 간다", () => {

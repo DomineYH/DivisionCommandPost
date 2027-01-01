@@ -1,4 +1,4 @@
-import type { BattleSync, DeploySync, EventCursor, Hex, MatchKind, SyncResponse, UnitId } from "@/api";
+import type { BattleSync, DeploySync, EventCursor, Hex, MatchKind, SyncResponse, UnitId, VoidReason } from "@/api";
 
 // 제출 전 내가 놓은 자리. 확정은 서버가 한다
 export type Placed = Partial<Record<UnitId, Hex>>;
@@ -57,8 +57,8 @@ export function mapInput(s: DeploySync, placed: Placed, mapWidth: number): Battl
   };
 }
 
-// 편성 단계에서 무효로 끝난 경기
-export const isVoid = (s: SyncResponse) => s.phase === "ended" && s.result.endReason === "void";
+// 무효로 끝난 경기의 까닭. 무효가 아니면 null
+export const voidReason = (s: SyncResponse): VoidReason | null => (s.phase === "ended" ? s.result.voidReason : null);
 
 export const clock = (ms: number) => {
   const sec = Math.ceil(Math.max(0, ms) / 1000);
@@ -102,6 +102,21 @@ export async function confirmWith(send: () => Promise<void>, mark: (on: boolean)
   } catch (e) {
     mark(false);
     throw e;
+  }
+}
+
+// 보낸 뒤 지금 단계를 다시 읽는다. 실패해도 읽는다: 답만 잃었으면 서버는 이미 다음 단계다 (ADR 0002 결정 4.3)
+export async function sendThenRead<T>(send: () => Promise<void>, read: () => Promise<T>): Promise<{ error: unknown; now: T | null }> {
+  let error: unknown = null;
+  try {
+    await send();
+  } catch (e) {
+    error = e;
+  }
+  try {
+    return { error, now: await read() };
+  } catch (e) {
+    return { error: error ?? e, now: null };
   }
 }
 

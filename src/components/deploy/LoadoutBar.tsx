@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getGameApi, type MatchId } from "@/api";
+import { getGameApi, type MatchId, type VoidReason } from "@/api";
 import { clock } from "@/components/deploy/deploy";
 import { useRemaining } from "@/components/deploy/useRemaining";
 import { thenIfStillHere } from "@/components/lobby/rules";
@@ -51,10 +51,10 @@ export function LoadoutBar({ matchId, remainingMs, at, refresh }: { matchId: Mat
   );
 }
 
-export function VoidNotice() {
+export function VoidNotice({ reason }: { reason: VoidReason }) {
   return (
     <p>
-      <span role="status">{t.voided}</span> <Link href="/lobby">{ko.deploy.wait.lobby}</Link>
+      <span role="status">{reason === "version" ? `${ko.result.voidVersion} ${ko.result.voidNote}` : t.voided}</span> <Link href="/lobby">{ko.deploy.wait.lobby}</Link>
     </p>
   );
 }

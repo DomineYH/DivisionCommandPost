@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getGameApi, type BattleMap, type BattleSync, type Command, type CommandId, type ContactId, type ControlRequest, type Hex, type MatchId, type Speed, type UnitId, type UnitType } from "@/api";
 import { ableFor, commandsFor, type OrderKind, type Target } from "@/components/battle/orders";
 import { CommandWindow } from "@/components/battle/command/CommandWindow";
 import { createSetupBox } from "@/components/battle/command/setupBox";
 import { createOutbox, queueOf } from "@/components/battle/outbox";
 import { usePauseHold } from "@/components/battle/pauseHold";
+import { ResignForm } from "@/components/battle/ResignForm";
 import { Roster } from "@/components/battle/roster/Roster";
 import { SidePanel, useNow } from "@/components/battle/SidePanel";
 import { StatusBar, type Dialog, type PaceChange } from "@/components/battle/StatusBar";
@@ -39,7 +40,7 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
   const [box] = useState(createOutbox);
   const [outbox, setOutbox] = useState<Command[]>([]);
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
-  const pull = useRef<() => void>(() => {});
+  const pull = useRef<() => Promise<void>>(async () => {});
   const live = useRef(true);
   const say = (text: string) => setToast((x) => ({ text, n: (x?.n ?? 0) + 1 }));
 
@@ -70,10 +71,10 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
         setView((v) => (v.status === "loading" ? { status: "error" } : v));
       }
     };
-    pull.current = () => void read();
+    pull.current = read;
     void read();
     const timer = setInterval(read, POLL_MS);
-    const off = api.onNotify({ kind: "match", matchId }, pull.current);
+    const off = api.onNotify({ kind: "match", matchId }, () => void read());
     return () => {
       active = false;
       live.current = false;
@@ -113,7 +114,7 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
         send={(cmds) => {
           box.add(cmds);
           setOutbox(box.commands);
-          pull.current();
+          void pull.current();
         }}
         control={(req) =>
           getGameApi()
@@ -121,10 +122,12 @@ export function BattleView({ matchId }: { matchId: MatchId }) {
             .then((ack) => {
               if (!live.current) return;
               if (!ack.accepted) say(t.reject[ack.reason]);
-              pull.current();
+              return pull.current();
             })
             .catch(() => live.current && setLink(false))
         }
+        // 답이 무엇이든 결과를 읽는다: 답만 잃었거나 그 사이 끝났을 수 있다
+        resign={() => getGameApi().resign(matchId).finally(() => pull.current())}
       />
       {toast && <Toast key={toast.n}>{toast.text}</Toast>}
     </>
@@ -136,10 +139,14 @@ type BattleProps = Loaded & {
   outbox: Command[];
   say: (text: string) => void;
   send: (cmds: Command[]) => void;
-  control: (req: ControlRequest) => void;
+  control: (req: ControlRequest) => Promise<unknown>; // 답을 받고 전투를 다시 읽은 뒤에 끝난다
+  resign: () => Promise<void>;
 };
 
-function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: BattleProps) {
+export function Battle({ map, sync: read, unitTypes, at, link, outbox, say, send, control, resign }: BattleProps) {
+  // 답이 오기 전에는 마지막에 누른 배속과 멈춤을 보인다. 낡은 값을 보고 뒤집으면 빠르게 누른 「재개」가 「멈춤」이 된다
+  const [asked, setAsked] = useState<{ id: CommandId; pace: PaceChange } | null>(null);
+  const sync = useMemo(() => (asked ? { ...read, pace: { ...read.pace, ...asked.pace } } : read), [read, asked]);
   const [selection, setSelection] = useState<UnitId[]>([]);
   const [contactId, setContactId] = useState<ContactId | null>(null);
   const [mode, setMode] = useState<MapMode>("select");
@@ -148,6 +155,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
   const [focus, setFocus] = useState<{ hex: Hex } | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [resigning, setResigning] = useState(false);
   const queue = queueOf(outbox, sync.pending);
   const league = sync.kind === "league"; // 리그전은 AI끼리의 전투다: 사람은 부대를 골라 보기만 한다
   const [setups] = useState(() => createSetupBox(newId)); // 창·탭이 닫혀도 응답 못 받은 적용 명령을 지킨다
@@ -179,18 +187,24 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
     if (able(kind)) setMode(kind);
   };
 
-  const pace = (p: PaceChange) => {
-    if (sync.pace.fixed) return say(p.speed ? t.fixedSpeed : t.fixedPause);
-    control({ id: newId(), kind: "pace", ...p });
+  const setPace = (p: PaceChange) => {
+    const id = newId();
+    setAsked((a) => ({ id, pace: { ...a?.pace, ...p } }));
+    void control({ id, kind: "pace", ...p }).finally(() => setAsked((a) => (a?.id === id ? null : a)));
   };
 
-  const manual = (unitIds: UnitId[], on: boolean) => control({ id: newId(), kind: "manual", unitIds, manual: on });
+  const pace = (p: PaceChange) => {
+    if (sync.pace.fixed) return say(p.speed ? t.fixedSpeed : t.fixedPause);
+    setPace(p);
+  };
+
+  const manual = (unitIds: UnitId[], on: boolean) => void control({ id: newId(), kind: "manual", unitIds, manual: on });
 
   const openDialog = (d: Dialog) => setDialog(d);
   const closeDialog = () => setDialog(null);
 
-  // 지휘 방식 창이 건 일시정지: 창을 닫든 전투 화면이 내려가든 한 번 되돌린다
-  usePauseHold(dialog !== null, sync.pace, (paused) => control({ id: newId(), kind: "pace", paused }));
+  // 지휘 방식 창과 기권 창이 건 일시정지: 창을 닫든 전투 화면이 내려가든 한 번 되돌린다
+  usePauseHold(dialog !== null || resigning, sync.pace, (paused) => setPace({ paused }));
 
   const clear = () => {
     setSelection([]);
@@ -225,7 +239,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
 
   return (
     <div className={styles.screen}>
-      <StatusBar sync={sync} map={map} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={openDialog} />
+      <StatusBar sync={sync} map={map} link={link} onPace={pace} onRoster={() => setDrawer((d) => !d)} onDialog={openDialog} onResign={() => setResigning(true)} />
       <div className={styles.body}>
         <div className={styles.mapCol}>
           <div className={styles.map}>
@@ -267,7 +281,7 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
                   </Button>
                 ))}
               </div>
-              <EnemyAge sync={sync} at={at} />
+              {sync.enemy.refreshMs > 0 && <EnemyAge sync={sync} at={at} />}
               <span>{t.queued(queue.count)}</span>
             </div>
             <div className={styles.dock}>
@@ -311,6 +325,9 @@ function Battle({ map, sync, unitTypes, at, link, outbox, say, send, control }: 
       </div>
       <Modal open={dialog !== null} onClose={closeDialog} title={t.window.title}>
         {dialog && <CommandWindow sync={sync} map={map} tab={dialog} onTab={setDialog} selection={selection} setups={setups} />}
+      </Modal>
+      <Modal open={resigning} onClose={() => setResigning(false)} title={t.resign.title}>
+        {resigning && <ResignForm resign={resign} onCancel={() => setResigning(false)} />}
       </Modal>
     </div>
   );

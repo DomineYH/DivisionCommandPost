@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { ApiError } from "@/api";
-import { boardText, creditsFor, lobbyError, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
+import { ApiError, type CreateRoomRequest, type GameApi } from "@/api";
+import { boardText, creditsFor, lobbyError, soloPath, speedsFor, thenIfStillHere } from "@/components/lobby/rules";
 import { ko } from "@/messages/ko";
 
 const t = ko.lobby;
@@ -49,4 +49,17 @@ test("a navigation after a slow request runs only if the page did not change mea
   await thenIfStillHere(Promise.resolve("room-2"), next);
   expect(next).toHaveBeenCalledWith("room-2");
   vi.unstubAllGlobals();
+});
+
+test("a solo match opens without a room: a new one at its loadout, an unfinished one where it is", async () => {
+  const form = { kind: "solo", mapId: "dabu", season: "winter", speed: 10, credits: 80, sides: "random", public: true } as unknown as CreateRoomRequest;
+  const open = (resumed: boolean, phase: string) => {
+    const api = { createSolo: vi.fn(async () => ({ matchId: "m/1", resumed })), sync: vi.fn(async () => ({ phase })) };
+    return { api, path: soloPath(api as unknown as GameApi, form) };
+  };
+  const made = open(false, "loadout");
+  expect(await made.path).toBe("/army?match=m%2F1");
+  expect(made.api.createSolo).toHaveBeenCalledWith({ mapId: "dabu", season: "winter", speed: 10, credits: 80, sides: "random" });
+  expect(await open(true, "loadout").path).toBe("/army?match=m%2F1&resumed=1");
+  for (const phase of ["deploy", "battle", "ended"]) expect(await open(true, phase).path).toBe("/battle?match=m%2F1&resumed=1");
 });
