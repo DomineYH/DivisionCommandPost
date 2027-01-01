@@ -864,6 +864,35 @@ async fn giving_up_ends_the_match() {
     assert_eq!((results.len(), &results[0]["end_reason"]), (1, &json!("time")));
 }
 
+/// The season is the quarter in Korea, nine hours before the one in UTC.
+#[tokio::test]
+async fn a_battle_counts_for_the_quarter_in_korea_in_which_it_ended() {
+    for (end, season) in [("2026-12-31T14:59:59.999Z", "2026-4"), ("2026-12-31T15:00:00.000Z", "2027-1")] {
+        let g = Game::battle("builtin").await;
+        g.set(&format!("anchor_at = timestamptz '{end}' - interval '2160 s', anchor_milli = 0")).await;
+        assert_eq!(g.sync(json!({})).await["result"]["endReason"], "time");
+        let sql = "select board_season, ended_at = $2::text::timestamptz from game.results where match_id = $1";
+        let row = g.admin.query_one(sql, &[&g.id, &end]).await.unwrap();
+        assert_eq!((row.get(0), row.get(1)), (season, true), "{end}");
+    }
+}
+
+#[tokio::test]
+async fn a_battle_given_up_after_a_long_stop_ends_when_it_is_given_up() {
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    g.later(30 * 24 * HOUR).await;
+    let before = g.admin.query_one("select clock_timestamp()::text", &[]).await.unwrap().get::<_, String>(0);
+    g.done("resign", Value::Null).await;
+    // The server counts in whole milliseconds.
+    let sql = "select m.ended_at between $2::text::timestamptz - interval '1 ms' and clock_timestamp() + interval '1 ms',
+            r.ended_at = m.ended_at, r.board_season = extract(year from k) || '-' || extract(quarter from k)
+        from game.matches m join game.results r on r.match_id = m.id, lateral (select m.ended_at at time zone 'Asia/Seoul') as x(k)
+        where m.id = $1";
+    let row = g.admin.query_one(sql, &[&g.id, &before]).await.unwrap();
+    assert_eq!([0, 1, 2].map(|i| row.get::<_, bool>(i)), [true; 3]);
+}
+
 #[tokio::test]
 async fn an_ended_match_is_only_read() {
     let g = Game::battle("builtin").await;
