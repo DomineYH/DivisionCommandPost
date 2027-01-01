@@ -1,5 +1,6 @@
 //! A match as one request has it in hand: brought up to now, then changed. No database and no clock in here
 //! (ADR 0002, decisions 3-5).
+use crate::ask::{Change, Command, CommandId, Control, Deploy, Loadout, Order, Speed, Units};
 use crate::db::{DbError, kind};
 use crate::{FORBIDDEN, INVALID, Refusal};
 use axum::http::StatusCode;
@@ -9,7 +10,6 @@ use rules_core::types::{SIDES, Side};
 use rules_json::data;
 use rules_json::live::Live;
 use rules_json::names::{api_unit, battle_unit, side_name};
-use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -17,8 +17,9 @@ use std::sync::LazyLock;
 const MATCH_ENDED: Refusal = Refusal(StatusCode::CONFLICT, "match_ended", None);
 const WRONG_PHASE: Refusal = Refusal(StatusCode::CONFLICT, "wrong_phase", None);
 const NOT_YOUR_TURN: Refusal = Refusal(StatusCode::CONFLICT, "not_your_turn", None);
-const EXTERNAL_AI: Refusal = Refusal(StatusCode::FORBIDDEN, "external_ai_not_allowed", None);
 
+/// How many commands a match takes (ADR 0002, decision 9): its replay has to fit into one answer.
+const MOST_COMMANDS: i32 = 10_000;
 const DEPLOY_MS: i64 = 300_000;
 /// What the built-in AI plays.
 const AI_FACTION: &str = "kpa";
@@ -73,6 +74,9 @@ pub struct Game {
     pub links: [Links; 2],
     pub rev: i32,
     pub live: Option<Live>,
+    /// Commands so far, and the reasons of the ones the request names that were answered before: null if accepted.
+    pub count: i32,
+    pub known: Map<String, Value>,
     /// The player's events after the cursor of the request, and the number of the last one saved.
     pub told: Vec<Value>,
     pub last_event: i32,
@@ -84,64 +88,10 @@ pub struct Game {
     pub new_setup: bool,
     pub orders: Vec<Value>,
     pub events: Vec<Value>,
+    pub receipts: Vec<Value>,
+    /// Commands of the request, and how many of them were not taken.
+    pub asked: [u32; 2],
     pub end: Option<End>,
-}
-
-/// `SideCommandSetup`. What an external AI needs is not looked at: there is none yet.
-#[derive(Deserialize)]
-#[serde(tag = "mode", rename_all = "lowercase")]
-enum Command {
-    Manual,
-    Builtin,
-    External,
-}
-
-impl Command {
-    fn mode(&self) -> Result<&'static str, Refusal> {
-        match self {
-            Command::Manual => Ok("manual"),
-            Command::Builtin => Ok("builtin"),
-            Command::External => Err(EXTERNAL_AI),
-        }
-    }
-}
-
-/// `LoadoutRequest`.
-#[derive(Deserialize)]
-pub struct Loadout {
-    faction: String,
-    units: Vec<Line>,
-    command: Command,
-    r#as: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct Line {
-    #[serde(rename = "typeId")]
-    id: String,
-    count: i64,
-}
-
-/// `DeployRequest`.
-#[derive(Deserialize)]
-pub struct Deploy {
-    placements: Vec<Place>,
-    #[serde(default)]
-    draft: bool,
-    r#as: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct Place {
-    #[serde(rename = "unitId")]
-    unit: String,
-    hex: Hex,
-}
-
-#[derive(Deserialize)]
-struct Hex {
-    q: i64,
-    r: i64,
 }
 
 fn parse(text: &str) -> Value {
@@ -305,7 +255,7 @@ impl Game {
     }
 
     /// `as` is for someone who has both sides, which nobody has in a solo match.
-    fn one_side(side: &Option<String>) -> Result<(), Refusal> {
+    pub fn one_side(side: &Option<String>) -> Result<(), Refusal> {
         if side.is_some() { Err(FORBIDDEN) } else { Ok(()) }
     }
 
@@ -476,6 +426,151 @@ impl Game {
         }
         self.live = Some(live);
         (self.phase, self.turn, self.anchor, self.changed) = (Phase::Battle, None, Some(at), true);
+    }
+
+    /// Decides on one command, the same way each time it comes (ADR 0002, 4.2). What `act` finds is kept with the match,
+    /// unless it is an error. `None` is a command that was accepted.
+    fn decide(
+        &mut self,
+        id: &CommandId,
+        cost: i32,
+        going_on: bool,
+        act: impl FnOnce(&mut Game) -> Result<Option<&'static str>, Refusal>,
+    ) -> Result<Option<String>, Refusal> {
+        if let Some(reason) = self.known.get(&id.0) {
+            return Ok(reason.as_str().map(str::to_owned));
+        }
+        let full = self.count.saturating_add(cost) > MOST_COMMANDS;
+        if full && !going_on {
+            return Ok(Some("too_many_commands".into()));
+        }
+        if self.phase == Phase::Ended {
+            // A full match may always go on, so it says the same when it is over.
+            return if full { Ok(None) } else { Err(MATCH_ENDED) };
+        }
+        let reason = act(self)?;
+        if !full {
+            self.count += cost;
+            self.receipts.push(json!({ "id": id.0, "reason": reason }));
+            self.known.insert(id.0.clone(), reason.into());
+            self.changed = true;
+        }
+        Ok(reason.map(str::to_owned))
+    }
+
+    /// `CommandAck`.
+    fn ack(&mut self, id: CommandId, reason: Option<String>) -> Value {
+        self.asked[0] += 1;
+        self.asked[1] += reason.is_some() as u32;
+        match reason {
+            None => json!({ "id": id.0, "accepted": true, "appliesInMs": 0 }),
+            Some(reason) => json!({ "id": id.0, "accepted": false, "reason": reason }),
+        }
+    }
+
+    pub fn command(&mut self, c: Command) -> Value {
+        let reason = self.decide(&c.id, 1, false, |g| Ok(g.order(&c.unit, &c.order)));
+        self.ack(c.id, reason.unwrap_or_else(|e| Some(e.1.into())))
+    }
+
+    /// Gives the order now, or says why not.
+    fn order(&mut self, unit: &str, what: &Order) -> Option<&'static str> {
+        let side = side_name(self.side);
+        let Some(live) = self.live.as_mut() else { return Some("wrong_phase") };
+        let (order, hex) = match what {
+            Order::Move { to } => (json!({ "type": "move", "to": to }), json!(to)),
+            Order::Fire { at } => (json!({ "type": "fire", "at": at }), json!(at)),
+            Order::Patrol { to } => (json!({ "type": "patrol", "to": to }), json!(to)),
+            Order::Stop => (json!({ "type": "stop" }), Value::Null),
+            Order::Attack { target } => {
+                let known = live.resolve(side, target).expect("a side");
+                if known.is_empty() {
+                    return Some("target_not_visible");
+                }
+                let known = parse(&known);
+                (json!({ "type": "attack", "target": known["unitId"], "toward": known["hex"] }), known["hex"].clone())
+            }
+        };
+        let reason = live.apply(side, unit, &order.to_string()).expect("an order of the API");
+        if !reason.is_empty() {
+            return Some(reason);
+        }
+        // An order to a unit that the AI commands takes the unit out of its hands.
+        if self.modes[side] != "manual" && !live.is_manual(unit) {
+            live.set_manual(unit, true).expect("a unit of the side");
+        }
+        let links = &mut self.links[self.side as usize];
+        match what {
+            // A unit that attacks something else now keeps its place in the order of aiming.
+            Order::Attack { target } => match links.iter_mut().find(|(u, _)| u == unit) {
+                Some(link) => link.1 = target.clone(),
+                None => links.push((unit.into(), target.clone())),
+            },
+            Order::Patrol { .. } => {}
+            _ => links.retain(|(u, _)| u != unit),
+        }
+        let mut command = order;
+        command.as_object_mut().map(|c| c.remove("toward"));
+        self.orders.push(json!({ "at": self.minute, "side": side, "unitId": unit, "issuer": "human", "command": command, "hex": hex }));
+        None
+    }
+
+    /// `ControlRequest`. Before the battle there is nothing to control, which is no decision on the command.
+    pub fn control(&mut self, req: Control) -> Result<Value, Refusal> {
+        Game::one_side(&req.r#as)?;
+        let (cost, going_on) = match &req.change {
+            Change::Setup { setup } => (setup.mode().map(|_| 1)?, false),
+            Change::Manual { units, .. } => (units.0.len() as i32, false),
+            Change::Pace { speed, paused } => (1, speed.is_none() && *paused == Some(false)),
+        };
+        let reason = self.decide(&req.id, cost, going_on, |g| {
+            g.in_phase(Phase::Battle)?;
+            g.change(&req.change)
+        })?;
+        Ok(self.ack(req.id, reason))
+    }
+
+    fn change(&mut self, change: &Change) -> Result<Option<&'static str>, Refusal> {
+        let side = side_name(self.side);
+        let live = self.live.as_mut().expect("a battle under way has its state");
+        match change {
+            Change::Setup { setup } => {
+                let mode = setup.mode()?;
+                live.set_commander(side, mode).expect("a side and a mode");
+                self.modes[side] = mode.into();
+            }
+            // An enemy unit and one that does not exist get the same answer.
+            Change::Manual { units: Units(units), .. } if !units.iter().all(|u| live.owns(side, u)) => return Ok(Some("not_your_unit")),
+            Change::Manual { units: Units(units), manual } => {
+                for unit in units {
+                    live.set_manual(unit, *manual).expect("a unit of the side");
+                }
+            }
+            Change::Pace { speed, paused } => {
+                self.milli = self.game_time() as i32;
+                self.anchor = Some(self.now);
+                self.speed = speed.map_or(self.speed, |Speed(speed)| speed);
+                self.paused = paused.unwrap_or(self.paused);
+                self.changed = true;
+            }
+        }
+        Ok(None)
+    }
+
+    /// Before the battle nobody has lost: the match is void. During the deployment there is no way out.
+    pub fn resign(&mut self, during: Option<String>) -> Result<(), Refusal> {
+        if self.phase == Phase::Ended {
+            return Err(MATCH_ENDED);
+        }
+        if during.is_some_and(|during| during != phase_name(self.phase)) {
+            return Err(WRONG_PHASE);
+        }
+        match self.phase {
+            Phase::Loadout => self.finish("void", None, self.now),
+            Phase::Battle => self.finish("resign", Some(self.side), self.now),
+            _ => return Err(WRONG_PHASE),
+        }
+        Ok(())
     }
 
     /// `SyncResponse` for the player, who has the events up to `since`.

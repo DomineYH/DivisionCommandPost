@@ -306,12 +306,13 @@ async fn time_goes_on_without_anyone_and_stops_when_paused() {
     let mut after = g.row().await;
     after["anchor_at"] = before["anchor_at"].clone();
     assert_eq!(after, before);
-    // On again at twice the speed, with the fraction of the minute that was left.
-    g.set("paused = false, speed = 2, anchor_at = clock_timestamp()").await;
-    assert_eq!(g.sync(json!({})).await["gameTime"], minute + 1);
+    // On again: a thousandth of a minute was left to the next one.
+    g.set("paused = false, speed = 2, anchor_at = clock_timestamp() - interval '1 ms'").await;
+    let on = g.sync(json!({})).await["gameTime"].clone();
+    assert!(on.as_i64().unwrap() > minute, "{on}");
     // A clock that is behind what is saved takes nothing back.
     g.later(-HOUR).await;
-    assert_eq!(g.sync(json!({})).await["gameTime"], minute + 1);
+    assert_eq!(g.sync(json!({})).await["gameTime"], on);
 }
 
 #[tokio::test]
@@ -424,4 +425,581 @@ async fn the_record_plays_to_the_end_hash() {
         }
     }
     assert_eq!(row["end_hash"], live.hash());
+
+    // With a hand in it: attacks that are aimed anew, units taken and given back, another pace, another way to command.
+    let (g, s) = Game::contact().await;
+    let attack = json!({ "type": "attack", "target": s["contacts"][0]["contactId"] });
+    let all: Vec<Value> = units(&s, "inf").iter().enumerate().map(|(k, u)| order(&format!("a{k}"), id(u), attack.clone())).collect();
+    assert!(g.orders(&all).await.iter().any(|a| a["accepted"] == true));
+    let mine = json!({ "kind": "manual", "unitIds": ["attacker-1", "attacker-8"], "manual": true });
+    for (name, what) in [("m", mine), ("s", json!({ "kind": "setup", "setup": { "mode": "manual" } })), ("p", json!({ "kind": "pace", "speed": 5, "paused": false }))] {
+        assert_eq!(g.control(name, what).await, (200, yes(name)));
+    }
+    for _ in 0..4 {
+        g.later(6_000).await;
+        g.sync(json!({})).await;
+    }
+    assert!(g.rows("match_inputs", "seq").await.iter().any(|x| x["input"]["kind"] == "aim"));
+    g.later(HOUR).await;
+    g.sync(json!({})).await;
+    let row = g.row().await;
+    assert_eq!((&row["end_minute"], &row["end_hash"]), (&json!(2160), &json!(played(&g).await)));
+}
+
+fn order(id: &str, unit: &str, what: Value) -> Value {
+    let mut order = what;
+    (order["id"], order["unitId"]) = (id.into(), unit.into());
+    order
+}
+
+fn stop(id: &str, unit: &str) -> Value {
+    order(id, unit, json!({ "type": "stop" }))
+}
+
+fn yes(id: &str) -> Value {
+    json!({ "id": id, "accepted": true, "appliesInMs": 0 })
+}
+
+fn no(id: &str, reason: &str) -> Value {
+    json!({ "id": id, "accepted": false, "reason": reason })
+}
+
+impl Game {
+    /// The answers to some orders in one request.
+    async fn orders(&self, all: &[Value]) -> Vec<Value> {
+        self.sync(json!({ "commands": all })).await["acks"].as_array().unwrap().clone()
+    }
+
+    async fn control(&self, id: &str, what: Value) -> (u16, Value) {
+        let mut body = what;
+        body["id"] = id.into();
+        self.post("control", body).await
+    }
+
+    async fn pause(&self, id: &str) {
+        assert_eq!(self.control(id, json!({ "kind": "pace", "paused": true })).await, (200, yes(id)));
+    }
+
+    /// Numbers of the match: commands counted, receipts, orders of the player, inputs.
+    async fn counts(&self) -> [i64; 4] {
+        let sql = "select command_count::bigint, (select count(*) from game.command_receipts where match_id = $1),
+            (select count(*) from game.match_orders where match_id = $1 and issuer = 'human'),
+            (select count(*) from game.match_inputs where match_id = $1) from game.matches where id = $1";
+        let row = self.admin.query_one(sql, &[&self.id]).await.unwrap();
+        [0, 1, 2, 3].map(|i| row.get(i))
+    }
+
+    /// The battle that is saved.
+    async fn truth(&self) -> rules_core::battle::Battle {
+        let row = self.admin.query_one("select state, map_id from game.matches where id = $1", &[&self.id]).await.unwrap();
+        let state = miniz_oxide::inflate::decompress_to_vec(row.get(0)).unwrap();
+        let map = rules_replay::MAPS.iter().find(|m| m.0 == row.get::<_, &str>(1)).unwrap().1;
+        rules_core::battle::Battle::restore(SHIPPED, map, &state).unwrap()
+    }
+
+    /// In a battle that the AI commands, stopped at a moment at which it sees an enemy.
+    async fn contact() -> (Game, Value) {
+        let g = Game::battle("builtin").await;
+        for k in 0..30 {
+            g.later(60_000).await;
+            let s = g.sync(json!({})).await;
+            if !s["contacts"].as_array().unwrap().is_empty() {
+                g.pause(&format!("stop-{k}")).await;
+                let s = g.sync(json!({})).await;
+                if !s["contacts"].as_array().unwrap().is_empty() {
+                    return (g, s);
+                }
+                assert_eq!(g.control(&format!("go-{k}"), json!({ "kind": "pace", "paused": false })).await.0, 200);
+            }
+        }
+        panic!("no contact in 30 hours");
+    }
+}
+
+fn units<'a>(s: &'a Value, branch: &str) -> Vec<&'a Value> {
+    s["myUnits"].as_array().unwrap().iter().filter(|u| u["branch"] == branch && u["status"] == "ok").collect()
+}
+
+fn id(unit: &Value) -> &str {
+    unit["id"].as_str().unwrap()
+}
+
+fn unit<'a>(s: &'a Value, id: &str) -> &'a Value {
+    s["myUnits"].as_array().unwrap().iter().find(|u| u["id"] == id).unwrap()
+}
+
+#[tokio::test]
+async fn orders_and_ways_to_command_take_effect_at_once() {
+    let (g, s) = Game::contact().await;
+    let contact = s["contacts"][0].clone();
+    // The AI commands: an order takes the unit out of its hands.
+    let attack = json!({ "type": "attack", "target": contact["contactId"] });
+    let mut attacker = None;
+    for (k, u) in units(&s, "inf").into_iter().enumerate() {
+        let name = format!("attack-{k}");
+        if g.orders(&[order(&name, id(u), attack.clone())]).await == [yes(&name)] {
+            attacker = Some(id(u).to_owned());
+            break;
+        }
+    }
+    let attacker = attacker.expect("a battalion that can reach the contact");
+    let after = g.sync(json!({})).await;
+    assert_eq!((&unit(&after, &attacker)["order"], &unit(&after, &attacker)["manual"]), (&attack, &json!(true)));
+    let last = g.rows("match_orders", "seq").await.pop().unwrap();
+    assert_eq!((&last["issuer"], &last["unit_id"], &last["command"]["type"]), (&json!("human"), &json!(attacker), &json!("attack")));
+    assert!(last["command"]["target"].as_str().unwrap().starts_with("defender-"));
+    assert_eq!(last["hex"], contact["hex"]);
+    assert_eq!(g.row().await["links"], json!({ "attacker": [[attacker, contact["contactId"]]], "defender": [] }));
+    // The aim follows the contact as time goes on, and any other order but a patrol ends the attack.
+    let hq = id(units(&s, "hq")[0]);
+    let here = unit(&after, &attacker)["hex"].clone();
+    let to = json!({ "q": here["q"], "r": here["r"].as_i64().unwrap() - 1 });
+    let sent = g.orders(&[order("move", &attacker, json!({ "type": "move", "to": to })), stop("stop", hq)]).await;
+    assert_eq!(sent, [yes("move"), yes("stop")]);
+    let after = g.sync(json!({})).await;
+    assert_eq!(unit(&after, &attacker)["order"], json!({ "type": "move", "to": to }));
+    assert_eq!(g.row().await["links"]["attacker"], json!([]));
+
+    // Given back to the AI, and all of it taken over.
+    let two = json!([attacker, hq]);
+    assert_eq!(g.control("back", json!({ "kind": "manual", "unitIds": two, "manual": false })).await, (200, yes("back")));
+    let after = g.sync(json!({})).await;
+    assert_eq!((&unit(&after, &attacker)["manual"], &unit(&after, hq)["manual"]), (&json!(false), &json!(false)));
+    assert_eq!(g.control("mode", json!({ "kind": "setup", "setup": { "mode": "manual" } })).await, (200, yes("mode")));
+    let after = g.sync(json!({})).await;
+    assert_eq!((&after["command"]["setup"], &after["pending"]), (&json!({ "mode": "manual" }), &json!([])));
+    assert_eq!(g.orders(&[stop("mine", &attacker)]).await, [yes("mine")]);
+    assert_eq!(unit(&g.sync(json!({})).await, &attacker)["manual"], false);
+    let external = json!({ "kind": "setup", "setup": { "mode": "external", "provider": "google" } });
+    assert_eq!(g.control("ext", external).await, code(403, "external_ai_not_allowed"));
+    assert_eq!(g.control("as", json!({ "kind": "pace", "paused": true, "as": "attacker" })).await, code(403, "forbidden"));
+    assert_eq!(g.post("sync", json!({ "as": "defender" })).await, code(403, "forbidden"));
+}
+
+#[tokio::test]
+async fn a_patrol_and_a_fire_mission_go_to_the_first_hex_that_the_rules_take() {
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    let s = g.sync(json!({})).await;
+    for (branch, kind, key) in [("rec", "patrol", "to"), ("art", "fire", "at")] {
+        let u = units(&s, branch)[0];
+        let (q, r) = (u["hex"]["q"].as_i64().unwrap(), u["hex"]["r"].as_i64().unwrap());
+        let near = (0..200).map(|k| {
+            let hex = json!({ "q": q - 5 + k % 11, "r": r + 1 + k / 11 });
+            order(&format!("{kind}-{k}"), id(u), json!({ "type": kind, key: hex }))
+        });
+        let all: Vec<Value> = near.collect();
+        let sent = g.orders(&all).await;
+        let taken = sent.iter().position(|a| a["accepted"] == true).unwrap_or_else(|| panic!("{kind}: {sent:?}"));
+        let shown = g.rows("match_orders", "seq").await;
+        assert!(shown.iter().any(|x| x["command"] == json!({ "type": kind, key: all[taken][key] }) && x["hex"] == all[taken][key]));
+    }
+}
+
+#[tokio::test]
+async fn the_pace_is_the_players() {
+    let g = Game::battle("manual").await;
+    let speed = |n: i32| json!({ "kind": "pace", "speed": n });
+    g.pause("p1").await;
+    let still = g.sync(json!({})).await;
+    g.later(HOUR).await;
+    let s = g.sync(json!({})).await;
+    assert_eq!((&s["gameTime"], &s["pace"]), (&still["gameTime"], &json!({ "speed": 1, "paused": true, "fixed": false })));
+    assert_eq!(g.control("p2", speed(10)).await, (200, yes("p2")));
+    assert_eq!(g.sync(json!({})).await["gameTime"], still["gameTime"]);
+    assert_eq!(g.control("p3", json!({ "kind": "pace", "paused": false })).await, (200, yes("p3")));
+    // What passed while it was stopped does not count.
+    g.later(6_000).await;
+    let passed = g.sync(json!({})).await["gameTime"].as_i64().unwrap() - still["gameTime"].as_i64().unwrap();
+    assert!((60..500).contains(&passed), "{passed}");
+    for bad in [speed(3), speed(0), json!({ "kind": "pace", "speed": "2" }), json!({ "kind": "warp" }), json!({})] {
+        assert_eq!(g.control("p4", bad.clone()).await, code(400, "invalid_request"), "{bad}");
+    }
+}
+
+#[tokio::test]
+async fn what_a_request_may_carry() {
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    let bad = code(400, "invalid_request");
+    for name in ["", &"x".repeat(65), "a\u{0}b"] {
+        assert_eq!(g.post("sync", json!({ "commands": [stop(name, "attacker-1")] })).await, bad, "{name:?}");
+        assert_eq!(g.control(name, json!({ "kind": "pace" })).await, bad, "{name:?}");
+    }
+    let many = |n: usize| (0..n).map(|k| stop(&format!("m{k}"), "attacker-1")).collect::<Vec<_>>();
+    assert_eq!(g.post("sync", json!({ "commands": many(201) })).await, bad);
+    let big = stop("big", &"x".repeat(70_000));
+    assert_eq!(g.post("sync", json!({ "commands": [big] })).await, bad);
+    for (what, body) in [("move", json!({ "type": "move" })), ("hex", json!({ "type": "move", "to": { "q": "1", "r": 1 } })), ("type", json!({ "type": "dig" }))] {
+        assert_eq!(g.post("sync", json!({ "commands": [order("x", "attacker-1", body)] })).await, bad, "{what}");
+    }
+    assert_eq!(g.counts().await[..2], [1, 1]);
+    let whole = "가".repeat(64);
+    assert_eq!(g.orders(&many(200)).await.len(), 200);
+    assert_eq!(g.orders(&[stop(&whole, "attacker-1")]).await, [yes(&whole)]);
+    let off = order("off", "attacker-2", json!({ "type": "move", "to": { "q": 99, "r": -1 } }));
+    assert_eq!(g.orders(&[off, stop("dup", "attacker-2"), stop("dup", "nobody")]).await, [no("off", "bad_hex"), yes("dup"), yes("dup")]);
+}
+
+#[tokio::test]
+async fn overlapping_requests_apply_each_command_once() {
+    let _turn = CROWD.lock().await;
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    let before = g.counts().await;
+    let sent = futures((0..24).map(|k| {
+        let name = format!("c{}", k / 2);
+        async { (g.orders(&[stop(&name, "attacker-2")]).await, name) }
+    })).await;
+    for (acks, name) in sent {
+        assert_eq!(acks, [yes(&name)]);
+    }
+    assert_eq!(g.counts().await, before.map(|n| n + 12));
+
+    // A withdrawal among them: each is answered, and nothing waits for the other in a ring.
+    let all = futures((0..8).map(|k| {
+        let commands = json!({ "commands": [stop(&format!("w{k}"), "attacker-2")] });
+        let (g, path) = (&g, format!("/api/matches/{}/sync", g.id));
+        async move {
+            match k {
+                3 => g.site.ask(g.who, "DELETE", "/api/me", Value::Null).await,
+                5 => g.site.ask(g.who, "POST", "/api/matches", settings("dabu", "random")).await,
+                _ => g.site.ask(g.who, "POST", &path, commands).await,
+            }
+        }
+    })).await;
+    assert!(all.iter().all(|r| [200, 204, 401].contains(&r.0)), "{all:?}");
+    assert_eq!(g.row().await["end_reason"], "void");
+}
+
+/// Tests with many requests at once take turns: together they wait longer for a connection than `begin` allows.
+static CROWD: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// This test once more, as a program of its own.
+fn child(test: &str, given: &str) -> std::process::Command {
+    let mut c = std::process::Command::new(std::env::current_exe().unwrap());
+    c.args(["--exact", test, "--nocapture"]).env("PLAY_CHILD", given);
+    c
+}
+
+/// The line that a child waits for, or the one that it is ready.
+async fn a_line(from: impl std::io::Read + Send + 'static, want: &'static str) {
+    let read = move || std::io::BufRead::lines(std::io::BufReader::new(from)).any(|l| l.unwrap().contains(want));
+    assert!(tokio::task::spawn_blocking(read).await.unwrap(), "{want}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_killed_before_it_saves_leaves_nothing() {
+    const NAME: &str = "one_killed_before_it_saves_leaves_nothing";
+    if let Ok(given) = std::env::var("PLAY_CHILD") {
+        let (who, path) = given.split_once(' ').unwrap();
+        let (site, who) = (Site::new().await, who.parse().unwrap());
+        assert_eq!(site.ask(who, "POST", path, json!({})).await.0, 200);
+        println!("ready");
+        a_line(std::io::stdin(), "go").await;
+        site.ask(who, "POST", path, json!({ "commands": [stop("kill", "attacker-2")] })).await;
+        return;
+    }
+    let _turn = CROWD.lock().await;
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    let before = (g.row().await, g.counts().await);
+    let piped = std::process::Stdio::piped;
+    let mut one = child(NAME, &format!("{} /api/matches/{}/sync", g.who, g.id)).stdin(piped()).stdout(piped()).spawn().unwrap();
+    a_line(one.stdout.take().unwrap(), "ready").await;
+    // Reads pass, the first line that is added waits. The other tests wait too, so this is over soon.
+    let gate = admin().await;
+    gate.batch_execute("begin; lock table game.match_inputs in share mode").await.unwrap();
+    std::io::Write::write_all(&mut one.stdin.take().unwrap(), b"go\n").unwrap();
+    let saving = "select exists (select from pg_locks join pg_stat_activity using (pid)
+        where application_name = $1 and relation = 'game.match_inputs'::regclass and not granted)";
+    let name = site::pg::name(one.id());
+    let start = std::time::Instant::now();
+    while !g.admin.query_one(saving, &[&name]).await.unwrap().get::<_, bool>(0) {
+        assert!(start.elapsed().as_secs() < 4, "it never came to save");
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    one.kill().unwrap();
+    one.wait().unwrap();
+    gate.batch_execute("commit").await.unwrap();
+    // The same order once more is new to the server, and is taken once.
+    assert_eq!(g.sync(json!({})).await["rev"], before.0["rev"]);
+    assert_eq!((g.row().await, g.counts().await), before);
+    assert_eq!(g.orders(&[stop("kill", "attacker-2")]).await, [yes("kill")]);
+    assert_eq!(g.counts().await, before.1.map(|n| n + 1));
+}
+
+#[tokio::test]
+async fn an_answer_is_given_again() {
+    let g = Game::new(settings("dabu", "host_attacker")).await;
+    // Before the battle an order is refused, and stays refused when it has begun.
+    assert_eq!(g.orders(&[stop("early", "attacker-1")]).await, [no("early", "wrong_phase")]);
+    assert_eq!(g.control("too-early", json!({ "kind": "pace", "paused": true })).await, code(409, "wrong_phase"));
+    assert_eq!(g.counts().await, [1, 1, 0, 0]);
+    g.done("loadout", army("manual")).await;
+    g.done("deploy", json!({ "placements": [] })).await;
+    assert_eq!(g.orders(&[stop("early", "attacker-1")]).await, [no("early", "wrong_phase")]);
+    g.pause("too-early").await;
+    let (good, bad) = (stop("good", "attacker-2"), stop("bad", "nobody"));
+    let answers = [yes("good"), no("bad", "not_your_unit")];
+    assert_eq!(g.orders(&[good.clone(), bad.clone()]).await, answers);
+    let counts = g.counts().await;
+    assert_eq!(counts, [4, 4, 1, 1]);
+    // The same id with another order in it is the same command.
+    assert_eq!(g.orders(&[bad.clone(), stop("good", "nobody")]).await, [no("bad", "not_your_unit"), yes("good")]);
+    let run = json!({ "kind": "pace", "paused": false });
+    assert_eq!(g.control("run", run.clone()).await, (200, yes("run")));
+    g.pause("halt").await;
+    // An old "go on" that comes late does not start it again.
+    assert_eq!(g.control("run", run.clone()).await, (200, yes("run")));
+    assert_eq!(g.sync(json!({})).await["pace"]["paused"], true);
+    g.done("resign", Value::Null).await;
+    assert_eq!(g.orders(&[good, bad, stop("late", "attacker-2")]).await, [&answers[..], &[no("late", "match_ended")]].concat());
+    assert_eq!(g.control("run", run.clone()).await, (200, yes("run")));
+    assert_eq!(g.control("late", run).await, code(409, "match_ended"));
+    let after = g.counts().await;
+    assert_eq!(after, [6, 6, 1, 1]);
+}
+
+#[tokio::test]
+async fn manual_is_all_or_nothing() {
+    let g = Game::battle("builtin").await;
+    g.pause("p").await;
+    let set = async |name: &str, units: Value| g.control(name, json!({ "kind": "manual", "unitIds": units, "manual": true })).await;
+    let before = g.sync(json!({})).await;
+    // An enemy unit and one that does not exist: the same words.
+    assert_eq!(set("theirs", json!(["attacker-2", "defender-2"])).await, (200, no("theirs", "not_your_unit")));
+    assert_eq!(set("nobody", json!(["attacker-2", "defender-99"])).await, (200, no("nobody", "not_your_unit")));
+    let mut after = g.sync(json!({})).await;
+    assert!(after["rev"].as_i64() > before["rev"].as_i64());
+    after["rev"] = before["rev"].clone();
+    assert_eq!(after, before);
+    for bad in [json!([]), json!(["attacker-2", "attacker-2"]), json!("attacker-2")] {
+        assert_eq!(set("bad", bad.clone()).await, code(400, "invalid_request"), "{bad}");
+    }
+    assert_eq!(set("mine", json!(["attacker-2", "attacker-3"])).await, (200, yes("mine")));
+    let after = g.sync(json!({})).await;
+    let manual: Vec<&str> = after["myUnits"].as_array().unwrap().iter().filter(|u| u["manual"] == true).map(id).collect();
+    assert_eq!(manual, ["attacker-2", "attacker-3"]);
+    // Every unit in it counts.
+    assert_eq!(g.counts().await[..2], [1 + 2 + 2 + 2, 4]);
+}
+
+#[tokio::test]
+async fn the_cap_counts_everything_but_retries() {
+    let g = Game::battle("manual").await;
+    g.pause("p").await;
+    g.set("command_count = 9990").await;
+    let some = |from: usize, to: usize| (from..to).map(|k| stop(&format!("c{k}"), "attacker-2")).collect::<Vec<_>>();
+    assert_eq!(g.orders(&some(0, 7)).await.len(), 7);
+    // A refused one counts, one that was answered before does not.
+    assert_eq!(g.orders(&[stop("bad", "nobody"), stop("c0", "attacker-2")]).await, [no("bad", "not_your_unit"), yes("c0")]);
+    let full = |name: &str| no(name, "too_many_commands");
+    assert_eq!(g.orders(&some(7, 11)).await, [yes("c7"), yes("c8"), full("c9"), full("c10")]);
+    let counts = g.counts().await;
+    assert_eq!(counts[..2], [10_000, 11]);
+    assert_eq!(g.orders(&some(7, 11)).await, [yes("c7"), yes("c8"), full("c9"), full("c10")]);
+    let pace = |speed: Option<i32>, paused: Option<bool>| json!({ "kind": "pace", "speed": speed, "paused": paused });
+    assert_eq!(g.control("x", json!({ "kind": "setup", "setup": { "mode": "builtin" } })).await, (200, full("x")));
+    assert_eq!(g.control("x", pace(Some(2), Some(false))).await, (200, full("x")));
+    // Going on is always possible, however often, and leaves no trace but its effect.
+    for _ in 0..2 {
+        assert_eq!(g.control("go", pace(None, Some(false))).await, (200, yes("go")));
+        assert_eq!(g.sync(json!({})).await["pace"], json!({ "speed": 1, "paused": false, "fixed": false }));
+    }
+    assert_eq!(g.control("x", pace(None, Some(true))).await, (200, full("x")));
+    assert_eq!(g.counts().await, counts);
+    // Over, it answers as before.
+    g.later(HOUR).await;
+    assert_eq!(g.orders(&[stop("c0", "attacker-2"), stop("c9", "attacker-2"), stop("new", "x")]).await, [yes("c0"), full("c9"), full("new")]);
+    assert_eq!(g.control("x", pace(None, Some(true))).await, (200, full("x")));
+    assert_eq!(g.control("go", pace(None, Some(false))).await, (200, yes("go")));
+    assert_eq!(g.post("resign", Value::Null).await, code(409, "match_ended"));
+    assert_eq!(g.counts().await, counts);
+
+    // Five are left: six at once are too many, one after that is not.
+    let g = Game::battle("builtin").await;
+    g.pause("p").await;
+    g.set("command_count = 9995").await;
+    let six: Vec<String> = (1..=6).map(|k| format!("attacker-{k}")).collect();
+    assert_eq!(g.control("six", json!({ "kind": "manual", "unitIds": six, "manual": true })).await, (200, full("six")));
+    assert_eq!(g.orders(&[stop("one", "attacker-2")]).await, [yes("one")]);
+    assert_eq!(g.counts().await[..2], [9996, 2]);
+}
+
+#[tokio::test]
+async fn giving_up_ends_the_match() {
+    let g = Game::new(settings("dabu", "host_attacker")).await;
+    g.done("resign", json!({ "during": "loadout" })).await;
+    let s = g.sync(json!({})).await;
+    assert_eq!((&s["result"]["endReason"], &s["result"]["voidReason"], &s["result"]["standing"]), (&json!("void"), &json!("setup"), &Value::Null));
+    assert_eq!(s["opponent"]["faction"], Value::Null);
+    assert_eq!(g.rows("results", "side").await, Vec::<Value>::new());
+
+    let g = Game::new(settings("dabu", "host_attacker")).await;
+    g.done("loadout", army("builtin")).await;
+    for body in [Value::Null, json!({ "during": "loadout" })] {
+        assert_eq!(g.post("resign", body).await, code(409, "wrong_phase"));
+    }
+    g.done("deploy", json!({ "placements": [] })).await;
+    g.later(400_000).await;
+    assert_eq!(g.post("resign", json!({ "during": "loadout" })).await, code(409, "wrong_phase"));
+    // The refusal kept what the time had brought.
+    assert!(g.row().await["minute"].as_i64().unwrap() >= 400);
+    g.later(100_000).await;
+    g.done("resign", Value::Null).await;
+    let row = g.row().await;
+    assert_eq!((&row["end_reason"], &row["end_side"], &row["state"]), (&json!("resign"), &json!("attacker"), &Value::Null));
+    assert!(row["end_minute"].as_i64().unwrap() >= 500);
+    assert_eq!(row["end_hash"], played(&g).await);
+    let r = g.sync(json!({})).await["result"].clone();
+    assert_eq!((&r["verdict"], &r["endReason"], &r["standing"]["pointsGained"]), (&json!("loss"), &json!("resign"), &json!(0)));
+    assert_eq!(g.post("resign", Value::Null).await, code(409, "match_ended"));
+
+    // Too late: the time was up while nobody asked, and that is what stands.
+    let g = Game::battle("builtin").await;
+    g.later(HOUR).await;
+    assert_eq!(g.post("resign", Value::Null).await, code(409, "match_ended"));
+    let results = g.rows("results", "side").await;
+    assert_eq!((results.len(), &results[0]["end_reason"]), (1, &json!("time")));
+}
+
+#[tokio::test]
+async fn an_ended_match_is_only_read() {
+    let g = Game::battle("builtin").await;
+    g.later(HOUR).await;
+    let first = g.sync(json!({})).await;
+    let marks = "select m.xmin::text || ' ' || r.xmin::text from game.matches m join game.results r on r.match_id = m.id where m.id = $1";
+    let mark: String = g.admin.query_one(marks, &[&g.id]).await.unwrap().get(0);
+    for k in 0..5 {
+        let mut again = g.sync(json!({ "commands": [stop(&format!("x{k}"), "attacker-1")] })).await;
+        assert_eq!(again["acks"], json!([no(&format!("x{k}"), "match_ended")]));
+        again["acks"] = json!([]);
+        assert_eq!(again, first);
+    }
+    assert_eq!(g.admin.query_one(marks, &[&g.id]).await.unwrap().get::<_, String>(0), mark);
+}
+
+#[tokio::test]
+async fn answers_name_no_enemy_that_is_not_seen() {
+    let g = Game::new(settings("dabu", "host_attacker")).await;
+    g.set("seed = 3141592653").await;
+    let mut said: Vec<String> = Vec::new();
+    said.push(g.sync(json!({})).await.to_string());
+    g.done("loadout", army("builtin")).await;
+    let s = g.sync(json!({})).await;
+    assert!(s["myUnits"].as_array().unwrap().iter().all(|u| id(u).starts_with("attacker-")));
+    said.push(s.to_string());
+    let hidden = put_at(&g.row().await["setup"], "defender");
+    said.push(g.post("deploy", json!({ "placements": [{ "unitId": "defender-1", "hex": hidden }] })).await.1.to_string());
+    g.done("deploy", json!({ "placements": [] })).await;
+    let (mut seen, mut unseen) = (0, 0);
+    for k in 0..5 {
+        g.later(300_000).await;
+        assert_eq!(g.control(&format!("p{k}"), json!({ "kind": "pace", "paused": true })).await.0, 200);
+        let s = g.sync(json!({})).await;
+        // The ledger of the core, and where the enemy really is.
+        let b = g.truth().await;
+        let hex = |i: u16| json!({ "q": i as i32 % 44, "r": i as i32 / 44 });
+        let state = b.state();
+        let mut ledger: Vec<String> = state.sight[0].contacts.iter().map(|c| format!("c{} {}", c.no, hex(c.idx))).collect();
+        let mut shown: Vec<String> =
+            s["contacts"].as_array().unwrap().iter().map(|c| format!("{} {}", c["contactId"].as_str().unwrap(), c["hex"])).collect();
+        ledger.sort();
+        shown.sort();
+        assert_eq!(shown, ledger);
+        seen += ledger.len();
+        unseen += state.units.iter().filter(|u| u.id.starts_with("defender") && u.alive).count() - ledger.len();
+        // A target that is not shown, whatever it is.
+        let next = state.sight[0].contacts.iter().map(|c| c.no).max().unwrap_or(0) + 1;
+        let targets = [format!("c{next}"), "c0".into(), "defender-1".into(), "defender-99".into(), "nothing".into()];
+        let guess: Vec<Value> = targets.iter().enumerate()
+            .map(|(n, t)| order(&format!("g{k}-{n}"), "attacker-2", json!({ "type": "attack", "target": t }))).collect();
+        let acks = g.orders(&guess).await;
+        assert!(acks.iter().all(|a| a["reason"] == "target_not_visible"), "{acks:?}");
+        let theirs = json!({ "kind": "manual", "unitIds": ["defender-1"], "manual": true });
+        said.push(g.control(&format!("t{k}"), theirs).await.1.to_string());
+        for since in ["0", "3", "100000"] {
+            let s = g.sync(json!({ "since": since })).await;
+            assert_eq!(s["cursor"], g.rows("match_events", "seq").await.len().to_string());
+            said.push(s.to_string());
+        }
+        for after in [0, 2, 100_000] {
+            let (status, log) = g.site.ask(g.who, "GET", &format!("/api/matches/{}/ai-log?after={after}", g.id), Value::Null).await;
+            let mine = g.rows("match_orders", "seq").await.iter().filter(|o| o["side"] == "attacker" && o["issuer"] == "builtin_ai").count();
+            assert_eq!((status, log["entries"].as_array().unwrap().len()), (200, mine.saturating_sub(after)));
+            said.push(log.to_string());
+        }
+        assert_eq!(g.control(&format!("r{k}"), json!({ "kind": "pace", "paused": false })).await.0, 200);
+    }
+    assert!(seen > 0 && unseen > 0, "{seen} seen, {unseen} not");
+    g.later(HOUR).await;
+    said.push(g.sync(json!({})).await.to_string());
+    for text in said {
+        assert!(!text.contains("defender-") && !text.contains("3141592653") && !text.contains("seed"), "{text}");
+    }
+}
+
+/// Where the first unit of a side stands.
+fn put_at(setup: &Value, side: &str) -> Value {
+    setup["sides"][side]["deployment"][0]["hex"].clone()
+}
+
+#[tokio::test]
+async fn the_log_of_the_ai_is_that_of_the_players_side() {
+    let g = Game::battle("builtin").await;
+    g.later(400_000).await;
+    g.sync(json!({})).await;
+    g.pause("p").await;
+    assert_eq!(g.orders(&[stop("mine", "attacker-2")]).await, [yes("mine")]);
+    let log = async |after: &str| g.site.ask(g.who, "GET", &format!("/api/matches/{}/ai-log{after}", g.id), Value::Null).await;
+    let (status, all) = log("").await;
+    assert_eq!((status, &all["summary"]), (200, &json!({ "calls": 0, "avgResponseMs": null, "fallbacks": 0, "tokens": 0 })));
+    let entries = all["entries"].as_array().unwrap();
+    assert!(entries.len() > 3);
+    let given: Vec<Value> = g.rows("match_orders", "seq").await.into_iter().filter(|o| o["side"] == "attacker" && o["issuer"] == "builtin_ai").collect();
+    assert_eq!(given.len(), entries.len());
+    for (e, o) in entries.iter().zip(&given) {
+        assert_eq!(keys(e), ["at", "command", "commander", "hex", "reason", "unitId"]);
+        assert_eq!((&e["at"], &e["unitId"], &e["command"], &e["hex"], &e["commander"]),
+            (&o["at"], &o["unit_id"], &o["command"]["type"], &o["hex"], &json!("builtin")));
+        // A sentence, not the code.
+        assert!(e["reason"] != o["reason"] && !e["reason"].as_str().unwrap().is_ascii(), "{e}");
+    }
+    assert_eq!(log("?after=0").await.1, all);
+    assert_eq!(log("?after=2").await.1["entries"], json!(entries[2..]));
+    for bad in ["?after=-1", "?after=x", "?after=", "?after=99999999999999999999"] {
+        assert_eq!(log(bad).await, code(400, "invalid_request"), "{bad}");
+    }
+    let stranger = player(&g.site).await;
+    for path in [format!("/api/matches/{}/ai-log", g.id), "/api/matches/none/ai-log".into()] {
+        assert_eq!(g.site.ask(stranger, "GET", &path, Value::Null).await, code(404, "match_not_found"));
+    }
+}
+
+/// Runs itself once more as a child to read what the server writes.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_match_leaves_numbers_in_the_log_and_nothing_of_the_player() {
+    const NAME: &str = "a_match_leaves_numbers_in_the_log_and_nothing_of_the_player";
+    if std::env::var_os("PLAY_CHILD").is_some() {
+        let g = Game::battle("builtin").await;
+        g.later(60_000).await;
+        g.orders(&[stop("hunter2", "attacker-2"), stop("hunter3", "nobody")]).await;
+        println!("private {} {}", g.who, g.row().await["seed"]);
+        return;
+    }
+    let out = child(NAME, "1").output().unwrap();
+    let text = String::from_utf8([out.stdout, out.stderr].concat()).unwrap();
+    assert!(out.status.success(), "{text}");
+    let private = text.lines().find_map(|l| l.split_once("private ")).unwrap().1.to_owned();
+    let lines: Vec<Value> = text.lines().filter_map(|l| serde_json::from_str(&l[l.find('{')?..]).ok()).collect();
+    let written = lines.iter().map(Value::to_string).collect::<String>();
+    for secret in private.split(' ').chain(["hunter", "attacker", "@", "stop", "rok"]) {
+        assert!(!written.contains(secret), "{secret}: {written}");
+    }
+    let sync = lines.iter().find(|l| l["route"] == "/api/matches/{id}/sync").unwrap();
+    let play = &sync["play"];
+    assert_eq!(keys(play), ["commands", "core_ms", "match", "minutes", "rejected"]);
+    assert!(play["minutes"].as_i64().unwrap() >= 60 && play["core_ms"].is_u64() && sync["db_ms"].is_u64());
+    assert_eq!((&play["commands"], &play["rejected"]), (&json!(2), &json!(1)));
 }

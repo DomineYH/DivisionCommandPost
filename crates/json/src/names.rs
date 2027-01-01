@@ -90,7 +90,7 @@ pub fn ai_command(act: AiKind) -> &'static str {
     }
 }
 
-/// The codes for which `src/api/fake/commander.ts` has sentences.
+/// `AI_REASONS` has a sentence for each.
 pub fn ai_reason(r: AiReason) -> &'static str {
     match r {
         AiReason::EvadeArtillery => "evade_artillery",
@@ -110,6 +110,30 @@ pub fn ai_reason(r: AiReason) -> &'static str {
         AiReason::GoToObjective => "go_to_objective",
         AiReason::Infiltrate => "infiltrate",
     }
+}
+
+/// What the log of the built-in AI says for the codes of `ai_reason`.
+const AI_REASONS: [(&str, &str); 16] = [
+    ("evade_artillery", "포격을 피해 물러난다"),
+    ("advance_artillery", "사거리를 잡으려 포병을 앞으로 옮긴다"),
+    ("fire_on_ghost", "마지막으로 본 적 위치에 사격한다"),
+    ("evade_hq", "본부를 적에게서 떨어뜨린다"),
+    ("evade_recon", "수색대를 적에게서 떼어 놓는다"),
+    ("advance_recon", "수색대를 앞으로 내보낸다"),
+    ("patrol", "정찰을 보낸다"),
+    ("break_off", "불리한 교전을 끊고 물러난다"),
+    ("withdraw", "전력이 약해져 물러난다"),
+    ("return_to_post", "맡은 자리로 돌아간다"),
+    ("follow_infantry", "보병을 따라 전진한다"),
+    ("attack_armor", "적 기갑을 공격한다"),
+    ("attack_adjacent", "붙어 있는 적을 공격한다"),
+    ("retake_objective", "빼앗긴 목표를 되찾으러 간다"),
+    ("go_to_objective", "목표 지점으로 전진한다"),
+    ("infiltrate", "적을 피해 뒤쪽 목표로 스며든다"),
+];
+
+pub fn ai_sentence(code: &str) -> &str {
+    AI_REASONS.iter().find(|(x, _)| *x == code).map_or(code, |(_, text)| text)
 }
 
 pub fn weather(v: &SideView) -> Value {

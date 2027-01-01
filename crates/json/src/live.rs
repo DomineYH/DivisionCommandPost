@@ -162,6 +162,16 @@ impl Live {
         })
     }
 
+    /// Whether the unit is one of the side's, alive or not.
+    pub fn owns(&self, side: &str, unit: &str) -> bool {
+        parse_side(side).is_ok_and(|side| self.b.unit_ix(unit).is_some_and(|u| self.unit(u).side == side))
+    }
+
+    /// Whether the unit is out of the hands of its side's AI.
+    pub fn is_manual(&self, unit: &str) -> bool {
+        self.b.unit_ix(unit).is_some_and(|u| self.unit(u).manual)
+    }
+
     pub fn set_commander(&mut self, side: &str, mode: &str) -> Result<(), Fail> {
         let (side, mode) = (parse_side(side)?, find(&COMMANDERS, mode, "commander")?);
         self.feed(Input::Commander { side, mode })

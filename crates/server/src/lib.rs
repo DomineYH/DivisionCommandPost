@@ -1,5 +1,6 @@
 //! The game API as a router. The Vercel function (`api/index.rs`) and the test server only start it.
 mod account;
+mod ask;
 pub mod auth;
 pub mod config;
 pub mod db;
@@ -35,6 +36,9 @@ pub fn router(db: Db, keys: auth::Keys) -> Router {
         .route("/api/matches/{id}/loadout", post(play::loadout))
         .route("/api/matches/{id}/deploy", post(play::deploy))
         .route("/api/matches/{id}/sync", post(play::sync))
+        .route("/api/matches/{id}/control", post(play::control))
+        .route("/api/matches/{id}/resign", post(play::resign))
+        .route("/api/matches/{id}/ai-log", get(play::ai_log))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(middleware::from_fn(log::requests))
         .with_state(Arc::new(App { db, keys }))

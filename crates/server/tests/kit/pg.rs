@@ -11,11 +11,17 @@ pub fn pem(name: &str) -> Vec<u8> {
     std::fs::read(env(name)).unwrap()
 }
 
+/// What the connections of a test program are called.
+pub fn name(program: u32) -> String {
+    format!("test-{program}")
+}
+
 /// The test server under another name: the name to check and the address to dial are two things.
 pub fn config(host: &str) -> Config {
     let url: Config = env("TEST_DATABASE_URL").parse().unwrap();
     let mut c = Config::new();
     c.host(host).hostaddr([127, 0, 0, 1].into()).port(url.get_ports()[0]).dbname("postgres");
+    c.application_name(name(std::process::id()));
     c.user(url.get_user().unwrap()).password(url.get_password().unwrap());
     c
 }

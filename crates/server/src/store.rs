@@ -131,6 +131,18 @@ impl User {
         Ok(tx.query(sql, &row).await?[0].get(0))
     }
 
+    /// What the built-in AI ordered on the user's side, without the first `after`: `AiLog.entries` with codes for reasons.
+    /// The target of an attack stays here, it is the enemy unit itself. `None` as in `lock_match`.
+    pub async fn ai_orders(&self, tx: &mut Tx, id: Uuid, after: i64) -> Result<Option<Value>, DbError> {
+        let sql = "select (select coalesce(jsonb_agg(jsonb_build_object('at', at, 'commander', 'builtin', 'unitId', unit_id,
+                    'command', command->>'type', 'hex', hex, 'reason', reason) order by seq), '[]')
+                from (select * from game.match_orders where match_id = m.id and issuer = 'builtin_ai'
+                    and side = case when m.attacker_user_id = $2 then 'attacker' else 'defender' end order by seq offset $3) as o)
+            from game.matches m where id = $1 and $2 in (attacker_user_id, defender_user_id)";
+        let rows = tx.query(sql, &[(&id, Type::UUID), (&self.0, Type::UUID), (&after, Type::INT8)]).await?;
+        Ok(rows.first().map(|r| r.get(0)))
+    }
+
     /// `None` if there is no such match or the user does not play in it: the two are not told apart.
     pub async fn lock_match<'t>(&self, tx: &'t mut Tx, id: Uuid) -> Result<Option<Match<'t>>, DbError> {
         let sql = "select attacker_user_id is not distinct from $2 as attacks, map_id, credits, seed, rule_version, data_version,
